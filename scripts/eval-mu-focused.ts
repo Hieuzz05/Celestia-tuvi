@@ -15,8 +15,22 @@
  *     tên của từng lá trong cặp → đỉnh đúng lá A là "ghép đúng". Cổng ≥ 70% trên ca phân định được;
  *   - trùng lời (5-gram, đã bỏ tên) giữa hai lá cùng câu — báo, không chặn.
  * Văn từng câu ghi vào `--xuat` để người chấm điểm T.
+ *
+ * Chế độ `--ab` (CELES-99, phương án ở D:\Celestia\CELES-99-phuong-an.md mục 4.3): đo A/B MÙ lời
+ * dặn chat đang chạy (A) với lời dặn gọn (B, cờ `CELES_CHAT_GON=1`), cùng model, cùng câu, cùng lá:
+ *
+ *   AI_GHIM_MODEL='<model chat đang bật>' AI_TRAN_USD=1 AI_GIA_VAO_USD=… AI_GIA_RA_USD=… \
+ *     npx tsx scripts/eval-mu-focused.ts --ab [--la-them ngày/tháng/năm/giờ/nam|nu] [--seed N] [--thu-muc D:/Celestia]
+ *
+ * `--la-them` thay lá mu-c bằng một lá đưa vào lúc chạy (dương lịch, giờ 0–23); ngày sinh không ghi
+ * vào tệp ra. Ra hai tệp trong `--thu-muc`: tệp chấm mù và tệp đáp án. Chấm xong thì chạy
+ * `npx tsx scripts/dem-phieu-ab.ts`. Phần thuần (bộ câu, vòng gọi, tệp chấm, đếm phiếu) ở `ab-mu.ts`.
+ * Câu "vì sao" cần phiếu lượt trước có ký: máy đo không có khoá ký thì sinh khoá dùng một lần, chỉ
+ * sống trong tiến trình.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 for (const d of readFileSync('.env.local', 'utf-8').split(/\r?\n/)) {
   const s = d.trim();
@@ -178,7 +192,110 @@ async function main() {
   process.exit(dungTai ? 3 : dong.every(([, , d]) => d) ? 0 : 1);
 }
 
-main().catch((e) => {
+/** `--ab`: đo A/B mù lời dặn chat gọn (CELES-99). Phần thuần ở `ab-mu.ts`, test bằng model giả ở `test-focused.ts`. */
+async function chayDoAB() {
+  const { traLoiFocused } = await import('../lib/rag/focused/tra-loi-focused');
+  const { phienBanHienTai } = await import('../lib/rag/tra-loi');
+  const { tienDaTinh, VuotNganSachError } = await import('../lib/ai/fallback');
+  const { bayGioAm } = await import('../lib/tuvi/bay-gio');
+  const ab = await import('./ab-mu');
+  const HOM_NAY_AB = bayGioAm(new Date(2026, 10, 21));
+
+  const laThemChu = arg('--la-them');
+  const laThem = laThemChu ? ab.docLaThem(laThemChu) : null;
+  if (laThemChu && !laThem) {
+    console.error('--la-them phải có dạng ngày/tháng/năm/giờ/nam|nu (dương lịch, giờ 0–23), ví dụ 1/2/1990/9/nu.');
+    process.exit(2);
+  }
+  const LA: Record<string, LaSo> = laThem
+    ? { 'la-them': lapLaSo(laThem), 'mu-a': LA_MU['mu-a'](), 'mu-b': LA_MU['mu-b']() }
+    : { 'mu-a': LA_MU['mu-a'](), 'mu-b': LA_MU['mu-b'](), 'mu-c': LA_MU['mu-c']() };
+  const dsLa = Object.keys(LA);
+  const nhanLa: Record<string, string> = Object.fromEntries(
+    dsLa.map((la, i) => [la, la === 'la-them' ? `Lá ${i + 1} (lá số dựng lại cho bài 2027)` : `Lá ${i + 1}`])
+  );
+  if (!laThem) console.warn('Không có --la-them: chạy ba lá mù có sẵn. Các ca đáp án trên lá dựng lại cho bài 2027 sẽ không chấm được.');
+
+  const hatChu = arg('--seed');
+  const hat = hatChu !== null && /^\d+$/.test(hatChu) ? Number(hatChu) : Math.floor(Math.random() * 2 ** 31);
+  const thuMuc = arg('--thu-muc') ?? 'D:/Celestia';
+  const tepMu = join(thuMuc, ab.TEP_MU);
+  const tepDapAn = join(thuMuc, ab.TEP_DAP_AN);
+  // Kiểm trước khi tốn đồng nào: thiếu thư mục, hay sắp ghi đè phiếu đã chấm, thì dừng ngay.
+  if (!existsSync(thuMuc)) {
+    console.error(`Không thấy thư mục ${thuMuc} (đặt bằng --thu-muc).`);
+    process.exit(2);
+  }
+  const daCo = [tepMu, tepDapAn].filter((t) => existsSync(t));
+  if (daCo.length) {
+    console.error(`Đã có ${daCo.join(' và ')}: chuyển đi hoặc đổi tên trước khi đo lại, để không ghi đè phiếu đã chấm.`);
+    process.exit(2);
+  }
+
+  // Phiếu lượt trước (câu "vì sao" nối tiếp kết luận của câu 1) cần khoá ký. Máy đo không có thì
+  // sinh khoá dùng một lần, chỉ sống trong tiến trình này.
+  if (!process.env.CELES_META_KHOA) process.env.CELES_META_KHOA = randomBytes(32).toString('hex');
+  const trangThai = (k: string) => {
+    const v = process.env[k];
+    return v === undefined || v === '' ? '(trống)' : v === '1' ? 'bật' : v === '0' ? 'tắt' : '(đặt)';
+  };
+  const coXem = ['CELES_LOP_HAN', 'CELES_OWNER_KNOWLEDGE_FOCUSED', 'CELES_CONG_THU_HOI', 'CELES_DAU_AN', 'CELES_THU_VIEN_MANH_CHUA_DUYET'];
+  console.log(`Model ghim ${process.env.AI_GHIM_MODEL} · trần $${process.env.AI_TRAN_USD} · ${dsLa.length} lá × ${ab.CAU_AB.length} câu × 2 bản · hạt ${hat}`);
+  console.log(`Cờ: ${coXem.map((k) => `${k} ${trangThai(k)}`).join(' · ')}`);
+  console.log('So các cờ trên với cấu hình Production trước khi tin kết quả.\n');
+
+  const kq = await ab.chayAB({
+    la: dsLa,
+    rng: ab.mulberry32(hat),
+    datBan: (b) => {
+      if (b === 'B') process.env.CELES_CHAT_GON = '1';
+      else delete process.env.CELES_CHAT_GON;
+    },
+    goi: (l) =>
+      traLoiFocused(
+        {
+          laSo: LA[l.la],
+          cauHoi: l.cauHoi,
+          namXem: 2026,
+          thangXem: HOM_NAY_AB.thang,
+          ghiNhatKy: false,
+          lichSu: l.lichSu,
+          luotTruoc: l.luotTruoc,
+          chartHashLaSo: l.chartHashLaSo,
+          nguoiDung: l.nguoiDung,
+        },
+        phienBanHienTai,
+        async () => [],
+        HOM_NAY_AB
+      ),
+    laDungSom: (e) => e instanceof VuotNganSachError,
+    baoTienDo: (d) => console.log(`  ${d}  $${tienDaTinh().toFixed(3)}`),
+  });
+  delete process.env.CELES_CHAT_GON;
+
+  const saiCauHinh = ab.kiemCauHinh(kq.bai);
+  const khongNoi = ab.viSaoKhongNoi(kq.bai);
+  const { md, cap, boCap } = ab.vietFileMu({ bai: kq.bai, nhanLa, rng: ab.mulberry32(hat + 1), duKienTheoLa: kq.duKienTheoLa });
+  writeFileSync(tepMu, md);
+  const dapAn = { luc: new Date().toISOString(), model: process.env.AI_GHIM_MODEL, hat, tien: tienDaTinh(), dungTai: kq.dungTai, nhanLa, cap, boCap, saiCauHinh, khongNoi, bai: kq.bai };
+  writeFileSync(tepDapAn, JSON.stringify(dapAn, null, 2));
+
+  // Không in số theo từng bản: biết bản nào dài hơn là đoán được bài lúc chấm. dem-phieu-ab in sau khi chấm.
+  const { luat4, luat5 } = ab.luatMay(kq.bai);
+  const nhan = (d: boolean | null) => (d === null ? 'CHƯA ĐỦ SỐ LIỆU' : d ? 'ĐẠT' : 'TRƯỢT');
+  console.log(`\n${kq.bai.length} lượt · ${kq.bai.filter((b) => b.loi502).length} lượt báo lỗi · ${cap.length} cặp vào tệp chấm${boCap.length ? ` (bỏ ${boCap.length})` : ''}`);
+  if (kq.dungTai) console.error(`DỪNG SỚM: ${kq.dungTai}`);
+  if (saiCauHinh.length) console.error(`CẤU HÌNH SAI, kết quả không dùng được:\n  ${saiCauHinh.join('\n  ')}`);
+  if (khongNoi.length) console.warn(`${khongNoi.length} lượt câu "vì sao" không nhận được phiếu lượt trước (vẫn có lịch sử chat).`);
+  console.log(`Luật 4 (phải viết lại): ${nhan(luat4.dat)} · Luật 5 (lỗi, tốc độ): ${nhan(luat5.dat)} · Luật 1–3: chờ chấm.`);
+  console.log(`Tệp chấm: ${tepMu}`);
+  console.log(`Đáp án (đừng mở trước khi chấm xong): ${tepDapAn}`);
+  console.log(`Chấm xong: npx tsx scripts/dem-phieu-ab.ts${thuMuc === 'D:/Celestia' ? '' : ` --thu-muc ${thuMuc}`}`);
+  console.log(`Tiền đã tính: $${tienDaTinh().toFixed(4)} / $${process.env.AI_TRAN_USD}`);
+  process.exit(saiCauHinh.length ? 4 : kq.dungTai ? 3 : luat4.dat === false || luat5.dat === false ? 1 : 0);
+}
+
+(process.argv.includes('--ab') ? chayDoAB() : main()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

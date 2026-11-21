@@ -37,7 +37,7 @@ npx tsx scripts/test-lop-han-v3.ts   # CEL-200 Commit 4 mã: 248 snapshot off ba
 npx tsx scripts/test-lop-han-env.ts  # CEL-200 env thật 0/thiếu/1/0 (thiếu = bật từ 31/10/2026) qua bài dài, bảng hai nửa và epModel; model giả, cấm mạng/DB — offline
 npx tsx scripts/test-nguon-tu-hoa.ts  # sách tứ hoá chỉ vào câu vận hạn / câu nhắc tứ hoá (31/10/2026): nhận sách theo tiêu đề, nhận câu nhắc tứ hoá, quyền theo kế hoạch planner thật, hai tập Tứ Hóa Phái một nhóm nguồn — offline
 npx tsx scripts/test-lop-han-3b.ts   # CEL-200 máy 2: snapshot base độc lập, quan hệ hoá/cửa sổ, chữ cấm, vòng viết lại và meta đổi chế độ — offline
-npx tsx scripts/test-focused.ts        # đường Focused: cờ tắt giữ STANDARD, guard, câu mã, hết câu có căn cứ → thử lại → 502 — offline
+npx tsx scripts/test-focused.ts        # đường Focused: cờ tắt giữ STANDARD, guard, câu mã, hết câu có căn cứ → thử lại → 502; lời dặn gọn CELES-99 + đo A/B (model giả) — offline
 npx tsx scripts/test-hieu-cau-truong.ts # CEL-191 hiểu câu theo trường trên đường Focused: bảng timeIntent, cổng gọi model, luật thắng khi đã chắc — offline
 npx tsx scripts/test-loi-chi-ma.ts      # lối trả lượt bằng mã: chỉ dữ kiện / hỏi lại (không tính lượt) / đúng 1 ngoại lệ tạm AGE-02 — offline
 npx tsx scripts/test-bo-ma-may.ts       # bóc mã E###/F###/W1–3 khỏi lời chat thường: hai câu thật 15/11, ngoặc, câu sạch giữ nguyên — offline
@@ -66,6 +66,7 @@ npx tsx scripts/test-mau.ts            # tương phản màu theo WCAG trên tok
 npx tsx scripts/test-mau-vang.ts       # chọn mẫu vàng theo bề mặt / loại / số lượng — offline
 npx tsx scripts/test-hoi-thoai.ts     # trí nhớ hội thoại: chạm DB thật, KHÔNG gọi model
 npx tsx scripts/eval-chat-quyet-dinh.ts # model thật; chạy khi đổi prompt / schema đầu ra / cách cục
+npx tsx scripts/eval-mu-focused.ts --ab # model thật: A/B mù CELES-99; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD + giá (xem đầu tệp); chấm xong chạy scripts/dem-phieu-ab.ts
 npx tsx scripts/eval-focused.ts        # model thật: 30+ ca Focused + Barnum 6×6; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD (≤ $2) + giá — xem đầu tệp
 npx tsx scripts/eval-phu-du-kien.ts --sinh|--cham  # model thật: A/B mã cũ–mới trên dữ kiện cung chính/xung chiếu (xem đầu tệp)
 npx tsx scripts/test-rag-toan-tuyen.ts  # chạm DB thật + model thật; chạy khi đổi schema/SQL

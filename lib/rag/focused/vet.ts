@@ -72,6 +72,8 @@ export interface VetPreview {
     biGo: string[];
     muc: { t: string; id: string; v: number; cheDo: string }[];
   };
+  /** CELES-99: lượt chạy lời dặn chat gọn (cờ `CELES_CHAT_GON`); không có = lời dặn mặc định */
+  loiDan?: 'gon';
 }
 
 export const vetBat = (env: Env = process.env) => env.CELES_FOCUSED_TRACE === '1' && !laProductionThat(env);

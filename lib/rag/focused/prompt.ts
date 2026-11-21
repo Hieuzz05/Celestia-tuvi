@@ -23,6 +23,7 @@ import type { MucAnToan } from '../an-toan';
 import { chonBoiCanhHoiThoai } from '../tiep-noi';
 import { VAN_PHONG_CELES_CHAT } from '../van-phong';
 import { nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
+import { CHUAN_NGON_NGU_GON, chenChuGiai, thayMotLan } from './giong-gon';
 import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
 import type { NgonNgu } from './ngon-ngu';
@@ -108,6 +109,25 @@ LUẬT CHO "claims" — người đọc KHÔNG thấy, dùng để kiểm căn c
 - "timeRefs" chỉ khi claim nói về một mốc ("nam" = năm đang đọc; "W1" / "W2" = một phần của tháng, theo khối THỜI GIAN).
 
 LUẬT CHO "suggestedQuestions": lời người dùng bấm, không phải lời bạn dặn. Mỗi chip đi sâu thêm MỘT lớp so với câu vừa hỏi, không lặp lại câu ấy hay chip lượt trước. Không chip hỏi tên, họ của người khác; không chip hỏi vận riêng của người khác; không chip "Tháng nào…", "Khi nào…"; không chip khuyên ("Có nên…"), hỏi tính cách người khác, hỏi kéo dài bao lâu, hay nhắc "Đại vận".`;
+
+/**
+ * CELES-99 — lời dặn GỌN (cờ `CELES_CHAT_GON`, chỉ tiếng Việt). Dựng từ CHÍNH `SYSTEM_FOCUSED` bằng
+ * ba phép thay; mọi phần khác giữ nguyên chữ. Phép thay nào không khớp đúng một lần thì không thay
+ * (không ném lỗi); bài kiểm trong scripts/test-focused.ts canh để không lệch lặng lẽ.
+ *   1. Giọng: bỏ khối văn phong chat, chuẩn ngôn ngữ dùng bản gọn (lib/rag/focused/giong-gon.ts).
+ *   2. Tên sao: bỏ "ý nghĩa đời thường trước, tên sau"; giữ "tên phải có trong DỮ KIỆN".
+ *   3. Bỏ hai chữ "liền mạch": câu trả lời được chia đoạn.
+ */
+const SYSTEM_FOCUSED_GON = (
+  [
+    [GIONG_CHAT, CHUAN_NGON_NGU_GON],
+    [
+      'Không bắt buộc nêu tên sao. Nếu nêu, nói ý nghĩa đời thường trước, tên sau, và tên phải có trong DỮ KIỆN.',
+      'Không bắt buộc nêu tên sao; tên nào nêu ra phải có trong DỮ KIỆN.',
+    ],
+    ['- Văn xuôi liền mạch:', '- Văn xuôi:'],
+  ] as const
+).reduce<string>((s, [cu, moi]) => thayMotLan(s, cu, moi), SYSTEM_FOCUSED);
 
 /* --------------------------------------------------------- theo khuôn */
 
@@ -453,6 +473,8 @@ export interface DauVaoPromptFocused {
   hoanCanhTruoc?: string[];
   /** Nghiệm lý T### (CEL-196) — chỉ có khi cờ bật và có mục khớp; rỗng = prompt y như cờ tắt */
   nghiemLy?: NghiemLyTrongGoi[];
+  /** CELES-99: lời dặn chat gọn, chỉ khi cờ `CELES_CHAT_GON`; không có = lời dặn mặc định */
+  loiDan?: 'gon';
 }
 
 /** Dòng "lá số của ai" sau khi người dùng trả lời câu hỏi lại (spec 6.1) */
@@ -487,7 +509,10 @@ export function khoiVietLai(v: NonNullable<DauVaoPromptFocused['vietLai']>): str
 
 export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; user: string } {
   const bc = chonBoiCanhHoiThoai(v.cauHoiGoc, v.lichSu, v.laTiepTuChip);
-  const phan: string[] = [dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc })];
+  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
+  const gon = v.loiDan === 'gon' && v.ngonNgu !== 'en';
+  const khoiDuKien = dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc });
+  const phan: string[] = [gon ? chenChuGiai(khoiDuKien) : khoiDuKien];
   // T### đứng ngay sau dữ kiện + nguồn, trước mọi khối dẫn khác: cách đọc ưu tiên của lượt.
   const t = khoiNghiemLy(v.nghiemLy ?? []);
   if (t) phan.push(t);
@@ -542,7 +567,10 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
   phan.push(dan.filter(Boolean).join('\n'));
 
   return {
-    system: chuNguonLopHan(v.ngonNgu === 'en' ? `${GHIM_EN}\n\n${SYSTEM_FOCUSED}` : SYSTEM_FOCUSED, v.lopHanMoi),
+    system: chuNguonLopHan(
+      v.ngonNgu === 'en' ? `${GHIM_EN}\n\n${SYSTEM_FOCUSED}` : gon ? SYSTEM_FOCUSED_GON : SYSTEM_FOCUSED,
+      v.lopHanMoi
+    ),
     user: chuNguonLopHan(`${phan.join('\n\n')}\n\nCÂU HỎI HIỆN TẠI\n${v.cauHoiGoc}`, v.lopHanMoi),
   };
 }
