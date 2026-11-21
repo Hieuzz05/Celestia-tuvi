@@ -3,7 +3,8 @@
  *
  * Chủ dự án quyết 21/11/2026: tên cung, tên sao, thuật ngữ giữ nguyên như trong sách; KHÔNG thêm
  * luật hay khuôn nào. Tệp này CHỈ GỠ chữ khỏi bộ chuẩn ngôn ngữ mà ô chat đang nạp:
- *   - thôi nạp khối bắt kê đủ bộ sao, bảng "viết thay vào đó", bốn câu mở mẫu của "mức chắc chắn";
+ *   - thôi nạp khối bắt kê đủ bộ sao, bảng "viết thay vào đó", bốn câu mở mẫu của "mức chắc chắn",
+ *     bảng chữ cấm 23 cặp cùng câu "mỗi câu phải nói được việc nhìn thấy được" đi liền nó;
  *   - bỏ dòng bắt dịch thuật ngữ, bảng đổi tên 12 cung, "ý nghĩa trước, thuật ngữ sau",
  *     "nói cả cái được lẫn cái giá";
  *   - hai khối "xét bộ sao" rút còn một khối ngắn: dặn CÂN bộ sao trước khi chốt, không bắt NÓI RA.
@@ -28,6 +29,9 @@ export const KHOI_BO_GON: readonly string[] = [
   'khong-luan-tu-mot-sao', // bắt kê đủ cung + chính tinh + phụ tinh + Tứ Hóa + Tuần/Triệt…: thay bằng XET_BO_SAO_GON
   'viet-thay-vao-do', // "miếu viên → ở mức mạnh"…: model chế chữ thay thuật ngữ
   'muc-chac-chan', // bốn câu mở sẵn: model chép nguyên
+  // Chủ dự án quyết 21/11 (a), trước khi đo:
+  'bang-chu-truu-tuong', // 23 cặp "cấm chữ này, đi hướng kia": vẫn là lệnh dịch chữ ra hành vi
+  'bang-tren-khong-day-du', // "mỗi câu phải nói được việc NHÌN THẤY ĐƯỢC": đi liền bảng trên, mất chỗ dựa
 ];
 
 /**
