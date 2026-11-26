@@ -300,7 +300,7 @@ function TrangLuanGiai() {
                 </div>
                 <MarkdownLuanGiai noiDung={ketQua.noiDung} />
                 <p className="mt-[14px] text-[12px]" style={{ color: 'var(--fg-muted)' }}>
-                  {t.trangLuanGiai.canhBao}
+                  {t.luanChuDe.luuY}
                 </p>
               </article>
             )}

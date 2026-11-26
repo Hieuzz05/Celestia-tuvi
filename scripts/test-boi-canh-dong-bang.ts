@@ -2,12 +2,30 @@
  * CEL-186 Answer Contract v2 — commit A0: đóng băng đầu ra trước mọi thay đổi.
  *
  *   npx tsx scripts/test-boi-canh-dong-bang.ts          # so với ảnh chụp đã commit (CI)
- *   npx tsx scripts/test-boi-canh-dong-bang.ts --sinh   # sinh lại ảnh chụp — CHỈ chạy trên mã 5f29293
+ *   npx tsx scripts/test-boi-canh-dong-bang.ts --sinh   # sinh lại ảnh chụp — CHỈ khi đổi có chủ đích
+ *
+ * Lịch sử ảnh chụp: sinh trên mã 5f29293. Sinh lại MỘT lần ngày 05/10/2026 (nhánh
+ * viec/van-han-lop-goc) khi gỡ tổ hợp vòng Thái Tuế gốc khỏi `theoHan` và thêm trường `lop`.
+ * Trước khi sinh lại đã chứng minh trên đủ 192 ca: phần chênh chỉ gồm hai tổ hợp bị gỡ, mã F###
+ * đánh số lại, trường `lop`, và suất cách cục được nhường cho mục kế tiếp trong trần 8. Dữ kiện
+ * ngoài cách cục, `saoTheoCung` và mã theo cửa sổ giữ nguyên.
  *
  * 1. `chonBoiCanh` trên 6 lá `mau-ansao.json` × câu của Behavior Contract × có/không tháng ×
  *    `focused` tắt/bật phải ra y hệt ảnh chụp `du-lieu/boi-canh-dong-bang.json`. Các commit sau
  *    thêm tham số tuỳ chọn vào `chonBoiCanh`; ảnh chụp này là thứ chứng minh đường cũ không đổi.
  *    Ảnh chụp sinh MỘT lần trên mã gốc rồi đóng băng — test không tự tính lại nó.
+ *    Ngoại lệ X2 (22/10/2026, chủ dự án duyệt sau QA): cập nhật chọn lọc 60 ca,
+ *    chỉ noiDung/cung của dữ kiện nguyệt hạn; 132 ca khác giữ nguyên. Không dùng --sinh.
+ *    Ngoại lệ CELES-72 (12/11/2026, chủ dự án quyết 11/11 "không sao nào mặc định tốt xấu"):
+ *    cập nhật chọn lọc 716 trường noiDung (cách cục chỉ nói mặt khó khi có sao trong bộ hãm,
+ *    vô chính diệu xét cung chiếu, Tuần/Triệt tuỳ độ sáng), rồi thêm 196 trường theo luật chuyên
+ *    gia 12/11 (Tuần Triệt không làm Kỵ nhẹ đi, Nhật Nguyệt Sửu Mùi xét sát tinh trước, Kỵ xung
+ *    theo độ sáng sao gốc, Thiên Hình gặp Tuần Triệt). Mã, loại, cung, sao giữ nguyên.
+ *    Gộp main vào viec/van-han-3b (18/11/2026, CELES-46): ảnh chụp main (CELES-72) chưa có trường
+ *    `lop` và còn hai tổ hợp vòng Thái Tuế gốc mà CEL-085 gỡ (chuyên gia soát lại 18/11: hai bộ
+ *    báo trên mọi lá, không sách nào gọi là cách). Đã chứng minh trên đủ 192 ca: so với ảnh chụp
+ *    main, chỉ chênh trường `lop`, hai tổ hợp bị gỡ, mã F### đánh số lại, và 36 ca có một cách
+ *    cục kế tiếp nhận suất trống trong trần 8; ngoài duKien khớp 192/192. Sinh lại từ nhánh.
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */

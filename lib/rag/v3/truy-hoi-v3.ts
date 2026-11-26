@@ -137,6 +137,8 @@ export interface DoanV3 {
   duongDeMuc: string | null;
   noiDung: string;
   documentId: string;
+  /** Phiên bản tài liệu của đoạn — vào căn cứ của bài để thu hồi khi bản đó bị rút */
+  versionId: string;
   chunkId: string;
   diem: number;
   /** Đoạn này khớp đúng sao + đúng cung của truy vấn nào */
@@ -168,8 +170,9 @@ const DEM_CHUNG = new Map<string, { luc: number; ds: DoanUngVien[] }>();
 const HAN_DEM_MS = 30 * 60 * 1000;
 const TRAN_DEM = 600;
 
-async function motTruyVan(q: string, tuKhoa: string, nho: BoNhoTruyHoi): Promise<DoanUngVien[]> {
-  const khoa = `${q}|${tuKhoa}`;
+async function motTruyVan(q: string, tuKhoa: string, nho: BoNhoTruyHoi, nguonTuHoa: boolean): Promise<DoanUngVien[]> {
+  // Quyền dùng sách tứ hoá nằm trong khoá: cùng truy vấn, khác quyền là khác kết quả
+  const khoa = `${q}|${tuKhoa}|${nguonTuHoa ? 'th' : '-'}`;
   const co = nho.get(khoa);
   if (co) return co;
   const chung = DEM_CHUNG.get(khoa);
@@ -191,7 +194,7 @@ async function motTruyVan(q: string, tuKhoa: string, nho: BoNhoTruyHoi): Promise
    */
   const p = truyHoi(
     { truyVan: q, truyVanTuKhoa: tuKhoa, thucThe: nhanDangThucThe(tuKhoa) },
-    { soCuoi: 8, soUngVienVector: 15, soUngVienTuKhoa: 15 }
+    { soCuoi: 8, soUngVienVector: 15, soUngVienTuKhoa: 15, nguonTuHoa }
   )
     .then((k) => {
       if (k.daChon.length) {
@@ -222,7 +225,29 @@ function catQuanh(noiDung: string, sao: string[], dai = 650): string {
   return (dau > 0 ? '… ' : '') + s.slice(dau, dau + dai) + (dau + dai < s.length ? ' …' : '');
 }
 
+/** CEL-200: quan hệ từ chữ F, giữ vai trò lớp hạn cho truy vấn. Không gọi DB. */
+export function bocHoaVan(duKien: readonly DuKienV3[], lopHanMoi = false): { hoa: string; sao: string; cung: string; vaiTro: string }[] {
+  const ds = lopHanMoi
+    ? duKien.filter((d) => d.vaiTro.startsWith('vận năm') || d.vaiTro.startsWith('đại vận đang chạy'))
+    : duKien.filter((d) => d.vaiTro.startsWith('vận năm')).slice(0, 1);
+  const ra: { hoa: string; sao: string; cung: string; vaiTro: string }[] = [];
+  const daCo = new Set<string>();
+  for (const d of ds) {
+    for (const m of d.noiDung.matchAll(/(Hóa (?:Lộc|Quyền|Khoa|Kỵ)) vào ([^(]+?) \(([^)]+)\)/g)) {
+      const [, hoa, sao, cung] = m;
+      const key = `${d.vaiTro}|${hoa}|${sao.trim()}|${cung}`;
+      if (lopHanMoi && daCo.has(key)) continue;
+      daCo.add(key);
+      ra.push({ hoa, sao: sao.trim(), cung, vaiTro: d.vaiTro });
+    }
+  }
+  return ra;
+}
+
 export async function truyHoiChoCau(vao: {
+  lopHanMoi?: boolean;
+  /** Được lấy đoạn sách tứ hoá: câu có mốc thời gian hoặc câu nhắc tứ hoá (lib/rag/nguon-tu-hoa.ts) */
+  nguonTuHoa?: boolean;
   chuDe: string;
   /** Câu tổng quan mượn từ khoá của chủ đề nó thật sự hỏi (TQ05 → sự nghiệp) */
   chuDeTuKhoa?: string;
@@ -307,16 +332,13 @@ export async function truyHoiChoCau(vao: {
     const ten = c.noiDung.match(/^Cách cục (.+?) \(/)?.[1];
     if (ten) truyVan.push({ cung: c.cung ?? '', sao: c.sao.slice(0, 4), q: `${ten} ${tuKhoa}`, k: ten, laCung: false });
   }
-  // Vận năm: nghĩa của từng lưu tứ hóa ở đúng cung nó rơi vào
-  for (const d of vao.duKien.filter((x) => x.vaiTro.startsWith('vận năm')).slice(0, 1)) {
-    for (const m of d.noiDung.matchAll(/(Hóa (?:Lộc|Quyền|Khoa|Kỵ)) vào ([^(]+?) \(([^)]+)\)/g)) {
-      const [, hoa, sao, cung] = m;
-      truyVan.push({ cung, sao: [sao.trim(), hoa], q: `${sao.trim()} ${hoa} cung ${cung} vận hạn`, k: `${sao.trim()} ${hoa}`, laCung: false });
-    }
+  // Sau cờ đọc cả hoá năm và đại vận, đúng quan hệ đã in trong F.
+  for (const { hoa, sao, cung, vaiTro } of bocHoaVan(vao.duKien, vao.lopHanMoi)) {
+    truyVan.push({ cung, sao: [sao, hoa], q: `${sao} ${hoa} cung ${cung} vận hạn${vao.lopHanMoi && vaiTro.startsWith('đại vận') ? ' đại vận' : ''}`, k: `${sao} ${hoa}`, laCung: false });
   }
 
   const [ketQua, meta] = await Promise.all([
-    Promise.all(truyVan.map((t) => motTruyVan(t.q, t.k, vao.nho))),
+    Promise.all(truyVan.map((t) => motTruyVan(t.q, t.k, vao.nho, vao.nguonTuHoa === true))),
     docMetaTaiLieu(),
   ]);
 
@@ -356,6 +378,7 @@ export async function truyHoiChoCau(vao: {
           duongDeMuc: d.duongDeMuc,
           noiDung: catQuanh(d.noiDung, khopSao.length ? khopSao : t.sao),
           documentId: d.documentId,
+          versionId: d.versionId,
           chunkId: d.chunkId,
           diem,
           khopCung: khopCung || deMucCung ? t.cung : '',

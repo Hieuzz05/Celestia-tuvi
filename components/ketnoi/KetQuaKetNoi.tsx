@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { CAU_HINH_Y_DINH, type YDinhKetNoi } from '@/lib/ket-noi/y-dinh';
-import { useT } from '@/lib/i18n/context';
+import { dien, useT } from '@/lib/i18n/context';
 
 /**
  * Kết quả so hai người.
@@ -54,7 +54,7 @@ export function KetQuaKetNoi({
     <section className="flex flex-col gap-[24px]">
       <div>
         <p className="eyebrow">
-          {tenA} &amp; {tenB} · {nhanYDinh.toUpperCase()}
+          {dien(t.hopTuoi.ketQuaTieuDe, { nhan: nhanYDinh, a: tenA, b: tenB })}
         </p>
         <h2 className="heading-sm mt-[10px]">{duLieu.dangChuY.tieuDe}</h2>
         <p className="body-text mt-[12px]" style={{ color: 'var(--fg-body)' }}>

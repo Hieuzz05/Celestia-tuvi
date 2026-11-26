@@ -15,9 +15,13 @@ import { createHash } from 'node:crypto';
 import { lapLaSo, type LaSo } from '../lib/tuvi/ansao';
 import { PHUONG_PHAP } from '../lib/tuvi/phuong-phap';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
-import { tinhNghiengVe, khoiNghiengVe } from '../lib/rag/nghieng-ve';
+import { tinhNghiengVe, khoiNghiengVe, PHIEN_BAN_NGHIENG } from '../lib/rag/nghieng-ve';
 import { lapKeHoach, PHIEN_BAN_PLANNER } from '../lib/rag/planner';
-import { PHIEN_BAN_CHU } from '../lib/rag/phien-ban-chu';
+import { DAU_VAO_PHIEN_BAN_CHU, PHIEN_BAN_CHU, XA_DEM_CO_CHU_DICH } from '../lib/rag/phien-ban-chu';
+import { PHIEN_BAN_CACH_CUC } from '../lib/tuvi/cach-cuc';
+import { PHIEN_BAN_DO_NOI_BAT } from '../lib/tuvi/do-noi-bat';
+import { PHIEN_BAN_TRUY_HOI } from '../lib/rag/truy-hoi';
+import { PHIEN_BAN_UU_TIEN } from '../lib/rag/uu-tien-nguon';
 import { CHUAN_NGON_NGU_CELES } from '../lib/rag/chuan-ngon-ngu';
 import { VAN_PHONG_CELES_CHAT } from '../lib/rag/van-phong';
 import { CHU_TRUU_TUONG } from '../lib/rag/chu-truu-tuong';
@@ -46,6 +50,7 @@ import {
   loiDiTheoNgonNgu,
 } from '../lib/rag/focused/ngon-ngu';
 import { datMienTruTamLy } from '../lib/rag/an-toan';
+import { CHU_CAM_LOP_HAN, cacChuLopHan } from '../lib/rag/kiem-lop-han';
 import { loiDiTiep } from '../lib/rag/hinh-dang-tra-loi';
 import { goiCoPhucDuc, khoaTen, quetTen, tapTenTuGoi, tenNgoaiTap, tenCungTrongCau } from '../lib/rag/focused/quet-ten';
 import type { ThangDangHoi } from '../lib/rag/focused/phan-loai';
@@ -63,11 +68,11 @@ function thangAmTest(namAm: number, thangAm: number, nhuan = false): ThangDangHo
   const cuaSo = cuaSoCuaThangAm(namAm, thangAm, nhuan, HOM_NAY_TEST);
   return { muc: { loai: 'thang-am', namAm, thangAm, nhuan }, trangThai: cuaSo[0]?.trangThai ?? 'da-qua', cuaSo };
 }
-import { kiemBaTang, kiemCung, chonChip, soAmTiet, tinhMocHopLe, MOC_NHO_HON_NAM, type NguCanhKiem } from '../lib/rag/focused/kiem';
+import { kiemBaTang, kiemCung, chonChip, lamMemDoChac, soAmTiet, tinhMocHopLe, MOC_NHO_HON_NAM, type NguCanhKiem } from '../lib/rag/focused/kiem';
 import { CLAIM_TOI_DA, docBanNhap, type BanNhap } from '../lib/rag/focused/hop-dong';
 import { tenModelThay, tenNgoaiModelThay, tenTrongChu } from './oracle-ten-prompt';
 import { dungPromptFocused, khoiNghiengFocused, khoiMoc, lopCoTrongGoi, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
-import { chayFocused } from '../lib/rag/focused/chay';
+import { chayFocused, giuNghia } from '../lib/rag/focused/chay';
 import { dungGoiBangChung } from '../lib/rag/bang-chung';
 import { type KetQuaFocused, focusedBat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai, traLoiCoCanCu } from '../lib/rag/tra-loi';
@@ -96,17 +101,30 @@ const conChuViet = (s: string, tenGiu: string[] = []) =>
 const dungLai = createHash('sha1')
   .update(
     [
-      CHUAN_NGON_NGU_CELES,
-      CHU_TRUU_TUONG.map(([a, b]) => `${a}>${b}`).join(','),
       PHIEN_BAN_NGON_NGU,
       PHIEN_BAN_VALIDATOR,
       PHIEN_BAN_PLANNER,
       PHUONG_PHAP.phienBan,
+      PHIEN_BAN_CACH_CUC,
+      PHIEN_BAN_NGHIENG,
+      PHIEN_BAN_TRUY_HOI,
+      PHIEN_BAN_UU_TIEN,
+      PHIEN_BAN_DO_NOI_BAT,
+      XA_DEM_CO_CHU_DICH,
     ].join('|')
   )
   .digest('hex')
   .slice(0, 8);
 kiem(dungLai === PHIEN_BAN_CHU, `băm dựng lại ${dungLai} ≠ PHIEN_BAN_CHU ${PHIEN_BAN_CHU} — đầu vào băm đã trôi`);
+/*
+ * 10.19 C (K2, 22/10/2026): sửa giọng văn không kéo bài cũ. Giọng nằm ở chuẩn ngôn ngữ, danh sách chữ trừu
+ * tượng, văn phong chat — không chuỗi nào trong số đó được là (hay chứa trong) một đầu vào băm.
+ */
+const giong = [CHUAN_NGON_NGU_CELES, CHU_TRUU_TUONG.map(([a, b]) => `${a}>${b}`).join(','), VAN_PHONG_CELES_CHAT];
+kiem(
+  DAU_VAO_PHIEN_BAN_CHU.every((d) => typeof d === 'number' || d.length < 40) && giong.every((g) => !DAU_VAO_PHIEN_BAN_CHU.includes(g)),
+  'giọng văn lọt vào băm khoá đệm — sửa một chữ giọng sẽ xả đệm 6 bề mặt (trái 10.19 C)'
+);
 
 /* ---------------------------------------------- 2. cờ tắt: không đổi từng byte */
 
@@ -635,7 +653,7 @@ for (const ca of CA_DOI_TUONG) {
   kiem(tenCungTrongCau('Có Phúc Đức ở đây.', true).length === 0, 'Phúc Đức là sao (có trong gói) vẫn bị coi là cung');
 
   const duKien: DuKienLaSo[] = [
-    { id: 'F001', loai: 'cung', noiDung: 'Quan Lộc có Tả Phù, Hữu Bật, Thiên Phủ.', cung: 'Quan Lộc', sao: ['Tả Phù', 'Hữu Bật', 'Thiên Phủ'] },
+    { id: 'F001', loai: 'cung', lop: 'ban-menh', noiDung: 'Quan Lộc có Tả Phù, Hữu Bật, Thiên Phủ.', cung: 'Quan Lộc', sao: ['Tả Phù', 'Hữu Bật', 'Thiên Phủ'] },
   ];
   const tap = tapTenTuGoi(duKien);
   kiem(tenNgoaiTap('Tả Hữu đứng cạnh nên có người đỡ.', tap).length === 0, 'Tả Hữu bị chặn dù đủ Tả Phù + Hữu Bật');
@@ -646,9 +664,9 @@ for (const ca of CA_DOI_TUONG) {
 
 {
   const duKien: DuKienLaSo[] = [
-    { id: 'F001', loai: 'cung', noiDung: 'Quan Lộc có Thiên Phủ, Hóa Khoa.', cung: 'Quan Lộc', sao: ['Thiên Phủ', 'Hóa Khoa'] },
-    { id: 'F002', loai: 'luu-nien', noiDung: 'Tiểu hạn năm 2026 vào Quan Lộc, có Đà La.', cung: 'Quan Lộc', sao: ['Đà La'] },
-    { id: 'F003', loai: 'dai-van', noiDung: 'Đại vận 33–42 tuổi ở Quan Lộc.', cung: 'Quan Lộc' },
+    { id: 'F001', loai: 'cung', lop: 'ban-menh', noiDung: 'Quan Lộc có Thiên Phủ, Hóa Khoa.', cung: 'Quan Lộc', sao: ['Thiên Phủ', 'Hóa Khoa'] },
+    { id: 'F002', loai: 'luu-nien', lop: 'tieu-han', noiDung: 'Tiểu hạn năm 2026 vào Quan Lộc, có Đà La.', cung: 'Quan Lộc', sao: ['Đà La'] },
+    { id: 'F003', loai: 'dai-van', lop: 'dai-han', noiDung: 'Đại vận 33–42 tuổi ở Quan Lộc.', cung: 'Quan Lộc' },
   ];
   const nghieng: NghiengVe = {
     huong: 'thuan-nhe', cap: 'nam', cung: 'Quan Lộc', phanDoi: 'công việc', cham: { daiVan: true, nam: true, thang: false },
@@ -976,8 +994,8 @@ for (const ca of CA_DOI_TUONG) {
 
     // (1) d.sao có Thiên Y, noiDung không → câu nhắc Thiên Y bị loại; khối in đầu mốc KHÔNG tên.
     const dkMeta: DuKienLaSo[] = [
-      { id: 'F001', loai: 'cung', noiDung: 'Tật Ách có Thiên Phủ.', cung: 'Tật Ách', sao: ['Thiên Phủ', 'Thiên Y'] },
-      { id: 'F002', loai: 'luu-nien', noiDung: 'Tiểu hạn năm 2026 vào Tật Ách, có Đà La.', cung: 'Tật Ách', sao: ['Đà La'] },
+      { id: 'F001', loai: 'cung', lop: 'ban-menh', noiDung: 'Tật Ách có Thiên Phủ.', cung: 'Tật Ách', sao: ['Thiên Phủ', 'Thiên Y'] },
+      { id: 'F002', loai: 'luu-nien', lop: 'tieu-han', noiDung: 'Tiểu hạn năm 2026 vào Tật Ách, có Đà La.', cung: 'Tật Ách', sao: ['Đà La'] },
     ];
     const r1 = tenDuocGoiTrongLuot({ goi: { duKien: dkMeta }, nghieng: nThienY, khuon: 'B' });
     kiem(!r1.tapTen.has(khoaTen('Thiên Y')), '(1) Thiên Y chỉ ở d.sao vẫn được phép');
@@ -1012,6 +1030,9 @@ for (const ca of CA_DOI_TUONG) {
 
   // (5) Hồi quy thật từ A/B 04/10/2026: lá số 22/5/2026 16h nữ. Phá Toái (Tài Bạch) và Thiên Y
   // (Tật Ách) chỉ có ở d.sao nhưng lọt guard qua đầu mốc in tên. Câu lấy nguyên văn bản A/B.
+  // Từ CELES-72 (12/11/2026) engine không còn coi Phá Toái / Thiên Y là đầu mốc trên lá số này
+  // (sao không mặc định tốt xấu, chiều theo bộ), nên đường rò được CÀI LẠI bằng tay như mục (4):
+  // thêm đúng sao đó vào đầu mốc. Engine đổi lần nữa thì ca vẫn canh đúng cửa sau d.sao.
   {
     const laSo = lapLaSo({ ngay: 22, thang: 5, nam: 2026, gio: 16, gioiTinh: 'nu' });
     const ca: [string, string, string][] = [
@@ -1019,11 +1040,28 @@ for (const ca of CA_DOI_TUONG) {
       ['Tiền bạc năm nay của tôi ra sao?', 'Phá Toái', 'Cự Môn khiến chuyện tiền bạc cần nói rõ từ đầu, còn Phá Toái làm khâu cuối dễ phát sinh lỗi hoặc khoản phải sửa.'],
       ['Sức khỏe của tôi năm nay thế nào?', 'Thiên Y', 'Điểm còn mở là khả năng tự chăm sóc vẫn có, nên khi nhận ra dấu hiệu bất ổn, bạn thường tìm được cách hỗ trợ phù hợp; Thiên Y giữ lại phần này.'],
     ];
+    const keHoachCua = (cauHoi: string) =>
+      themLopChoThang(lapKeHoachFocused({ cauHoi, lichSu: [], saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 8 }).keHoach);
+    const nghiengCua = (cauHoi: string) => {
+      const kh = keHoachCua(cauHoi);
+      return tinhNghiengVe({ laSo, chuDe: kh.chuDe, lopHan: kh.lopHan, namXem: 2026, thangXem: 8, focused: true });
+    };
+    /*
+     * Từ CELES-90 (19/11/2026) sao lưu không mặc định thuận / cản: phần tiền 2026 của lá này
+     * có thể không còn mốc nào rõ phía, khối nghiêng trả null. Ca này canh ĐƯỜNG RÒ TÊN, không
+     * canh hướng, nên mượn khung khối nghiêng của câu khác cùng lá rồi cài đầu mốc bằng tay.
+     */
+    const khung = ca.map(([c]) => nghiengCua(c)).find(Boolean);
+    kiem(!!khung, '(5) không câu nào của lá mẫu có khối nghiêng — không dựng được ca hồi quy');
     for (const [cauHoi, ten, cau] of ca) {
-      const kh = themLopChoThang(lapKeHoachFocused({ cauHoi, lichSu: [], saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 8 }).keHoach);
+      const kh = keHoachCua(cauHoi);
       const pl = phanKhuon({ cauHoi, keHoach: kh, doiTuong: null });
       const { duKien: dk } = chonBoiCanh({ laSo, keHoach: kh, namXem: 2026, thangXem: 8, focused: true });
-      const n = tinhNghiengVe({ laSo, chuDe: kh.chuDe, lopHan: kh.lopHan, namXem: 2026, thangXem: 8, focused: true });
+      const n0 = nghiengCua(cauHoi) ?? khung;
+      if (!n0) continue;
+      const n: NghiengVe = n0.dauMoc.some((d) => d.ten === ten)
+        ? n0
+        : { ...n0, dauMoc: [...n0.dauMoc, { ten, lop: 'nam', huong: 'can', trong: 1, y: 'dễ vướng ở khâu cuối' }] };
       const k = khoaTen(ten);
       // Tiền đề của lỗi: tên ở d.sao, không ở chữ, và là đầu mốc của khối nghiêng.
       kiem(dk.some((d) => (d.sao ?? []).some((s) => khoaTen(s) === k)) && !dk.some((d) => d.noiDung.includes(ten)) && !!n?.dauMoc.some((d) => d.ten === ten),
@@ -1107,7 +1145,7 @@ for (const ca of CA_DOI_TUONG) {
           { ten: 'Thiên Phủ', lop: 'nen', huong: 'do', trong: 2, y: 'giữ được nền' },
         ],
       };
-      const dkG: DuKienLaSo[] = [{ id: 'F001', loai: 'cung', noiDung: 'Tật Ách có Thiên Phủ.', cung: 'Tật Ách', sao: ['Thiên Phủ', 'Thiên Y'] }];
+      const dkG: DuKienLaSo[] = [{ id: 'F001', loai: 'cung', lop: 'ban-menh', noiDung: 'Tật Ách có Thiên Phủ.', cung: 'Tật Ách', sao: ['Thiên Phủ', 'Thiên Y'] }];
       const pG = {
         goi: dungGoiBangChung(cauHoi, kh, dkG, []), cauHoiGoc: cauHoi, lichSu: [], daNoiTruoc: [], nghieng: nG,
         phanLoai: { khuon: 'B' as const, loaiSuKien: 'trung-tinh' as const, sau: false }, mucAnToan: 'NORMAL' as const,
@@ -1193,8 +1231,8 @@ for (const ca of CA_DOI_TUONG) {
   // Hàm thuần của phần nối.
   const tuoi = tuoiTrongGoi({
     duKien: [
-      { id: 'F001', loai: 'dai-van', noiDung: 'Đại vận 33–42 tuổi đóng tại cung Quan Lộc' },
-      { id: 'F002', loai: 'luu-nien', noiDung: 'Năm 2026 (37 tuổi âm) tiểu hạn tại cung Tài Bạch' },
+      { id: 'F001', loai: 'dai-van', lop: 'dai-han', noiDung: 'Đại vận 33–42 tuổi đóng tại cung Quan Lộc' },
+      { id: 'F002', loai: 'luu-nien', lop: 'tieu-han', noiDung: 'Năm 2026 (37 tuổi âm) tiểu hạn tại cung Tài Bạch' },
     ] as DuKienLaSo[],
   });
   kiem(JSON.stringify(tuoi) === '[[33,42],[37,37]]', `tuoiTrongGoi sai: ${JSON.stringify(tuoi)}`);
@@ -1466,7 +1504,7 @@ async function kiemNoi() {
     // Ca bổ sung 10 (spec 5.3): trượt luật cứng → viết lại TOÀN bài đúng một lần → vẫn trượt thì văn rỗng (502 + hoàn lượt).
     const cauHoi = 'Năm nay công việc của tôi thế nào?';
     const kh = lapKeHoachFocused({ cauHoi, lichSu: [], saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 8 }).keHoach;
-    const dk = [{ id: 'F001', loai: 'cung' as const, noiDung: 'Quan Lộc có Thiên Phủ.', cung: 'Quan Lộc' }];
+    const dk = [{ id: 'F001', loai: 'cung' as const, lop: 'ban-menh' as const, noiDung: 'Quan Lộc có Thiên Phủ.', cung: 'Quan Lộc' }];
     const thoiGian = { namHieuLuc: 2026, thang: null, cuoiNam: false };
     const phanLoai = { khuon: 'A' as const, loaiSuKien: 'trung-tinh' as const, sau: false };
     const promptGia = {
@@ -1531,6 +1569,103 @@ async function kiemNoi() {
       const users: string[] = [];
       const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, batDau: Date.now() - 40_000, goi: traGia([banMaLa], users) as never });
       kiem(users.length === 1 && kq.van === '', `hết giờ vẫn viết lại: ${users.length}`);
+    }
+
+    /*
+     * CELES-95 (chủ dự án quyết 21/11/2026): lỗi TỪ NGỮ không bao giờ làm mất câu trả lời. Production
+     * 20/11 trả "Celes chưa trả lời được" vì một chữ "nền"/"nhịp" còn sót sau lượt viết lại. Bản cuối chỉ
+     * còn lỗi tầng B → sửa riêng câu phạm (nếu còn giờ) → vẫn trả bài. Lỗi tầng A vẫn 502 (ca 10 ở trên).
+     */
+    {
+      const ctxHan: NguCanhKiem = { ...ctxGia, bangHoa: { hoa: [], nam: [2026], cuaSo: {} } };
+      const sua = (moi: string) => ({ cau: [{ id: 'C1', moi }] });
+      // (a) hai lần đều vướng chữ cấm → lượt sửa câu (lần gọi 3) ra câu sạch → trả câu sạch.
+      {
+        const users: string[] = [];
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, sua('Năm nay công việc khá ổn, có người đỡ.')], users) as never });
+        kiem(users.length === 3 && kq.van === 'Năm nay công việc khá ổn, có người đỡ.', `CELES-95 (a) lỗi chữ không ra câu đã sửa: ${users.length} lần / "${kq.van}"`);
+        kiem(kq.vet.suaCau?.conChu === false && (kq.vet.chuBat ?? ['x']).length === 0 && kq.vet.loi.length === 0, `CELES-95 (a) vết sai: ${JSON.stringify({ s: kq.vet.suaCau, c: kq.vet.chuBat, l: kq.vet.loi.map((l) => l.ma) })}`);
+        kiem(users[2].includes('C1.') && kq.chip.includes('Còn tiền bạc thì sao?'), 'CELES-95 (a) lượt sửa không nhận câu phạm / mất câu gợi ý');
+      }
+      // (b) lượt sửa hỏng (không trả câu) → VẪN trả bài gốc, vết ghi cụm chữ còn lại.
+      {
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, { cau: [] }], []) as never });
+        kiem(kq.van === banSach.answer && !!kq.banNhap, `CELES-95 (b) sửa hỏng mà ra văn rỗng: "${kq.van}"`);
+        kiem((kq.vet.traKemLoiChu ?? []).includes('CHU_LOP_HAN') && (kq.vet.chuBat ?? []).length > 0, `CELES-95 (b) vết thiếu: ${JSON.stringify({ t: kq.vet.traKemLoiChu, c: kq.vet.chuBat })}`);
+      }
+      // (c) lượt sửa sinh lỗi dữ kiện (tên sao ngoài dữ kiện) → bỏ bản sửa, giữ bản trước.
+      {
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, sua('Năm nay công việc khá ổn nhờ Thiên Lương đỡ.')], []) as never });
+        kiem(kq.van === banSach.answer, `CELES-95 (c) nhận bản sửa có tên ngoài dữ kiện: "${kq.van}"`);
+      }
+      // (d) lần một chỉ lỗi chữ, lần hai sai dữ kiện → dùng bản lần một (đã sửa câu), không 502.
+      {
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banMaLa, sua('Năm nay công việc khá ổn, có người đỡ.')], []) as never });
+        kiem(kq.van === 'Năm nay công việc khá ổn, có người đỡ.', `CELES-95 (d) lần hai sai dữ kiện làm mất bản lần một: "${kq.van}"`);
+      }
+      // (e) còn quá ít giờ: không viết lại, không sửa câu, vẫn trả bài.
+      {
+        const users: string[] = [];
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, batDau: Date.now() - 45_000, goi: traGia([banSach], users) as never });
+        kiem(users.length === 1 && kq.van === banSach.answer && !kq.vet.suaCau, `CELES-95 (e) hết giờ: ${users.length} lần / "${kq.van}"`);
+      }
+      // (f) chữ cấm chỉ nằm trong claims ẩn → không bắt viết lại.
+      {
+        const users: string[] = [];
+        const banClaim = { ...banSach, answer: 'Năm nay công việc khá ổn, có người đỡ.', claims: [{ claim: 'giữ nhịp', evidenceIds: ['F001'], direction: 'thuan' }] };
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banClaim], users) as never });
+        kiem(users.length === 1 && kq.van === banClaim.answer, `CELES-95 (f) chữ trong claims ẩn vẫn bắt viết lại: ${users.length}`);
+      }
+      // (g) lời dặn model in ĐỦ danh sách cấm từ cùng nguồn với bộ lọc, và chính lời dặn không tự dùng chữ cấm.
+      {
+        let soKhoi = 0;
+        for (const cauHoi of ['Năm nay công việc của tôi thế nào?', 'Năm nay tài chính của tôi ra sao?', 'Năm nay tình cảm của tôi thế nào?', 'Sức khỏe của tôi năm nay thế nào?']) {
+          const kh = themLopChoThang(lapKeHoachFocused({ cauHoi, lichSu: [], saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 8 }).keHoach);
+          const n = tinhNghiengVe({ laSo, chuDe: kh.chuDe, lopHan: kh.lopHan, namXem: 2026, thangXem: 8, focused: true, lopHanMoi: true });
+          if (!n?.lopHan) continue;
+          const { duKien: dk2 } = chonBoiCanh({ laSo, keHoach: kh, namXem: 2026, thangXem: 8, focused: true });
+          const khoi = khoiNghiengFocused(n, { duKien: dk2 }, phanKhuon({ cauHoi, keHoach: kh, doiTuong: null }).khuon);
+          if (!khoi) continue;
+          soKhoi += 1;
+          const thieu = CHU_CAM_LOP_HAN.filter((c) => !khoi.includes(`"${c}"`));
+          kiem(!thieu.length, `CELES-95 (g) lời dặn thiếu chữ cấm: ${thieu.join(', ')}`);
+          const loiDan = khoi.slice(khoi.indexOf('Chỉ diễn đạt kết quả'), khoi.indexOf('KHÔNG viết các chữ sau'));
+          kiem(cacChuLopHan(loiDan).length === 0, `CELES-95 (g) lời dặn tự dùng chữ cấm: ${cacChuLopHan(loiDan).join(', ')}`);
+        }
+        kiem(soKhoi > 0, 'CELES-95 (g) lá mẫu không dựng được khối lớp hạn nào — ca không canh gì');
+      }
+      // (h) bản sửa gạt mất chữ rào ("nếu") → đổi nghĩa → giữ bản cũ (celes-domain 21/11).
+      {
+        const banRao = { ...banSach, answer: 'Năm nay công việc khá ổn nếu có nền đỡ.' };
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banRao, banRao, sua('Năm nay công việc khá ổn, có người đỡ.')], []) as never });
+        kiem(kq.van === banRao.answer && kq.vet.suaCau?.nhan === false, `CELES-95 (h) nhận bản sửa mất điều kiện: "${kq.van}"`);
+      }
+      // (i) chốt giữ nghĩa: không mất / thêm tứ hoá, không thêm tên sao, không bớt chữ rào.
+      kiem(giuNghia('Có nền đỡ.', 'Có người đỡ.'), 'CELES-95 (i) chốt giữ nghĩa chặn nhầm bản sửa vô hại');
+      kiem(!giuNghia('Thái Âm có Hóa Kỵ, giữ nền.', 'Thái Âm vẫn ổn.'), 'CELES-95 (i) bản sửa bỏ Hóa Kỵ vẫn được nhận');
+      kiem(!giuNghia('Thái Âm có Hoá Kỵ, giữ nền.', 'Thái Âm có Hóa Lộc.'), 'CELES-95 (i) bản sửa đổi Kỵ thành Lộc vẫn được nhận');
+      kiem(!giuNghia('Có nền đỡ.', 'Có Thiên Lương đỡ.'), 'CELES-95 (i) bản sửa thêm tên sao vẫn được nhận');
+      kiem(!giuNghia('Ổn, trừ khi giữ nhịp kém.', 'Ổn.'), 'CELES-95 (i) bản sửa bỏ câu rào vẫn được nhận');
+      // (j) làm mềm tất định cụm nói quá chắc: chỉ đúng cụm bộ kiểm báo, rào đón không đụng.
+      const memCa: [string, boolean, string][] = [
+        ['Chắc chắn bạn sẽ đổi việc.', false, 'Nhiều khả năng bạn sẽ đổi việc.'],
+        ['Năm nay nhất định sẽ có thay đổi.', false, 'Năm nay nhiều khả năng sẽ có thay đổi.'],
+        ['Chuyện đó sẽ xảy ra trong năm.', false, 'Chuyện đó dễ xảy ra trong năm.'],
+        ['Không có nghĩa là chắc chắn sẽ mất tiền.', false, 'Không có nghĩa là chắc chắn sẽ mất tiền.'],
+        ['Khả năng đúng 100% là không có.', false, 'Khả năng đúng là không có.'],
+        ['Tháng này chắc chắn có tin vui.', true, 'Tháng này nhiều khả năng có tin vui.'],
+        ['Hãy chắc chắn bạn nghỉ đủ.', true, 'Hãy chắc chắn bạn nghỉ đủ.'],
+        ['Tháng này chắc chắn có tin vui.', false, 'Tháng này chắc chắn có tin vui.'],
+      ];
+      for (const [vao, thang, ra] of memCa) kiem(lamMemDoChac(vao, thang) === ra, `CELES-95 (j) làm mềm "${vao}" → "${lamMemDoChac(vao, thang)}", cần "${ra}"`);
+      // (k) hai lần đều nói quá chắc → không 502, không gọi model thêm, trả bản đã làm mềm.
+      {
+        const users: string[] = [];
+        const banChac = { ...banSach, answer: 'Năm nay công việc chắc chắn sẽ khá ổn.' };
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, goi: traGia([banChac, banChac], users) as never });
+        kiem(users.length === 2 && kq.van === 'Năm nay công việc nhiều khả năng sẽ khá ổn.' && kq.vet.lamMem === true, `CELES-95 (k) nói chắc không được làm mềm: ${users.length} lần / "${kq.van}"`);
+        kiem(kq.vet.loi.length === 0, `CELES-95 (k) còn lỗi sau làm mềm: ${kq.vet.loi.map((l) => l.ma).join(',')}`);
+      }
     }
 
     // Vết Preview (CEL-186 v2, commit A — spec 5.4).

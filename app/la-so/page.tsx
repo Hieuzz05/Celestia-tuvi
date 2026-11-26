@@ -612,17 +612,6 @@ function TrangLaSo() {
 
           {dungV3 && laSo && !canBangCu && <TongQuanV3 cau={tongQuan.cau} dangDoc={tongQuan.dangDocDanhSach} cham={chamBai} />}
 
-          {dungV3 && laSo && !canBangCu && duocVao && tongQuan.banMoi && (
-            <div className="card flex flex-col gap-[8px]">
-              <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
-                {t.laSoSau.khoMoi}
-              </p>
-              <button type="button" onClick={tongQuan.taoBanMoi} className="btn-outline btn-sm self-start">
-                {t.laSoSau.banMoi}
-              </button>
-            </div>
-          )}
-
           {dungV3 && laSo && !canBangCu && duocVao && !tongQuan.dangDoc && !tongQuan.dangDocDanhSach && (
             <VietLaiQuanTri phan="phần tổng quan" onVietLai={tongQuan.vietLaiQuanTri} />
           )}

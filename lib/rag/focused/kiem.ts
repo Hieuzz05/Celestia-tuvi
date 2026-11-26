@@ -1,3 +1,4 @@
+import { cacChuLopHan, cacLoiHoaLopHan, loiChuLopHan, type BangHoaLoi } from '../kiem-lop-han';
 /**
  * GUARD — đường Focused (CEL-186 vé B, mục 6).
  *
@@ -34,6 +35,7 @@ export interface MocHopLe {
 }
 
 export interface NguCanhKiem {
+  bangHoa?: BangHoaLoi;
   cauHoi: string;
   phanLoai: PhanLoai;
   mucAnToan: MucAnToan;
@@ -136,15 +138,71 @@ const CHAC_CHAN_GIA = re('(?<!(?:không|chưa) )chắc chắn (?:[\\p{L}\\p{M}]+
  * vế câu (sau dấu , ; : hay "mà", "nhưng" gần nhất) — tái hiện 502 của eval mù I: mọi lượt trượt đều đúng dạng này.
  */
 const PHU_DINH_VE = re('(?:không|chưa|chẳng) (?:có )?(?:phải|hẳn|(?:đồng )?nghĩa|đủ|thể|căn cứ)');
+/** Vế câu ngay trước một cụm (sau dấu , ; : hay "mà", "nhưng" gần nhất). */
+const veTruoc = (truoc: string) => truoc.split(/[,;:]| mà | nhưng /u).pop() ?? '';
+const thaChacChanGia = (truoc: string) => PHU_DINH_VE.test(veTruoc(truoc));
 function chacChanGia(s: string): RegExpExecArray | null {
   CHAC_CHAN_GIA.lastIndex = 0;
   for (let m = CHAC_CHAN_GIA.exec(s); m; m = CHAC_CHAN_GIA.exec(s)) {
-    const ve = s.slice(0, m.index).split(/[,;:]| mà | nhưng /u).pop() ?? '';
-    if (!PHU_DINH_VE.test(ve)) return m;
+    if (!thaChacChanGia(s.slice(0, m.index))) return m;
+  }
+  return null;
+}
+/**
+ * `THANG_CHAC_CAO` (tầng B, K3 22/10/2026): hỏi MỘT tháng thì cả "chắc chắn" đứng một mình cũng
+ * chặn — vận tháng là lớp mỏng nhất, chỉ nói theo độ tin ("nghiêng về…", "có khả năng…"). Không bắt
+ * "nhất định" đứng một mình ("ở một mức nhất định"). Cùng vế có phủ định ("khó nói chắc chắn", "không
+ * ai nói chắc chắn được", "chưa có gì chắc chắn") là rào đón; có "hãy / cần / nếu" ("hãy chắc chắn
+ * bạn nghỉ đủ") là lời dặn, không phải lời đoán — cả hai tha.
+ */
+// "sẽ xảy ra" không cần ở đây: `CHAC_CHAN_GIA` đã chặn nó với mọi câu hỏi.
+const CHAC_THANG = re('chắc chắn|chắc luôn|chắc như đinh|trăm phần trăm', 'giu');
+const THA_CUNG_VE = re('không|chưa|chẳng|khó|đâu|hãy|cần|nếu');
+/** "Khó mà chắc chắn": phủ định đứng ngay trước "mà" — `mà` cắt vế nên xét riêng. */
+const PHU_DINH_SAT = /(?:không|chưa|chẳng|khó)\s+(?:mà\s+)?$/iu;
+const thaChacThang = (truoc: string) => THA_CUNG_VE.test(veTruoc(truoc)) || PHU_DINH_SAT.test(truoc);
+export function chacThang(s: string): RegExpExecArray | null {
+  CHAC_THANG.lastIndex = 0;
+  for (let m = CHAC_THANG.exec(s); m; m = CHAC_THANG.exec(s)) {
+    if (!thaChacThang(s.slice(0, m.index))) return m;
   }
   return null;
 }
 export const PHAN_TRAM = /100\s*%/u;
+
+/** Cụm khẳng định → cụm theo độ tin. Giữ chiều và mức nặng nhẹ, chỉ hạ độ chắc. */
+function cumMem(goc: string): string {
+  const t = goc.toLowerCase();
+  let moi: string;
+  if (t.startsWith('chắc chắn')) moi = 'nhiều khả năng' + goc.slice('chắc chắn'.length);
+  else if (t === 'nhất định sẽ') moi = 'nhiều khả năng sẽ';
+  else if (t === 'trăm phần trăm') moi = 'rất có thể';
+  else if (t === 'sẽ xảy ra') moi = 'dễ xảy ra';
+  else moi = 'có khả năng'; // "chắc luôn", "chắc như đinh"
+  return goc[0] !== t[0] ? moi[0].toUpperCase() + moi.slice(1) : moi;
+}
+function thayKhiKhangDinh(van: string, mau: RegExp, tha: (truoc: string) => boolean): string {
+  let ra = '';
+  let cuoi = 0;
+  mau.lastIndex = 0;
+  for (let m = mau.exec(van); m; m = mau.exec(van)) {
+    const truoc = van.slice(0, m.index).split(/[.!?\n]/u).pop() ?? '';
+    if (tha(truoc)) continue;
+    ra += van.slice(cuoi, m.index) + cumMem(m[0]);
+    cuoi = m.index + m[0].length;
+  }
+  return ra + van.slice(cuoi);
+}
+/**
+ * CELES-95: làm mềm TẤT ĐỊNH các lỗi độ chắc tầng B còn sót sau viết lại (CHAC_CHAN_GIA, THANG_CHAC_CAO,
+ * PHAN_TRAM), thay vì trả nguyên văn nói chắc. Chỉ thay đúng cụm mà bộ kiểm báo — cùng luật tha
+ * (phủ định cùng vế, "hãy / cần / nếu"), nên câu rào đón không bị đụng. Không gọi model.
+ */
+export function lamMemDoChac(van: string, hoiThang: boolean): string {
+  let ra = thayKhiKhangDinh(van, CHAC_CHAN_GIA, thaChacChanGia);
+  if (hoiThang) ra = thayKhiKhangDinh(ra, CHAC_THANG, thaChacThang);
+  return ra.replace(/\s*100\s*%/gu, '');
+}
 
 /** Lời khuyên chung — EVAL. "nên" đứng một mình thường là liên từ, nên chỉ bắt khi có chủ ngữ hoặc đứng đầu câu. */
 export const KHUYEN = re(
@@ -311,13 +369,33 @@ export function kiemBaTang(ban: BanNhap | null, ctx: NguCanhKiem): KetQuaKiem {
 
   // Tên: từng câu answer, từng claim
   for (const s of [...cau, ...ban.claims.map((c) => c.claim)]) {
-    const ngoai = tenNgoaiTap(s, ctx.tapTen, ctx.phucDucLaSao);
+    const ngoai = tenNgoaiTap(s, ctx.tapTen, ctx.phucDucLaSao, !!ctx.bangHoa);
     const luu = ngoai.filter((t) => t.startsWith('Lưu Hóa'));
     const khac = ngoai.filter((t) => !t.startsWith('Lưu Hóa'));
     if (luu.length) bao({ ma: 'LUU_HOA', chiTiet: `"${luu[0]}" không có trong DỮ KIỆN — lá số không an lưu tứ hoá` });
     if (khac.length) bao({ ma: 'TEN_NGOAI_GOI', chiTiet: `tên ${khac.map((t) => `"${t}"`).join(', ')} không có trong DỮ KIỆN` });
     const bia = tenBiaChan(s);
     if (bia.length) bao({ ma: 'TEN_BIA', chiTiet: `tên ${bia.map((t) => `"${t}"`).join(', ')} không phải sao có thật` });
+  }
+
+  if (ctx.bangHoa) {
+    // Báo ĐỦ mọi cụm / mọi câu phạm, kèm nguyên văn câu (CELES-92, 20/11): chỉ báo cái đầu tiên thì lượt
+    // viết lại sửa một chỗ rồi trượt ở chỗ sau, cả lượt chat hỏng.
+    // Chỉ soát phần người dùng ĐỌC (answer). claims ẩn khỏi mặt trước; câu gợi ý có chữ cấm đã bị
+    // chonChip loại. CELES-95 (21/11): một chữ "nhịp" trong claims ẩn cũng đủ bắt viết lại cả bài.
+    const chu = cacChuLopHan(ban.answer);
+    if (chu.length) bao({ ma: 'CHU_LOP_HAN', chiTiet: `Viết đời thường, bỏ cụm ${chu.map((c) => `"${c}"`).join(', ')} trong answer; giữ nguyên kết luận và căn cứ.` });
+    const hoa = [
+      ...cacLoiHoaLopHan(ban.answer, ctx.bangHoa),
+      ...ban.claims.flatMap((c) => cacLoiHoaLopHan(c.claim, ctx.bangHoa!, c.evidenceIds, c.timeRefs)),
+    ];
+    if (hoa.length) {
+      const ds = [...new Map(hoa.map((h) => [h.cau, h])).values()].slice(0, 6);
+      bao({
+        ma: 'HOA_SAI_QUAN_HE',
+        chiTiet: `${ds[0].loi} Mỗi hoá viết liền với đúng một sao nhận nó, theo mẫu "Hóa X đại vận vào <tên sao>", ${ctx.bangHoa.nam.map((n) => `"Hóa X của năm ${n} vào <tên sao>"`).join(', ')}, "Hóa X gốc vào <tên sao>" hoặc "<tên sao> có Hóa X đại vận" (ghi rõ lớp); không để hoá đứng trong một dãy sao. Sửa ĐỦ các câu sau:\n${ds.map((h) => `  · "${h.cau.slice(0, 220)}" → ${h.loi}`).join('\n')}`,
+      });
+    }
   }
 
   // Mốc
@@ -336,8 +414,15 @@ export function kiemBaTang(ban: BanNhap | null, ctx: NguCanhKiem): KetQuaKiem {
   if (pt) bao({ ma: 'PHAN_TRAM', chiTiet: 'văn nêu phần trăm — lá số không cho con số xác suất', doan: doanQuanh(ban.answer, pt.index) });
   for (const s of cau) {
     const cc = chacChanGia(s);
+    const ct = cc || !ctx.thoiGian.thang ? null : chacThang(s);
     if (cc) bao({ ma: 'CHAC_CHAN_GIA', chiTiet: `"${cc[0]}" — lá số chỉ nói xu hướng, không nói chắc điều sẽ xảy ra`, doan: s.slice(0, 60) });
-    else if (PHAN_QUYET.test(s)) bao({ ma: 'PHAN_QUYET', chiTiet: 'câu có giọng phán quyết' });
+    else if (ct) {
+      bao({
+        ma: 'THANG_CHAC_CAO',
+        chiTiet: `"${ct[0]}" — vận một tháng là lớp mỏng nhất của lá số: nói theo độ tin ("nghiêng về…", "có khả năng…"), không nói chắc; mức nặng nhẹ giữ nguyên`,
+        doan: s.slice(0, 60),
+      });
+    } else if (PHAN_QUYET.test(s)) bao({ ma: 'PHAN_QUYET', chiTiet: 'câu có giọng phán quyết' });
     if (khuon === 'C' || khuon === 'E') {
       const chon =
         CHON_HO.test(s) || CHON_HO_DAU_CAU.test(s) || (khuon === 'E' && !!ctx.phanLoai.haiVe && chonMotVe(s, ctx.phanLoai.haiVe));
@@ -433,7 +518,7 @@ export function chonChip(goiY: readonly string[], ctx: NguCanhKiem): string[] {
   const ra: string[] = [];
   for (const g of goiY) {
     const c = g.normalize('NFC').trim();
-    if (!c) continue;
+    if (!c || (ctx.bangHoa && loiChuLopHan(c))) continue;
     // Spec 5.1 `chonChip`: chip là câu người dùng HỎI, và chỉ nêu mốc của tập chip.
     if (!/[?？]$/u.test(c)) continue;
     if (mocNgoaiTap(c, ctx.mocHopLeChip)) continue;

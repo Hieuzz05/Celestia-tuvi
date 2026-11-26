@@ -3,6 +3,7 @@ import { ghiSuCo } from '@/lib/ai/su-co';
 import { AiRetryableError } from '@/lib/ai/types';
 import { taoSupabaseAdmin } from '@/lib/supabase/admin';
 import { tachTuKhoa } from './cum-tu-khoa';
+import { laSachTuHoa } from './nguon-tu-hoa';
 import type { ThucThe } from './thuc-the';
 import { chonDaDang, xepTheoUuTien } from './uu-tien-nguon';
 
@@ -20,7 +21,8 @@ import { chonDaDang, xepTheoUuTien } from './uu-tien-nguon';
  * với chuyện đó.
  */
 
-export const PHIEN_BAN_TRUY_HOI = '2026.09.4';
+// 2026.10.1: sách tứ hoá chỉ vào câu vận hạn / câu nhắc tứ hoá (cauHinh.nguonTuHoa)
+export const PHIEN_BAN_TRUY_HOI = '2026.10.1';
 
 /**
  * Phần kế hoạch mà truy hồi thật sự cần.
@@ -54,6 +56,19 @@ export interface CauHinhTruyHoi {
   /** Chỉ lấy đoạn có gắn ít nhất một trong các thực thể này (null = không lọc) */
   locThucThe: boolean;
   hePhai?: string;
+  /**
+   * Được lấy đoạn từ sách tứ hoá không (lib/rag/nguon-tu-hoa.ts). Mặc định KHÔNG: chỉ câu
+   * vận hạn hoặc câu nhắc thẳng tứ hoá mới bật, để luận lá gốc không bị sách phi hoá lấn.
+   */
+  nguonTuHoa: boolean;
+  /**
+   * Trần thời gian (ms) cho nhánh từ khoá. Quá trần thì bỏ nhánh này, chỉ dùng
+   * vector — người dùng không phải chờ. Đo 15/11/2026 (CELES-78): hàm hai tầng
+   * mất ~0,2 giây phía DB, nhưng lúc dồn nhiều truy vấn có lần lên vài giây; bản
+   * cũ hay kéo tới trần 8 giây của DB rồi mới báo lỗi, chat chậm theo.
+   * Huỷ ở đây chỉ dừng phía app; câu SQL vẫn chạy nốt trên DB (tối đa 8 giây).
+   */
+  tranTuKhoaMs: number;
 }
 
 export const CAU_HINH_MAC_DINH: CauHinhTruyHoi = {
@@ -63,7 +78,12 @@ export const CAU_HINH_MAC_DINH: CauHinhTruyHoi = {
   hangSoRRF: 60,
   nguongVector: 0,
   locThucThe: false,
+  nguonTuHoa: false,
+  tranTuKhoaMs: 1500,
 };
+
+/** Bỏ sách tứ hoá thì lấy dư ứng viên bù vào: chúng chiếm khoảng một phần ba số đoạn trong kho */
+const DU_KHI_BO_TU_HOA = 10;
 
 export interface DoanUngVien {
   chunkId: string;
@@ -132,7 +152,7 @@ function veUngVien(d: DongSql): DoanUngVien {
 /**
  * Nhánh từ khoá: tìm nguyên cụm cho tên riêng, từ lẻ cho phần còn lại.
  *
- * Hàm SQL mới (`tim_kien_thuc_tu_khoa_cum`, trong supabase/va-rag-chat-luong.sql)
+ * Hàm SQL mới (`tim_kien_thuc_tu_khoa_cum`, bản đang chạy: supabase/va-rag-tu-khoa-hai-tang.sql)
  * có thể chưa chạy trên database đang dùng — hai máy dùng chung một Supabase và
  * SQL do người chạy tay. Thiếu hàm thì lùi về hàm cũ, để bản mã này lên trước
  * SQL cũng không làm chết nhánh từ khoá.
@@ -142,28 +162,52 @@ async function timTheoTuKhoa(
   keHoach: KeHoachChoTruyHoi,
   cauHinh: CauHinhTruyHoi,
   locThucThe: string[] | null
-) {
+): Promise<KetQuaTuKhoa> {
   const cauGoc = keHoach.truyVanTuKhoa || keHoach.truyVan;
   const tenThucThe = keHoach.thucThe.map((t) => t.ten);
   const { cum, tuLe } = tachTuKhoa(cauGoc, [...(keHoach.cumTuKhoa ?? []), ...tenThucThe], tenThucThe);
 
-  const moi = await supabase.rpc('tim_kien_thuc_tu_khoa_cum', {
-    cau_tu_le: tuLe,
-    cum_tu: cum,
-    so_luong: cauHinh.soUngVienTuKhoa,
-    loc_he_phai: cauHinh.hePhai ?? null,
-    loc_thuc_the: locThucThe,
-  });
-  const thieuHam =
-    moi.error && (moi.error.code === 'PGRST202' || /could not find the function/i.test(moi.error.message));
-  if (!thieuHam) return moi;
+  const huy = new AbortController();
+  const hen = setTimeout(() => huy.abort(), cauHinh.tranTuKhoaMs);
+  const ket = (r: { data: unknown; error: { message: string } | null }): KetQuaTuKhoa =>
+    huy.signal.aborted
+      ? { data: null, error: { message: `quá trần ${cauHinh.tranTuKhoaMs}ms, chỉ dùng nhánh vector` } }
+      : { data: (r.data as DongSql[] | null) ?? null, error: r.error };
+  try {
+    const moi = await supabase
+      .rpc('tim_kien_thuc_tu_khoa_cum', {
+        cau_tu_le: tuLe,
+        cum_tu: cum,
+        so_luong: cauHinh.soUngVienTuKhoa,
+        loc_he_phai: cauHinh.hePhai ?? null,
+        loc_thuc_the: locThucThe,
+      })
+      .abortSignal(huy.signal);
+    const thieuHam =
+      moi.error && (moi.error.code === 'PGRST202' || /could not find the function/i.test(moi.error.message));
+    if (!thieuHam) return ket(moi);
 
-  return supabase.rpc('tim_kien_thuc_tu_khoa', {
-    cau_truy_van: cauGoc,
-    so_luong: cauHinh.soUngVienTuKhoa,
-    loc_he_phai: cauHinh.hePhai ?? null,
-    loc_thuc_the: locThucThe,
-  });
+    return ket(
+      await supabase
+        .rpc('tim_kien_thuc_tu_khoa', {
+          cau_truy_van: cauGoc,
+          so_luong: cauHinh.soUngVienTuKhoa,
+          loc_he_phai: cauHinh.hePhai ?? null,
+          loc_thuc_the: locThucThe,
+        })
+        .abortSignal(huy.signal)
+    );
+  } catch (e) {
+    // abortSignal thường trả lỗi trong { error }, nhưng phòng bản thư viện ném ra
+    return ket({ data: null, error: { message: e instanceof Error ? e.message : String(e) } });
+  } finally {
+    clearTimeout(hen);
+  }
+}
+
+interface KetQuaTuKhoa {
+  data: DongSql[] | null;
+  error: { message: string } | null;
 }
 
 export async function truyHoi(
@@ -205,15 +249,16 @@ export async function truyHoi(
 
   // Hai nhánh chạy song song: chúng độc lập, và nhánh từ khoá rẻ hơn nhiều nên
   // chờ tuần tự chỉ làm tăng độ trễ mà không được gì.
+  const du = cauHinh.nguonTuHoa ? 0 : DU_KHI_BO_TU_HOA;
   const [kqVector, kqTuKhoa] = await Promise.all([
     supabase.rpc('tim_kien_thuc_vector', {
       vector_truy_van: vector,
-      so_luong: cauHinh.soUngVienVector,
+      so_luong: cauHinh.soUngVienVector + du,
       nguong_toi_thieu: cauHinh.nguongVector,
       loc_he_phai: cauHinh.hePhai ?? null,
       loc_thuc_the: locThucThe,
     }),
-    timTheoTuKhoa(supabase, keHoach, cauHinh, locThucThe),
+    timTheoTuKhoa(supabase, keHoach, { ...cauHinh, soUngVienTuKhoa: cauHinh.soUngVienTuKhoa + du }, locThucThe),
   ]);
 
   if (kqVector.error) {
@@ -225,8 +270,9 @@ export async function truyHoi(
     console.warn('[RAG] Nhánh từ khoá lỗi:', kqTuKhoa.error.message);
   }
 
-  const dsVector: DongSql[] = kqVector.data ?? [];
-  const dsTuKhoa: DongSql[] = kqTuKhoa.error ? [] : (kqTuKhoa.data ?? []);
+  const duocDung = (d: DongSql) => cauHinh.nguonTuHoa || !laSachTuHoa(d.tieu_de);
+  const dsVector: DongSql[] = (kqVector.data ?? []).filter(duocDung).slice(0, cauHinh.soUngVienVector);
+  const dsTuKhoa: DongSql[] = (kqTuKhoa.error ? [] : (kqTuKhoa.data ?? [])).filter(duocDung).slice(0, cauHinh.soUngVienTuKhoa);
 
   if (dsVector.length === 0 && dsTuKhoa.length === 0) {
     return { ...rong(), khoTrong: false, doTreMs: Date.now() - batDau };

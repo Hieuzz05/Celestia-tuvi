@@ -52,7 +52,18 @@ function yNghia(g: GopDiem, t: TuDien): { loi: string; sao?: string } {
       loi: t.manhYeu.vcd,
       sao: g.sao ? dien(t.manhYeu.muon, { sao: g.sao }) : undefined,
     };
-  if (g.loai === 'tuan') return { loi: t.manhYeu.tuan, sao: g.sao };
+  if (g.loai === 'tuan')
+    return {
+      loi: g.ly === 'giai' ? t.manhYeu.tuanGiai : g.ly === 'be' ? t.manhYeu.tuanBe : t.manhYeu.tuan,
+      sao: g.sao,
+    };
+  /*
+   * Sao đứng khác phía nhóm gốc của nó (CELES-72): Kình đắc đi đúng bộ nằm ở cột giúp,
+   * Hóa Lộc gặp Không Kiếp nằm ở cột trở. Nghĩa ngắn trong bảng là nghĩa thường gặp,
+   * hiện nó ở phía ngược lại là tự mâu thuẫn — nói theo bộ sao thay vào.
+   */
+  if (g.diem > 0 && g.nhom === 'hung') return { loi: t.manhYeu.hungDungBo, sao: g.sao };
+  if (g.diem < 0 && g.nhom === 'cat') return { loi: t.manhYeu.catBiGiam, sao: g.sao };
   const nghia = tra(t.manhYeuNghia, g.sao ?? '') ?? g.ten;
   const dac = g.loai === 'hung' && g.doSang === 'D';
   return {
@@ -233,7 +244,7 @@ function DanhSachLyDo({ tieuDe, mau, ds }: { tieuDe: string; mau: string; ds: Go
   const t = useT();
   return (
     <div className="flex flex-col gap-[8px]">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: mau }}>
+      <p className="text-[13px] font-semibold" style={{ color: mau }}>
         {tieuDe}
       </p>
       <ul className="flex flex-col gap-[8px]">
@@ -319,10 +330,13 @@ function DongCung({ d, i, c }: { d: ChiTietDiemCung; i: number; c: ChungDong }) 
           <span className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 rounded-full" style={{ background: 'color-mix(in srgb, var(--line) 60%, transparent)' }} />
           <span className="absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded-full" style={{ background: 'var(--line-strong)' }} />
           <span
-            className="absolute top-1/2 h-[8px] -translate-y-1/2 transition-[width] duration-700 ease-out motion-reduce:transition-none"
+            className="absolute top-1/2 h-[8px] -translate-y-1/2 transition-transform duration-700 ease-out motion-reduce:transition-none"
             style={{
               [phai ? 'left' : 'right']: '50%',
-              width: daThay ? `${rong}%` : '0%',
+              // Co giãn bằng transform, không animate width (đỡ tính lại bố cục mỗi khung hình).
+              width: `${rong}%`,
+              transform: daThay ? 'scaleX(1)' : 'scaleX(0)',
+              transformOrigin: phai ? 'left' : 'right',
               background: MAU[d.muc],
               borderRadius: phai ? '0 999px 999px 0' : '999px 0 0 999px',
               transitionDelay: `${i * 40}ms`,
@@ -499,7 +513,7 @@ export function BanDoManhYeu({
             className="flex min-h-[72px] flex-col items-start gap-[4px] rounded-[12px] border p-[12px] text-left transition-colors hover:bg-[color-mix(in_srgb,var(--fg)_4%,transparent)]"
             style={{ borderColor: `color-mix(in srgb, ${mau} 45%, transparent)`, background: `color-mix(in srgb, ${mau} 8%, transparent)` }}
           >
-            <span className="text-[12px] font-semibold uppercase tracking-[0.06em]" style={{ color: mau }}>
+            <span className="text-[12px] font-semibold" style={{ color: mau }}>
               {nhan}
             </span>
             <span className="text-[17px] font-semibold leading-[22px]" style={{ color: 'var(--fg)' }}>
@@ -526,7 +540,7 @@ export function BanDoManhYeu({
           className="flex flex-col items-start gap-[8px] rounded-[12px] p-[16px]"
           style={{ background: 'color-mix(in srgb, var(--accent) 7%, transparent)' }}
         >
-          <span className="text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: 'var(--accent-chu)' }}>
+          <span className="text-[13px] font-semibold" style={{ color: 'var(--accent-chu)' }}>
             {t.manhYeu.nhanXet}
           </span>
           <p className={`body-text ${moTomTat ? '' : 'line-clamp-3'}`} style={{ color: 'var(--fg)' }}>

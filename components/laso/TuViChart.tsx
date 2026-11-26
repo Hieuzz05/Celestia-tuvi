@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { toPng } from 'html-to-image';
 import {
   cungDaiVan,
   cungNguyetHan,
@@ -200,6 +199,8 @@ export function TuViChart({
   const xuatPng = useCallback(async () => {
     if (!chartRef.current) return;
     const nen = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    // Tải thư viện chỉ khi bấm lưu ảnh, không bắt mọi người tải sẵn (rà soát 11/11, H1).
+    const { toPng } = await import('html-to-image');
     const dataUrl = await toPng(chartRef.current, {
       backgroundColor: nen || '#ffffff',
       pixelRatio: 2 / Math.max(zoomThucTe, 0.1),
@@ -370,7 +371,10 @@ export function TuViChart({
           className="relative grid grid-cols-4"
           style={{
             width: hep ? CHART_WIDTH_HEP : CHART_WIDTH,
-            gridTemplateRows: 'repeat(4, auto)',
+            // `1fr` chứ không phải `auto`: khi lưới không có chiều cao cố định, 1fr
+            // nghĩa là mọi hàng cao bằng hàng cao nhất. Với `auto` mỗi hàng chỉ cao
+            // vừa nội dung của nó, nên hai hàng giữa (cạnh ô trung tâm) lệch nhau.
+            gridTemplateRows: 'repeat(4, 1fr)',
             background: 'var(--bg)',
             // Dùng CSS `zoom` chứ không phải transform: zoom có tác động tới
             // layout nên chiều cao tự co theo, khỏi phải đo và đặt tay.

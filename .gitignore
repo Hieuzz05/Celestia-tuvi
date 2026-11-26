@@ -55,3 +55,9 @@ scripts/tam-*
 # E2E Playwright (CEL-076) — chạy local
 /test-results/
 /playwright-report/
+# Worktree con (git worktree add wt-...) và thư mục tạm ở gốc kho: không phải nội dung,
+# để lọt vào `git status` là dễ `git add` nhầm cả một bản sao kho.
+/wt-*/
+/tmp-*/
+# Bộ nhớ đệm của Supabase CLI
+/supabase/.temp/

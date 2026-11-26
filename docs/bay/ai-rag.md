@@ -20,6 +20,12 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   Câu "kho trống thì vẫn chạy bằng kiến thức sẵn có của model" là sai kiến trúc, đừng viết lại.
 - **Validator bỏ ý hỏng, nhưng không bao giờ trả về bài rỗng.** Nếu mọi ý đều hỏng thì giữ nguyên
   bài và ghi `dat: false` — xem ghi chú trong `locYHong` để biết vì sao.
+- **Lỗi TỪ NGỮ (chữ cấm, nói quá chắc, chọn hộ, phần trăm) không bao giờ làm mất câu trả lời** (chủ
+  dự án quyết 21/11/2026). Bộ lọc phải có lối ra: viết lại → sửa riêng câu (có chốt giữ nghĩa) /
+  làm mềm bằng mã → vẫn trả bài, ghi log mã lỗi. Chỉ sai dữ kiện mới được báo lỗi. Đã trả giá hai lần
+  trên hai đường: 31/10 đường cũ 23/24 lượt rỗng vì "nhịp"; 20/11 đường Focused báo "Celes chưa trả
+  lời được" vì một chữ "nền". Test nào khẳng định "lỗi chữ lặp → văn rỗng" là test KHOÁ hành vi sai,
+  sửa test chứ đừng giữ. Máy canh: khối CELES-95 trong `scripts/test-focused.ts`.
 - **Chuẩn ngôn ngữ chỉ có MỘT bản: `lib/rag/chuan-ngon-ngu.ts`.** Cả prompt chat lẫn prompt bài
   dài đều nhúng nó. Chép sang màn khác là hai màn cùng sản phẩm nói bằng hai giọng, và người dùng
   cảm nhận được ngay cả khi không gọi tên được vấn đề.
@@ -41,7 +47,7 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   thế độ liên quan — một nguồn "cốt lõi" lạc đề vẫn là lạc đề.
 - **Nhiều đoạn cùng một tài liệu chỉ là MỘT tiếng nói.** `mucChacChan` đếm số tài liệu khác nhau,
   không đếm số đoạn. Đếm nhầm thì nhận định nào cũng trông "mạnh".
-- **Mỗi ý phải có lực ngược nếu có.** Chỉ nhặt sao củng cố câu chuyện là cherry-pick, và bài đọc
+- **Mỗi ý có điểm vướng khi bộ sao thật sự làm ý yếu đi** (sao hãm, cặp khắc, Tuần Triệt…; không có thì để trống `luongNguoc`, 11/11/2026; tên trường giữ nguyên vì bài đã lưu và đệm dùng khoá đó, còn chữ gọi là "điểm vướng" từ 12/11). Chỉ nhặt sao củng cố câu chuyện là cherry-pick, và bài đọc
   nào cũng mạch lạc một cách đáng ngờ.
 - **Nút thắt khi nạp tài liệu là HẠN MỨC, không phải tốc độ.** Free tier của
   `gemini-embedding-001` có HAI trần, và mỗi phần tử trong lô `batchEmbedContents` tính là một
@@ -167,3 +173,32 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   đúng dữ kiện thua (8–4, 11–5) là trượt, không tinh chỉnh tiếp để ép qua.
 - **"Viết đời thường hơn" kéo model bịa nét đời sống.** Lời dặn giọng phải ghi rõ ranh giới: CÁI GÌ
   (dữ kiện, hướng) do mã chốt, model chỉ được đổi CÁCH NÓI.
+
+- **Validator quan hệ phải giữ đủ thuộc tính qua nhiều vế** (CEL-200, 17/10): không lấy sao đầu rồi bỏ sao sau, không mất lớp/năm/cung sau dấu phẩy hoặc liên từ; chữ model sinh gồm cả chip. Ca máy canh: `scripts/test-lop-han-3b.ts` (CI), có cặp ghép sai, nguồn không có, F/W và chuyển chế độ.
+
+- **Snapshot base-root phải đọc cả khung và dữ kiện từ cùng cây**, alias không quay về mã hiện tại. Ngoại lệ sửa lỗi ungated cần patch riêng và SHA/tree nguồn. Máy canh CEL-200: `test-lop-han-v3.ts` (khung + B4), `test-lop-han-env.ts` (env thật qua entry point, offline).
+- **Không ép hai mặt cho đủ.** Chèn mốc phía thiếu vào top, hay dặn "luôn nêu một thuận một cản", là
+  bắt model dựng ý ngược chiều khi năm nghiêng hẳn một phía (đảo quyết định 16/10, theo C3/Q2; C-E
+  19/10). Có căn cứ thì nêu, không có thì thôi. Máy canh: `test-lop-han-chat.ts`.
+- **Sửa `quy-tac-luan-giai.ts` / `chuan-ngon-ngu.ts` là đổi `PHIEN_BAN_CHU`** — hash khoá đệm của MỌI
+  bề mặt, toàn bộ bài đệm sinh lại, tốn tiền model. Một câu cũng vậy: hỏi chủ dự án trước (C-E 19/10).
+- **Sách tứ hoá chỉ vào câu vận hạn** (chủ dự án 31/10/2026): `truyHoi` mặc định bỏ đoạn của 4 sách
+  tứ hoá; caller bật `nguonTuHoa` qua `lib/rag/nguon-tu-hoa.ts`. Thêm caller `truyHoi` mới thì tự hỏi
+  bề mặt đó có phải vận hạn không. Đừng đoán "câu có hỏi thời gian" từ `keHoach.lopHan`: planner thêm
+  lưu niên cho cả câu không mốc ("tính tôi thế nào"). Máy canh: `scripts/test-nguon-tu-hoa.ts`.
+- **Lớp vận hạn BẬT mặc định từ 31/10/2026**; `CELES_LOP_HAN=0` là công tắc tắt. Bài kiểm đường cũ
+  xoá mọi `CELES_*` rồi phải tự đặt `CELES_LOP_HAN='0'`, không thì nó đang kiểm đường bật.
+- **Timeout/mất mạng không chứng minh model chưa tiêu tài nguyên.** X1 giữ dấu đối soát và dừng
+  chuỗi khi chưa biết usage thực; kiểm cả restart ở scripts/test-ngan-sach-thu.ts (22/10/2026).
+
+**Cổng thu hồi tri thức (X3, CELES-27, 22/10/2026).** Phương án: `D:\Celestia\PHUONG-AN-X3-ban2-2026-10-22.md`.
+
+- **Đoạn SÁCH thu hồi bằng `knowledge_chunks.trang_thai='loai_tru'` — ăn NGAY trên production** (database
+  dùng chung). Không bao giờ bật `loai_tru` để thử. Thử trên Preview chỉ qua bảng `thu_hoi_muc_thu_vien`
+  với phạm vi `preview:…` (`scripts/thu-hoi-muc.ts --preview-url`, script lấy phạm vi từ server).
+- **Hai loại dấu, không trộn.** Câu xét bằng dấu HIỆN TẠI (`canCu.thuVien`); `thayThuHoi` chỉ để nhận ra
+  tóm lại / bức tranh CŨ ghép từ bản trước. Xét câu bằng dấu lịch sử là câu vừa viết lại sạch bị viết lại
+  ở mọi lần mở (S-A).
+- **Câu chờ dựng từ danh sách trường cho phép**, không chép câu gốc rồi gỡ: câu gốc còn `ghep`, `kho`.
+- **Lỗi đọc bảng thì mở cổng (hiện bài)**, log `mo-cong-do-loi`. Câu viết trước K1 không có `canCu` →
+  cổng không thấy; script in số hàng đó ("điểm mù").

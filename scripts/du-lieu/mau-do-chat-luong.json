@@ -12,18 +12,17 @@
           "tieuDe": "Việc đang làm còn đất",
           "noiDung": "Tử Vi và Thiên Tướng ở phần công việc là bộ của người được giao trách nhiệm, nên năm nay bạn dễ được trao thêm quyền ở chỗ cũ hơn là phải đi tìm chỗ mới.",
           "maDuKien": [
-            "F011",
-            "F016"
+            "F009",
+            "F014"
           ],
           "maNguon": [],
           "luongNguoc": "Địa Kiếp cũng ngồi ở đây, nên thứ bạn dựng năm nay có thể hao một phần trước khi đứng vững."
         },
         {
-          "tieuDe": "Chuyện bên ngoài",
-          "noiDung": "Lưu Thái Tuế năm nay đóng ở phần ra ngoài, gặp người lạ của bạn, nên chuyện thị phi và phải nói cho ra lẽ với người bên ngoài sẽ nhiều hơn mọi năm.",
+          "tieuDe": "Năm nhiều đi lại",
+          "noiDung": "Lưu Thiên Mã năm nay đóng ở phần tiền bạc, cùng chỗ với Thiên Mã gốc, nên năm nay bạn dễ phải đi lại, chạy việc bên ngoài nhiều hơn mọi năm, kể cả khi vẫn ở chỗ làm cũ.",
           "maDuKien": [
-            "F008",
-            "F016"
+            "F010"
           ],
           "maNguon": []
         }
@@ -56,8 +55,8 @@
           "tieuDe": "Việc đang làm",
           "noiDung": "Tử Vi và Thiên Tướng là bộ của người được giao trách nhiệm, nên bạn dễ được trao thêm quyền ở chỗ cũ.",
           "maDuKien": [
-            "F011",
-            "F016"
+            "F009",
+            "F014"
           ],
           "maNguon": []
         }
@@ -359,22 +358,22 @@
     "namXem": 2026,
     "thangXem": 9,
     "traLoi": {
-      "tomTat": "Tháng 9 năm 2026 tiền của bạn đi theo đường giữ được hơn là đường kiếm thêm.",
+      "tomTat": "Tháng 9 năm 2026 tiền của bạn ra vào nhanh, có khoản đến nhưng cũng dễ có khoản đi.",
       "yChinh": [
         {
-          "tieuDe": "Giữ tiền",
-          "noiDung": "Nguyệt hạn tháng này về đúng phần bản thân bạn, nơi có Vũ Khúc và Thiên Phủ cùng Hóa Quyền, nên bạn dễ tự cầm lấy việc chi tiêu trong nhà.",
+          "tieuDe": "Khoản chi cho mình",
+          "noiDung": "Nguyệt hạn tháng này về phần phúc đức, nơi có Tham Lang, nên bạn dễ chi cho thú vui và những cuộc gặp gỡ hơn là để dành.",
           "maDuKien": [
-            "F015",
-            "F002"
+            "F013",
+            "F011"
           ],
           "maNguon": []
         },
         {
-          "tieuDe": "Lợi qua người quen",
-          "noiDung": "Lưu Lộc Tồn năm nay đóng ở phần bạn bè, người cộng sự của bạn, nên khoản lợi tháng này dễ đến qua quan hệ hơn là tự mình kiếm thêm.",
+          "tieuDe": "Tiền đến từ đi lại",
+          "noiDung": "Lưu Thiên Mã năm nay đóng ở phần tiền bạc, cùng chỗ với Lộc Tồn và Thiên Mã gốc, nên khoản tiền tháng này dễ đến từ việc chạy ngoài, đi lại hơn là ngồi một chỗ.",
           "maDuKien": [
-            "F010"
+            "F008"
           ],
           "maNguon": []
         }

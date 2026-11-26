@@ -1,3 +1,5 @@
+import { lopHanBat } from '../co-lop-han';
+import { bangHoaChoLoi } from '../kiem-lop-han';
 /**
  * ĐƯỜNG FOCUSED — điều phối một lượt chat (CEL-186 vé B, mục 8 + 15).
  *
@@ -29,12 +31,14 @@ import { ghiLanTruyHoi } from '../nhat-ky';
 import { lapKeHoach, lapKeHoachVoiChuDe, type KeHoachTruyVan, type LopHan } from '../planner';
 import { canGoiModel, gopTheoTruong, phanLoaiFocused, type KetQuaGop } from './hieu-cau-truong';
 import { layDoanTheoId, truyHoi } from '../truy-hoi';
+import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
 import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
 import { chipHaiVe, cauNhuanChuaTach, chipCuoiNam, hoiLaiVanRieng, type CauMa } from './cau-ma';
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
 import type { DoiTuongCauHoi } from './doi-tuong';
 import { lapKeHoachFocused, type KetQuaKeThua } from './ke-thua';
+import { keThuaVanHan } from '../van-han-qua-luot';
 import {
   bamTraLoi,
   cauLaSoNguoiDuocHoi,
@@ -66,8 +70,8 @@ import { demAmTiet, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet'
 import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
 import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
 
-/** Ghi vào `phienBan` của vết, KHÔNG vào khoá đệm nào (mục 8). 10.16 = CEL-191 (hiểu câu theo trường, validator ba tầng). */
-export const PHIEN_BAN_FOCUSED = 'focused-2026.10.16';
+/** Ghi vào `phienBan` của vết, KHÔNG vào khoá đệm nào (mục 8). 10.16 = CEL-191 (hiểu câu theo trường, validator ba tầng); 10.22 = K3 (tháng nói theo độ tin, THANG_CHAC_CAO). */
+export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
@@ -174,11 +178,12 @@ const phienBanFocused = (base: Record<string, string>, khuon: PhanLoai['khuon'])
 
 export async function traLoiFocused(
   vao: DauVaoTraLoi,
-  phienBan: () => Record<string, string>,
+  phienBan: (lopHan?: boolean) => Record<string, string>,
   docSoKetLuan: (namHieuLuc: number) => Promise<string[]>,
   bayGio: ThoiDiemAm = bayGioAm(),
   pt: PhuThuocFocused = {}
 ): Promise<KetQuaFocused> {
+  const coLopHan = lopHanBat();
   const batDau = Date.now();
   const nn: NgonNgu = vao.ngonNgu === 'en' ? 'en' : 'vi';
   const lichSu = vao.lichSu ?? [];
@@ -190,7 +195,8 @@ export async function traLoiFocused(
     vao.luotTruoc,
     { laSo: vao.chartHashLaSo ?? '', nguoiDung: vao.nguoiDung ?? '' },
     lichSu,
-    PHIEN_BAN_FOCUSED
+    PHIEN_BAN_FOCUSED,
+    coLopHan
   );
   const tho = lapKeHoach({ cauHoi: vao.cauHoi, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem });
 
@@ -218,7 +224,7 @@ export async function traLoiFocused(
         model: 'focused-an-toan-phat-lai',
         runId: null,
         khoTrong: false,
-        phienBan: phienBanFocused(phienBan(), 'F2'),
+        phienBan: phienBanFocused(phienBan(coLopHan), 'F2'),
         doTreMs: { truyHoi: 0, model: 0, tong: Date.now() - batDau },
         khongTinhLuot: true,
         anToanPhatLai: at.muc === 'CRITICAL' ? 'CRITICAL' : 'tien-luong',
@@ -247,8 +253,14 @@ export async function traLoiFocused(
     thangXem: vao.thangXem,
   };
 
+  // Câu nối không mốc nhận trục thời gian của câu gốc — xem van-han-qua-luot.ts.
+  const keThuaHan = (k: KetQuaKeThua): KetQuaKeThua => ({
+    ...k,
+    keHoach: keThuaVanHan(k.keHoach, cauHoi, lichSu, (cau) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem })),
+  });
+
   // Lượt một: chỉ luật, đủ để phân khuôn và bắt F2 trước mọi việc tốn kém.
-  const so = apHoiLai(lapKeHoachFocused(dauVaoKeHoach));
+  const so = keThuaHan(apHoiLai(lapKeHoachFocused(dauVaoKeHoach)));
   const phanLoaiSo = phanKhuon({ cauHoi, keHoach: so.keHoach, doiTuong: so.doiTuong });
   const thoiGianSo = boiCanhThoiGian({ cauHoi, keHoach: so.keHoach, namXem: vao.namXem, bayGio });
 
@@ -286,6 +298,7 @@ export async function traLoiFocused(
     return kyMeta(
       {
         v: 1,
+        ...(coLopHan ? { lopHanMoi: true as const } : {}),
         phienBan: PHIEN_BAN_FOCUSED,
         chuDe: o.keHoach.chuDe,
         yDinh: o.keHoach.yDinh,
@@ -343,7 +356,7 @@ export async function traLoiFocused(
       model,
       runId: null,
       khoTrong: false,
-      phienBan: phienBanFocused(phienBan(), khuon),
+      phienBan: phienBanFocused(phienBan(coLopHan), khuon),
       doTreMs: { truyHoi: 0, model: 0, tong: Date.now() - batDau },
       ...(khongTinhLuot ? { khongTinhLuot: true } : {}),
       ...(meta ? { meta } : {}),
@@ -415,7 +428,7 @@ export async function traLoiFocused(
 
     // Lượt hai: tên cách cục của cung trọng tâm, như đường STANDARD.
     const tenCachCuc = tenCachCucCho(vao.laSo, so.keHoach.cungLienQuan[0]);
-    const hai = apHoiLai(lapKeHoachFocused({ ...dauVaoKeHoach, tenCachCuc }), tenCachCuc);
+    const hai = keThuaHan(apHoiLai(lapKeHoachFocused({ ...dauVaoKeHoach, tenCachCuc }), tenCachCuc));
     keHoachGoc = hai.keHoach;
     // CEL-191: luật trước; model chỉ điền chỗ trống, gộp theo TỪNG TRƯỜNG (hieu-cau-truong.ts).
     // Câu có người được hỏi hay câu kế thừa đã chắc chủ đề — để model đoán lại là mở lại cờ #2.
@@ -471,10 +484,14 @@ export async function traLoiFocused(
     namXem: namHieuLuc,
     thangXem: thangHieuLuc,
     focused: true,
+    ...(coLopHan ? { lopHanMoi: true } : {}),
     ...(cuaSo?.length ? { cuaSo } : {}),
   });
 
-  const kqTruyHoi = await (pt.truyHoi ?? truyHoi)(keHoach, vao.cauHinhTruyHoi);
+  const kqTruyHoi = await (pt.truyHoi ?? truyHoi)(keHoach, {
+    nguonTuHoa: choNguonTuHoaTheoKeHoach(keHoach, cauHoi),
+    ...vao.cauHinhTruyHoi,
+  });
   const runId =
     vao.ghiNhatKy === false
       ? null
@@ -547,6 +564,7 @@ export async function traLoiFocused(
             thangXem: w?.thangAm ?? thangHieuLuc,
             cungChinh: doiTuong?.cung,
             focused: true,
+            ...(coLopHan ? { lopHanMoi: true } : {}),
           });
           return n ? [{ cuaSo: w?.ma ?? '', n }] : [];
         });
@@ -565,6 +583,7 @@ export async function traLoiFocused(
       nghieng: x,
       khuon: phanLoai.khuon,
       cauTraCuu: keHoach.yDinh === 'tra-cuu' ? cauHoi : undefined,
+      hoiThang: !!thoiGian.thang,
     });
     for (const ten of t) tapTen.add(ten);
   }
@@ -615,6 +634,7 @@ export async function traLoiFocused(
     ...(huongThang ? { huongThang } : {}),
     ...(maTheoCuaSo ? { maTheoCuaSo } : {}),
     ngonNgu: nn,
+    ...(coLopHan && keHoach.lopHan.some((l) => l !== 'ban-menh') ? { bangHoa: bangHoaChoLoi(vao.laSo, duKien, cuaSo?.length ? cuaSo.map((w) => w.namAm) : [namHieuLuc], maTheoCuaSo) } : {}),
   };
 
   const moc: MocTinhSan = {
@@ -635,6 +655,7 @@ export async function traLoiFocused(
       nghieng,
       phanLoai,
       mucAnToan,
+      ...(coLopHan ? { lopHanMoi: true, ...(cuaSo?.length ? { nghiengTheoCuaSo: nghiengDs } : {}) } : {}),
       moc,
       laTiepTuChip: vao.laTiepTuChip === true,
       cauMa,
@@ -756,7 +777,7 @@ export async function traLoiFocused(
     model: kq.model,
     runId,
     khoTrong: kqTruyHoi.khoTrong,
-    phienBan: phienBanFocused(phienBan(), phanLoai.khuon),
+    phienBan: phienBanFocused(phienBan(coLopHan), phanLoai.khuon),
     doTreMs: { truyHoi: kqTruyHoi.doTreMs, model: doTreModel, tong: Date.now() - batDau },
     // Chỉ cho scripts/eval-focused.ts đọc (thử lại, dự phòng, chiều thô). Route chọn trường, không gửi khoá này.
     vetFocused: kq.vet,

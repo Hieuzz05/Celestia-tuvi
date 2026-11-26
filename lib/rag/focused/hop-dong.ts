@@ -43,6 +43,8 @@ export type MaLoiCung =
   | 'MA_KHONG_HOP_LE'
   | 'TEN_NGOAI_GOI'
   | 'LUU_HOA'
+  | 'HOA_SAI_QUAN_HE'
+  | 'CHU_LOP_HAN'
   | 'TEN_BIA'
   | 'MOC_BIA'
   | 'MOC_NHO_HON_NAM'
@@ -53,6 +55,8 @@ export type MaLoiCung =
   | 'LO_MA'
   | 'NGUOC_HUONG'
   | 'THIEU_THANG'
+  // K3 (22/10/2026): hỏi một tháng mà nói chắc — tháng là lớp mỏng nhất, chỉ nói theo độ tin
+  | 'THANG_CHAC_CAO'
   // CEL-196: claim dẫn T### mà không dẫn F###
   | 'T_THIEU_F'
   // Tầng C (CEL-191): chỉ đo, không chặn
@@ -60,8 +64,10 @@ export type MaLoiCung =
   | 'PHAN_QUYET';
 
 /**
- * Tầng của mã lỗi (CEL-191 §7). A = sai sự thật / hợp đồng, B = vi phạm chính sách: cả hai viết lại
- * một lần, vẫn sai thì 502. C = chất lượng: chỉ ghi điểm vào vết, KHÔNG viết lại, KHÔNG chặn.
+ * Tầng của mã lỗi (CEL-191 §7). A = sai sự thật / hợp đồng: viết lại một lần, vẫn sai thì 502.
+ * B = vi phạm chính sách câu chữ: viết lại một lần, vẫn sai thì sửa riêng câu còn chữ cấm rồi VẪN TRẢ
+ * bài, ghi vết — lỗi từ ngữ không bao giờ làm mất câu trả lời (chủ dự án quyết 21/11/2026, CELES-95).
+ * C = chất lượng: chỉ ghi điểm vào vết, KHÔNG viết lại, KHÔNG chặn.
  */
 export type TangLoi = 'A' | 'B' | 'C';
 export const TANG_CUA: Record<MaLoiCung, TangLoi> = {
@@ -70,6 +76,8 @@ export const TANG_CUA: Record<MaLoiCung, TangLoi> = {
   MA_KHONG_HOP_LE: 'A',
   TEN_NGOAI_GOI: 'A',
   LUU_HOA: 'A',
+  HOA_SAI_QUAN_HE: 'A',
+  CHU_LOP_HAN: 'B',
   TEN_BIA: 'A',
   MOC_BIA: 'A',
   MOC_NHO_HON_NAM: 'A',
@@ -80,6 +88,7 @@ export const TANG_CUA: Record<MaLoiCung, TangLoi> = {
   CHON_HO: 'B',
   PHAN_TRAM: 'B',
   CHAC_CHAN_GIA: 'B',
+  THANG_CHAC_CAO: 'B',
   LO_NGUON: 'B',
   GIONG_BAO_CAO: 'C',
   PHAN_QUYET: 'C',

@@ -1,4 +1,5 @@
 import { tamPhuongTuChinh, type Cung, type LaSo } from './ansao';
+import { chieuSao, chieuTuanTriet, xetVoChinhDieu, type Chieu } from './chieu-sao';
 
 /**
  * Nhận diện CÁCH CỤC — engine tất định, không gọi model.
@@ -30,7 +31,8 @@ import { tamPhuongTuChinh, type Cung, type LaSo } from './ansao';
  * engine thì bộ test chạy được offline mà không cần dựng một kế hoạch truy vấn.
  */
 
-export const PHIEN_BAN_CACH_CUC = '2026.09.1';
+// CELES-72 (12/11/2026): logic đổi nhưng chủ dự án quyết KHÔNG sinh lại bài đã đệm, nên giữ số cũ.
+export const PHIEN_BAN_CACH_CUC = '2026.10.2';
 
 export interface CachCuc {
   /** Mã ổn định, dùng cho trace và bộ vàng: 'TU_PHU_VU_TUONG_LIEM' */
@@ -49,10 +51,8 @@ export interface CachCuc {
 
 // ---------------------------------------------------------------- tiện ích
 
-/** Độ sáng đủ để sao thể hiện được nét của nó */
-const SANG_RO = new Set(['M', 'V', 'D']);
-
 interface PhamVi {
+  laSo: LaSo;
   /** Cung gốc đang xét */
   goc: Cung;
   /** Cung gốc + hai cung tam hợp + cung xung chiếu */
@@ -69,7 +69,7 @@ function dungPhamVi(laSo: LaSo, goc: Cung): PhamVi {
   const sao = new Map<string, Cung>();
   for (const c of bon) for (const s of c.sao) if (!sao.has(s.ten)) sao.set(s.ten, c);
 
-  return { goc, bon, sao };
+  return { laSo, goc, bon, sao };
 }
 
 /** Đủ CẢ danh sách hay không — không có mức "gần đủ" */
@@ -149,10 +149,17 @@ function boChinhTinh(pv: PhamVi): CachCuc[] {
 /**
  * Nhật Nguyệt tịnh minh / hãm.
  *
- * Thái Dương và Thái Âm là cặp duy nhất mà ĐỘ SÁNG quyết định nghĩa nhiều hơn
- * vị trí: cùng một cặp sao, cùng sáng thì là cách tốt vào bậc nhất, cùng hãm
- * thì ngược hẳn. Nên hai luật này đọc doSang chứ không đọc chi.
+ * Tịnh minh là cách có VỊ TRÍ cố định, không phải "hai sao cùng sáng trong tam
+ * phương": cung ở Sửu thì Thái Dương tại Tỵ, Thái Âm tại Dậu hợp chiếu; cung ở
+ * Mùi thì Thái Dương tại Mão, Thái Âm tại Hợi (Tử Vi hàm số 814, Khảo luận,
+ * Ảo bí 5568; chữ "Nguyệt ở Hợi" cho Sửu ở HS là lỗi quét). Bản trước bắt mọi
+ * cặp sáng trong tam phương nên phát ở 20% lá số, trong khi đúng sách chỉ ~3%.
+ * Sửa 16/10/2026. Hai vị trí ấy cả hai sao đều sáng, nên không cần đọc doSang.
+ *
+ * Nhật Nguyệt hãm vẫn đọc độ sáng: cùng một cặp, cùng hãm thì sức bị kìm.
  */
+const TINH_MINH: Record<string, [string, string]> = { Sửu: ['Tỵ', 'Dậu'], Mùi: ['Mão', 'Hợi'] };
+
 function nhatNguyet(pv: PhamVi): CachCuc[] {
   if (!duCa(pv, ['Thái Dương', 'Thái Âm'])) return [];
 
@@ -160,12 +167,13 @@ function nhatNguyet(pv: PhamVi): CachCuc[] {
   const sA = doSang(pv, 'Thái Âm');
   const viT = viTri(pv, ['Thái Dương', 'Thái Âm']);
 
-  if (sD && sA && SANG_RO.has(sD) && SANG_RO.has(sA)) {
+  const can = TINH_MINH[pv.goc.chi];
+  if (can && pv.sao.get('Thái Dương')!.chi === can[0] && pv.sao.get('Thái Âm')!.chi === can[1]) {
     return [{
       ma: 'NHAT_NGUYET_TINH_MINH',
       ten: 'Nhật Nguyệt tịnh minh',
       cung: pv.goc.tenCung,
-      dieuKien: `Thái Dương và Thái Âm cùng chiếu ${nhan(pv)} và cả hai đều sáng (${viT}; độ sáng ${sD} và ${sA}). Cặp này sáng cùng lúc là cách hiếm — nó cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được.`,
+      dieuKien: `${nhan(pv)} có Thái Dương ở ${can[0]} và Thái Âm ở ${can[1]} cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (${viT}). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.`,
       sao: ['Thái Dương', 'Thái Âm'],
       loai: 'chinh',
     }];
@@ -192,85 +200,130 @@ function nhatNguyet(pv: PhamVi): CachCuc[] {
  *
  * Phụ tinh lẻ hầu như không đổi được cách đọc một cung; chúng chỉ có trọng
  * lượng khi đi đủ bộ. Đó cũng là lý do bảng này không liệt kê từng sao một.
+ *
+ * `net` là nghĩa CHUNG của bộ, không nghiêng tốt hay xấu. Mặt nào nổi lên do
+ * chiều của từng sao tại chỗ nó đóng (`chieuSao`: độ sáng + sao đi cùng),
+ * không do tên bộ (CELES-72, chủ dự án 11/11/2026: "không được xét mặc định
+ * một sao là tốt hay xấu"). Có sao 'can' thì thêm `khiCan`; mọi sao đều
+ * 'thuan' thì thêm `khiThuan`; còn lại chỉ nói nét chung.
  */
-const BO_PHU_TINH: { ma: string; ten: string; sao: string[]; net: string }[] = [
+const BO_PHU_TINH: { ma: string; ten: string; sao: string[]; net: string; khiThuan?: string; khiCan?: string }[] = [
   {
     ma: 'HINH_TUONG_AN',
     ten: 'Hình Tướng Ấn',
     sao: ['Thiên Hình', 'Thiên Tướng', 'Quốc Ấn'],
-    net: 'bộ của kỷ luật và thẩm quyền — hợp việc có quy tắc rõ, vướng ở việc phải tuỳ cơ',
+    net: 'bộ của kỷ luật và thẩm quyền',
+    khiThuan: 'các sao đều đứng chỗ dùng được, nên hợp việc có quy tắc rõ và được giao quyền',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên quyền dễ đi kèm va chạm và phải giữ đúng quy tắc mới dùng được',
   },
   {
     ma: 'KHOI_VIET',
     ten: 'Khôi Việt',
     sao: ['Thiên Khôi', 'Thiên Việt'],
-    net: 'bộ của người đỡ đầu — cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay',
+    net: 'bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên sự nâng đỡ ấy tới chậm hoặc kèm điều kiện',
   },
   {
     ma: 'XUONG_KHUC',
     ten: 'Xương Khúc',
     sao: ['Văn Xương', 'Văn Khúc'],
-    net: 'bộ của chữ nghĩa và diễn đạt — mạnh ở việc phải trình bày, dễ sa vào cầu toàn câu chữ',
+    net: 'bộ của chữ nghĩa và diễn đạt: mạnh ở việc phải trình bày',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên dễ sa vào cầu toàn câu chữ hoặc lấn cấn chuyện giấy tờ',
   },
   {
     ma: 'TA_HUU',
     ten: 'Tả Hữu',
     sao: ['Tả Phù', 'Hữu Bật'],
-    net: 'bộ của người phụ tá — việc chạy được nhờ có người bên cạnh, làm một mình thì đuối',
+    net: 'bộ của người phụ tá: việc chạy được nhờ có người bên cạnh',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên người giúp có đó mà không phải lúc nào cũng đúng lúc',
   },
   {
     ma: 'SONG_LOC',
     ten: 'Song Lộc',
     sao: ['Lộc Tồn', 'Hóa Lộc'],
-    net: 'hai nguồn lộc cùng tụ — nguồn lực đến từ hai đường khác nhau, nhưng dễ giữ không kịp',
+    net: 'hai nguồn lộc cùng tụ: nguồn lực đến từ hai đường khác nhau',
+    khiCan: 'có Không Kiếp hoặc Hóa Kỵ chạm vào chỗ lộc đóng, nên lộc đến rồi khó giữ',
   },
   {
     ma: 'KHOC_HU',
     ten: 'Khốc Hư',
     sao: ['Thiên Khốc', 'Thiên Hư'],
-    net: 'bộ của nỗi trống — hay thấy thiếu ngay cả lúc đủ, và điều đó thành động lực lẫn thành gánh',
+    net: 'bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ',
+    khiThuan: 'hai sao đứng chỗ đắc, nên nỗi trống ấy thành động lực nhiều hơn thành gánh',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên nỗi trống ấy dễ thành gánh nặng trong lòng',
   },
   {
     ma: 'KHONG_KIEP',
     ten: 'Không Kiếp',
     sao: ['Địa Không', 'Địa Kiếp'],
-    net: 'bộ của mất và làm lại — thứ dựng lên dễ tan, nhưng chịu được thì lần sau dựng nhanh hơn',
+    net: 'bộ của nghĩ khác và làm lại từ đầu',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên thứ dựng lên dễ tan, chịu được thì lần sau dựng nhanh hơn',
   },
   {
     ma: 'KINH_DA',
     ten: 'Kình Đà',
     sao: ['Kình Dương', 'Đà La'],
-    net: 'hai sát tinh cùng hội — việc hay bị cản và bị kéo dài, nhưng sức chịu va cũng dày hơn người',
+    net: 'hai sát tinh cùng hội: dám va chạm và chịu được va chạm',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên việc hay bị cản và bị kéo dài',
   },
   {
     ma: 'HOA_LINH',
     ten: 'Hoả Linh',
     sao: ['Hỏa Tinh', 'Linh Tinh'],
-    net: 'bộ của nóng và gấp — phản ứng nhanh hơn người, cũng hay phải sửa lại cái vừa làm',
+    net: 'bộ của nóng và gấp: phản ứng nhanh hơn người',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên cũng hay phải sửa lại cái vừa làm',
   },
   {
     ma: 'DAO_HONG',
     ten: 'Đào Hồng',
     sao: ['Đào Hoa', 'Hồng Loan'],
-    net: 'bộ của duyên và sức hút — dễ được để ý, cũng dễ vướng vào chuyện không định vướng',
+    net: 'bộ của duyên và sức hút: dễ được để ý',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên cũng dễ vướng vào chuyện không định vướng',
   },
   {
     ma: 'LONG_PHUONG',
     ten: 'Long Phượng',
     sao: ['Long Trì', 'Phượng Các'],
-    net: 'bộ của tài khéo và thẩm mỹ — việc có hình có nét thì làm tốt, việc thô ráp thì chán',
+    net: 'bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt',
+    khiCan: 'có sao trong bộ đang ở thế khó, nên tài khéo ấy khó được dùng đúng chỗ',
   },
 ];
+
+/** Chiều gộp của một bộ: có sao 'can' là 'can', mọi sao 'thuan' là 'thuan' */
+function chieuBo(pv: PhamVi, ten: string[]): Chieu {
+  const ds = ten.map((t) => {
+    const c = pv.sao.get(t)!;
+    const s = c.sao.find((x) => x.ten === t)!;
+    return chieuSao(pv.laSo, c, s).chieu;
+  });
+  if (ds.includes('can')) return 'can';
+  if (ds.every((x) => x === 'thuan')) return 'thuan';
+  return 'hai-mat';
+}
+
+/** Song Lộc: chỉ nói mặt khó giữ khi Không Kiếp hay Hóa Kỵ chạm vào chỗ lộc đóng */
+function songLocBiPha(pv: PhamVi): boolean {
+  return ['Lộc Tồn', 'Hóa Lộc'].some((t) => {
+    const c = pv.sao.get(t)!;
+    const doi = pv.laSo.cungs[tamPhuongTuChinh(c.chiIndex).xungChieu];
+    const ts = new Set(c.sao.map((x) => x.ten));
+    // Kỵ tự thành tốt (gặp Nhật Nguyệt ở Sửu Mùi, Thanh Long…) không phá lộc (CELES-72)
+    const kyPha = (cc: typeof c) => cc.sao.some((x) => x.ten === 'Hóa Kỵ' && chieuSao(pv.laSo, cc, x).chieu !== 'thuan');
+    return ts.has('Địa Không') || ts.has('Địa Kiếp') || kyPha(c) || kyPha(doi);
+  });
+}
 
 function boPhuTinh(pv: PhamVi): CachCuc[] {
   const ra: CachCuc[] = [];
   for (const b of BO_PHU_TINH) {
     if (!duCa(pv, b.sao)) continue;
+    const chieu = b.ma === 'SONG_LOC' ? (songLocBiPha(pv) ? 'can' : 'hai-mat') : chieuBo(pv, b.sao);
+    const them = chieu === 'can' ? b.khiCan : chieu === 'thuan' ? b.khiThuan : undefined;
     ra.push({
       ma: b.ma,
       ten: b.ten,
       cung: pv.goc.tenCung,
-      dieuKien: `${b.sao.join(' và ')} cùng hội về ${nhan(pv)}: ${viTri(pv, b.sao)}. Đây là ${b.net}.`,
+      dieuKien: `${b.sao.join(' và ')} cùng hội về ${nhan(pv)}: ${viTri(pv, b.sao)}. Đây là ${b.net}.${them ? ` Ở lá số này, ${them}.` : ''}`,
       sao: b.sao,
       loai: 'phu',
     });
@@ -290,11 +343,25 @@ function boPhuTinh(pv: PhamVi): CachCuc[] {
  * chính diệu; tam phương gần như luôn có chính tinh ở đâu đó.
  */
 function voChinhDieu(pv: PhamVi): CachCuc[] {
-  const coChinh = pv.goc.sao.some((s) => s.loai === 'chinh-tinh');
-  if (coChinh) return [];
+  const xet = xetVoChinhDieu(pv.laSo, pv.goc);
+  if (!xet) return [];
 
   const doiDien = pv.bon.find((c) => c.chiIndex === (pv.goc.chiIndex + 6) % 12);
-  const muon = doiDien?.sao.filter((s) => s.loai === 'chinh-tinh').map((s) => s.ten) ?? [];
+  const muon = xet.muon.map((s) => s.ten);
+  /*
+   * Vô chính diệu không mặc định tốt hay xấu (HS:763-764, HS:4255, VTL:2189):
+   * đủ ba sao Không hội về, hoặc Thái Dương Thái Âm cùng sáng chiếu, thì cung
+   * trống thành thế tốt; Không / Kiếp hãm đứng trơ thì bôn ba; còn lại đọc theo
+   * chính tinh mượn.
+   */
+  const nhanXet =
+    xet.chieu === 'thuan'
+      ? xet.nhatNguyetSangChieu
+        ? ' Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.'
+        : ' Ba trong bốn thứ Địa Không, Thiên Không, Tuần, Triệt cùng hội về, sách xếp vào thế tốt của cung trống: đầu óc thoáng, ít bị ràng buộc bởi lối cũ.'
+      : xet.chieu === 'can'
+        ? ' Địa Không hoặc Địa Kiếp đứng hãm ngay trong cung, nên dễ bôn ba, thứ dựng lên khó giữ lâu.'
+        : '';
 
   return [{
     ma: 'VO_CHINH_DIEU',
@@ -304,116 +371,110 @@ function voChinhDieu(pv: PhamVi): CachCuc[] {
       muon.length
         ? `, nên nét của nó mượn từ cung xung chiếu ${doiDien!.tenCung} (${doiDien!.chi}) — nơi có ${muon.join(', ')}`
         : ''
-    }. Kiểu này thường cho sự linh hoạt, đổi lại là khó tự thấy rõ mình, và dễ thấy mình khác đi tuỳ môi trường đang ở.`,
+    }. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.${nhanXet}`,
     sao: muon,
     loai: 'chinh',
   }];
 }
 
 /**
- * Mã đầu đới kiếm — Kình Dương cư NGỌ, có Thiên Mã trong tam phương.
+ * Mã đầu đới kiếm — cung ở NGỌ, Kình Dương tọa thủ, Thiên Hình và Thiên Mã
+ * hợp chiếu (Tử Vi hàm số 815).
  *
+ * Sửa 16/10/2026. Bản trước chỉ cần Kình ở Ngọ bất kỳ đâu trong tam phương
+ * cùng Thiên Mã, và ghi "Ngọ là chỗ Kình đắc địa", trái với chính `dosang.ts`
+ * (Kình chỉ đắc ở tứ mộ). Sách đọc cách này hai mặt, theo chính tinh đi cùng:
+ * Đồng, Âm gặp Kình ở Ngọ thì uy quyền, trấn giữ (HS 1662, 2016); Thất Sát
+ * gặp Kình, Hình ở Ngọ thì sách xếp vào thế tai nạn, tù tội (HS 1857, 1890).
+ * Kình ở Ngọ chỉ có ở tuổi Bính, Mậu, nên lời "nhất là tuổi Bính, Mậu" của sách
+ * luôn đúng và không cần điều kiện riêng.
+ *
+ * Lịch sử bản đầu:
  * Bản đầu bắt Kình Dương ĐỒNG CUNG Thiên Mã, và đó là mã chết: quét 6.912 lá số
  * không ra lần nào. Kình Dương an theo Lộc Tồn (theo can năm), Thiên Mã an theo
  * tam hợp chi năm nên chỉ rơi vào Dần/Thân/Tỵ/Hợi — hai quỹ đạo không gặp nhau
  * trong engine này. Một luật không bao giờ phát ra là luật viết sai, không phải
  * luật hiếm.
  *
- * Dạng Nam phái đứng vững: Kình Dương ở Ngọ là chỗ nó đắc địa, "kiếm" mới thành
- * kiếm chứ không thành vết thương; "mã" là Thiên Mã hội về. Đo được 8,3%.
  */
 function maDauDoiKiem(pv: PhamVi): CachCuc[] {
-  const cK = pv.sao.get('Kình Dương');
+  if (pv.goc.chi !== 'Ngọ') return [];
+  const ngay = (ten: string) => pv.goc.sao.some((s) => s.ten === ten);
+  const cH = pv.sao.get('Thiên Hình');
   const cM = pv.sao.get('Thiên Mã');
-  if (!cK || !cM || cK.chi !== 'Ngọ') return [];
+  if (!ngay('Kình Dương') || !cH || !cM) return [];
+
+  const mat = ngay('Thất Sát')
+    ? 'Có Thất Sát cùng đóng nên mặt rủi ro nặng hơn: dễ gặp tai nạn, dễ va chạm với pháp luật. Gan dạ và sức mạnh là có thật, nhưng phải đặt an toàn và kỷ luật lên trước mới dùng được.'
+    : ngay('Thiên Đồng') || ngay('Thái Âm')
+      ? 'Có Thiên Đồng, Thái Âm đi cùng nên mặt thuận nổi hơn: có uy, hợp việc trấn giữ, gánh trách nhiệm lớn. Thiên Hình vẫn chiếu về, nên quyền luôn đi kèm kỷ luật, và nóng vội thì va chạm, thương tổn vẫn có thể đến.'
+      : 'Cách này có hai mặt: uy và gan dạ đi cùng va chạm, thương tổn. Mặt nào nổi hơn tuỳ các sao gặp thêm ở hạn.';
 
   return [{
     ma: 'MA_DAU_DOI_KIEM',
     ten: 'Mã đầu đới kiếm',
     cung: pv.goc.tenCung,
-    dieuKien: `Kình Dương đóng tại cung Ngọ — chỗ nó đắc địa — và Thiên Mã tại ${cM.tenCung} (${cM.chi}) cùng hội về tam phương tứ chính của ${nhan(pv)}. Đây là cách đi xa có sức bật nhưng phải chịu va: thuận ở môi trường cạnh tranh, bất lợi ở môi trường cần yên.`,
-    sao: ['Kình Dương', 'Thiên Mã'],
+    dieuKien: `Kình Dương đóng ngay ${nhan(pv)}, Thiên Hình ở ${cH.tenCung} (${cH.chi}) và Thiên Mã ở ${cM.tenCung} (${cM.chi}) cùng chiếu về. ${mat}`,
+    sao: ['Kình Dương', 'Thiên Hình', 'Thiên Mã'],
     loai: 'phu',
   }];
 }
 
-/**
- * Hình Tù giáp Ấn — Thiên Hình và Liêm Trinh kẹp hai bên cung có Quốc Ấn.
+/*
+ * Hình Tù giáp Ấn — KHÔNG phát (gỡ 16/10/2026).
  *
- * "Giáp" trong Tử Vi là hai cung LIỀN KỀ, không phải tam phương. Đây là cách
- * cục duy nhất trong bộ v1 đọc theo quan hệ liền kề, nên nó không dùng PhamVi
- * mà quét thẳng trên 12 cung.
+ * Bản trước bắt Quốc Ấn bị Thiên Hình và Liêm Trinh kẹp, nhưng sách lấy "Ấn" là
+ * Thiên Tướng: Tử Vi hàm số 815 và Bổ Túc ghi Thiên Tướng thủ Mệnh hay Quan, Kình
+ * Dương và Liêm Trinh giáp hai bên. Điều kiện ấy không bao giờ xảy ra trên lá số:
+ * Liêm Trinh = Tử Vi + 4, Thiên Tướng = 8 − Tử Vi, nên khoảng cách giữa hai sao
+ * luôn chẵn và chúng không thể liền kề. Chìa khóa lại ghi Thiên Hình, Liêm Trinh
+ * ở Mệnh. Sách không thống nhất và bản phổ biến nhất không lập được, nên cách này
+ * vào sổ "chưa rõ" của đợt rà cách cục 16/10/2026. Không giữ tên trong danh sách
+ * chặn: gốc lỗi là engine phát sai, đã gỡ ở nguồn (chủ dự án 19/11/2026, CELES-90).
  */
-function hinhTuGiapAn(laSo: LaSo, goc: Cung): CachCuc[] {
-  const theoChi = new Map(laSo.cungs.map((c) => [c.chiIndex, c]));
-  const co = (c: Cung | undefined, ten: string) => !!c?.sao.some((s) => s.ten === ten);
-
-  const coAn = goc.sao.some((s) => s.ten === 'Quốc Ấn');
-  if (!coAn) return [];
-
-  const truoc = theoChi.get((goc.chiIndex + 11) % 12);
-  const sau = theoChi.get((goc.chiIndex + 1) % 12);
-
-  const kep =
-    (co(truoc, 'Thiên Hình') && co(sau, 'Liêm Trinh')) ||
-    (co(truoc, 'Liêm Trinh') && co(sau, 'Thiên Hình'));
-  if (!kep) return [];
-
-  return [{
-    ma: 'HINH_TU_GIAP_AN',
-    ten: 'Hình Tù giáp Ấn',
-    cung: goc.tenCung,
-    dieuKien: `Quốc Ấn đóng tại ${goc.tenCung} (${goc.chi}), hai cung liền kề là ${truoc!.tenCung} và ${sau!.tenCung} mang Thiên Hình và Liêm Trinh. Thẩm quyền bị kẹp giữa kỷ luật và ràng buộc — quyền có thật nhưng luôn đi kèm điều kiện.`,
-    sao: ['Quốc Ấn', 'Thiên Hình', 'Liêm Trinh'],
-    loai: 'phu',
-  }];
-}
 
 // ---------------------------------------------------------------- theo lớp hạn
 
 /**
  * Cách cục chỉ có nghĩa khi đang nói về một quãng thời gian.
  *
- * Tang Môn / Thái Tuế / Điếu Khách và Tuế Phá đều thuộc vòng Thái Tuế — chúng
- * mô tả không khí của một NĂM, không mô tả con người. Đưa chúng vào bài luận
- * tính cách là nói sai chuyện, nên lớp gọi phải lọc theo lớp hạn.
+ * KHÔNG phát Tang Tuế Điếu hay Thiên Mã gặp Tuế Phá ở đây (CEL-085 gỡ 05/10/2026;
+ * gộp main 18/11 giữ việc gỡ, chuyên gia soát sách). Hai lý do:
+ * 1. Vòng Thái Tuế trong `pv` là vòng của năm SINH, không nói gì về năm đang xem.
+ *    Lá Canh Thìn 2000 có Thái Tuế gốc ở Thìn, lưu Thái Tuế 2026 ở Ngọ, vậy mà bài
+ *    2026 từng có cả một mục dựng trên vòng năm 2000, đổi sang 2027 vẫn y nguyên.
+ * 2. Tang Môn, Tuế Phá, Điếu Khách luôn đứng chung tam hợp, Thiên Mã luôn nằm
+ *    trong tam hợp đó ("ba vị trí Tuế Phá, Tang Môn, Điếu Khách luôn luôn có Thiên
+ *    Mã", Nghiệm lý 1974:246; toàn thư:1894). Hai "cách" này báo trên MỌI lá số và
+ *    không sách nào gọi là cách. Nghĩa cả đời của vòng gốc là THẾ ĐỨNG của cung
+ *    (`netThaiTueGoc` trong quick-read-noi-dung.ts).
+ * Muốn đọc vòng Thái Tuế theo năm thì dựng ở lớp dữ kiện hạn từ vòng lưu (cung hạn
+ * trùng cung xung Lưu Thái Tuế), không dựng ở đây. Không giữ tên trong danh sách chặn:
+ * đọc Tang Tuế Điếu theo vòng LƯU là cách đọc năm hợp lệ, chặn theo tên là chặn cả cách
+ * đúng (chủ dự án 19/11/2026, CELES-90). Canh "không dựng từ vòng gốc": test-lop-du-kien.ts.
+ *
+ * Tuần/Triệt án ngữ thì vẫn giữ: an theo năm sinh, đóng cố định trên lá gốc, câu
+ * điều kiện nói về nhịp lộ ra của một cung, không khẳng định gì về năm đang xem.
  */
 function theoHan(pv: PhamVi): CachCuc[] {
   const ra: CachCuc[] = [];
-
-  if (duCa(pv, ['Tang Môn', 'Thái Tuế', 'Điếu Khách'])) {
-    ra.push({
-      ma: 'TANG_TUE_DIEU',
-      ten: 'Tang Tuế Điếu',
-      cung: pv.goc.tenCung,
-      dieuKien: `Tang Môn, Thái Tuế và Điếu Khách cùng hội về ${nhan(pv)}: ${viTri(pv, ['Tang Môn', 'Thái Tuế', 'Điếu Khách'])}. Bộ này báo một quãng nhiều chuyện phải đối đáp và nhiều việc ngoài ý muốn chen vào, không báo một sự việc cụ thể nào.`,
-      sao: ['Tang Môn', 'Thái Tuế', 'Điếu Khách'],
-      loai: 'han',
-    });
-  }
-
-  const cM = pv.sao.get('Thiên Mã');
-  const cTP = pv.sao.get('Tuế Phá');
-  if (cM && cTP) {
-    ra.push({
-      ma: 'MA_GAP_TUE_PHA',
-      ten: 'Thiên Mã gặp Tuế Phá',
-      cung: pv.goc.tenCung,
-      dieuKien: `Thiên Mã tại ${cM.tenCung} và Tuế Phá tại ${cTP.tenCung} cùng nằm trong tam phương tứ chính của ${nhan(pv)}. Quãng có xu hướng dịch chuyển, nhưng thứ đang chạy dễ bị cắt ngang giữa đường.`,
-      sao: ['Thiên Mã', 'Tuế Phá'],
-      loai: 'han',
-    });
-  }
 
   if (pv.goc.coTuan || pv.goc.coTriet) {
     const ten = [pv.goc.coTuan ? 'Tuần' : null, pv.goc.coTriet ? 'Triệt' : null]
       .filter(Boolean)
       .join(' và ');
+    const tt = chieuTuanTriet(pv.goc);
+    const yTT =
+      tt?.ly === 'giai' || tt?.ly === 'tat-ach'
+        ? 'Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.'
+        : tt?.ly === 'be'
+          ? 'Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.'
+          : 'Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.';
     ra.push({
       ma: 'TUAN_TRIET_AN_NGU',
       ten: `${ten} án ngữ`,
       cung: pv.goc.tenCung,
-      dieuKien: `${ten} đóng ngay tại ${nhan(pv)}. Nét của cung này khó hiện ra đúng lúc cần — thường phải qua một quãng, hoặc phải có việc đẩy tới, nó mới lộ.`,
+      dieuKien: `${ten} đóng ngay tại ${nhan(pv)}. ${yTT}`,
       sao: [pv.goc.coTuan ? 'Tuần' : '', pv.goc.coTriet ? 'Triệt' : ''].filter(Boolean),
       loai: 'han',
     });
@@ -458,7 +519,6 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
       ...nhatNguyet(pv),
       ...boPhuTinh(pv),
       ...maDauDoiKiem(pv),
-      ...hinhTuGiapAn(laSo, g),
       ...theoHan(pv),
     ];
     for (const cc of tim) {
@@ -484,7 +544,7 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
    *
    * Xếp theo loại rồi `slice` trần trụi thì nhóm 'han' luôn nằm cuối và luôn
    * bị cắt đầu tiên — nghĩa là lá số nào nhiều cách cục bản mệnh thì Tuần/Triệt
-   * và Tang Tuế Điếu không bao giờ tới được model, kể cả khi câu hỏi đang hỏi
+   * án ngữ không bao giờ tới được model, kể cả khi câu hỏi đang hỏi
    * đúng về vận hạn. Đó là cùng một lỗi vừa sửa ở Tả Hữu, chỉ đổi chỗ.
    */
   const chinhPhu = ra.filter((c) => c.loai !== 'han');
@@ -505,9 +565,6 @@ export const TEN_CACH_CUC: string[] = [
   'Nhật Nguyệt hãm',
   ...BO_PHU_TINH.map((b) => b.ten),
   'Mã đầu đới kiếm',
-  'Hình Tù giáp Ấn',
-  'Tang Tuế Điếu',
-  'Thiên Mã gặp Tuế Phá',
   'Tuần án ngữ',
   'Triệt án ngữ',
   'Tuần và Triệt án ngữ',

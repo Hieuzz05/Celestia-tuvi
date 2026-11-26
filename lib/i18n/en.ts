@@ -50,14 +50,14 @@ export const en: TuDien = {
   },
 
   landing: {
-    eyebrow: 'KNOW YOURSELF · SEE THE PATH · MOVE FORWARD',
+    eyebrow: 'Know yourself. See the path. Move forward.',
     tieuDe: 'Some crossroads you shouldn’t walk alone',
     moTa: 'When work, a relationship or a decision leaves you without bearings, Celes is here to listen, help you see what is actually going on, and find a direction that fits who you are.',
     ctaPhu: 'See what Celes can help with',
     microcopy: 'A few minutes to start · No account needed yet.',
-    thuNgaySinhKhac: 'Sample charts — tap to switch:',
+    thuNgaySinhKhac: 'Sample charts. Tap to switch:',
 
-    theEyebrow: 'QUESTIONS YOU CAN BRING HERE',
+    theEyebrow: 'Questions you can bring here',
     theTieuDe: 'You don’t have to work through every question alone',
     the: [
       {
@@ -80,7 +80,7 @@ export const en: TuDien = {
       },
     ],
 
-    caiGiEyebrow: 'WHAT CELES DOES WITH YOU',
+    caiGiEyebrow: 'What Celes does with you',
     caiGiTieuDe: 'Not a verdict. A view clear enough to act on.',
     caiGi: [
       {
@@ -93,11 +93,11 @@ export const en: TuDien = {
       },
       {
         ten: 'Ends with one small step',
-        mo: 'Never decides for you — just offers one thing you could do, or ask yourself next.',
+        mo: 'Never decides for you. It just offers one thing you could do, or ask yourself next.',
       },
     ],
 
-    tinEyebrow: 'WHY YOU CAN TRUST IT',
+    tinEyebrow: 'Why you can trust it',
     tinTieuDe: 'Everything Celes says opens up to show its grounds',
     tinMo: 'You get the plain-language read first. When you want to know what it rests on, every layer underneath is still there.',
     tin: [
@@ -116,16 +116,16 @@ export const en: TuDien = {
     ],
     xemCachTinh: 'See what Celes works from',
 
-    cuoiEyebrow: 'READY?',
-    cauChuyenEyebrow: 'THE CELESTIA STORY',
+    cuoiEyebrow: 'Ready?',
+    cauChuyenEyebrow: 'The Celestia story',
     cauChuyenTieuDe: 'Why Celes exists',
     cauChuyenDoan1:
       'Most of the time when we are stuck, it is not information we are short of. We have already thought it over and still cannot tell whether to carry on, stop, or start again.',
     cauChuyenDoan2:
-      'Celestia exists for exactly that moment. Not to add one more piece of advice to the pile you have already heard, but to help you see the thing from another angle — calmer, clearer, closer to yourself.',
+      'Celestia exists for exactly that moment. Not to add one more piece of advice to the pile you have already heard, but to help you see the thing from another angle: calmer, clearer, closer to yourself.',
     cauChuyenDoan3:
-      'Celestia is the place you come to. Celes is who you talk with — a friend who listens, a teacher who sheds light, and someone alongside you at the crossroads.',
-    khongLamEyebrow: 'WHAT CELES WILL NOT DO',
+      'Celestia is the place you come to. Celes is who you talk with: a friend who listens, a teacher who sheds light, and someone alongside you at the crossroads.',
+    khongLamEyebrow: 'What Celes will not do',
     khongLam: [
       {
         ten: 'No verdicts on fate',
@@ -147,7 +147,7 @@ export const en: TuDien = {
   onboarding: {
     buoc: 'Step',
     yDinhTieuDe: 'What brings you here today?',
-    yDinhMo: 'No need to get this exactly right — Celes just wants to know what is on your mind.',
+    yDinhMo: 'No need to get this exactly right. Celes just wants to know what is on your mind.',
     yDinh: {
       banThan: 'Myself',
       congViec: 'Work',
@@ -191,7 +191,7 @@ export const en: TuDien = {
   // Lưu bài đang đọc thành PDF qua hộp thoại in (CEL-074)
   luuPdf: {
     nut: 'Save as PDF',
-    goiY: 'Opens the print dialog — choose “Save as PDF” to keep this section.',
+    goiY: 'Opens the print dialog. Choose “Save as PDF” to keep this section.',
   },
 
   quickRead: {
@@ -229,20 +229,20 @@ export const en: TuDien = {
     sauNoiBatTieuDe: 'Deep interpretation across 9 topics',
     sauNoiBatMo: 'Personality, work, money, love, family, health… Each topic is a set of concrete questions, each read from several palaces of your chart.',
     sauNoiBatCta: 'Read the deep interpretation',
-    sauNoiBatKhamPha: 'Explore topic by topic →',
+    sauNoiBatKhamPha: 'Explore topic by topic',
     sauNoiBatHanMuc: 'One free reading a day.',
     khamPhaSau: 'Explore deeper',
     theoChuDeTieuDe: 'Go straight at what’s on your mind',
-    theoChuDeMo: 'Work, money, relationships, family, health — or just ask Celes something of your own.',
+    theoChuDeMo: 'Work, money, relationships, family, health, or just ask Celes something of your own.',
 
     banDoTieuDe: 'The full map',
     banDoPhu: 'Traditional chart',
-    banDoMo: 'All twelve houses and their stars — for when you want to check the detail.',
+    banDoMo: 'All twelve houses and their stars, for when you want to check the detail.',
     banDoMoNut: 'Show the full map',
     banDoDongNut: 'Collapse',
     thangXem: 'Month in view',
-    loiLuu: 'Could not keep that — please try again shortly.',
-    loiDocDai: 'The longer read is briefly unavailable. Your map is untouched — try again in a moment.',
+    loiLuu: 'Could not keep that. Please try again shortly.',
+    loiDocDai: 'The longer read is briefly unavailable. Your map is untouched. Try again in a moment.',
     moBucTranhTieuDe: 'Want to see your whole picture?',
     moBucTranhMo:
       'Sign in and Celes will remember this chart, opening the deeper parts: character, work, money, relationships, family, social circle and the stretches you are moving through.',
@@ -280,7 +280,7 @@ export const en: TuDien = {
     quenMatKhau: 'Forgot your password?',
     chuaCoTaiKhoan: 'New to Celestia? Create a free account.',
     daCoTaiKhoan: 'Already have an account? Sign in',
-    panelEyebrow: 'WHAT YOU KEEP',
+    panelEyebrow: 'What you keep',
     panelTieuDe: 'Everything you explored with Celes, in one place.',
     panelY: [
       'Your map and your family’s, without re-entering anything.',
@@ -289,7 +289,7 @@ export const en: TuDien = {
     ],
     canEmailTruoc: 'Enter your email above first.',
     daGuiEmail: 'Password reset email sent. Open your inbox and follow the link.',
-    loiGuiEmail: 'Could not send the reset email — please try again shortly.',
+    loiGuiEmail: 'Could not send the reset email. Please try again shortly.',
     daTaoTaiKhoan:
       'Account created. If a confirmation email arrives, follow the link in it before signing in.',
     chuaBat: 'Sign-in is not set up',
@@ -305,7 +305,7 @@ export const en: TuDien = {
     doTuoi: 'ages {tu}–{den}',
     diTiep: 'Carry on from here',
     composerNhan: 'What is on your mind today?',
-    composerGoiY: 'Write a few lines — Celes starts from wherever you are stuck.',
+    composerGoiY: 'Write a few lines. Celes starts from wherever you are stuck.',
     composerGui: 'Tell Celes',
     chuDeTieuDe: 'Or start from something familiar',
     chuDeCongViec: 'Work',
@@ -359,7 +359,7 @@ export const en: TuDien = {
     dangMo: 'Opening up',
     dangCang: 'Under strain',
     canCho: 'Not yet',
-    eyebrow: 'YOUR JOURNEY',
+    eyebrow: 'Your journey',
     tieuDe: 'The stretches that are shaping you',
     moTa: 'A life in the chart does not run evenly: some long stretches change direction, some years bring one thing to the surface, some months only ask you to hold the rhythm. These are those three layers, stacked.',
     xemCua: 'Viewing the journey of',
@@ -385,7 +385,7 @@ export const en: TuDien = {
 
   banDo: {
     cheDoDeHieu: 'Plain',
-    cheDoDeHieuMo: 'Only the major stars and the stretch currently running — enough to see the overall shape.',
+    cheDoDeHieuMo: 'Only the major stars and the stretch currently running, enough to see the overall shape.',
     cheDoCoDien: 'Traditional',
     cheDoCoDienMo: 'The chart as it is normally cast: every star, its strength, the Four Transformations, Tuần and Triệt.',
     cheDoChuyenSau: 'In depth',
@@ -401,7 +401,7 @@ export const en: TuDien = {
   },
 
   cong: {
-    eyebrow: 'THIS IS ONLY THE BEGINNING',
+    eyebrow: 'This is only the beginning',
     cta: 'Create a free account',
     chu: 'Free, no card needed. The map you just created will be kept.',
     chuToanTrang: 'Free, no card needed. Sign up with Google or email in under a minute.',
@@ -410,7 +410,7 @@ export const en: TuDien = {
     loiIch: {
       save_chart: {
         tieuDe: 'Keep this map',
-        moTa: 'Create a free account so Celes remembers your map — open it next time and it is already there, on any device.',
+        moTa: 'Create a free account so Celes remembers your map. Open it next time and it is already there, on any device.',
         diem: [],
       },
       full_chart: {
@@ -420,7 +420,7 @@ export const en: TuDien = {
       },
       ask_celes: {
         tieuDe: 'Ask Celes about your own chart',
-        moTa: 'Ask in plain words — "should I change jobs this year?", "why do relationships wear me out?" — and Celes answers from your chart, with its reasons.',
+        moTa: 'Ask in plain words ("should I change jobs this year?", "why do relationships wear me out?") and Celes answers from your chart, with its reasons.',
         diem: [
           'Answers go straight to what you asked, not a generic reading',
           'Celes remembers your chart and what you told it for next time',
@@ -431,14 +431,14 @@ export const en: TuDien = {
         tieuDe: 'Go deeper into what is on your mind',
         moTa: 'Each topic is its own reading, drawn from your map. A free account opens them and saves them.',
         diem: [
-          'Work, money, love, family, health — pick what is on your mind',
+          'Work, money, love, family, health: pick what is on your mind',
           'Deep readings across 9 topics, each read from several palaces',
           'Readings are saved and open instantly next time',
         ],
       },
       connection: {
         tieuDe: 'See where two people fit and where they clash',
-        moTa: 'Put two charts side by side for the relationship you want to understand — partner, spouse, co-founder, friend or family.',
+        moTa: 'Put two charts side by side for the relationship you want to understand: partner, spouse, co-founder, friend or family.',
         diem: [
           'Where the two of you understand each other, and where you rub',
           'How to talk and decide big things in a way that works for both',
@@ -460,10 +460,11 @@ export const en: TuDien = {
   luanChuDe: {
     dangDoc: "I'm reading {chuDe}… this takes about 15–45 seconds.",
     chonChuDe: "Pick a topic above and I'll read it with you.",
+    luuY: 'Celes writes from your chart, for reflection only. It is not a substitute for professional medical, financial or legal advice.',
   },
 
   luanSau: {
-    eyebrow: 'THE FULL PICTURE',
+    eyebrow: 'The full picture',
     tieuDe: 'And here is what Celes reads more closely',
     moTa: 'Each part opens with what matters most, and only then the detail. Wherever it does not convince you, open the evidence underneath to see what Celes is drawing on.',
     hoiVePhanNay: 'Ask Celes about this part',
@@ -472,7 +473,7 @@ export const en: TuDien = {
     docTu: 'Read from:',
     cung: 'with',
     soiQua: 'mirrored by',
-    doanKhau: 'WHAT THESE THREE SAY TOGETHER',
+    doanKhau: 'What these three say together',
     giuLai: 'What Celes wants you to keep',
     moChang: 'View 3 parts',
     dongChang: 'Collapse',
@@ -499,7 +500,7 @@ export const en: TuDien = {
 
   boiCanh: {
     tieuDe: 'Before Celes writes',
-    moTa: 'Tell Celes where you are right now so the reading speaks to your situation. Your chart does not change with your answers — only how Celes talks to you.',
+    moTa: 'Tell Celes where you are right now so the reading speaks to your situation. Your chart does not change with your answers, only how Celes talks to you.',
     docTiep: 'Continue',
     boQua: 'Skip',
     dangViet: 'Celes is writing for your situation: {tt}',
@@ -537,7 +538,7 @@ export const en: TuDien = {
   },
 
   danhSach: {
-    eyebrow: 'MY CHARTS',
+    eyebrow: 'My charts',
     tieuDe: 'The charts you are keeping',
     laSoCuaToi: 'My chart',
     datLamCuaToi: 'Make this my chart',
@@ -550,7 +551,7 @@ export const en: TuDien = {
     khongXoaMacDinh:
       'This one is currently "My chart". Pick another chart as the default before deleting it.',
     trong: 'No charts kept yet. Add your first one and we’ll read it together.',
-    luuTheoTaiKhoan: 'Saved to your account — it shows up on any device.',
+    luuTheoTaiKhoan: 'Saved to your account. It shows up on any device.',
     luuTheoTrinhDuyet:
       'Saved on this browser only. Sign in to keep them and use them on every device.',
     chuyenLenTaiKhoan: 'Move the charts saved on this browser into your account',
@@ -561,20 +562,20 @@ export const en: TuDien = {
     gio: '{gio}:00',
     nam: 'Male',
     nu: 'Female',
-    loiLuu: 'Could not save — try again in a moment.',
-    loiDat: 'Could not set it — try again in a moment.',
-    loiXoa: 'Could not delete — try again in a moment.',
-    loiChuyen: 'Could not move them — try again in a moment.',
+    loiLuu: 'Could not save. Try again in a moment.',
+    loiDat: 'Could not set it. Try again in a moment.',
+    loiXoa: 'Could not delete. Try again in a moment.',
+    loiChuyen: 'Could not move them. Try again in a moment.',
     khongTinhDuoc: 'This chart cannot be calculated',
     xemLaSoKhac: 'Open a different chart',
     taoLaSoKhac: 'Create another chart',
   },
 
   hoiCeles: {
-    eyebrow: 'ASK CELES',
+    eyebrow: 'Ask Celes',
     tieuDe: 'What is on your mind?',
     dangNoiVe: 'Talking about',
-    nguoiVuaNhap: '— The chart you just entered —',
+    nguoiVuaNhap: 'The chart you just entered',
     hoiVeNguoiKhac: 'Ask about a different chart',
     hoiVeNguoiNay: 'Ask about this chart',
     canBietAi: 'Which chart are we talking about?',
@@ -583,7 +584,7 @@ export const en: TuDien = {
     oNhap: 'Tell Celes…',
     gui: 'Send',
     dangTraLoi: 'Celes is reading your map…',
-    loi: 'Celes could not answer just now. Your question is kept — try again in a moment.',
+    loi: 'Celes could not answer just now. Your question is kept. Try again in a moment.',
     xoaHoiThoai: 'Clear conversation',
     phanHoi: {
       huuIch: 'Helpful',
@@ -601,12 +602,12 @@ export const en: TuDien = {
     },
     canCuMo: 'Want to know why?',
     canCuCachNoi: 'How Celes connected them',
-    canCuLuongNguoc: 'What pulls the other way',
+    canCuLuongNguoc: 'What weakens this',
     canCuMucChac: 'How firm this is',
-    chacManh: 'fairly clear — several independent sources agree',
-    chacVua: 'a tendency — two sources agree',
+    chacManh: 'fairly clear: several independent sources agree',
+    chacVua: 'a tendency: two sources agree',
     chacYeu: 'only a possibility worth noting',
-    chacTraiChieu: 'still mixed — two forces coexist',
+    chacTraiChieu: 'still mixed: two forces coexist',
     chacChuaDu: 'not enough grounding in the sources',
     canCuDong: 'Hide the reasoning',
     canCuLaSo: 'From your chart',
@@ -617,7 +618,7 @@ export const en: TuDien = {
     canCuKhongNguon:
       'No document in the library matched this question, so the technical claims were kept deliberately narrow.',
     mienTru:
-      'Celes offers a perspective for you to weigh, not a verdict — and it is no substitute for medical, financial or legal advice.',
+      'Celes offers a perspective for you to weigh, not a verdict, and it is no substitute for medical, financial or legal advice.',
     goiYTieuDe: 'Not sure where to start?',
     goiY: [
       'Which of my strengths am I leaving unused?',
@@ -640,7 +641,7 @@ export const en: TuDien = {
     ],
     tuXemTieuDe: 'Would you rather read the map yourself?',
     tuXemMo:
-      'Open all twelve houses, the stars and their strength — for when you want to check the detail rather than ask.',
+      'Open all twelve houses, the stars and their strength, for when you want to check the detail rather than ask.',
     tuXemNut: 'Explore the map',
   },
 
@@ -658,12 +659,12 @@ export const en: TuDien = {
     chuaCoLaSo: 'No chart to read yet',
     chuaCoLaSoMo: 'Pick or create a chart first, then come back to this part.',
     dangTai: "I'm putting this stretch's period layers together…",
-    loiTai: "I couldn't open this part yet. Your chart is safe — try again in a few minutes.",
+    loiTai: "I couldn't open this part yet. Your chart is safe. Try again in a few minutes.",
     thuLai: 'Try again',
   },
 
   cachHoatDong: {
-    eyebrow: 'HOW CELES WALKS WITH YOU',
+    eyebrow: 'How Celes walks with you',
     tieuDe: 'Start from whatever is on your mind',
     intro:
       'You do not need to know anything about Tử Vi, and you do not need a perfectly worded question. Just start from the thing you keep thinking about. Celes will work through the layers with you.',
@@ -671,7 +672,7 @@ export const en: TuDien = {
       {
         tieuDe: 'Tell Celes what is on your mind',
         noiDung:
-          'Pick a topic, or just say the thing you are torn about. Work, a relationship, a decision — or simply wanting to understand yourself better.',
+          'Pick a topic, or just say the thing you are torn about. Work, a relationship, a decision, or simply wanting to understand yourself better.',
       },
       {
         tieuDe: 'Celes looks at your own picture',
@@ -684,7 +685,7 @@ export const en: TuDien = {
           'Celes does not decide for you. Every reading has a “Why?” so you can see the evidence, weigh it, and choose your next step your own way.',
       },
     ],
-    tinEyebrow: 'WHY YOU CAN TRUST IT',
+    tinEyebrow: 'Why you can trust it',
     tinTieuDe: 'Three things Celes will not do',
     tin: [
       {
@@ -700,7 +701,7 @@ export const en: TuDien = {
         mo: 'Celes talks about tendencies and things worth watching, never about a future that is certain to happen.',
       },
     ],
-    phuongPhapEyebrow: 'HOW IT IS CALCULATED',
+    phuongPhapEyebrow: 'How it is calculated',
     phuongPhapTieuDe: 'For those who want to check',
     phuongPhapMo:
       'What follows is the technical layer. You do not need it to use Celestia, but it is always here for anyone who wants to check the work.',
@@ -718,7 +719,7 @@ export const en: TuDien = {
         mo: 'Every reading opens up to show which house, which star, how strongly it sits, and which version of the rule set produced it.',
       },
     ],
-    hoiEyebrow: 'FREQUENTLY ASKED',
+    hoiEyebrow: 'Frequently asked',
     hoiTieuDe: 'Worth knowing first',
     hoi: [
       {
@@ -738,9 +739,9 @@ export const en: TuDien = {
         dap: 'No. Celestia describes where a stretch of time leans, not what will happen. Read it as one more perspective before you decide, not as a verdict.',
       },
     ],
-    cuoiEyebrow: 'SEE FOR YOURSELF',
+    cuoiEyebrow: 'See for yourself',
     cuoiTieuDe: 'Reading about it takes longer than trying it',
-    cuoiMo: 'Create a chart and open the evidence yourself — faster than finishing this page.',
+    cuoiMo: 'Create a chart and open the evidence yourself. It is faster than finishing this page.',
     cuoiNut: 'Create a free chart',
   },
 
@@ -835,7 +836,7 @@ export const en: TuDien = {
     taoMaMoi: 'Create a new code',
 
     camOn: 'Thank you for walking with Celes.',
-    camOnMo: 'Supporter access is active until {luc} — {so} questions left for Celes.',
+    camOnMo: 'Supporter access is active until {luc}, with {so} questions left for Celes.',
     xemChiTietQuyen: 'See details',
     daHieu: 'Got it',
     supporterDangHoatDong: 'Supporter access is active',
@@ -888,14 +889,14 @@ export const en: TuDien = {
     khungGio: '{khung} · {chi} hour',
   },
   trangLuanGiai: {
-    loiTamDung: 'The reading is briefly unavailable. Your chart is safe — try again in a moment.',
-    eyebrow: 'GO DEEPER',
+    loiTamDung: 'The reading is briefly unavailable. Your chart is safe. Try again in a moment.',
+    eyebrow: 'Go deeper',
     tieuDe: 'What would you like to understand?',
     doiNguoi: 'Change person or time',
     nguoiVuaNhap: 'Person just entered',
     namTomTat: 'year {nam}',
     chonNguoiLuu: 'Pick a saved person',
-    nhapTay: '— Enter manually —',
+    nhapTay: 'Enter manually',
     namXemHan: 'Year to read',
     thangXemHan: 'Month to read',
     cauHoiRieng: 'Your own question (optional)',
@@ -903,7 +904,7 @@ export const en: TuDien = {
     menh: 'Life palace in',
     thanCu: 'Body palace in',
     soanTu: 'Written by Celestia from your chart · in Vietnamese',
-    canhBao: 'This content is generated and meant for reflection — it does not replace professional medical, financial or legal advice.',
+    canhBao: 'This content is generated and meant for reflection. It does not replace professional medical, financial or legal advice.',
     dangTai: 'Loading…',
   },
   chuDeLuan: {
@@ -934,14 +935,14 @@ export const en: TuDien = {
     'van-han': 'Life periods',
   },
   danChuDe: {
-    'tinh-cach': 'Who are you really — what carries you far, and what makes you get in your own way?',
+    'tinh-cach': 'Who are you really: what carries you far, and what makes you get in your own way?',
     'su-nghiep': 'How do you create value, where do you fit best, and when does your career really take off?',
     'tien-bac': 'How does money come to you, how much of it stays, and when does it truly build into assets?',
     'tinh-duyen': 'How do you love, who do you tend to meet, and what makes a marriage last for you?',
     'con-cai': 'Do children come early or late, and how does your bond with them change over the years?',
-    'gia-dinh': 'Is your birth family a foundation or a weight you carry — and how far does it follow you?',
+    'gia-dinh': 'Is your birth family a foundation or a weight you carry, and how far does it follow you?',
     'suc-khoe': 'How resilient is your body, which areas deserve more care, and which periods call for rest?',
-    'ra-ngoai': 'Does going out and travelling brighten your path — or is familiar ground where you stand strongest?',
+    'ra-ngoai': 'Does going out and travelling brighten your path, or is familiar ground where you stand strongest?',
     'van-han': 'What stages does your life rise and fall through, where are you now, and where are the next few years leading?',
   },
   trangSau: {
@@ -949,27 +950,27 @@ export const en: TuDien = {
     chuaVietDuoc: 'Celes could not write this part yet.',
     chuaVietXong: 'Celes has not finished the rest yet.',
     chuaCoLaSo: 'No chart yet',
-    chuaCoLaSoMo: 'Create your chart first, then come back — the in-depth reading is built from that chart.',
+    chuaCoLaSoMo: 'Create your chart first, then come back. The in-depth reading is built from that chart.',
     chuDe: 'Topics',
     daDoc: 'Read {so}/{tong}',
     soCau: '{so} questions',
     bucTranh: 'The big picture',
     nhan: 'In-depth reading · Year {nam}',
     bucTranhTieuDe: 'The big picture of your life',
-    bucTranhDan: 'What kind of life this is, its biggest advantage and the puzzle that keeps returning, how the parts of life connect — and where you stand now.',
-    luuYSucKhoe: 'These are tendencies read from your chart to keep in mind — not a substitute for medical examination or diagnosis.',
+    bucTranhDan: 'What kind of life this is, its biggest advantage and the puzzle that keeps returning, how the parts of life connect, and where you stand now.',
+    luuYSucKhoe: 'These are tendencies read from your chart to keep in mind, not a substitute for medical examination or diagnosis.',
     vietTiep: 'Celes is writing the remaining answers',
     tomLai: 'In short',
     tomLaiTieuDe: 'Your {chuDe}, in one passage',
     dangGhep: 'Celes is weaving the answers into one story',
     rutRa: 'Drawn from the answers on {chuDe}.',
-    khoMoi: 'Celes’s knowledge was updated after this part was written. You can let Celes rewrite it with the new knowledge — once per update.',
+    khoMoi: 'Celes’s knowledge was updated after this part was written. You can let Celes rewrite it with the new knowledge, once per update.',
     taoBanMoi: 'Write a new version',
     thuLaiConLai: 'Retry the rest',
     thuLai: 'Try again',
     docLai: '← Read again: {chuDe}',
-    docTiep: 'Next: {chuDe} →',
-    xemBucTranh: 'See the big picture →',
+    docTiep: 'Next: {chuDe}',
+    xemBucTranh: 'See the big picture',
     dangMo: 'Opening your reading…',
   },
   docSau: {
@@ -979,6 +980,7 @@ export const en: TuDien = {
     bucCanThem: 'The big picture is built from the topics you have finished. Read {so} more and Celes will join them into one story of your life.',
     chonChuDe: 'Choose a topic to read',
     cauChuaViet: 'Celes could not write this answer yet. Reopen the page in a few minutes to try again.',
+    cauTamAn: 'Celes has nothing for this one yet. See the other parts.',
     thuGon: 'Show less',
     viSao: 'Want to know why?',
     canCu: 'What your chart shows',
@@ -988,10 +990,10 @@ export const en: TuDien = {
     goiYNhan: 'Suggestions from Celes',
     goiYTieuDe: 'A few things you might consider',
     goiYTu: 'From “{cau}”',
-    goiYChan: 'These are suggestions, not obligations — pick what fits you.',
+    goiYChan: 'These are suggestions, not obligations. Pick what fits you.',
     bonChang: 'Four stages, twelve mirrors',
     bonChangAria: 'Diagram of four stages and twelve mirrors: each part is read through another',
-    bonChangChu: 'A dashed line is a mirror: one part is read through the other. Four of the six lines bridge to another stage — so no part is read alone.',
+    bonChangChu: 'A dashed line is a mirror: one part is read through the other. Four of the six lines bridge to another stage, so no part is read alone.',
     capVoi: '↔ paired with: {ten}',
     noiVe: '↑ links back to: {ten}',
     diSauHon: 'Want to go deeper?',
@@ -1004,6 +1006,7 @@ export const en: TuDien = {
     TQ08Nhan: 'Current period',
     TQ08TieuDe: 'The ten years you are in now',
     phanChuaViet: 'Celes could not write this part yet. Reopen the page in a few minutes to try again.',
+    phanTamAn: 'Celes has nothing for this part yet. See the other parts.',
     nhan: 'Overview · {so} questions',
     tieuDe: 'The overall picture of your chart',
     moTa: 'The questions people tend to ask about their chart, each with the reasoning if you want to know what Celes is drawing on.',
@@ -1012,12 +1015,12 @@ export const en: TuDien = {
   chuyenSau: {
     nhan: 'In-depth reading',
     tieuDe: '{chuDe} topics, {cau} specific questions about you',
-    moTa: 'Each topic goes deep into one part of life — work, money, love, family, health… Every answer draws on several parts of your chart, with the reasoning so you know what Celes relies on.',
+    moTa: 'Each topic goes deep into one part of life: work, money, love, family, health… Every answer draws on several parts of your chart, with the reasoning so you know what Celes relies on.',
     batDau: 'Start reading',
     dangNhapDeDoc: 'Sign in to read',
     mienPhiLuu: 'Free, and your reading is saved for next time.',
-    mienPhiCanTk: 'Free — you need an account so Celes can save it for you.',
-    nhanMau: 'The colour tag shows whether that area of your chart is favourable or needs care — a hint for where to start.',
+    mienPhiCanTk: 'Free. You need an account so Celes can save it for you.',
+    nhanMau: 'The colour tag shows whether that area of your chart is favourable or needs care, a hint for where to start.',
     soCauHoi: '{so} questions',
     mucManh: 'Favourable',
     mucBinh: 'Steady',
@@ -1033,21 +1036,25 @@ export const en: TuDien = {
     viSao: 'Why does Celes say this?',
     hoiCeles: 'Ask Celes about this',
     duaVao: 'What Celes draws on',
-    canCuMo: 'This part is read from {goc}, checked against {tamHop}, then mirrored through {guong}. Prominence {diem}/100 — this number decides how long the part is.',
+    canCuMo: 'This part is read from {goc}, checked against {tamHop}, then mirrored through {guong}. Prominence {diem}/100. This number decides how long the part is.',
     va: ' and ',
     chacChan: 'Certainty: {muc}.',
     chacNhieu: 'many signals pointing the same way',
-    chacIt: 'few signals — read as a flat backdrop',
+    chacIt: 'few signals, read as a flat backdrop',
     chacVua: 'some signals, not overwhelming',
   },
   manhYeu: {
-    nhomManh: 'Where you thrive most easily — lean on it',
+    nhomManh: 'Where you thrive most easily; lean on it',
     nhomBinh: 'Not standout, but few obstacles',
-    nhomGang: 'More prone to setbacks — know ahead to prepare',
+    nhomGang: 'More prone to setbacks; know ahead to prepare',
     saoChinh: 'Main star',
     vcd: 'No main star, borrows strength from the opposite area',
     muon: 'borrowing {sao}',
     tuan: 'Both the good and the bad here are softened',
+    tuanGiai: 'The hard side of the weak star here is eased',
+    tuanBe: 'The good side of the bright star here is cut back',
+    hungDungBo: 'Here this star does its work because it sits with the right stars',
+    catBiGiam: 'Here the stars beside it take away some of its strength',
     botNang: ' (eased because the star sits well)',
     radarAria: 'Radar chart of how favourable the 12 areas are',
     radarChu: 'The further the shape bulges in a direction, the more favourable that area. The dashed ring is your chart’s average. Two areas opposite each other on the ring face each other directly. Tap a name to see why.',
@@ -1056,14 +1063,14 @@ export const en: TuDien = {
     giup: 'What helps you',
     troNgai: 'What holds you back',
     canBiet: 'Good to know',
-    khongNoi: 'No star stands out here — this area is shaped mostly by the areas linked to it.',
+    khongNoi: 'No star stands out here. This area is shaped mostly by the areas linked to it.',
     tiepSuc: 'Supported by',
     anhHuong: 'Weighed down by',
-    yTe: 'For a sense of tendency only — not a substitute for a doctor’s advice.',
-    docChiTiet: 'Read the detailed analysis of {chuDe} →',
+    yTe: 'For a sense of tendency only, not a substitute for a doctor’s advice.',
+    docChiTiet: 'Read the detailed analysis of {chuDe}',
     eyebrow: 'Strengths – weaknesses',
     tieuDe: 'Which areas flow easily, which need care',
-    moTa: 'Celes compares the 12 areas of your chart with each other — not with anyone else. Tap a row to see why.',
+    moTa: 'Celes compares the 12 areas of your chart with each other, not with anyone else. Tap a row to see why.',
     thuanNhat: 'Most favourable',
     chamNhat: 'Needs the most care',
     cachDoc: 'The middle line is your chart’s average. Bars to the right are more favourable, to the left less so.',
@@ -1073,7 +1080,7 @@ export const en: TuDien = {
     cung: '{cung} palace',
     chuVan: 'The area your current 10-year period is passing through.',
     chuNam: 'The area most in focus during {nam}.',
-    cachTinh: 'How it is worked out: each palace gains points from favourable stars, loses points from difficult ones, and takes in the pull of related palaces; the 12 areas are then ranked against each other. It is a comparison to show where to lean and where to pay attention — not a verdict of good or bad.',
+    cachTinh: 'How it is worked out: each palace gains points from favourable stars, loses points from difficult ones, and takes in the pull of related palaces; the 12 areas are then ranked against each other. It is a comparison to show where to lean and where to pay attention, not a verdict of good or bad.',
   },
   manhYeuTheSao: {
     M: 'Main star in a very strong position',
@@ -1153,28 +1160,29 @@ export const en: TuDien = {
     mucThuan: 'Harmonious',
     mucTrung: 'Neutral',
     mucNghich: 'Prone to friction',
-    loiSo: 'Celes could not compare the two charts just now — try again in a moment.',
-    eyebrow: 'RELATIONSHIPS',
+    loiSo: 'Celes could not compare the two charts just now. Try again in a moment.',
+    eyebrow: 'Relationships',
     tieuDe: 'Are the two of you a good match?',
     moTa: 'Look at two charts with Celes to see where the two of you click, where disagreements tend to start, and how love, partnership or family life may unfold.',
     nguoi1: 'First person',
     nguoi2: 'Second person',
-    chonDaLuu: '— Pick a saved person —',
+    chonDaLuu: 'Pick a saved person',
     khongTen: 'Unnamed',
     hieuGi: 'What do you want to understand between the two of you?',
     cuThe: 'Anything specific you want Celes to look at more closely?',
-    batBuoc: 'Required for “Something else” — it is the only thing that tells Celes where to look.',
+    batBuoc: 'Required for “Something else”. It is the only thing that tells Celes where to look.',
     khongBatBuoc: 'Optional. Celes will answer this first in the results.',
     dangNhin: 'Celes is looking at both charts…',
     chuaXong: 'Celes could not finish the reading just now. The comparison below is still worked out from both charts.',
     thuLai: 'Try the reading again',
-    cauHoiBan: 'YOUR QUESTION',
+    cauHoiBan: 'Your question',
+    ketQuaTieuDe: '{nhan}: {a} and {b}',
     viSao: 'Want to know why?',
-    duaVao: 'WHAT CELES DRAWS ON',
-    canhNhau: 'SIDE BY SIDE',
-    phuongPhap: 'METHOD',
+    duaVao: 'What Celes draws on',
+    canhNhau: 'Side by side',
+    phuongPhap: 'Method',
     khongNguon: 'No reference material matched this topic yet, so the expert commentary has been kept narrow.',
-    hoiThem: 'Ask Celes more about the two of you →',
+    hoiThem: 'Ask Celes more about the two of you',
     canCuKyThuat: 'See the technical basis',
     chanTrang: 'Celes offers a perspective to help you understand each other, not to decide for you. No relationship comes down to a number.',
   },
@@ -1226,7 +1234,7 @@ export const en: TuDien = {
     gioiHan: 'You have opened quite a few new charts today without signing in, so below is the quick read.',
     moiDangNhap: 'Sign in for free and Celes will write the overview for this chart. Charts you opened earlier can still be viewed.',
     docTiep: 'Sign in to keep reading',
-    khoMoi: 'Celes’s knowledge base was updated after this overview was written. You can have Celes rewrite it from the new base — once per update.',
+    khoMoi: 'Celes’s knowledge base was updated after this overview was written. You can have Celes rewrite it from the new base, once per update.',
     banMoi: 'Write a new version',
   },
   // ---- /trang sâu ----
@@ -1241,6 +1249,6 @@ export const en: TuDien = {
 
   chan: {
     mienTru:
-      'Celes offers a perspective for you to weigh, not a verdict about your future — and it is no substitute for medical, financial or legal advice.',
+      'Celes offers a perspective for you to weigh, not a verdict about your future, and it is no substitute for medical, financial or legal advice.',
   },
 };
