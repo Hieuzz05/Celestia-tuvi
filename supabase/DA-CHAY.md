@@ -37,6 +37,7 @@ Nó là nguồn đáng tin hơn bảng dưới, vì bảng dưới do người g
 | `va-qd13-thu-vien.sql` | QĐ-13: `muc_thu_vien` + `muc_thu_vien_phien_ban` (nội dung bất biến, duyệt theo phiên bản, RLS chỉ service role). Chưa chạy thì trang "Nghiệm lý của tôi" báo chưa chạy, chat Focused coi như 0 nghiệm lý; luận v3 không đổi (vẫn đọc `noi_dung_ai`) | rồi (dò DB 11/11/2026) |
 | `va-chi-phi-token.sql` | Thêm cột `ai_usage_logs.tokens_dem`, `tokens_nghi`; hàm `ghi_nhan_su_dung_v2` — đếm token theo ngày | rồi (dò DB 11/11/2026) |
 | `va-rag-toc-do.sql` | Cột `knowledge_chunks.tsv` + chỉ mục `knowledge_chunks_tsv_idx`; viết lại `tim_kien_thuc_tu_khoa_cum` dùng cột đó | rồi (dò DB 11/11/2026). Cột + chỉ mục còn dùng; HÀM đã bị `va-rag-chat-luong.sql` ghi đè (dò 15/11), nay thay bằng `va-rag-tu-khoa-hai-tang.sql` |
+| `va-thuc-the-formation.sql` | Thêm `FORMATION` (cách cục) vào ràng buộc loại của `knowledge_entities`. Thiếu thì mọi lần nạp tài liệu hỏng ở bước đồng bộ từ điển thực thể | rồi (26/10/2026) |
 | `va-su-co-ai.sql` | Bảng `su_co_ai` (sự cố tầng model, cột thời gian `luc`), RLS bật. Dọn sau 90 ngày bằng cron `don-nhat-ky` | rồi (dò DB 11/11/2026) |
 | `va-su-kien.sql` | Bảng `su_kien` (phễu sự kiện, cột thời gian `luc`), RLS bật. Dọn sau 90 ngày bằng cron `don-nhat-ky` | rồi (dò DB 11/11/2026) |
 | `va-thu-hoi-muc.sql` | Bảng `thu_hoi_muc_thu_vien` + chỉ mục `thu_hoi_muc_hieu_luc` (cổng thu hồi, CELES-27), RLS bật | rồi (dò DB 11/11/2026) |
