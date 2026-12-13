@@ -133,6 +133,8 @@ jobs:
         run: npx tsx scripts/test-bo-ma-may.ts
       - name: Đóng băng chonBoiCanh + cờ tắt không có meta (CEL-186 A0)
         run: npx tsx scripts/test-boi-canh-dong-bang.ts
+      - name: Đường chat cũ không mất bài vì chữ cấm lớp hạn (CELES-96)
+        run: npx tsx scripts/test-loi-chu-duong-cu.ts
       - name: Behavior Contract offline — người / ý / thời gian 30 flow (CEL-186 v2)
         run: npx tsx scripts/test-hop-dong-focused.ts
       - name: PRIV-01 — trace Production không giữ câu hỏi, truy vấn, văn validator, băm lá số

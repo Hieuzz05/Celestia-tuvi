@@ -1,5 +1,6 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { docObjectJson } from './doc-json';
+import { CHU_CAM_LOP_HAN } from './kiem-lop-han';
 import { nhanDangThucThe } from './thuc-the';
 
 /**
@@ -403,7 +404,7 @@ Sai:  "Năm 2026 chưa rõ khả năng mua nhà, vì các yếu tố cản vẫn
 TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
 { "cau": [ { "id": "C1", "moi": "..." } ] }${phamThem ? `
 Đây cũng là lượt sửa quan hệ tứ hoá: chỉ dùng đúng hoá, sao nhận hoá, cung, lớp và năm từ dữ kiện đã cho; không ghép chéo. Bỏ ẩn dụ, chữ nội bộ và lời kể về kho/tài liệu. Giữ nguyên kết luận, mức chắc chắn và các tên dữ kiện hợp lệ.
-- KHÔNG dùng các chữ: "nền" (trừ "nền tảng"), "nhịp", "phần nổi", "lớp bên dưới", "gốc sâu", "tín hiệu", "lực cản", "lớp hạn". Viết việc cụ thể thay vào: "dựng nền lâu dài" → "tích góp dần qua nhiều năm"; "giữ nhịp" → "làm đều tay".
+- KHÔNG dùng các chữ (cùng danh sách máy soát dùng, CELES-96): ${CHU_CAM_LOP_HAN.map((c) => `"${c}"`).join(', ')}. Viết việc cụ thể thay vào: "dựng nền lâu dài" → "tích góp dần qua nhiều năm"; "giữ nhịp" → "làm đều tay".
 - Mỗi "Hóa Lộc/Quyền/Khoa/Kỵ" phải có tên sao nhận hoá đứng NGAY SAU nó, lấy đúng cặp trong dữ kiện: "Hóa Kỵ vào Văn Xương", không viết "Hóa Kỵ ở phần công việc". Không biết sao nào thì bỏ hẳn chữ Hóa đó.
 - Câu ngắn không có dấu chấm (tiêu đề) thì trả về tiêu đề ngắn, không thêm dấu chấm.` : ""}`;
 

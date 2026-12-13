@@ -1,5 +1,5 @@
 import { lopHanBat } from './co-lop-han';
-import { bangHoaChoLoi, ghiLopHoa, loiChuLopHan, loiHoaLopHan, PHIEN_BAN_VALIDATOR_LOP_HAN } from './kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, loiChuLopHan, loiHoaLopHan, PHIEN_BAN_VALIDATOR_LOP_HAN, type BangHoaLoi } from './kiem-lop-han';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { LaSo } from '@/lib/tuvi/ansao';
@@ -20,7 +20,7 @@ import { haGiong, loiDiTiep, type LoiDiTiep } from './hinh-dang-tra-loi';
 import { khoiNghiengVe, tinhNghiengVe, PHIEN_BAN_NGHIENG, PHIEN_BAN_NGHIENG_LOP_HAN } from './nghieng-ve';
 import { doAnToan, datMienTruTamLy, type MucAnToan } from './an-toan';
 import { chonDauAn, PHIEN_BAN_DAU_AN, type DauAnLuot } from './dau-an';
-import { boCauPham, doiTenCung, suaCauTiengLong, tachManh } from './sua-chua';
+import { boCauPham, demChuRao, doiTenCung, suaCauTiengLong, tachManh } from './sua-chua';
 import { laCauNoiTiep } from './tiep-noi';
 import { kiemDuyet, locYHong, PHIEN_BAN_VALIDATOR, type KetQuaKiemDuyet } from './kiem-duyet';
 import { PHIEN_BAN_NGON_NGU, soatNgonNgu, type KetQuaNgonNgu } from './ngon-ngu';
@@ -384,6 +384,23 @@ async function docDaNoiTruoc(vao: DauVaoTraLoi, namHieuLuc: number): Promise<str
   return [...soV3, ...bangCu].slice(0, 8);
 }
 
+const soCauNoiDung = (van: string) => tachManh(van).filter((m) => m.loai === 'NOI_DUNG').length;
+const coNoiDung = (van: string) => soCauNoiDung(van) > 0;
+
+/**
+ * Bỏ câu còn phạm luật lớp hạn mà KHÔNG để lỗi chữ làm mất bài (CELES-96; cùng luật với đường Focused,
+ * CELES-95, chủ dự án quyết 21/11/2026: lỗi từ ngữ thì sửa câu, không bao giờ báo "chưa trả lời được").
+ * - Câu gắn hoá sai (lỗi dữ kiện): bỏ. Là câu rào thì trả `null`, lớp gọi chặn cả lượt như trước.
+ * - Câu chỉ còn chữ cấm (đã qua các lần sửa): bỏ khi không phải câu rào và còn ít nhất `conToiThieu`
+ *   câu (cả bài: 2, như CELES-102 Q8, để không trơ mỗi câu dẫn; một trường: 1). Không thì giữ nguyên
+ *   câu, vì một chữ "nhịp" không đáng đổi bằng cả câu trả lời.
+ */
+export function boCauLopHan(van: string, bang: BangHoaLoi, conToiThieu = 2): string | null {
+  const saiHoa = (c: string) => !!loiHoaLopHan(c, bang);
+  const ra = boCauPham(van, (c) => saiHoa(c) || (!!loiChuLopHan(c) && !demChuRao(c)));
+  return ra !== null && soCauNoiDung(ra) < conToiThieu ? boCauPham(van, saiHoa) : ra;
+}
+
 export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
   /*
    * CEL-186 vé B: đường Focused, sau cờ đọc mỗi lượt. Tắt cờ thì mọi dòng
@@ -551,9 +568,10 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
    */
   if (!coCauTruc) {
     const bangTho = coLopHan && keHoach.lopHan.some((l) => l !== 'ban-menh') ? bangHoaChoLoi(vao.laSo, goi.duKien, [namHieuLuc]) : null;
-    const vanTho = laChuoiJson(kq.text) ? '' : bangTho ? boCauPham(ghiLopHoa(kq.text, bangTho), (c) => !!(loiChuLopHan(c) || loiHoaLopHan(c, bangTho))) ?? '' : kq.text;
+    // CELES-96: chữ cấm không làm mất bài, chỉ hoá gắn sai còn chặn (boCauLopHan)
+    const vanTho = laChuoiJson(kq.text) ? '' : bangTho ? boCauLopHan(ghiLopHoa(kq.text, bangTho), bangTho) ?? '' : kq.text;
     return {
-      van: bangTho && vanTho && (loiChuLopHan(vanTho) || loiHoaLopHan(vanTho, bangTho)) ? '' : vanTho,
+      van: bangTho && vanTho && loiHoaLopHan(vanTho, bangTho) ? '' : vanTho,
       loiDi: [],
       coCauTruc: null,
       goi,
@@ -665,10 +683,11 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
     const pham = (c: string) => !!(loiChuLopHan(c) || loiHoaLopHan(c, bang));
     const conPham = (s: string) => tachManh(s).some((m) => m.loai === 'NOI_DUNG' && pham(m.text));
     if (conPham(van)) van = ghiLopHoa(doiTenCung(await suaCauTiengLong(van, tenSua, pham)), bang);
-    const vanBo = boCauPham(van, pham);
+    // Sửa rồi vẫn còn chữ cấm thì vẫn trả bài (CELES-96): chỉ hoá gắn sai còn chặn lượt
+    const vanBo = boCauLopHan(van, bang);
     van = vanBo ?? van;
-    const sai = vanBo === null ? 'câu rào còn phạm luật, không bỏ lẻ được'
-      : tachManh(van).some((m) => m.loai === 'NOI_DUNG') ? loiChuLopHan(van) ?? loiHoaLopHan(van, bang) : 'không còn câu nào sau khi bỏ câu phạm';
+    const sai = vanBo === null ? 'câu rào còn gắn hoá sai, không bỏ lẻ được'
+      : coNoiDung(van) ? loiHoaLopHan(van, bang) : 'không còn câu nào sau khi bỏ câu phạm';
     // Không trả cấu trúc cũ có câu vi phạm sau khi sửa văn. Không bịa kết luận dự phòng.
     const cu = tachManh(vanTho).filter((m) => m.loai === 'NOI_DUNG');
     const moi = tachManh(vanDaSua).filter((m) => m.loai === 'NOI_DUNG');
@@ -694,23 +713,28 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
       const ra = (await suaCauTiengLong(phang.join('\n\n'), tenSua, pham)).split(/\n{2,}/u);
       if (ra.length === canSua.length) canSua.forEach((s, i) => daSuaThem.set(s, ghiLopHoa(ra[i].trim(), bang)));
     }
-    // Câu rào không bỏ lẻ được: trường chính (kết luận, tóm tắt, ý chính) giữ nguyên để bước kiểm
-    // dưới chặn cả lượt; trường phụ ở phần "vì sao" thì bỏ hẳn cả trường, không để nửa câu lạc quan
+    // Trường chính (kết luận, tóm tắt, ý chính) giữ câu chỉ vướng chữ cấm (CELES-96); câu rào gắn hoá
+    // sai thì giữ nguyên để bước kiểm dưới chặn cả lượt. Trường phụ ở phần "vì sao" còn phạm gì thì bỏ
+    // câu đó, câu rào thì bỏ hẳn cả trường, không để nửa câu lạc quan.
     const CHINH = new Set(['ketLuan', 'tomTat', 'tieuDe', 'noiDung']);
     const boChuoi = (x: unknown, khoa = ''): unknown => typeof x === 'string'
-      ? boCauPham(daSuaThem.get(x) ?? x, pham) ?? (CHINH.has(khoa) ? daSuaThem.get(x) ?? x : '')
+      ? CHINH.has(khoa) ? boCauLopHan(daSuaThem.get(x) ?? x, bang, 1) ?? daSuaThem.get(x) ?? x : boCauPham(daSuaThem.get(x) ?? x, pham) ?? ''
       : Array.isArray(x) ? x.map((v) => boChuoi(v, khoa)).filter((v) => v !== '')
       : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, boChuoi(v, k)])) : x;
     const daBo = boChuoi(dongBoDa) as TraLoiCoCauTruc;
     cauTrucCuoi = { ...daBo, yChinh: daBo.yChinh.filter((y) => y.noiDung) };
     const vanCauTruc = dungVan(cauTrucCuoi, { yDinh: keHoach.yDinh, laCauNoi });
-    const lyDo = sai ?? loiChuLopHan(JSON.stringify(cauTrucCuoi)) ?? loiChuLopHan(vanCauTruc) ?? loiHoaLopHan(vanCauTruc, bang);
+    const lyDo = sai ?? loiHoaLopHan(vanCauTruc, bang);
+    // Log chỉ mang lý do cố định, chữ cấm (bộ cố định) và KHUÔN câu hoá bị chặn (khuonLoiHoa: sao/cung/năm
+    // thành chỗ trống), không chép nguyên văn bài (CELES-96, cùng luật vết CELES-111).
+    const chuCon = cacChuLopHan(`${van}\n${JSON.stringify(cauTrucCuoi)}`);
     if (lyDo) {
-      const cauBat = [van, vanCauTruc, JSON.stringify(cauTrucCuoi)].flatMap((s) => tachManh(s).filter((m) => pham(m.text)).map((m) => m.text.slice(0, 160)));
-      console.warn('[lop-han] chặn lượt chat:', lyDo, [...new Set(cauBat)].slice(0, 3));
+      const cauBat = [...new Set([van, vanCauTruc].flatMap((s) => tachManh(s).filter((m) => pham(m.text)).map((m) => m.text)))];
+      const ly = vanBo === null ? 'cau-rao' : coNoiDung(van) ? 'hoa' : 'het-cau';
+      console.warn('[lop-han] chặn lượt chat:', JSON.stringify({ ly, hoa: khuonLoiHoa(cauBat.flatMap((c) => cacLoiHoaLopHan(c, bang))), chu: chuCon }));
       van = '';
       cauTrucCuoi = null;
-    }
+    } else if (chuCon.length) console.warn('[lop-han] trả kèm chữ cấm:', JSON.stringify(chuCon));
   }
 
   const ketQuaNgonNgu = soatNgonNgu(
