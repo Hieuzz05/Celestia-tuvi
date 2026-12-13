@@ -37,7 +37,7 @@ Các việc dưới đây dừng từ 11/10 (việc gộp: CELES-14 trên Vibe B
 |---|---|---|
 | **Hai phiên Claude cùng chạy trong MỘT thư mục `D:\SAPP BA\tuvi-ai`** | 27/09 ~21:50–21:52: máy 1 (mình) và dell-02 cùng `git checkout` trong thư mục chính cùng lúc → hai nhánh bị lẫn commit của nhau (`viec/huong-dan-ai-agent` từng trỏ nhầm sang commit app di động của dell-02, ngược lại commit tài liệu của mình rơi vào `viec/app-gd1`). Không mất dữ liệu — dell-02 giữ bản sao lưu ở nhánh `sao-luu/huong-dan-917d449`, mình cherry-pick lại. dell-02 đã chuyển sang worktree riêng `D:\SAPP BA\tuvi-ai-app`. **Từ giờ: chỉ một phiên checkout trong thư mục chính tại một thời điểm; phiên thứ hai dùng `git worktree add`** | Claude (máy 1) + dell-02 |
 | ~~OpenAI hết credit (26/09/2026)~~ — **ĐÃ XỬ LÝ**: chủ dự án đã nạp credit (26/09). Dự phòng (groq, gemini, cerebras) vẫn cần trả phí mới chạy thật | — | Claude (máy 1) |
-| **Cerebras hết tiền** | Cron sức khoẻ bắt được "Payment required" — model nằm trong chuỗi dự phòng nhưng không dùng được. Nạp tiền hoặc tắt nó trong trang quản trị models (ĐỪNG sửa ai_model_configs bằng code) | Claude (máy 1) |
+| **Cerebras hết tiền — ĐANG TẮT (13/12/2026, Claude máy 1, CELES-19)** | Đang chạy tệp `supabase/tat-cerebras-2026-12.sql` (nhánh `viec/uy-quyen-ai`): đặt `bat = false` cho cerebras/gpt-oss-120b, 91 lỗi "payment required" tới 13/12. Chuỗi vẫn lùi về gpt-4o-mini, không đổi chi phí. Đừng bật lại khi chưa nạp credit | Claude (máy 1) |
 
 ## Vừa xong
 
