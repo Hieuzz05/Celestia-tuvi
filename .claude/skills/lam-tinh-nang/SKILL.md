@@ -1,12 +1,12 @@
 ---
 name: lam-tinh-nang
-description: Luồng B — làm một tính năng hoặc thay đổi mã của Celes từ đầu tới lúc chờ nghiệm thu. Dùng khi chủ dự án gắn dấu [CODE], gõ /lam-tinh-nang <mô tả hoặc mã CEL>, hoặc giao một việc sửa/thêm mã không phải sửa lỗi. Có bước dừng chờ duyệt phương án; đẩy nhánh viec/* sau commit, không tự gộp main.
+description: Luồng B — làm một tính năng hoặc thay đổi mã của Celes từ đầu tới lúc chờ nghiệm thu. Dùng khi chủ dự án gắn dấu [CODE], gõ /lam-tinh-nang <mô tả hoặc mã CEL>, hoặc giao một việc sửa/thêm mã không phải sửa lỗi. Chỉ dừng hỏi chủ dự án khi phương án động tới tiền hoặc chiến lược sản phẩm; đẩy nhánh viec/* sau commit, CI xanh thì tự gộp main và báo.
 ---
 
 # /lam-tinh-nang <việc>
 
-Luật gốc nằm ở mục "Luồng B" của AGENTS.md. Ở đây là các bước làm được, theo thứ tự. Gặp 🛑 thì
-dừng hẳn, chờ chủ dự án trả lời.
+Luật gốc nằm ở mục "Luồng B" và "Ai quyết gì" của AGENTS.md. Ở đây là các bước làm được, theo thứ
+tự. Gặp 🛑 thì dừng hẳn, chờ chủ dự án trả lời; 🛑 chỉ còn cho tiền và chiến lược sản phẩm.
 
 ## 0. Mở phiên
 Làm đủ 6 bước trong `.claude/skills/lam-tinh-nang/mo-phien.md`.
@@ -35,9 +35,11 @@ cỡ: gọi `chuyen-gia-tu-vi` trên phương án, cùng lượt với `phan-bie
 **Cỡ Lớn:** gọi `phan-bien` trên phương án, sửa theo, rồi gọi `danh-gia-tac-dong`. Thêm
 `soat-chi-phi` nếu chạm dịch vụ ngoài, model, cron hay thư viện mới.
 
-🛑 Trình phương án kèm "Sập / Lung lay / Đứng được" (với cỡ Lớn). Có cờ **CẦN CHỦ DỰ ÁN DUYỆT**
-thì nêu lên đầu. Chưa có chữ "duyệt" thì chưa viết code. Phương án dài thì ghi ra
-`D:\Celestia\` và in đường dẫn.
+Ghi phương án (kèm "Sập / Lung lay / Đứng được" với cỡ Lớn) lên task trên Vibe Board; bản dài thì
+ghi ra `D:\Celestia\` và in đường dẫn. Phương án chỉ động tới kỹ thuật, chữ hay chuyên môn tử vi thì
+AI tự chốt sau phản biện rồi viết code luôn (uỷ quyền 13/12/2026), ghi lý do để bản tin thứ Hai báo
+chủ dự án. 🛑 Có cờ **CẦN CHỦ DỰ ÁN DUYỆT** (tiền hoặc chiến lược sản phẩm) thì dừng, trình theo
+khuôn dưới; chưa có chữ "duyệt" thì chưa viết phần đó.
 
 **Khuôn mỗi câu xin chủ dự án quyết** (cả trong chat, tệp trình và ô "Cần quyết" trên Vibe Board).
 Mỗi câu tự đứng được, đọc một lần là quyết được:
@@ -79,4 +81,7 @@ Trượt thì sửa rồi kiểm lại, tối đa 2 vòng. Vẫn trượt thì d
 - Đẩy nhánh ngay sau commit: `git push -u origin viec/<ten>` (duyệt 07/11/2026; không `--force`).
   `T update <mã> --status review --commit <sha> --result "..."`, chuyển dòng `TRANG-THAI.md` từ
   "Đang làm" xuống "Vừa xong" (ghi lên main như bước mở phiên), rồi báo link bản xem thử.
-- 🛑 **Không gộp main.** Nghiệm thu và gộp main là chủ dự án.
+- **Gộp main** khi CI của nhánh xanh và `/kiem-truoc-push` báo "push được" (uỷ quyền 13/12/2026):
+  làm đúng bước 5 mục 5 của `AI-PHOI-HOP.md` (gộp `--no-ff` trên worktree sạch, không `--force`),
+  rồi `T done <mã> --note "đã gộp main <sha>"` và báo chủ dự án. Phần còn chờ quyết tiền / chiến
+  lược thì không gộp.

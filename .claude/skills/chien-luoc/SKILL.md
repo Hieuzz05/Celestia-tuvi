@@ -37,6 +37,10 @@ làm chuẩn" đã bỏ, không dùng để chặn phương án.)
 Trình bày ngắn: kết luận, các lựa chọn kèm đề xuất, mục "Sập / Lung lay / Đứng được", và câu hỏi
 cần chủ dự án trả lời. Bản dài thì ghi ra `D:\Celestia\` và in đường dẫn.
 
+Chỉ trình phần động tới tiền hoặc chiến lược sản phẩm (AGENTS.md mục "Ai quyết gì", uỷ quyền
+13/12/2026). Phần thuần kỹ thuật hay chuyên môn tử vi thì AI chốt theo phản biện, ghi vào tệp quyết
+định ở bước 4 và báo trong bản tin thứ Hai, không đợi.
+
 **Khuôn mỗi câu xin chủ dự án quyết** (cả trong chat, tệp trình và ô "Cần quyết" trên Vibe Board).
 Mỗi câu tự đứng được, đọc một lần là quyết được:
 ```

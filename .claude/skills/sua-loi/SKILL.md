@@ -1,6 +1,6 @@
 ---
 name: sua-loi
-description: Luồng C — sửa một lỗi của Celes. Tìm nguyên nhân gốc trước, sửa, kiểm, ghi bài học. Dùng khi chủ dự án gắn dấu [SỬA LỖI], gõ /sua-loi <mô tả>, hoặc báo một hành vi sai, CI đỏ hay lỗi trên production. Đẩy nhánh viec/* sau commit, không tự gộp main.
+description: Luồng C — sửa một lỗi của Celes. Tìm nguyên nhân gốc trước, sửa, kiểm, ghi bài học. Dùng khi chủ dự án gắn dấu [SỬA LỖI], gõ /sua-loi <mô tả>, hoặc báo một hành vi sai, CI đỏ hay lỗi trên production. Đẩy nhánh viec/* sau commit, CI xanh thì tự gộp main và báo.
 ---
 
 # /sua-loi <lỗi>
@@ -27,9 +27,11 @@ Nô Bộc vẫn dính cùng lỗi. Nêu các chỗ cùng gốc trong báo cáo, 
 Viết ở phiên chính. Sửa ở gốc, không vá ở chỗ hiện ra. Sửa xong chạy
 `node scripts/kiem-nhanh.mjs --chay`; ca ở bước 1 phải chuyển xanh.
 
-Đụng tới khoá đệm, `PHIEN_BAN_*` hay `PHUONG_PHAP.phienBan` thì DỪNG, hỏi chủ dự án. Bump thế hệ
-đệm làm mọi lá số phải viết lại và tốn tiền model. Muốn biết bao nhiêu bản ghi bị ảnh hưởng thì
-đếm chỉ-đọc trước (cách làm ở CEL-184).
+Đụng tới khoá đệm, `PHIEN_BAN_*` hay `PHUONG_PHAP.phienBan` thì đếm chỉ-đọc trước số bài bị ảnh
+hưởng (cách làm ở CEL-184) và ước tiền viết lại: bump thế hệ đệm làm bài đã lưu phải viết lại khi có
+người mở, tốn tiền model. Nằm trong hạn mức tháng chủ dự án đã cho (CELES-113) thì làm và ghi số vào
+bản tin thứ Hai; chưa có hạn mức hoặc vượt thì DỪNG, hỏi chủ dự án. Nhiều việc cùng đợt cùng phải
+bump thì gom thành một lần.
 
 ## 4. Kiểm
 `qa`, kèm `celes-domain` nếu chạm luận giải. Gọi cùng một lượt.
@@ -44,7 +46,8 @@ không bắt được? Câu trả lời đó thường là máy canh còn thiế
 
 ## 7. Bàn giao
 `/kiem-truoc-push`, rồi đẩy nhánh `git push -u origin viec/<ten>` (không `--force`) và
-`T update <mã> --status review --commit <sha>`. 🛑 Không gộp main: nghiệm thu và gộp là chủ dự án.
+`T update <mã> --status review --commit <sha>`. CI xanh và `/kiem-truoc-push` đạt thì tự gộp main
+theo bước 7 của `.claude/skills/lam-tinh-nang/SKILL.md`, rồi báo chủ dự án (uỷ quyền 13/12/2026).
 
-Sửa lỗi cần chủ dự án chọn hướng (đổi hành vi người dùng thấy, tốn tiền, mất dữ liệu) thì hỏi theo khuôn
+Sửa lỗi cần chủ dự án chọn hướng (tốn tiền, mất dữ liệu người dùng, đổi chiến lược sản phẩm) thì hỏi theo khuôn
 ở bước 3 của `.claude/skills/lam-tinh-nang/SKILL.md`.

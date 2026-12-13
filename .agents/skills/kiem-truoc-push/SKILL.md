@@ -1,6 +1,6 @@
 ---
 name: kiem-truoc-push
-description: Rà một nhánh Celes trước khi push — chạy đúng bài kiểm theo diff, soát commit lạc từ phiên khác, quét bí mật, kiểm backlog, rồi báo bảng kết luận "push được" hoặc "chưa". Dùng trước khi báo xong việc, khi chủ dự án hỏi "push được chưa" / "rà ok chưa", hoặc ở cuối /lam-tinh-nang và /sua-loi. Chỉ rà, KHÔNG push.
+description: Rà một nhánh Celes trước khi push — chạy đúng bài kiểm theo diff, soát commit lạc từ phiên khác, quét bí mật, kiểm backlog, rồi báo bảng kết luận "push được" hoặc "chưa". Dùng trước khi báo xong việc, khi chủ dự án hỏi "push được chưa" / "rà ok chưa", hoặc ở cuối /lam-tinh-nang và /sua-loi. Chỉ rà; đẩy nhánh và gộp main làm ở bước bàn giao của /lam-tinh-nang, /sua-loi.
 ---
 
 # /kiem-truoc-push
@@ -62,4 +62,5 @@ Mỗi kết quả trúng đều phải đọc tận mắt. Có khoá thật ho�
 
 **Push được.**   (hoặc: **Chưa** — <lý do, việc phải làm>)
 ```
-Bước nào bỏ qua thì ghi rõ là đã bỏ qua và vì sao. KHÔNG push: push luôn là việc chủ dự án bảo.
+Bước nào bỏ qua thì ghi rõ là đã bỏ qua và vì sao. Skill này chỉ rà, không tự đẩy. Đẩy nhánh `viec/*`
+và gộp main làm ở bước bàn giao của `/lam-tinh-nang` và `/sua-loi` (uỷ quyền 13/12/2026).

@@ -52,6 +52,28 @@ Chủ dự án theo dõi việc đã / đang / sẽ làm của mọi dự án tr
 > Cách an sao đang chạy trong `lib/tuvi/` vẫn giữ; đổi nó là việc `[CODE]` lớn vì app dùng chung engine.
 > Đừng viện luật cũ để chặn một phương án.
 
+## Ai quyết gì (chủ dự án uỷ quyền 13/12/2026, CELES-112)
+
+AI tự quyết, tự làm, rồi báo trong bản tin thứ Hai (chủ dự án phủ quyết được):
+- thứ tự, gộp, bỏ, đóng task;
+- mọi câu chuyên môn tử vi, kể cả khi sách nói ngược nhau: chốt sau `chuyen-gia-tu-vi`, ghi lý do
+  vào tệp quyết định;
+- cách làm kỹ thuật, chữ ở mặt trước (vẫn qua `bien-tap-vi` khi việc lớn);
+- nghiệm thu việc của AI và gộp `viec/*` vào main khi CI xanh và `/kiem-truoc-push` đạt.
+
+Chỉ hỏi chủ dự án ba loại:
+1. **Tiền:** thêm dịch vụ, model trả phí, tăng chi phí chạy, đổi gói hosting. Chi model do AI tự
+   khởi động (chạy đo, viết lại bài đã lưu sau khi sửa cách tính) dùng hạn mức tháng ở CELES-113;
+   chưa có hạn mức hoặc sắp vượt thì hỏi từng lần.
+2. **Chiến lược sản phẩm:** định vị, giá, gói, đối tượng người dùng, ra mắt hay mời người dùng thật,
+   thêm hoặc bỏ một tính năng lớn, hai quyết định ở mục trên.
+3. **Việc chỉ chủ dự án làm được:** bảng điều khiển dịch vụ, khoá, tài khoản.
+
+Mỗi thứ Hai AI gửi bản tin: việc đã xong, những gì AI đã tự quyết (để chủ dự án phủ quyết), tiền
+model đã dùng, câu hỏi tiền / chiến lược còn chờ (theo khuôn 5 dòng). Chủ dự án giao việc thì làm và
+báo kết quả, không tóm tắt lại điều đã biết. Quyết định này thay luật 07/11/2026 "nghiệm thu và gộp
+main là của chủ dự án" và luật 17/10/2026 "sách nói ngược nhau thì trình chủ dự án duyệt".
+
 ## Ngôn ngữ ở mặt trước
 
 Giao diện người dùng **không nhắc**: Nam phái / Bắc phái, "an sao", tên model AI, tên nhà cung
@@ -154,11 +176,11 @@ sau nghiên cứu lại từ đầu.
 git status → tạo nhánh viec/<tên> → researcher → trình phương án
   → phan-bien (+ chuyen-gia-tu-vi nếu chạm chuyên môn tử vi, chạy song song)
       ← TRƯỚC khi viết dòng code nào
-  → danh-gia-tac-dong ← cờ "CẦN CHỦ DỰ ÁN DUYỆT" bật thì DỪNG, trình trước
-  → chủ dự án duyệt → viết code (phiên chính, KHÔNG giao subagent)
+  → danh-gia-tac-dong ← cờ "CẦN CHỦ DỰ ÁN DUYỆT" (tiền / chiến lược) bật thì DỪNG, trình trước
+  → viết code (phiên chính, KHÔNG giao subagent)
   → celes-domain + qa + bien-tap-vi ← gọi trong MỘT lượt, chạy song song
   → soat-tai-lieu → cập nhật PRODUCT-BACKLOG.xlsx → commit
-  → AI đẩy nhánh viec/* ngay sau commit → chủ dự án nghiệm thu và gộp main
+  → AI đẩy nhánh viec/* ngay sau commit → CI xanh + /kiem-truoc-push đạt → AI gộp main, báo chủ dự án
 ```
 
 Thêm `soat-chi-phi` khi thay đổi chạm dịch vụ ngoài, model AI, cron, hay thư
@@ -173,15 +195,15 @@ Chạy lại nó trên diff thật trước commit nếu code đã lệch khỏi
 
 **Giải pháp chạm chuyên môn tử vi** (cách chấm, luật tổ hợp, cách cục, hoá giải, vận hạn,
 prompt luận) thì gọi thêm `chuyen-gia-tu-vi` CÙNG LƯỢT với `phan-bien`, mọi cỡ việc, trước khi
-trình chủ dự án (chủ dự án quyết 17/10/2026). `phan-bien` đánh sập, `chuyen-gia-tu-vi` soát
-chuyên môn rồi đề xuất hướng đúng hơn; sửa theo cả hai rồi mới trình. Ví dụ chủ dự án nêu cũng
-phải qua chuyên gia kiểm lại bằng sách, không áp nguyên làm luật.
+chốt (17/10/2026). `phan-bien` đánh sập, `chuyen-gia-tu-vi` soát chuyên môn rồi đề xuất hướng
+đúng hơn; sửa theo cả hai rồi AI tự chốt (uỷ quyền 13/12/2026), ghi lý do vào tệp quyết định và bản
+tin thứ Hai. Ví dụ chủ dự án nêu cũng phải qua chuyên gia kiểm lại bằng sách, không áp nguyên làm luật.
 
 ### Luồng C — `[SỬA LỖI]`
 
 ```
 researcher (tìm nguyên nhân gốc) → sửa → qa (+ celes-domain nếu chạm luận giải)
-  → commit → đẩy nhánh viec/* → nghiệm thu → chủ dự án gộp main
+  → commit → đẩy nhánh viec/* → CI xanh + /kiem-truoc-push đạt → AI gộp main, báo chủ dự án
 ```
 
 Bỏ `phan-bien`: lỗi thì không có phương án để phản biện.
@@ -190,8 +212,10 @@ Bỏ `phan-bien`: lỗi thì không có phương án để phản biện.
 
 1. **Viết code.** Subagent viết xong thì phiên chính không nắm được nó viết gì,
    lần sửa sau mâu thuẫn với chính mình.
-2. **Ra quyết định sản phẩm.** Subagent chuẩn bị dữ liệu, chủ dự án quyết.
-3. **Nghiệm thu và gộp main.** Luôn là người. (Đẩy nhánh `viec/*` thì AI tự làm, duyệt 07/11/2026.)
+2. **Ra quyết định sản phẩm.** Subagent chuẩn bị dữ liệu; phiên chính quyết trong phạm vi mục "Ai
+   quyết gì", phần tiền / chiến lược thì chủ dự án quyết.
+3. **Nghiệm thu và gộp main.** Phiên chính làm, khi CI xanh và `/kiem-truoc-push` đạt, rồi báo chủ
+   dự án (uỷ quyền 13/12/2026). Subagent không tự đẩy, không tự gộp.
 
 ### Nhiều phiên song song
 

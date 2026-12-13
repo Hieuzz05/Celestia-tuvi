@@ -53,8 +53,10 @@ lên `main`, và `T start` task trên Vibe Board. Đó là cách máy kia biết
   chung một database, và bên kia không biết vì sao mã của họ đột nhiên hỏng.
 - **Không xoá engine tất định trong `lib/tuvi/`.** Nó là đường lùi khi model hỏng
   hoặc hết hạn mức. Không có nó thì trang trắng.
-- **Không tự đổi model trong `ai_model_configs`.** Chuỗi model là quyết định của
-  chủ dự án, và đổi nó làm sai lệch mọi phép đo bên kia đang chạy.
+- **Không tự thêm hay đổi model trong `ai_model_configs`.** Thêm model, đổi model chính, bật model
+  trả phí là quyết định của chủ dự án, và đổi nó làm sai lệch mọi phép đo bên kia đang chạy. Ngoại lệ
+  (uỷ quyền 13/12/2026, CELES-112): TẮT một model đang hỏng mà không đổi chi phí thì AI làm theo
+  luật SQL ở mục 7, ghi `TRANG-THAI.md` và bản tin thứ Hai để máy kia biết phép đo đổi nền.
 - **Không tạo kho git mới, không đổi remote, không đổi chế độ công khai.**
 
 ---
@@ -101,7 +103,7 @@ npx next build                          # phải "Compiled successfully"
 **Mốc lỗi eslint là cố ý.** Đó là các cảnh báo `react-hooks/set-state-in-effect`
 đã tồn tại từ trước và đã được cân nhắc (7 lúc đầu, 5 từ 28/09/2026). Vượt mốc
 nghĩa là bạn vừa thêm một lỗi mới — sửa nó, đừng nâng mốc. GitHub Actions chạy
-các cổng này trên mọi nhánh được đẩy lên; đỏ CI thì chưa xin gộp.
+các cổng này trên mọi nhánh được đẩy lên; đỏ CI thì chưa được gộp.
 
 Nếu có động vào phần AI viết chữ, chạy thêm:
 
@@ -134,7 +136,13 @@ Xong việc thì:
    bản xem thử. AI chỉ đẩy nhánh `viec/*` của chính mình, không bao giờ `--force`.
 3. Chuyển dòng trong `TRANG-THAI.md` từ "Đang làm" xuống "Vừa xong", kèm mã commit.
 4. Báo cho chủ dự án link bản xem thử, `T update <mã> --status review --commit <sha>`.
-   **Không tự gộp vào `main`.** Gộp main và nghiệm thu là quyết định của con người.
+5. **Gộp main** (uỷ quyền 13/12/2026, CELES-112, thay luật 07/11/2026): CI của nhánh xanh và
+   `/kiem-truoc-push` báo "push được" thì AI tự gộp. Trên một worktree sạch từ `origin/main`:
+   `git merge --no-ff origin/viec/<ten> -m "MERGE: gop viec/<ten> vao main (<mã>)"`; gộp có xung đột
+   thì giải xong chạy lại `node scripts/kiem-nhanh.mjs --chay`; rồi `git push origin HEAD:main` (không
+   `--force`). Xong thì `T done <mã> --note "đã gộp main <sha>"`, báo chủ dự án trong lượt và trong bản
+   tin thứ Hai. Chủ dự án phủ quyết thì `git revert -m 1 <sha gộp>`. Việc còn chờ chủ dự án quyết tiền
+   hay chiến lược thì không gộp phần đó.
 
 ### 5b. Cập nhật bản theo dõi tính năng
 

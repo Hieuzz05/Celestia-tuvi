@@ -33,7 +33,7 @@ Nó là nguồn đáng tin hơn bảng dưới, vì bảng dưới do người g
 | `schema-noi-dung-ai.sql` | `noi_dung_ai` — bộ nhớ đệm nội dung do AI sinh | rồi |
 | `va-danh-gia-bai.sql` | `danh_gia_bai_luan` — quản trị viên chấm bài luận (Hay/Chưa hay, 1–5, nhận xét, gợi ý cách viết). Chưa chạy thì nút Lưu ở thẻ chấm báo lỗi, trang người dùng không ảnh hưởng | rồi (dò DB 11/11/2026) |
 | `va-priv-01.sql` | PRIV-01: nới NOT NULL `retrieval_runs.cau_hoi/truy_van` + chú thích cột — trace Production không giữ văn người dùng. Mã không phụ thuộc tệp này (ghi chuỗi canh `[an]` khi cột còn NOT NULL) | rồi (dò DB 11/11/2026: hai cột đã cho phép rỗng) |
-| `va-priv-01-don.sql` | Làm trắng văn trace CŨ. **DỪNG**: dữ liệu cũ không phân biệt Production / Preview / eval — chờ chủ dự án chọn (A) hay (B) trong tệp | **không chạy** |
+| `va-priv-01-don.sql` | Làm trắng văn trace CŨ. **DỪNG**: dữ liệu cũ không phân biệt Production / Preview / eval — chờ chủ dự án chọn (A) hay (B) trong tệp | **không chạy, không cần chạy** (13/12/2026, CELES-71): dò DB còn 96 dòng cũ có văn, tạo từ 17/09 đến 04/10/2026; cron `don-nhat-ky` (giữ 90 ngày) tự xoá hết trước 03/01/2027. Tệp phá dữ liệu không lùi được nên không chạy |
 | `va-qd13-thu-vien.sql` | QĐ-13: `muc_thu_vien` + `muc_thu_vien_phien_ban` (nội dung bất biến, duyệt theo phiên bản, RLS chỉ service role). Chưa chạy thì trang "Nghiệm lý của tôi" báo chưa chạy, chat Focused coi như 0 nghiệm lý; luận v3 không đổi (vẫn đọc `noi_dung_ai`) | rồi (dò DB 11/11/2026) |
 | `va-chi-phi-token.sql` | Thêm cột `ai_usage_logs.tokens_dem`, `tokens_nghi`; hàm `ghi_nhan_su_dung_v2` — đếm token theo ngày | rồi (dò DB 11/11/2026) |
 | `va-rag-toc-do.sql` | Cột `knowledge_chunks.tsv` + chỉ mục `knowledge_chunks_tsv_idx`; viết lại `tim_kien_thuc_tu_khoa_cum` dùng cột đó | rồi (dò DB 11/11/2026). Cột + chỉ mục còn dùng; HÀM đã bị `va-rag-chat-luong.sql` ghi đè (dò 15/11), nay thay bằng `va-rag-tu-khoa-hai-tang.sql` |
@@ -42,6 +42,7 @@ Nó là nguồn đáng tin hơn bảng dưới, vì bảng dưới do người g
 | `va-su-kien.sql` | Bảng `su_kien` (phễu sự kiện, cột thời gian `luc`), RLS bật. Dọn sau 90 ngày bằng cron `don-nhat-ky` | rồi (dò DB 11/11/2026) |
 | `va-thu-hoi-muc.sql` | Bảng `thu_hoi_muc_thu_vien` + chỉ mục `thu_hoi_muc_hieu_luc` (cổng thu hồi, CELES-27), RLS bật | rồi (dò DB 11/11/2026) |
 | `va-rag-tu-khoa-hai-tang.sql` | Thân mới cho `tim_kien_thuc_tu_khoa_cum`: hai tầng, dùng cột `tsv`, không tính lại tsvector (CELES-78). Chữ ký giữ nguyên. Cần chạy SAU `va-rag-tu-khoa.sql`, `va-rag-chat-luong.sql`, `va-rag-toc-do.sql`. Hoàn tác: `va-rag-tu-khoa-hai-tang-HOAN-TAC.sql` | rồi (15/11/2026, AI chạy qua công cụ Supabase theo luật mới; đo 16/16 câu khớp hàm cũ: `scripts/do-tu-khoa-hai-tang.ts`) |
+| `tat-cerebras-2026-12.sql` | Tắt Cerebras (`ai_model_configs.bat = false`) vì hết credit: 91 lỗi "payment required" tới 13/12/2026. Không đổi chi phí, không đổi thứ tự chuỗi (CELES-19). Bật lại ở trang quản trị model khi đã nạp credit | rồi (13/12/2026, AI chạy qua công cụ Supabase, CELES-19) — dò lại: cerebras `bat = false`, năm dòng khác giữ nguyên |
 
 Ngày 11/11/2026 (rà soát A1) đã dò lại bằng câu SELECT chỉ đọc trên danh mục hệ thống: mọi đối tượng
 của các tệp ghi "rồi" ở trên đều có trên DB thật. Bốn dòng trước đó ghi "chưa" là sổ lạc hậu, không
