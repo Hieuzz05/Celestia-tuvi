@@ -37,12 +37,13 @@ Các việc dưới đây dừng từ 11/10 (việc gộp: CELES-14 trên Vibe B
 |---|---|---|
 | **Hai phiên Claude cùng chạy trong MỘT thư mục `D:\SAPP BA\tuvi-ai`** | 27/09 ~21:50–21:52: máy 1 (mình) và dell-02 cùng `git checkout` trong thư mục chính cùng lúc → hai nhánh bị lẫn commit của nhau (`viec/huong-dan-ai-agent` từng trỏ nhầm sang commit app di động của dell-02, ngược lại commit tài liệu của mình rơi vào `viec/app-gd1`). Không mất dữ liệu — dell-02 giữ bản sao lưu ở nhánh `sao-luu/huong-dan-917d449`, mình cherry-pick lại. dell-02 đã chuyển sang worktree riêng `D:\SAPP BA\tuvi-ai-app`. **Từ giờ: chỉ một phiên checkout trong thư mục chính tại một thời điểm; phiên thứ hai dùng `git worktree add`** | Claude (máy 1) + dell-02 |
 | ~~OpenAI hết credit (26/09/2026)~~ — **ĐÃ XỬ LÝ**: chủ dự án đã nạp credit (26/09). Dự phòng (groq, gemini, cerebras) vẫn cần trả phí mới chạy thật | — | Claude (máy 1) |
-| **Cerebras hết tiền — ĐANG TẮT (13/12/2026, Claude máy 1, CELES-19)** | Đang chạy tệp `supabase/tat-cerebras-2026-12.sql` (nhánh `viec/uy-quyen-ai`): đặt `bat = false` cho cerebras/gpt-oss-120b, 91 lỗi "payment required" tới 13/12. Chuỗi vẫn lùi về gpt-4o-mini, không đổi chi phí. Đừng bật lại khi chưa nạp credit | Claude (máy 1) |
+| ~~Cerebras hết tiền~~ — **ĐÃ TẮT** (13/12/2026, CELES-19): `bat = false` qua tệp `supabase/tat-cerebras-2026-12.sql`. Nạp credit rồi bật lại ở trang quản trị model | — | Claude (máy 1) |
 
 ## Vừa xong
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| Tắt Cerebras hết credit trong chuỗi model (CELES-19); chuỗi giờ là luna → gemini → groq → gpt-4o-mini | `9f26a3f` (nhánh `viec/uy-quyen-ai`) | 13/12 |
 | **ĐÃ LÊN PRODUCTION** sửa Hỏi Celes báo "chưa trả lời được" (CELES-92, `viec/sua-hoa-tuoi-dai-van`): bộ kiểm hoá lớp hạn hết chặn nhầm câu đúng, Focused báo đủ mọi câu phạm kèm nguyên văn, log mã lỗi khi `/api/hoi-dap` trả 502. Đo 6 câu × 2 lá số: hỏng 6/12 → 1/12. Chờ chủ dự án quyết CELES-93 (sửa lời dặn lớp hạn, bỏ riêng câu sai); việc sau CELES-94 | `0253da3` `02d2b9b` | 21/11 |
 | **ĐÃ GỘP MAIN** vận hạn lớp hạn (`viec/van-han-3b`, CEL-200 / CELES-46): lớp hạn bật mặc định, sách tứ hoá làm nguồn cho câu vận hạn, Celes phân biệt lưu tứ hoá / tứ hoá đại vận / gốc. 19/11 (CELES-90): bỏ chặn cứng theo tên trong cách cục; sao lưu và tứ hoá hạn xét chiều theo bộ sao cung đang đứng, không gán sẵn tốt/xấu. Việc tiếp: CELES-91 | 3daa6dc | 19/11 |
 | **ĐÃ GỘP MAIN** chữa "AI quên bối cảnh" (`viec/ai-boi-canh-trien-khai`, 9 commit): hook mở phiên báo nhánh chậm main + in việc dở trên Vibe Board (CELES-4); bản luật cho Codex chép từ `.claude` + CI canh lệch (CELES-64); khuôn câu xin quyết trong skill (CELES-65); luật đẩy: AI đẩy `viec/*`, chủ dự án gộp main; CI bỏ chạy trùng theo PR, rút AGENTS.md (CELES-83). Dọn worktree/nhánh (CELES-23) còn chờ chủ dự án quyết theo bảng phân loại | `3739cf7` | 18/11 |
