@@ -217,11 +217,12 @@ git push -u origin viec/sua-trang-hanh-trinh
 Vercel tự dựng một bản xem thử. Link nằm trong trang dự án trên Vercel, mục
 **Deployments**.
 
-4. **Bạn xem bản xem thử.** Ưng thì sang bước 5. Chưa ưng thì bảo AI sửa tiếp
-   trên đúng nhánh đó.
+4. **AI tự nghiệm thu và gộp vào bản thật** (bạn uỷ quyền 13/12/2026). Kiểm tự động xanh và
+   bài rà trước khi đẩy đạt thì AI gộp nhánh vào `main`; khoảng 40 giây sau bản thật cập nhật.
+   AI báo bạn ngay trong lượt chat và trong bản tin thứ Hai.
 
-5. **Gộp vào bản thật.** Vào GitHub, bấm **Compare & pull request**, rồi **Merge**.
-   Khoảng 40 giây sau là bản thật cập nhật.
+5. **Bạn phủ quyết khi cần.** Không ưng một thay đổi thì bảo AI hoàn tác, AI đảo lại đúng lần
+   gộp đó. Việc động tới tiền hay chiến lược sản phẩm thì AI hỏi bạn trước, không tự gộp.
 
 ### Ai làm phần nào
 

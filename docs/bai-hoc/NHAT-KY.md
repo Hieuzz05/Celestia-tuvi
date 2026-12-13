@@ -342,3 +342,19 @@ Mẫu một mục:
   Focused: khối CELES-95 trong `scripts/test-focused.ts` (đột biến: gỡ lối trả bài thì đỏ). Đường cũ chưa có
   máy canh: task CELES-96.
 - Lần: 2
+
+## 13/12/2026 · Chủ dự án giao xử lý, AI lại tóm tắt và hỏi lại · quy-trinh
+- Thẻ: tom tat lai, giao xu ly, uy quyen, hang cho, vong khong khep
+- Chuyện gì: chủ dự án giao rà toàn bộ việc tồn đọng và đưa giải pháp (CELES-110). AI viết bản đánh giá
+  dài kèm 5 câu xin quyết, lượt sau lại tóm tắt nội dung bản đó trong chat. Chủ dự án sửa lưng 13/12:
+  "tôi ko cần bạn tóm tắt lại nội dung … tự đánh giá các đầu công việc, và xử lý chúng, chỉ hỏi lại tôi
+  khi các công việc động tới tiền, hay thay đổi chiến lược sản phẩm, còn lại tự xử lý hết đi".
+- Gốc: luật cũ đưa gần như mọi thứ qua chủ dự án (nghiệm thu, gộp main, sách nói ngược nhau, cờ "cần
+  duyệt" cho mọi việc lớn), nên AI quen dừng ở bước trình bày thay vì làm. Hàng chờ 12/12 có 23 mục,
+  cũ nhất 54 ngày, khoảng 11 mục là nhiễu; sau khi gom còn 5 câu thật sự cần chủ dự án.
+- Giá: một lượt trả lời bỏ đi; chủ dự án phải tự nói rõ phạm vi uỷ quyền; việc đọng nhiều tuần.
+- Luật: chủ dự án giao xử lý thì làm và báo kết quả, không tóm tắt lại điều đã biết; chỉ hỏi tiền,
+  chiến lược sản phẩm, việc chỉ chủ dự án làm được (CELES-112).
+- Nâng: `docs/bai-hoc/cach-lam.md`; AGENTS.md mục "Ai quyết gì"; AI-PHOI-HOP.md mục 2 và 5; bốn skill
+  và hai agent (nhánh viec/uy-quyen-ai). Quyết định: `docs/chien-luoc/vong-khep-2026-12.md`.
+- Lần: 1

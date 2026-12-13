@@ -43,16 +43,20 @@ mô tả, cái gì đang chạy sẽ đổi theo, đổi bao nhiêu, và ai ph�
     cục, 12 cung: bài nào có thể tụt, cần đo lại bằng gì.
 
 ## Khi nào bật cờ CẦN CHỦ DỰ ÁN DUYỆT
-Bật nếu có BẤT KỲ điều nào:
-- Đụng một trong hai quyết định không được tự đổi, hoặc luật mặt trước.
-- Nới / bỏ một luật luận cốt lõi (nguồn, không bịa, không phán quyết đời người, làm mềm).
-- Đổi kết quả an sao hay nghĩa sao đang hiện cho người dùng.
-- Vô hiệu bộ đệm hàng loạt, hoặc tăng token / thời gian mỗi lượt > 20%.
-- Thêm bảng / SQL / dịch vụ / cron / model.
+Chủ dự án uỷ quyền 13/12/2026 (CELES-112, AGENTS.md mục "Ai quyết gì"): chỉ tiền, chiến lược sản
+phẩm và việc không lùi lại được mới phải hỏi. Bật nếu có BẤT KỲ điều nào:
+- **Tiền:** thêm dịch vụ, model trả phí, cron gọi model; tăng token mỗi lượt > 20%; chi model do AI
+  khởi động (chạy đo, viết lại bộ đệm) vượt hạn mức tháng ở CELES-113 hoặc khi chưa có hạn mức.
+- **Chiến lược:** đụng một trong hai quyết định không được tự đổi, luật mặt trước, hay nới / bỏ một
+  luật luận cốt lõi (nguồn, không bịa, không phán quyết đời người, làm mềm); thêm hoặc bỏ một tính năng
+  lớn; đổi định vị, giá, gói, đối tượng người dùng.
+- **Không lùi lại được:** mất dữ liệu người dùng, SQL phá huỷ, không tách được thành bước nhỏ có thể
+  lùi lại.
 - Chạm vùng máy kia đang sửa dở.
-- Không tách được thành bước nhỏ có thể lùi lại.
 
-Không bật cờ chỉ vì "thay đổi lớn" — nêu lý do cụ thể theo danh sách trên.
+Không bật cờ cho: đổi kết quả an sao hay nghĩa sao (chuyên môn tử vi: phiên chính chốt sau
+`chuyen-gia-tu-vi`, ghi lý do, báo trong bản tin thứ Hai), thêm bảng / cột theo luật SQL, đổi chữ,
+đổi cách làm kỹ thuật, hay chỉ vì "thay đổi lớn". Nêu lý do cụ thể theo danh sách trên.
 
 ## Đầu ra
 

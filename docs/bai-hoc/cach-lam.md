@@ -57,8 +57,12 @@ Thêm, sửa, rút luật: dùng `/bai-hoc`.
   tệp chỉ để giữ bản đầy đủ có dẫn chứng. Ngày 06/11 (CELES-62) chỉ trỏ tới tệp, chủ dự án phải nhắc.
 - **Thiếu dấu loại việc (`[CODE]`…) thì hỏi một câu ngắn**, đừng tự đoán rồi đi sai luồng.
 - **Ví dụ chủ dự án nêu (danh sách sao, bộ cách) là ví dụ, không phải luật**: kiểm bằng sách xem đủ,
-  đúng, điều kiện gì rồi mới dùng. **Điều tử vi đã có quy tắc thì không hỏi chủ dự án quyết** (vd sao
-  toạ thủ nặng hơn sao chiếu, Hàm số 737); sách nói ngược nhau thì **trình kèm đề xuất hoà giải**
-  (đọc ngữ cảnh trước: hay là hai sách nói về hai thứ khác; không hoà được thì nói nghiêng bên nào,
-  vì sao), không đưa mâu thuẫn trơ trọi bắt chủ dự án tự chọn. Giải pháp chạm chuyên môn
-  qua `chuyen-gia-tu-vi` trước khi trình (17/10/2026).
+  đúng, điều kiện gì rồi mới dùng. **Câu tử vi không hỏi chủ dự án** (uỷ quyền 13/12/2026, thay
+  luật 17/10): điều đã có quy tắc thì áp (vd sao toạ thủ nặng hơn sao chiếu, Hàm số 737); sách nói
+  ngược nhau thì AI tự hoà giải sau `chuyen-gia-tu-vi` (đọc ngữ cảnh trước: hay là hai sách nói về hai
+  thứ khác; không hoà được thì nghiêng bên có nhiều sách hơn và nói vì sao), ghi lý do vào tệp quyết
+  định và bản tin thứ Hai.
+- **Chủ dự án giao xử lý thì làm, không tóm tắt lại.** Đọc bảng, tự phân loại, đóng / gộp / trả lời
+  / làm; chỉ hỏi tiền, chiến lược sản phẩm, việc chỉ chủ dự án làm được (AGENTS.md mục "Ai quyết gì").
+  Báo kết quả bằng việc đã làm và câu còn chờ, không kể lại điều chủ dự án đã biết. Ngày 13/12 chủ dự
+  án phải nói lại: "tôi ko cần bạn tóm tắt lại nội dung … tự xử lý hết đi" (CELES-110, CELES-112).
