@@ -17,7 +17,7 @@
 
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { datMienTruTamLy } from '../an-toan';
-import { cacChuLopHan, loiChuLopHan } from '../kiem-lop-han';
+import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, loiChuLopHan, type BangHoaLoi } from '../kiem-lop-han';
 import { boMarkdown, demChuRao, suaCauTiengLong } from '../sua-chua';
 import { quetTen } from './quet-ten';
 import { datMienTruTheoNgonNgu } from './ngon-ngu';
@@ -55,6 +55,16 @@ export function giuNghia(goc: string, moi: string): boolean {
   return demChuRao(moi) >= demChuRao(goc);
 }
 
+/**
+ * Ghi lớp cho hoá model viết thiếu lớp ("Hóa Kỵ vào Liêm Trinh" → "lưu Hóa Kỵ vào Liêm Trinh") TRƯỚC khi
+ * kiểm, như đường STANDARD đã làm (tra-loi.ts). Chỉ ghi khi hoá + sao (+ cung) khớp đúng MỘT lớp trong
+ * bảng; không khớp thì để nguyên cho bộ kiểm chặn. Văn người dùng đọc là văn đã ghi lớp (CELES-111).
+ */
+export function ghiLopBan(ban: BanNhap, bang?: BangHoaLoi): BanNhap {
+  if (!bang) return ban;
+  return { ...ban, answer: ghiLopHoa(ban.answer, bang), claims: ban.claims.map((c) => ({ ...c, claim: ghiLopHoa(c.claim, bang) })) };
+}
+
 export interface VetFocused {
   lanGoi: number;
   /** Mã lỗi lần một (nối bằng dấu phẩy), nếu có viết lại */
@@ -69,6 +79,8 @@ export interface VetFocused {
   lamMem?: boolean;
   /** Cụm chữ cấm còn trong bản cuối (chữ của danh sách cố định, không phải câu người dùng) */
   chuBat?: string[];
+  /** CELES-111: khuôn câu hoá bị chặn ở bản gần nhất có lỗi hoá (sao/cung/năm thành chỗ trống, chữ ngoài bộ từ cố định thành "…") */
+  dangHoa?: string[];
   /** Điểm tầng C của bản cuối — chỉ đo, không viết lại (CEL-191 §7) */
   diemC: { ma: MaLoiCung; dem: number }[];
   /** Từng lần gọi model: thời gian, token, mã lỗi (vết Preview, spec 5.4) */
@@ -118,11 +130,16 @@ export async function chayFocused(v: {
     model = kq.model;
 
     const doc = docBanNhap(kq.text);
-    const banDoc = doc ? { ...doc, answer: boMarkdown(doc.answer) } : null;
+    const banDoc = doc ? ghiLopBan({ ...doc, answer: boMarkdown(doc.answer) }, v.ctx.bangHoa) : null;
     const { chan: loi, do: diemC } = kiemBaTang(banDoc, v.ctx);
     vet.lan.push({ stt: lan === 0 ? 1 : 2, ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: loi.map((l) => ({ ma: l.ma })) });
     vet.loi = loi;
     vet.diemC = diemC;
+    const bangHoa = v.ctx.bangHoa;
+    if (bangHoa && banDoc && loi.some((l) => l.ma === 'HOA_SAI_QUAN_HE')) {
+      vet.dangHoa = khuonLoiHoa([...cacLoiHoaLopHan(banDoc.answer, bangHoa),
+        ...banDoc.claims.flatMap((c) => cacLoiHoaLopHan(c.claim, bangHoa, c.evidenceIds, c.timeRefs))]);
+    }
     if (!loi.length) {
       ban = banDoc;
       break;
@@ -138,7 +155,8 @@ export async function chayFocused(v: {
     let chon = chiLoiChu;
     let { chan, do: diemC } = kiemBaTang(chon, v.ctx);
     // Nhận một bản sửa chỉ khi nó KHÔNG sinh lỗi dữ kiện mới và không đổi nghĩa bài.
-    const thu = (moi: string): boolean => {
+    const thu = (sua: string): boolean => {
+      const moi = v.ctx.bangHoa ? ghiLopHoa(sua, v.ctx.bangHoa) : sua;
       if (moi === chon.answer || !giuNghia(chon.answer, moi)) return false;
       const kt = kiemBaTang({ ...chon, answer: moi }, v.ctx);
       if (!kt.chan.every((l) => l.tang === 'B')) return false;

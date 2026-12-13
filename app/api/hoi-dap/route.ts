@@ -23,7 +23,7 @@ import { namAmHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
 /** Phần vết Focused được ghi ra log (chỉ mã lỗi / cụm chữ cố định, không có câu chữ người dùng) */
-type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; traKemLoiChu?: string[]; suaCau?: { ms: number; nhan: boolean; conChu: boolean }; lamMem?: boolean };
+type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaCau?: { ms: number; nhan: boolean; conChu: boolean }; lamMem?: boolean };
 
 export const maxDuration = 60;
 
@@ -284,9 +284,10 @@ export async function POST(req: Request) {
 
     if (!kq.van) {
       // CELES-92 (20/11): đường này từng hỏng khoảng nửa số lượt suốt hai ngày mà log trống. Chỉ ghi MÃ lỗi
-      // của bộ kiểm, không ghi câu hỏi hay nội dung trả lời (quyền riêng tư vết).
+      // của bộ kiểm, không ghi câu hỏi hay nội dung trả lời (quyền riêng tư vết). CELES-111: thêm KHUÔN câu
+      // hoá bị chặn (khuonLoiHoa: chỉ chữ của bộ từ cố định + chỗ trống) để biết lượt mất bài vì chặn nhầm.
       const vet = (kq as { vetFocused?: VetLog }).vetFocused;
-      console.warn('[hoi-dap] 502 chua tra loi duoc', JSON.stringify({ duong: vet ? 'focused' : 'standard', lanGoi: vet?.lanGoi, thuLai: vet?.thuLai, loi: vet?.loi.map((l) => l.ma), chu: vet?.chuBat }));
+      console.warn('[hoi-dap] 502 chua tra loi duoc', JSON.stringify({ duong: vet ? 'focused' : 'standard', lanGoi: vet?.lanGoi, thuLai: vet?.thuLai, loi: vet?.loi.map((l) => l.ma), chu: vet?.chuBat, hoa: vet?.dangHoa }));
       await hoanCauHoi(cho.nguon, requestId);
       return NextResponse.json(
         { loi: 'Celes chưa trả lời được câu này. Bạn hỏi lại giúp.', chuaTraLoiDuoc: true },
