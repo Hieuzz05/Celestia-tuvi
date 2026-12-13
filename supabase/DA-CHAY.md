@@ -42,7 +42,7 @@ Nó là nguồn đáng tin hơn bảng dưới, vì bảng dưới do người g
 | `va-su-kien.sql` | Bảng `su_kien` (phễu sự kiện, cột thời gian `luc`), RLS bật. Dọn sau 90 ngày bằng cron `don-nhat-ky` | rồi (dò DB 11/11/2026) |
 | `va-thu-hoi-muc.sql` | Bảng `thu_hoi_muc_thu_vien` + chỉ mục `thu_hoi_muc_hieu_luc` (cổng thu hồi, CELES-27), RLS bật | rồi (dò DB 11/11/2026) |
 | `va-rag-tu-khoa-hai-tang.sql` | Thân mới cho `tim_kien_thuc_tu_khoa_cum`: hai tầng, dùng cột `tsv`, không tính lại tsvector (CELES-78). Chữ ký giữ nguyên. Cần chạy SAU `va-rag-tu-khoa.sql`, `va-rag-chat-luong.sql`, `va-rag-toc-do.sql`. Hoàn tác: `va-rag-tu-khoa-hai-tang-HOAN-TAC.sql` | rồi (15/11/2026, AI chạy qua công cụ Supabase theo luật mới; đo 16/16 câu khớp hàm cũ: `scripts/do-tu-khoa-hai-tang.ts`) |
-| `tat-cerebras-2026-12.sql` | Tắt Cerebras (`ai_model_configs.bat = false`) vì hết credit: 91 lỗi "payment required" tới 13/12/2026. Không đổi chi phí, không đổi thứ tự chuỗi (CELES-19). Bật lại ở trang quản trị model khi đã nạp credit | chưa — chạy sau khi tệp lên `origin` (CELES-19) |
+| `tat-cerebras-2026-12.sql` | Tắt Cerebras (`ai_model_configs.bat = false`) vì hết credit: 91 lỗi "payment required" tới 13/12/2026. Không đổi chi phí, không đổi thứ tự chuỗi (CELES-19). Bật lại ở trang quản trị model khi đã nạp credit | rồi (13/12/2026, AI chạy qua công cụ Supabase, CELES-19) — dò lại: cerebras `bat = false`, năm dòng khác giữ nguyên |
 
 Ngày 11/11/2026 (rà soát A1) đã dò lại bằng câu SELECT chỉ đọc trên danh mục hệ thống: mọi đối tượng
 của các tệp ghi "rồi" ở trên đều có trên DB thật. Bốn dòng trước đó ghi "chưa" là sổ lạc hậu, không
