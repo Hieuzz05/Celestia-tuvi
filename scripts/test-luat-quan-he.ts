@@ -144,6 +144,14 @@ function mayKiem() {
   kiem(loiCua(che, { ...pha, viTri: 'cung-han' }) === '', 'một luật gốc, một luật hạn → không chồng');
   kiem(loiCua({ ...che, doSang: { chuDong: ['M', 'V'], biTacDong: 'bat-ky' } }, { ...pha, doSang: { chuDong: 'bat-ky', biTacDong: ['H'] } }) === '', 'độ sáng không giao → không chồng');
 
+  // "Đồng cung" trong sách phải thành điều kiện, không để luật khớp rộng hơn câu trích (CELES-89)
+  const haiSao = { chuDong: { sao: ['Thiên Tướng', 'Vũ Khúc'], kieu: 'tat-ca' as const }, viTri: 'tam-phuong' as const };
+  const cauDongCung = [{ ...NA, trich: 'khi Vũ khúc đồng cung với Thiên Tướng' }, NB];
+  kiem(loiCua(mau({ ...haiSao, nguon: cauDongCung })).includes('thiếu chuDongDongCung'), 'trích nói "đồng cung" mà luật khớp cả hai cung → bị bắt');
+  kiem(loiCua(mau({ ...haiSao, nguon: cauDongCung, chuDongDongCung: true })) === '', 'có chuDongDongCung → hợp lệ');
+  kiem(loiCua(mau({ ...haiSao, viTri: 'dong-cung', nguon: cauDongCung })) === '', 'luật đã đòi ngồi tại cung thì không cần thêm cờ');
+  kiem(loiCua(mau({ chuDongDongCung: true })).includes('chỉ dùng cho luật'), 'luật chỉ cần một sao mà gắn chuDongDongCung → bị bắt');
+
   // Khối Tuần Triệt: một nhóm không được ghi "mat"
   const ttMau = { ...TUAN_TRIET, theoSao: [{ ...TUAN_TRIET.theoSao[0], nguon: [NA, NA2], nguonNguoc: [] }] };
   kiem(kiemKhoiTuanTriet(ttMau).some((e) => e.includes('mat')), 'Tuần Triệt theo sao: một nhóm ghi mat bị bắt');

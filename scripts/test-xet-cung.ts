@@ -9,12 +9,15 @@
  *  4. Lộc Tồn gặp Không Kiếp hãm — không có luật nào cứu, phải nằm trong danh sách (ii).
  *  5. Phá Quân (không hãm) ở Thân gặp Không / Kiếp ở Dần Thân Tỵ Hợi — luật dụng khớp.
  *  6. Thiên Phủ gặp 0 / 1–3 / đủ 4 sát Kình Đà Hỏa Linh — chế được, rồi hết chế.
+ *  7. Vũ Khúc với Thiên Tướng — chế sát mạnh thêm chỉ khi ĐỒNG CUNG (TH 4058), không khi hai cung.
+ *  8. Sao nào "còn phải lo" đọc qua `chieu-sao.ts`, không theo nhãn cát / hung của tên sao (CELES-89).
  * Mỗi ca phải gặp ít nhất một lần trong mẫu, không thì test đỏ (mẫu quét đã không còn phủ ca đó).
  *
  * Chạy: npx tsx scripts/test-xet-cung.ts — offline.
  */
 
 import { lapLaSo, tamPhuongTuChinh, type LaSo } from '../lib/tuvi/ansao';
+import { chieuSao } from '../lib/tuvi/chieu-sao';
 import { cungGiap } from '../lib/tuvi/ho-so-cung';
 import { xetLaSo, type KetQuaCung } from '../lib/tuvi/xet-cung';
 
@@ -66,7 +69,14 @@ for (const la of mau()) {
   for (const h of kq.hungKhongCuu) {
     kiem(tamPhuong(h.chiIndex).includes(h.cungGoc), `hung không cứu ${h.sao} ở ngoài tam phương cung ${h.chiIndex}`);
     kiem(h.doSang === 'H' || h.sao === 'Hóa Kỵ', `hung không cứu ${h.sao} phải đang hãm hoặc là Hóa Kỵ`);
+    // 8. Phải đứng phía cản theo chieu-sao; chỉ sát tinh được Tuần Triệt làm nhẹ mới được là "hai mặt"
+    const goc = la.cungs[h.cungGoc];
+    const c = chieuSao(la, goc, goc.sao.find((x) => x.ten === h.sao)!);
+    kiem(c.chieu === 'can' || (c.chieu === 'hai-mat' && c.ly.includes('tuan-triet-giai')), `hung không cứu ${h.sao} ở cung ${h.cungGoc}: chieu-sao đọc là "${c.chieu}"`);
   }
+  // Hãm gặp Triệt lên ngang đắc là câu nói về CHÍNH TINH (TH 4095–4096), phụ tinh không được lên bậc
+  for (const t of kq.tranMuc)
+    if (t.ly === 'tran-do-sang') kiem(la.cungs[t.chiIndex].sao.some((x) => x.ten === t.ma && x.loai === 'chinh-tinh'), `${t.ma} không phải chính tinh mà được Triệt nâng lên đắc`);
 
   for (const k of kq.cung) {
     const c = la.cungs[k.chiIndex];
@@ -74,6 +84,12 @@ for (const la of mau()) {
     for (const ten of TU_SAT)
       if (coSao(la, k.chiIndex, ten) && doSang(la, k.chiIndex, ten) === 'H' && (c.coTuan || c.coTriet)) {
         const h = kq.hungKhongCuu.find((x) => x.chiIndex === k.chiIndex && x.sao === ten && x.cungGoc === k.chiIndex);
+        // Đà La ở Dần Thân Tỵ Hợi đọc hai mặt, không xếp nghịch (CELES-72, chuyên gia soát 12/11/2026)
+        if (ten === 'Đà La' && DAN_THAN_TY_HOI.includes(k.chiIndex)) {
+          gap('da-la-tu-sinh');
+          kiem(!h, `Đà La ở cung ${k.chiIndex}: hai mặt, không báo là hung không được cứu`);
+          continue;
+        }
         const cuu = k.khop.some((x) => x.trangThai === 'ap' && x.loai !== 'PHA' && (x.biTacDong.includes(ten) || (!x.biTacDong.length && x.chuDong.includes(ten))));
         if (cuu) continue;
         gap('sat-ham-tuan-triet');
@@ -183,6 +199,18 @@ for (const la of mau()) {
     }
   }
 
+  // 7. Vũ Khúc với Thiên Tướng: chế sát mạnh thêm chỉ khi hai sao ngồi chung cung
+  for (const k of kq.cung) {
+    const tuongVu = k.khop.find((x) => x.ma === 'TUONG_VU_KHUC');
+    const vu = tamPhuong(k.chiIndex).filter((c) => coSao(la, c, 'Vũ Khúc'));
+    const tuong = tamPhuong(k.chiIndex).filter((c) => coSao(la, c, 'Thiên Tướng'));
+    if (!vu.length || !tuong.length) continue;
+    const chung = vu.some((c) => tuong.includes(c));
+    gap(chung ? 'tuong-vu-chung-cung' : 'tuong-vu-khac-cung');
+    if (tuongVu) gap('tuong-vu-khop');
+    kiem(!tuongVu || chung, `Vũ Khúc và Thiên Tướng ở hai cung khác nhau (tam phương cung ${k.chiIndex}): không được khớp luật đồng cung`);
+  }
+
   // 6. Thiên Phủ: đếm tứ sát trong tam phương cung Thiên Phủ
   const phu = cungCo(la, 'Thiên Phủ');
   if (phu >= 0) {
@@ -234,7 +262,7 @@ for (const la of mau()) {
   kiem(!!kq.han?.cung.every((c) => c.khopHan.every((k) => !c.khopGoc.some((g) => g.ma === k.ma && `${g.chuDong}` === `${k.chuDong}` && `${g.biTacDong}` === `${k.biTacDong}`))), '(iv) khopHan không lặp khopGoc');
 }
 
-const CA = ['thang-pha', 'sat-ham-tuan-triet', 'vcd-triet-chan-ca', 'tuan-triet-chan-bot', 'tu-phu-khong-vung', 'loc-ton-menh', 'loc-ton-khong-kiep', 'luong-ham-triet', 'luong-ham-tuan', 'nhat-nguyet-ky', 'nhat-nguyet-ky-hong', 'nhat-nguyet-ky-tuan-triet', 'pha-quan-than-kiep', 'phu-0-sat', 'phu-1-sat', 'phu-2-sat', 'phu-4-sat'];
+const CA = ['da-la-tu-sinh', 'tuong-vu-chung-cung', 'tuong-vu-khac-cung', 'tuong-vu-khop', 'thang-pha', 'sat-ham-tuan-triet', 'vcd-triet-chan-ca', 'tuan-triet-chan-bot', 'tu-phu-khong-vung', 'loc-ton-menh', 'loc-ton-khong-kiep', 'luong-ham-triet', 'luong-ham-tuan', 'nhat-nguyet-ky', 'nhat-nguyet-ky-hong', 'nhat-nguyet-ky-tuan-triet', 'pha-quan-than-kiep', 'phu-0-sat', 'phu-1-sat', 'phu-2-sat', 'phu-4-sat'];
 for (const ca of CA) kiem((dem[ca] ?? 0) > 0, `mẫu ${soLa} lá không gặp ca "${ca}" — nới mẫu quét`);
 
 console.log(`  ${soLa} lá; ca gặp: ${CA.map((c) => `${c}=${dem[c] ?? 0}`).join(', ')}`);

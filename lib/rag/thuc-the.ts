@@ -41,6 +41,23 @@ export function boDau(s: string): string {
 }
 
 /**
+ * So CÓ DẤU, chỉ gộp hai lối đặt dấu thanh của vần "oa", "oe", "uy": "Hoá Kỵ" và
+ * "Hóa Kỵ", "Thuỷ" và "Thủy" là một. Áp cho cả hai phía so sánh nên không làm sai
+ * chữ nào. Dùng chung cho bộ nhận dạng ở đây và bộ quét tên của ô chat.
+ */
+const DOI_DAU_THANH: Record<string, string> = {
+  oá: 'óa', oà: 'òa', oả: 'ỏa', oã: 'õa', oạ: 'ọa',
+  oé: 'óe', oè: 'òe', oẻ: 'ỏe', oẽ: 'õe', oẹ: 'ọe',
+  uý: 'úy', uỳ: 'ùy', uỷ: 'ủy', uỹ: 'ũy', uỵ: 'ụy',
+};
+export function chuanDau(s: string): string {
+  return s
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/o[áàảãạéèẻẽẹ]|u[ýỳỷỹỵ]/gu, (m) => DOI_DAU_THANH[m] ?? m);
+}
+
+/**
  * Vài cặp sao trùng nhau hoàn toàn sau khi bỏ dấu, nên phải đặt mã tay.
  *
  * "Quan Phù" (vòng Thái Tuế) và "Quan Phủ" (vòng Lộc Tồn) là hai sao khác nhau
@@ -229,11 +246,69 @@ for (const tt of TU_DIEN_THUC_THE) {
  * 89,5% ở mục "đủ thực thể", đúng hai câu "Kình Dương Đà La giáp mệnh" và "Địa
  * Không Địa Kiếp gặp nhau".
  */
-const BANG_QUET = new Map(
-  [...BANG_TRA].filter(([k, t]) => !KHONG_QUET_TU_DO.has(k) && t.loai !== 'FORMATION')
-);
+interface MucQuet {
+  tt: ThucThe;
+  /** Các mặt chữ CÓ DẤU nhận được, đã qua `chuanDau`. Rỗng: bí danh chưa khai dấu, nhận như cũ. */
+  dau: string[];
+  /** Khoá này là TÊN, không phải bí danh. Chỉ tên mới được nhận khi sai dấu. */
+  laTen: boolean;
+}
 
-const BANG_CACH_CUC = new Map([...BANG_TRA].filter(([, t]) => t.loai === 'FORMATION'));
+/**
+ * Bí danh viết đủ dấu. Bảng `biDanh` ở trên giữ nguyên dạng không dấu (nó còn được
+ * đẩy xuống database); bảng này chỉ nói mặt chữ nào mới đúng là bí danh ấy, để
+ * "cũng quan trọng" không thành cung Quan và "bạn thân" không thành cung Mệnh.
+ *
+ * Vài mục khai hai mặt chữ là cố ý: "nhà của tôi", "về dài hạn", "năm này" vẫn chỉ
+ * đúng thứ đang hỏi.
+ */
+const BI_DANH_CO_DAU = [
+  'bản thân', 'chính mình', 'tính cách', 'con người tôi', 'anh em', 'anh chị em',
+  'vợ chồng', 'bạn đời', 'hôn nhân', 'tình duyên', 'người yêu', 'con cái', 'con của tôi',
+  'tiền bạc', 'tài chính', 'tiền nong', 'thu nhập', 'sức khỏe', 'bệnh tật', 'thể trạng',
+  'di chuyển', 'xuất ngoại', 'nước ngoài', 'môi trường bên ngoài',
+  'bạn bè', 'đồng nghiệp', 'quan hệ xã hội',
+  'công việc', 'sự nghiệp', 'công danh', 'nghề nghiệp', 'thăng tiến', 'cung quan',
+  'nhà cửa', 'nhà của', 'đất đai', 'bất động sản', 'phúc phận', 'an vui', 'nội tâm', 'cha mẹ', 'bố mẹ',
+  'lá số gốc', 'đại hạn', 'dài hạn', 'giai đoạn mười năm', 'tiểu hạn', 'năm đang xem',
+  'năm nay', 'năm này', 'năm tới', 'năm sau', 'hạn tháng', 'tháng này', 'tháng tới',
+  'tuần không', 'triệt lộ', 'hai lộc', 'bộ tử phủ',
+];
+
+/** Lối viết khác của cùng một tên, có thật trong sách: 左輔 đọc "Phù" hay "Phụ" đều là một sao. */
+const BIEN_THE_TEN: Record<string, readonly string[]> = {
+  'Tả Phù': ['tả phụ'],
+  'Đà La': ['đà là'],
+};
+
+/**
+ * Cụm viết khác dấu mà dù viết hoa cũng KHÔNG phải tên sao. Chỉ ghi cụm hay gặp ở
+ * dạng viết hoa; lời thường viết chữ thường thì luật chung đã loại rồi.
+ *
+ * "Tử Phủ" là gọi tắt của Tử Vi với Thiên Phủ. Trước đây nó bị đọc thành sao Tử Phù
+ * (đếm trong 18 cuốn sách: 723 lần).
+ */
+const CUM_KHONG_PHAI_TEN = new Set([
+  'đã là', 'từ phu', 'từ phụ', 'tử phủ', 'tự phụ', 'tự túc', 'hoa kỳ', 'quân đội',
+  'đế vương', 'thiền sư', 'thành long', 'thai dưỡng',
+]);
+
+const BANG_QUET = new Map<string, MucQuet[]>();
+const BANG_CACH_CUC = new Map<string, MucQuet[]>();
+{
+  const dauCuaBiDanh = new Map<string, string[]>();
+  for (const b of BI_DANH_CO_DAU) dauCuaBiDanh.set(boDau(b), [...(dauCuaBiDanh.get(boDau(b)) ?? []), chuanDau(b)]);
+  // Mục đặt SAU đứng TRƯỚC trong danh sách: giữ đúng kẻ thắng cũ khi gõ không dấu.
+  const dat = (khoa: string, tt: ThucThe, dau: string[], laTen: boolean) => {
+    const bang = tt.loai === 'FORMATION' ? BANG_CACH_CUC : BANG_QUET;
+    if (bang === BANG_QUET && KHONG_QUET_TU_DO.has(khoa)) return;
+    bang.set(khoa, [{ tt, dau, laTen }, ...(bang.get(khoa) ?? [])]);
+  };
+  for (const tt of TU_DIEN_THUC_THE) {
+    dat(boDau(tt.ten), tt, [tt.ten, ...(BIEN_THE_TEN[tt.ten] ?? [])].map(chuanDau), true);
+    for (const b of tt.biDanh) dat(boDau(b), tt, dauCuaBiDanh.get(boDau(b)) ?? [], false);
+  }
+}
 
 /** Cụm dài nhất trong bảng quét, để biết cần ghép tối đa mấy từ */
 const SO_TU_TOI_DA = Math.max(
@@ -245,20 +320,81 @@ export function traThucThe(chuoi: string): ThucThe | undefined {
   return BANG_TRA.get(boDau(chuoi));
 }
 
+interface TuTrongCau {
+  goc: string;
+  khongDau: string;
+  /** Chữ mở đầu câu: viết hoa ở đây không nói lên điều gì */
+  dauCau: boolean;
+}
+
+/** Khoảng giữa hai chữ của CÙNG một câu: khoảng trắng, dấu phẩy, gạch nối, gạch chéo */
+const CUNG_CAU = /^[ \t\u00a0,\-–/&+]*$/;
+
+function tachTuGiuDau(cau: string): TuTrongCau[] {
+  const s = cau.normalize('NFC');
+  const ra: TuTrongCau[] = [];
+  let het = 0;
+  for (const m of s.matchAll(/[\p{Script=Latin}\p{M}\d]+/gu)) {
+    ra.push({ goc: m[0], khongDau: boDau(m[0]), dauCau: ra.length === 0 || !CUNG_CAU.test(s.slice(het, m.index)) });
+    het = m.index + m[0].length;
+  }
+  return ra;
+}
+
+/** "vì sao", "tại sao": chữ "sao" để hỏi, không phải ngôi sao */
+const HOI_SAO = new Set(['vì', 'tại', 'làm', 'thì', 'ra', 'thế', 'mà', 'nên', 'không']);
+
+/**
+ * Cụm này có được viết NHƯ MỘT CÁI TÊN không: viết hoa giữa câu, hoa cả cụm, hay đứng
+ * ngay sau "sao" / "cung".
+ *
+ * Cần nhánh này vì sách quét còn nhiều lỗi dấu ("Từ Vị", "Thiên thượng", "Quân lộc"), mà
+ * danh sách tên được phép nhắc dựng từ chính các đoạn sách ấy. Đòi khớp dấu tuyệt đối là
+ * câu luận đúng bị chặn oan vì sách in sai.
+ */
+function vietNhuTen(tu: TuTrongCau[], i: number, n: number): boolean {
+  const hoa = (w: TuTrongCau) => /^\p{Lu}/u.test(w.goc);
+  if (n > 1 && tu.slice(i, i + n).every(hoa)) return true;
+  if (tu[i].dauCau) return false;
+  if (hoa(tu[i])) return true;
+  const truoc = tu[i - 1].goc.toLowerCase();
+  if (truoc === 'cung') return true;
+  return truoc === 'sao' && !HOI_SAO.has(tu[i - 2]?.goc.toLowerCase() ?? '');
+}
+
+/**
+ * Trúng bảng (so không dấu) rồi thì xét DẤU: người gõ có dấu thì dấu phải đúng tên.
+ *
+ * "hoa ky" gõ không dấu vẫn ra Hóa Kỵ. "Hoa Kỳ", "đã là", "thiên phú", "tiêu hao" thì
+ * không: người ta đã nói rõ mình viết chữ gì.
+ */
+function hopDau(muc: MucQuet[] | undefined, tu: TuTrongCau[], i: number, n: number): ThucThe | undefined {
+  if (!muc) return undefined;
+  const cum = tu.slice(i, i + n).map((w) => ({ chuan: chuanDau(w.goc), khongGoDau: w.goc.toLowerCase() === w.khongDau }));
+  for (const m of muc) {
+    if (!m.dau.length) return m.tt;
+    if (m.dau.some((d) => d.split(' ').every((chu, k) => cum[k].khongGoDau || cum[k].chuan === chu))) return m.tt;
+  }
+  if (CUM_KHONG_PHAI_TEN.has(cum.map((w) => w.chuan).join(' '))) return undefined;
+  return vietNhuTen(tu, i, n) ? muc.find((m) => m.laTen)?.tt : undefined;
+}
+
 /**
  * Nhận dạng thực thể trong một câu.
  *
  * Quét theo cụm dài trước để "Hóa Kỵ" không bị đọc thành hai từ rời, và để
- * "Quan Lộc" thắng "Lộc Tồn" khi cả hai cùng chạm chữ "lộc".
+ * "Quan Lộc" thắng "Lộc Tồn" khi cả hai cùng chạm chữ "lộc". Cụm trúng bảng mà sai dấu
+ * thì thử tiếp cụm ngắn hơn: "từ Phu Thê" trượt Tử Phù rồi mới tới lượt Phu Thê.
  */
 export function nhanDangThucThe(cau: string): ThucThe[] {
-  const tu = boDau(cau).split(/[^a-z0-9]+/).filter(Boolean);
+  const tu = tachTuGiuDau(cau);
+  const cum = (i: number, n: number) => tu.slice(i, i + n).map((w) => w.khongDau).join(' ');
   const thay = new Map<string, ThucThe>();
 
   // Lượt một: cách cục. KHÔNG nhảy qua sau khi khớp — cụm ấy vẫn còn là tên sao.
   for (let i = 0; i < tu.length; i++) {
     for (let n = Math.min(SO_TU_TOI_DA, tu.length - i); n >= 1; n--) {
-      const cc = BANG_CACH_CUC.get(tu.slice(i, i + n).join(' '));
+      const cc = hopDau(BANG_CACH_CUC.get(cum(i, n)), tu, i, n);
       if (cc) {
         thay.set(cc.id, cc);
         break;
@@ -270,7 +406,7 @@ export function nhanDangThucThe(cau: string): ThucThe[] {
   // để "Hóa Kỵ" không bị đọc thành hai từ rời.
   for (let i = 0; i < tu.length; i++) {
     for (let n = Math.min(SO_TU_TOI_DA, tu.length - i); n >= 1; n--) {
-      const tt = BANG_QUET.get(tu.slice(i, i + n).join(' '));
+      const tt = hopDau(BANG_QUET.get(cum(i, n)), tu, i, n);
       if (tt) {
         thay.set(tt.id, tt);
         i += n - 1;

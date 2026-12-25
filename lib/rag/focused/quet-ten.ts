@@ -4,7 +4,7 @@
  * Guard Focused có một luật cứng: câu model viết chỉ được gọi những cái tên có
  * trong gói dữ kiện của lượt. Muốn kiểm luật ấy thì phải nhận ra tên trước, và
  * `nhanDangThucThe` dùng chung không làm được việc này, vì ba lẽ:
- *   - nó so trên chuỗi bỏ dấu, nên "thiên phú" (năng khiếu) thành sao Thiên Phủ;
+ *   - nó nhận cả lối gõ không dấu và lỗi dấu của sách quét; ở đây phải đúng dấu;
  *   - nó đọc "Lưu Thiên Mã" thành Thiên Mã, tức là một sao có thật trên lá số
  *     gốc cho phép một lưu tinh không có trong gói đi qua;
  *   - nó không biết "Lưu Hóa Kỵ" là thứ engine không an (R0.2).
@@ -18,7 +18,7 @@
 
 import { CHINH_TINH } from '@/lib/tuvi/constants';
 import type { DuKienLaSo } from '../boi-canh-la-so';
-import { boDau, KHONG_QUET_TU_DO, TU_DIEN_THUC_THE } from '../thuc-the';
+import { boDau, chuanDau, KHONG_QUET_TU_DO, TU_DIEN_THUC_THE } from '../thuc-the';
 
 export type LoaiTen =
   /** Sao, Tứ Hóa, mốc vòng sao */
@@ -40,24 +40,7 @@ export interface TenTrongCau {
   loai: LoaiTen;
 }
 
-/* ------------------------------------------------------------ chuẩn hoá */
-
-/**
- * So có dấu, nhưng gộp hai lối đặt dấu thanh của vần "oa", "oe", "uy": model
- * viết "Hoá Kỵ" lẫn "Hóa Kỵ", "Thuỷ" lẫn "Thủy". Thiếu bước này là một cái tên
- * đúng bị coi như ngoài danh sách.
- */
-const DOI_DAU_THANH: Record<string, string> = {
-  oá: 'óa', oà: 'òa', oả: 'ỏa', oã: 'õa', oạ: 'ọa',
-  uý: 'úy', uỳ: 'ùy', uỷ: 'ủy', uỹ: 'ũy', uỵ: 'ụy',
-};
-/** "hoá" → "hóa", "thuỷ" → "thủy". Áp cho cả hai phía so sánh nên không làm sai chữ nào. */
-function chuan(s: string): string {
-  return s
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/o[áàảãạ]|u[ýỳỷỹỵ]/gu, (m) => DOI_DAU_THANH[m] ?? m);
-}
+/* ------------------------------------------------------------ tách chữ */
 
 const TACH_TU = /[\p{L}\p{M}\d]+/gu;
 
@@ -67,7 +50,7 @@ interface Tu {
 }
 
 function tachTu(cau: string): Tu[] {
-  return [...cau.normalize('NFC').matchAll(TACH_TU)].map((m) => ({ goc: m[0], chuan: chuan(m[0]) }));
+  return [...cau.normalize('NFC').matchAll(TACH_TU)].map((m) => ({ goc: m[0], chuan: chuanDau(m[0]) }));
 }
 
 const vietHoa = (s: string) => /^\p{Lu}/u.test(s);
