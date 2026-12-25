@@ -22,7 +22,7 @@ import { PHIEN_BAN_CACH_CUC } from '../lib/tuvi/cach-cuc';
 import { PHIEN_BAN_DO_NOI_BAT } from '../lib/tuvi/do-noi-bat';
 import { PHIEN_BAN_TRUY_HOI } from '../lib/rag/truy-hoi';
 import { PHIEN_BAN_UU_TIEN } from '../lib/rag/uu-tien-nguon';
-import { CHUAN_NGON_NGU_CELES } from '../lib/rag/chuan-ngon-ngu';
+import { CHUAN_NGON_NGU_CELES, KHOI_CHUAN } from '../lib/rag/chuan-ngon-ngu';
 import { VAN_PHONG_CELES_CHAT } from '../lib/rag/van-phong';
 import { CHU_TRUU_TUONG } from '../lib/rag/chu-truu-tuong';
 import { PHIEN_BAN_NGON_NGU } from '../lib/rag/ngon-ngu';
@@ -72,14 +72,33 @@ import { kiemBaTang, kiemCung, chonChip, lamMemDoChac, soAmTiet, tinhMocHopLe, M
 import { CLAIM_TOI_DA, docBanNhap, type BanNhap } from '../lib/rag/focused/hop-dong';
 import { tenModelThay, tenNgoaiModelThay, tenTrongChu } from './oracle-ten-prompt';
 import { dungPromptFocused, khoiNghiengFocused, khoiMoc, lopCoTrongGoi, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
+import { CHU_GIAI_DO_SANG, DONG_BO_GON, KHOI_BO_GON, THAY_GON, XET_BO_SAO_GON } from '../lib/rag/focused/giong-gon';
 import { chayFocused, giuNghia } from '../lib/rag/focused/chay';
 import { dungGoiBangChung } from '../lib/rag/bang-chung';
-import { type KetQuaFocused, focusedBat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
+import { type KetQuaFocused, chatGonBat, focusedBat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai, traLoiCoCanCu } from '../lib/rag/tra-loi';
 import { ghiVetPreview } from '../lib/rag/focused/vet';
 import { nhomCuaHuong } from '../lib/rag/focused/chot-huong';
 import type { NghiengVe } from '../lib/rag/nghieng-ve';
 import type { DuKienLaSo } from '../lib/rag/boi-canh-la-so';
+import {
+  CAU_AB,
+  CAU_VI_SAO,
+  chayAB,
+  demPhieu,
+  docLaThem,
+  docPhieu,
+  kiemCauHinh,
+  luatMay,
+  mulberry32,
+  nguongThang,
+  tongBan,
+  vietFileMu,
+  viSaoKhongNoi,
+  type Ban,
+  type KetQuaAB,
+  type LuotGoiAB,
+} from './ab-mu';
 
 const hong: string[] = [];
 const kiem = (dk: boolean, loi: string) => {
@@ -658,6 +677,16 @@ for (const ca of CA_DOI_TUONG) {
   const tap = tapTenTuGoi(duKien);
   kiem(tenNgoaiTap('Tả Hữu đứng cạnh nên có người đỡ.', tap).length === 0, 'Tả Hữu bị chặn dù đủ Tả Phù + Hữu Bật');
   kiem(tenNgoaiTap('Thất Sát làm bạn nóng vội.', tap).includes('Thất Sát'), 'Thất Sát ngoài gói không bị chặn');
+
+  // CELES-99: ô chat gọn để model viết tên cung và thuật ngữ như trong sách; máy quét tên không được
+  // coi tên cung, "Thân cư", "miếu", "hãm" là tên sao ngoài gói.
+  const tapPt = tapTenTuGoi([
+    { id: 'F001', loai: 'cung', lop: 'ban-menh', noiDung: 'Phu Thê có Hồng Loan, Thái Âm (M).', cung: 'Phu Thê', sao: ['Hồng Loan', 'Thái Âm'] },
+  ]);
+  for (const cau of ['Thân cư Phu Thê, nơi có Hồng Loan nên chuyện đôi lứa đến tự nhiên.', 'Thái Âm miếu ở cung Phu Thê, không bị hãm.']) {
+    const ngoai = tenNgoaiTap(cau, tapPt);
+    kiem(ngoai.length === 0, `tên cung / thuật ngữ bị coi là sao ngoài gói: ${ngoai.join(', ')} — "${cau}"`);
+  }
 }
 
 /* --------------------------------------------------------- guard (mục 6) */
@@ -926,6 +955,68 @@ for (const ca of CA_DOI_TUONG) {
     kiem(!p.system.includes('GIỌNG CELES TRONG LƯỢT NÀY'), 'SYSTEM còn KHOI_GIONG_CELES');
     kiem(!p.system.includes('QUY TẮC VIẾT'), 'SYSTEM còn khối quy-tac-luan-giai-chung');
     kiem(p.system.includes('không luận thọ yểu') && p.system.includes('bỏ phán quyết cực đoan'), 'SYSTEM thiếu LUAT_MIEN_CHAT');
+
+    // CELES-99: lời dặn chat gọn. Chỉ GỠ chữ, không thêm luật; cờ tắt thì lời dặn mặc định giữ nguyên.
+    {
+      const g = dungPromptFocused({ ...dv, loiDan: 'gon' });
+      const dongG = g.system.split('\n');
+      const khoi = (ten: string) => KHOI_CHUAN.find((k) => k.ten === ten);
+      // Gỡ đủ.
+      kiem(!g.system.includes(VAN_PHONG_CELES_CHAT) && !g.system.includes('HAI THÓI QUEN VIẾT'), 'chat gọn còn khối văn phong chat');
+      for (const ten of ['khong-luan-tu-mot-sao', 'viet-thay-vao-do', 'muc-chac-chan', 'xet-bo-sao-truoc-khi-chot']) {
+        const k = khoi(ten);
+        kiem(!!k && !g.system.includes(k.van), `chat gọn còn khối ${ten}`);
+      }
+      for (const [ten, dsDau] of Object.entries(DONG_BO_GON)) {
+        for (const dau of dsDau) kiem(!dongG.some((d) => d.startsWith(dau)), `chat gọn còn dòng "${dau.trim()}" (${ten})`);
+      }
+      kiem(!g.system.includes('rơi đúng vào phần bạn đời') && g.system.includes('rơi đúng vào cung Phu Thê'), 'chat gọn còn câu mẫu dịch tên cung');
+      kiem(!g.system.includes('liền mạch') && g.system.includes('- Văn xuôi: không tiêu đề'), 'chat gọn còn "văn xuôi liền mạch"');
+      kiem(
+        !g.system.includes('nói ý nghĩa đời thường trước, tên sau') && g.system.includes('Không bắt buộc nêu tên sao; tên nào nêu ra phải có trong DỮ KIỆN.'),
+        'chat gọn còn "ý nghĩa đời thường trước, tên sau"'
+      );
+      // Giữ đủ.
+      kiem(g.system.includes(XET_BO_SAO_GON), 'chat gọn thiếu khối xét bộ sao rút gọn');
+      kiem(g.system.includes('không luận thọ yểu') && g.system.includes('bỏ phán quyết cực đoan'), 'chat gọn thiếu LUAT_MIEN_CHAT');
+      kiem(/"answer"/u.test(g.system) && /"claims"/u.test(g.system) && /"suggestedQuestions"/u.test(g.system), 'chat gọn thiếu schema v2');
+      kiem(g.system.includes('Trả lời đủ ý câu hỏi, không lặp ý, không kể lại câu hỏi.'), 'chat gọn thiếu câu độ dài 8.1');
+      // Khối mà lời dặn mặc định đã bỏ thì bản gọn cũng không được nạp lại.
+      for (const k of KHOI_CHUAN) if (!p.system.includes(k.van)) kiem(!g.system.includes(k.van), `chat gọn nạp lại khối ${k.ten}`);
+      // Chú giải ký hiệu: ngay sau tiêu đề khối dữ kiện, chỉ ở bản gọn, ngoài dòng đó dữ kiện y nguyên.
+      const dongU = g.user.split('\n');
+      const iDk = dongU.findIndex((d) => d.startsWith('DỮ KIỆN LÁ SỐ'));
+      kiem(iDk >= 0 && dongU[iDk + 1] === CHU_GIAI_DO_SANG, 'chú giải ký hiệu không nằm ngay sau tiêu đề dữ kiện');
+      kiem(CHU_GIAI_DO_SANG === 'Ký hiệu trong ngoặc sau tên sao: M Miếu, V Vượng, D Đắc, L Lợi, B Bình, H Hãm.', `chú giải lệch: ${CHU_GIAI_DO_SANG}`);
+      kiem(!p.user.includes(CHU_GIAI_DO_SANG), 'lời dặn mặc định có chú giải ký hiệu');
+      kiem(g.user.replace(`${CHU_GIAI_DO_SANG}\n`, '') === p.user, 'chat gọn đổi phần dữ kiện ngoài dòng chú giải');
+      // Tiếng Anh giữ nguyên lời dặn mặc định.
+      const en = dungPromptFocused({ ...dv, ngonNgu: 'en' });
+      const enG = dungPromptFocused({ ...dv, ngonNgu: 'en', loiDan: 'gon' });
+      kiem(en.system === enG.system && en.user === enG.user, 'EN bị đổi theo cờ chat gọn');
+      // Lần viết lại vẫn dùng bản gọn.
+      const vlG = dungPromptFocused({ ...dv, loiDan: 'gon', vietLai: { answer: 'Bản cũ.', loi: [] } });
+      kiem(vlG.system === g.system && vlG.user.includes('Viết lại TOÀN BỘ câu trả lời.'), 'lần viết lại rơi về lời dặn mặc định');
+      // Máy canh trôi: tên khối, đầu dòng, câu thay phải còn khớp như lúc viết, không thì phép gỡ lặng lẽ thôi tác dụng.
+      for (const ten of KHOI_BO_GON) kiem(!!khoi(ten), `KHOI_BO_GON trỏ khối không có: ${ten}`);
+      kiem(!!khoi('xet-bo-sao-truoc-khi-chot'), 'mất khối xet-bo-sao-truoc-khi-chot');
+      for (const [ten, dsDau] of Object.entries(DONG_BO_GON)) {
+        const dong = (khoi(ten)?.van ?? '').split('\n');
+        for (const dau of dsDau) {
+          const n = dong.filter((d) => d.startsWith(dau)).length;
+          kiem(n === 1, `"${dau.trim()}" khớp ${n} dòng trong ${ten}, phải đúng 1`);
+        }
+      }
+      for (const [ten, dsCap] of Object.entries(THAY_GON)) {
+        const van = khoi(ten)?.van ?? '';
+        for (const [cu] of dsCap) kiem(van.split(cu).length === 2, `"${cu}" phải có đúng một lần trong ${ten}`);
+      }
+      // Trần số từ. Thấy câu trả lời dở thì đừng thêm luật để vá (CELES-99); nâng trần phải kèm phép đo A/B.
+      const soTu = (s: string) => s.split(/\s+/u).filter(Boolean).length;
+      const nhac = 'đừng thêm luật để vá câu trả lời dở (CELES-99); nâng trần phải kèm phép đo A/B';
+      kiem(soTu(p.system) <= 2950, `lời dặn chat mặc định ${soTu(p.system)} từ, vượt trần 2950 — ${nhac}`);
+      kiem(soTu(g.system) <= 1980, `lời dặn chat gọn ${soTu(g.system)} từ, vượt trần 1980 — ${nhac}`);
+    }
   }
 
   // Câu do mã viết: chữ đã duyệt (chủ dự án 04/10), không lộ "dữ kiện", EN không còn chữ Việt.
@@ -1412,6 +1503,15 @@ async function kiemNoi() {
     kiem(!focusedBat(), 'thiếu cờ vẫn bật Focused');
     process.env.CELES_FOCUSED_CHAT = '1';
     kiem(focusedBat(), 'cờ "1" không bật Focused');
+    // CELES-99: cờ chat gọn cũng đọc mỗi lượt; chỉ "1" mới bật.
+    const gonCu = process.env.CELES_CHAT_GON;
+    process.env.CELES_CHAT_GON = 'true';
+    kiem(!chatGonBat(), 'cờ chat gọn "true" vẫn bật');
+    process.env.CELES_CHAT_GON = '1';
+    kiem(chatGonBat(), 'cờ chat gọn "1" không bật');
+    delete process.env.CELES_CHAT_GON;
+    kiem(!chatGonBat(), 'thiếu cờ chat gọn vẫn bật');
+    if (gonCu !== undefined) process.env.CELES_CHAT_GON = gonCu;
 
     // F2 đi trọn đường qua traLoiCoCanCu: hỏi lại, không truy hồi, không gọi model, KHÔNG tính lượt.
     const f2 = (await traLoiCoCanCu({ ...vaoGoc, cauHoi: 'Bố tôi năm nay sức khỏe thế nào?' })) as KetQuaFocused;
@@ -1687,10 +1787,14 @@ async function kiemNoi() {
       const DAU_TRA = 'ZZTRALOIZZ';
       const fetchCu = globalThis.fetch;
       const khoaCu = process.env.GROQ_API_KEY;
+      const gonCu = process.env.CELES_CHAT_GON;
+      delete process.env.CELES_CHAT_GON;
       process.env.GROQ_API_KEY = 'khoa-gia-test';
-      globalThis.fetch = (async (url: string | URL | Request) => {
+      let thanGui = '';
+      globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
         const u = String(url instanceof Request ? url.url : url);
         if (!u.includes('api.groq.com')) return new Response('khong co mang', { status: 500 });
+        thanGui = typeof init?.body === 'string' ? init.body : '';
         const text = JSON.stringify({
           answer: `Năm nay công việc khá thuận ${DAU_TRA}. Có sao tốt đỡ ${DAU_TRA}.`,
           claims: [{ claim: `Công việc có sao tốt đỡ ${DAU_TRA}`, evidenceIds: ['F001'], direction: 'thuan' }],
@@ -1726,8 +1830,26 @@ async function kiemNoi() {
         process.env.CELES_FOCUSED_TRACE = '1';
         const r2 = await traLoiFocused({ ...vaoGoc, cauHoi: `Năm nay công việc của tôi ra sao? ${DAU_HOI}` }, phienBanHienTai, async () => [], bayGio);
         kiem(r2.van === r.van, 'cờ vết làm đổi văn trả lời');
+
+        // CELES-99: cờ chat gọn đi tới đúng lời dặn gửi model, vết mang `loiDan`, số phiên bản không đổi.
+        const DAU_GON = 'Thuận và nghịch cùng mạnh thì nói cả hai';
+        kiem(!r.vetPreview?.loiDan && thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_GON), 'cờ chat gọn tắt mà lượt mang bản gọn');
+        process.env.CELES_CHAT_GON = '1';
+        thanGui = '';
+        const r3 = await traLoiFocused({ ...vaoGoc, cauHoi: 'Năm nay công việc của tôi ra sao?' }, phienBanHienTai, async () => [], bayGio);
+        kiem(r3.vetPreview?.loiDan === 'gon', `cờ chat gọn bật mà vết không mang loiDan: ${r3.vetPreview?.loiDan}`);
+        kiem(
+          thanGui.includes(DAU_GON) && thanGui.includes(CHU_GIAI_DO_SANG) && !thanGui.includes('HAI THÓI QUEN VIẾT'),
+          'cờ chat gọn bật mà lời dặn gửi model không phải bản gọn'
+        );
+        kiem(!!r3.vetPreview && r3.vetPreview.phienBan === r.vetPreview?.phienBan, 'cờ chat gọn làm đổi số phiên bản Focused');
+        thanGui = '';
+        const r4 = await traLoiFocused({ ...vaoGoc, cauHoi: 'How is my work going this year?', ngonNgu: 'en' as const }, phienBanHienTai, async () => [], bayGio);
+        kiem(!r4.vetPreview?.loiDan && !thanGui.includes(DAU_GON), 'tiếng Anh chạy bản gọn');
       } finally {
         delete process.env.CELES_FOCUSED_TRACE;
+        if (gonCu === undefined) delete process.env.CELES_CHAT_GON;
+        else process.env.CELES_CHAT_GON = gonCu;
         globalThis.fetch = fetchCu;
         if (khoaCu === undefined) delete process.env.GROQ_API_KEY;
         else process.env.GROQ_API_KEY = khoaCu;
@@ -1754,17 +1876,187 @@ async function kiemNoi() {
   const khoiCau = mu.slice(mu.indexOf('const CAU_MU'), mu.indexOf('];', mu.indexOf('const CAU_MU')));
   const cauMu = [...khoiCau.matchAll(/'([^']{12,})'/g)].map((m) => m[1]);
   kiem(cauMu.length === 12, `bộ mù phải có 12 câu, đọc được ${cauMu.length}`);
+  // Bộ câu đo A/B CELES-99 cũng là bộ mù: prompt chỉnh theo đúng câu đo thì phép đo hết nghĩa.
+  const ab = readFileSync('scripts/ab-mu.ts', 'utf-8');
+  const khoiAB = ab.slice(ab.indexOf('export const CAU_AB'), ab.indexOf('];', ab.indexOf('export const CAU_AB')));
+  const cauAB = [...khoiAB.matchAll(/'([^']{12,})'/g)].map((m) => m[1]);
+  kiem(cauAB.length === 12 && cauAB.every((c, i) => c === CAU_AB[i]), `bộ câu A/B phải có 12 câu, đọc được ${cauAB.length}`);
+  kiem(!/process\.env|readFileSync|writeFileSync|fetch\(/.test(ab), 'ab-mu.ts phải thuần: không đọc biến môi trường, tệp hay mạng');
   for (const f of tep) {
     const noi = readFileSync(f, 'utf-8');
-    kiem(!/eval-mu-focused|hop-dong-focused/.test(noi), `${f} import bộ đo (eval-mu-focused / hop-dong-focused)`);
-    for (const c of cauMu) kiem(!noi.includes(c), `${f} chứa câu hỏi của bộ mù: "${c.slice(0, 30)}…"`);
+    kiem(!/eval-mu-focused|hop-dong-focused|\bab-mu\b|dem-phieu-ab/.test(noi), `${f} import bộ đo (eval-mu-focused / hop-dong-focused / ab-mu / dem-phieu-ab)`);
+    for (const c of [...cauMu, ...cauAB]) kiem(!noi.includes(c), `${f} chứa câu hỏi của bộ mù: "${c.slice(0, 30)}…"`);
   }
+}
+
+/* ------------------------------------------- đo A/B mù CELES-99 (model giả, không tốn tiền) */
+
+async function kiemAB() {
+  // Ngưỡng nhị thức một phía p < 0,05, đã tính tay trong phương án 4.3.
+  for (const [n, k] of [[36, 24], [32, 22], [30, 20], [28, 19], [24, 17], [22, 16], [20, 15]] as const)
+    kiem(nguongThang(n) === k, `A/B: ${n} cặp có thắng thua phải cần ${k} cặp thắng, ra ${nguongThang(n)}`);
+  kiem(nguongThang(19) === null, 'A/B: dưới 20 cặp có thắng thua mà vẫn kết luận');
+
+  const sinh = docLaThem('1/2/1990/9/nu');
+  kiem(sinh?.ngay === 1 && sinh.thang === 2 && sinh.nam === 1990 && sinh.gio === 9 && sinh.gioiTinh === 'nu', 'A/B: --la-them đọc sai');
+  for (const sai of ['31/2/1990/9/nu', '1/2/1990/24/nam', '1/2/1990/9', '1-2-1990-9-nu', '1/2/1890/9/nam'])
+    kiem(docLaThem(sai) === null, `A/B: --la-them nhận dạng sai "${sai}"`);
+
+  const LA_AB = ['la-x', 'la-y'];
+  const dkAB: DuKienLaSo[] = [{ id: 'F001', loai: 'menh', lop: 'ban-menh', noiDung: 'Mệnh ở Dần có Tử Vi (M), Thiên Phủ (M).', sao: ['Tử Vi', 'Thiên Phủ'] }];
+  const vietLaiO = (l: LuotGoiAB) => l.cauSo === 3 && l.ban === 'B';
+  const traGia = (l: LuotGoiAB): KetQuaAB => ({
+    van: `Bản ${l.ban} lá ${l.la} câu ${l.cauSo}. Tử Vi và Thiên Phủ cùng đóng ở Mệnh.\n\nĐoạn hai của bài.`,
+    provider: 'gia',
+    goi: { duKien: dkAB },
+    meta: { phieu: `${l.la}-${l.ban}-${l.cauSo}` },
+    vetPreview: {
+      lan: vietLaiO(l) ? [1, 2] : [1],
+      ...(vietLaiO(l) ? { lyDoVietLai: ['M01'] } : {}),
+      ...(l.ban === 'B' ? { loiDan: 'gon' as const } : {}),
+      hieu: { giaiThichLuotTruoc: l.cauSo === CAU_VI_SAO + 1 && l.luotTruoc !== undefined },
+    },
+  });
+  let banDat: Ban | null = null;
+  const daGoi: { l: LuotGoiAB; banLucGoi: Ban | null }[] = [];
+  let dongHo = 0;
+  const kqAB = await chayAB({
+    la: LA_AB,
+    rng: mulberry32(7),
+    datBan: (b) => {
+      banDat = b;
+    },
+    goi: async (l) => {
+      daGoi.push({ l, banLucGoi: banDat });
+      return traGia(l);
+    },
+    gio: () => (dongHo += 100),
+  });
+  const soLuot = LA_AB.length * CAU_AB.length * 2;
+  kiem(kqAB.bai.length === soLuot && daGoi.length === soLuot && kqAB.dungTai === null, `A/B: phải đủ ${soLuot} lượt, có ${kqAB.bai.length}`);
+  kiem(kqAB.bai.filter((b) => b.ban === 'A').length === soLuot / 2, 'A/B: hai bản không cùng số lượt');
+  kiem(daGoi.every((g) => g.banLucGoi === g.l.ban), 'A/B: công tắc bản không đặt đúng trước lượt gọi');
+  for (const { l } of daGoi) {
+    kiem(l.chartHashLaSo === `ab-${l.la}` && l.nguoiDung === 'eval-ab', `A/B: ${l.la} câu ${l.cauSo} sai lá / người của phiếu`);
+    if (l.cauSo !== CAU_VI_SAO + 1) {
+      kiem(l.lichSu.length === 0 && l.luotTruoc === undefined, `A/B: ${l.la} câu ${l.cauSo} mang lịch sử lạ`);
+      continue;
+    }
+    const goc = kqAB.bai.find((b) => b.la === l.la && b.cauSo === 1 && b.ban === l.ban);
+    kiem(
+      l.lichSu.length === 2 &&
+        l.lichSu[0].vaiTro === 'nguoi-dung' &&
+        l.lichSu[0].noiDung === CAU_AB[0] &&
+        l.lichSu[1].vaiTro === 'tro-ly' &&
+        l.lichSu[1].noiDung === goc?.van,
+      `A/B: câu "vì sao" ${l.la} bản ${l.ban} không nối tiếp câu 1 của chính bản đó`
+    );
+    kiem(JSON.stringify(l.luotTruoc) === JSON.stringify({ phieu: `${l.la}-${l.ban}-1` }), `A/B: câu "vì sao" ${l.la} bản ${l.ban} không mang phiếu câu 1 của chính bản đó`);
+  }
+  kiem(new Set(kqAB.bai.filter((b) => b.thuTu === 1).map((b) => b.ban)).size === 2, 'A/B: thứ tự gọi trong cặp không xáo');
+  const bai0 = kqAB.bai[0];
+  kiem(bai0.soCau === 3 && bai0.soDoan === 2 && bai0.soTen === 2 && bai0.ms === 100, `A/B: đếm câu / đoạn / tên / thời gian sai (${bai0.soCau}/${bai0.soDoan}/${bai0.soTen}/${bai0.ms})`);
+  kiem(kqAB.bai.every((b) => (b.ban === 'B' ? b.loiDan === 'gon' : b.loiDan === null)), 'A/B: ghi sai lời dặn đã chạy');
+  kiem(kqAB.bai.filter((b) => b.cauSo === CAU_VI_SAO + 1).every((b) => b.noiTiep === true) && !viSaoKhongNoi(kqAB.bai).length, 'A/B: câu "vì sao" không ghi là đã nối');
+  kiem(!kiemCauHinh(kqAB.bai).length, 'A/B: cấu hình đúng mà vẫn báo sai');
+
+  const tB = tongBan(kqAB.bai, 'B');
+  kiem(tB.soVietLai === 2 && tB.maVietLai.M01 === 2 && tongBan(kqAB.bai, 'A').soVietLai === 0, 'A/B: đếm lượt viết lại sai');
+  const may = luatMay(kqAB.bai);
+  kiem(may.luat4.dat === true && may.luat5.dat === true, 'A/B: luật 4–5 trượt khi số đo ngang nhau');
+  kiem(luatMay(kqAB.bai.map((b) => (b.ban === 'B' ? { ...b, ms: b.ms + 6000 } : b))).luat5.dat === false, 'A/B: B chậm hơn 6 giây mà luật 5 vẫn đạt');
+  kiem(luatMay(kqAB.bai.map((b) => (b.ban === 'B' && b.cauSo <= 4 ? { ...b, vietLai: true } : b))).luat4.dat === false, 'A/B: B viết lại nhiều hơn 10 điểm % mà luật 4 vẫn đạt');
+  kiem(luatMay(kqAB.bai.slice(1)).luat4.dat === null, 'A/B: hai bản lệch số lượt mà vẫn kết luận');
+
+  // Vượt trần: dừng, giữ phần đã có. Ném lỗi liền 3 lượt: dừng, ghi lỗi từng lượt.
+  class HetTienGia extends Error {}
+  let demGoi = 0;
+  const kqDung = await chayAB({
+    la: LA_AB,
+    rng: mulberry32(1),
+    datBan: () => {},
+    goi: async (l) => {
+      if (++demGoi > 5) throw new HetTienGia('vượt trần');
+      return traGia(l);
+    },
+    laDungSom: (e) => e instanceof HetTienGia,
+  });
+  kiem(kqDung.bai.length === 5 && !!kqDung.dungTai?.includes('vượt trần'), `A/B: vượt trần phải dừng và giữ 5 lượt đã có, có ${kqDung.bai.length}`);
+  const kqNem = await chayAB({
+    la: ['la-x'],
+    rng: mulberry32(2),
+    datBan: () => {},
+    goi: async () => {
+      throw new Error('mạng hỏng');
+    },
+  });
+  kiem(kqNem.bai.length === 3 && kqNem.bai.every((b) => b.loi502 && !!b.nem?.includes('mạng hỏng')) && !!kqNem.dungTai, 'A/B: ném lỗi liền 3 lượt phải dừng, ghi lỗi từng lượt');
+
+  // Tệp chấm mù: đúng cặp, đúng đáp án, gộp đoạn, câu "vì sao" giữ vị trí bài của câu 1.
+  const nhanLaAB: Record<string, string> = { 'la-x': 'Lá 1', 'la-y': 'Lá 2' };
+  const fm = vietFileMu({ bai: kqAB.bai, nhanLa: nhanLaAB, rng: mulberry32(3), duKienTheoLa: kqAB.duKienTheoLa });
+  const [dauTep, ...cacCap] = fm.md.split(/^### Cặp /mu);
+  kiem(fm.cap.length === 24 && !fm.boCap.length && cacCap.length === 24, `A/B: tệp chấm phải có 24 cặp, có ${fm.cap.length}`);
+  kiem(!/bản [AB]\b|gọn|đang chạy/iu.test(dauTep), 'A/B: đầu tệp chấm lộ tên bản');
+  for (const c of fm.cap) {
+    const k = cacCap[c.so - 1] ?? '';
+    const b1 = /^\*\*Bài 1\.\*\* (.*)$/mu.exec(k)?.[1] ?? '';
+    const b2 = /^\*\*Bài 2\.\*\* (.*)$/mu.exec(k)?.[1] ?? '';
+    kiem(k.startsWith(`${String(c.so).padStart(2, '0')} · ${nhanLaAB[c.la]}`) && k.includes(`**Câu hỏi:** ${CAU_AB[c.cauSo - 1]}`), `A/B: cặp ${c.so} sai số, nhãn lá hay câu hỏi`);
+    kiem(b1.startsWith(`Bản ${c.bai1} lá ${c.la} câu ${c.cauSo}.`) && b2.startsWith(`Bản ${c.bai2} lá ${c.la} câu ${c.cauSo}.`), `A/B: cặp ${c.so} không khớp đáp án`);
+    kiem(b1.endsWith('Đoạn hai của bài.') && b2.endsWith('Đoạn hai của bài.'), `A/B: cặp ${c.so} chưa gộp đoạn thành một khối`);
+  }
+  kiem(new Set(fm.cap.map((c) => c.bai1)).size === 2, 'A/B: thứ tự bài trong tệp chấm không xáo');
+  for (const la of LA_AB) {
+    const c1 = fm.cap.find((c) => c.la === la && c.cauSo === 1);
+    const c6 = fm.cap.find((c) => c.la === la && c.cauSo === CAU_VI_SAO + 1);
+    kiem(
+      !!c1 && !!c6 && c1.bai1 === c6.bai1 && (cacCap[c6.so - 1] ?? '').includes(`Câu hỏi tiếp sau Cặp ${String(c1.so).padStart(2, '0')}`),
+      `A/B: câu "vì sao" ${la} không giữ vị trí bài của câu 1`
+    );
+  }
+  kiem(fm.md.includes('- Mệnh ở Dần có Tử Vi (M), Thiên Phủ (M).'), 'A/B: tệp chấm thiếu phụ lục dữ kiện');
+  const thieuBai = kqAB.bai.map((b) =>
+    (b.la === 'la-x' && b.cauSo === 2 && b.ban === 'A') || (b.la === 'la-y' && b.cauSo === 1 && b.ban === 'B') ? { ...b, van: '' } : b
+  );
+  const fmThieu = vietFileMu({ bai: thieuBai, nhanLa: nhanLaAB, rng: mulberry32(3) });
+  kiem(
+    fmThieu.cap.length === 21 && fmThieu.boCap.length === 3 && fmThieu.boCap.some((c) => c.la === 'la-y' && c.cauSo === CAU_VI_SAO + 1),
+    `A/B: bỏ cặp thiếu bài sai (${fmThieu.cap.length} cặp, bỏ ${fmThieu.boCap.length})`
+  );
+  kiem(fmThieu.cap.every((c, i) => c.so === i + 1), 'A/B: số cặp không liền nhau sau khi bỏ');
+
+  // Chấm rồi đếm: B thắng 20, A thắng 2, ngang 2 → 22 cặp có thắng thua, cần 16.
+  let thu = 0;
+  const daCham = fm.md.replace(/^Chọn \(đánh x vào MỘT ô\): \[ \] 1 {3}\[ \] 2 {3}\[ \] ngang$/gmu, () => {
+    const c = fm.cap[thu++];
+    const muon: Ban | null = c.so <= 20 ? 'B' : c.so <= 22 ? 'A' : null;
+    const o = muon === null ? 'ngang' : c.bai1 === muon ? '1' : '2';
+    return `Chọn (đánh x vào MỘT ô): [${o === '1' ? 'x' : ' '}] 1   [${o === '2' ? 'X' : ' '}] 2   [${o === 'ngang' ? 'x' : ' '}] ngang`;
+  });
+  kiem(thu === 24, `A/B: tệp chấm có ${thu} ô chọn, phải 24`);
+  const pDat = demPhieu(docPhieu(daCham), fm.cap);
+  kiem(pDat.bThang === 20 && pDat.aThang === 2 && pDat.ngang === 2 && pDat.can === 16 && pDat.ketLuan === 'dat', `A/B: đếm phiếu sai ${JSON.stringify(pDat)}`);
+  const pTrong = demPhieu(docPhieu(fm.md), fm.cap);
+  kiem(pTrong.ketLuan === 'chua-cham-xong' && pTrong.chuaCham.length === 24, 'A/B: tệp chưa chấm mà không báo chưa chấm xong');
+  const pNhieu = demPhieu(docPhieu(daCham.replace(/\[x\] 1 {3}\[ \] 2/u, '[x] 1   [x] 2')), fm.cap);
+  kiem(pNhieu.chamNhieu.length === 1 && pNhieu.ketLuan === 'chua-cham-xong', 'A/B: đánh hai ô mà không báo');
+  kiem(demPhieu(docPhieu(fm.md.replace(/\[ \] ngang/gu, '[x] ngang')), fm.cap).ketLuan === 'chua-ket-luan', 'A/B: toàn ngang mà vẫn kết luận');
+
+  // Công tắc không ăn (bản B chạy lời dặn cũ, hay ngược lại) thì phải báo; câu "vì sao" không nối cũng báo.
+  const saiB = kqAB.bai.map((b) => (b.ban === 'B' && b.cauSo === 2 ? { ...b, loiDan: null } : b));
+  const saiA = kqAB.bai.map((b) => (b.ban === 'A' && b.cauSo === 4 && b.la === 'la-x' ? { ...b, loiDan: 'gon' as const } : b));
+  kiem(kiemCauHinh(saiB).length === 2 && kiemCauHinh(saiA).length === 1, 'A/B: công tắc không ăn mà không báo cấu hình sai');
+  const khongNoi = kqAB.bai.map((b) => (b.cauSo === CAU_VI_SAO + 1 && b.la === 'la-x' && b.ban === 'A' ? { ...b, noiTiep: false } : b));
+  kiem(viSaoKhongNoi(khongNoi).length === 1, 'A/B: câu "vì sao" không nối mà không báo');
 }
 
 /* ------------------------------------------------------------------- kết */
 
 void kiemNoi()
   .catch((e) => hong.push(`phần nối ném lỗi: ${e instanceof Error ? e.stack : e}`))
+  .then(() => kiemAB())
+  .catch((e) => hong.push(`phần đo A/B ném lỗi: ${e instanceof Error ? e.stack : e}`))
   .then(() => {
     if (hong.length) {
       console.log(`HỎNG ${hong.length}:`);

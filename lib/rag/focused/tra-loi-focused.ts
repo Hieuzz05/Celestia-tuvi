@@ -75,6 +75,13 @@ export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
+/**
+ * CELES-99: lời dặn chat gọn (lib/rag/focused/giong-gon.ts). Không đổi `PHIEN_BAN_FOCUSED`: số đó còn
+ * dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao" của mọi cuộc trò chuyện đang dở. Vết tách
+ * hai bản bằng `loiDan`.
+ */
+export const chatGonBat = () => process.env.CELES_CHAT_GON === '1';
+
 /* ------------------------------------------------------------ tiện ích */
 
 /** Khoảng tuổi được phép nêu: đại vận và tuổi âm của năm có trong gói. */
@@ -645,6 +652,7 @@ export async function traLoiFocused(
     maTheoCuaSo,
   };
 
+  const gon = chatGonBat() && nn !== 'en';
   const truocModel = Date.now();
   const kq = await chayFocused({
     prompt: {
@@ -664,6 +672,7 @@ export async function traLoiFocused(
       ...(laSoCuaAiPrompt ? { laSoCuaAi: laSoCuaAiPrompt } : {}),
       ...(hoanCanhTruoc.length ? { hoanCanhTruoc } : {}),
       ...(nghiemLy.length ? { nghiemLy } : {}),
+      ...(gon ? { loiDan: 'gon' as const } : {}),
     },
     ctx,
     batDau,
@@ -708,6 +717,7 @@ export async function traLoiFocused(
     ...(canCuEMat ? { canCuEMat } : {}),
     ...(canCuFMat ? { canCuFMat } : {}),
     ...(kqNghiemLy ? { nghiemLy: vetNghiemLy(kqNghiemLy) } : {}),
+    ...(gon ? { loiDan: 'gon' as const } : {}),
   };
 
   const ban = kq.banNhap;
