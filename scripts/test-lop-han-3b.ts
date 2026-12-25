@@ -1,4 +1,4 @@
-import { chayFocused } from '../lib/rag/focused/chay';
+import { chayFocused, ghiLopBan } from '../lib/rag/focused/chay';
 /** CEL-200 máy 2: fixtures cờ tắt + quan hệ, cửa sổ, chữ và meta. Không mạng/model/DB. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lapLaSo } from '../lib/tuvi/ansao';
 import { lapKeHoach } from '../lib/rag/planner';
-import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe } from '../lib/rag/nghieng-ve';
 import { khoiNghiengFocused, dungPromptFocused, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
@@ -161,6 +161,88 @@ async function main() {
     assert.equal(loiHoaLopHan('Lưu Hóa Kỵ vào Liêm Trinh cùng Kình Dương làm việc khó.', b85), null);
     assert.ok(loiHoaLopHan('Lưu Hóa Kỵ đại vận vào Liêm Trinh.', b85));
     assert.ok(loiHoaLopHan('Lưu Hóa Kỵ vào Liêm Trinh, Thiên Cơ.', b85));
+    // CELES-111 (13/12): câu ĐÚNG dữ kiện bị chặn vì hoá sau mượn cung / lớp của vế trước, vì tên sao trong
+    // ngoặc, hay vì cung của vế hệ quả. Mỗi hoá chỉ đọc vế của chính nó.
+    const qua = [
+      'Lưu Hóa Lộc vào Thiên Đồng ở Thiên Di, còn lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch.',
+      'Lưu Hóa Lộc ở Thiên Di năm nay, còn lưu Hóa Kỵ nằm ở Điền Trạch.',
+      'Lưu Hóa Kỵ (Liêm Trinh) làm việc nhà rối.',
+      'Ở Quan Lộc, lưu Hóa Kỵ vào Liêm Trinh (cung Điền Trạch) làm việc chậm.',
+      'Lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch, nên việc ở Quan Lộc chậm lại.',
+      'Lưu Hóa Lộc vào Thiên Đồng, còn Liêm Trinh có lưu Hóa Kỵ.',
+      'Thiên Đồng ở Thiên Di có lưu Hóa Lộc, còn Liêm Trinh ở Điền Trạch có lưu Hóa Kỵ.',
+      'Hóa Kỵ (đại vận) vào Thiên Cơ.',
+    ];
+    for (const c of qua) assert.equal(loiHoaLopHan(c, b85), null, c);
+    // Vẫn chặn: sai cung ở từng vế, cung không có hoá ấy, cung chỉ là chỗ chiếu tới, dãy sao không gắn rõ
+    const chan = [
+      'Lưu Hóa Lộc vào Thiên Đồng ở Thiên Di, còn lưu Hóa Kỵ vào Liêm Trinh ở Quan Lộc.',
+      'Lưu Hóa Lộc vào Thiên Đồng ở Quan Lộc, còn lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch.',
+      'Lưu Hóa Lộc ở Quan Lộc năm nay.',
+      'Hóa Lộc chiếu Thiên Di.',
+      'Hóa Kỵ vào Liêm Trinh và Thiên Cơ cùng Hóa Lộc.',
+      'Lưu Hóa Kỵ (đại vận) vào Thiên Cơ.',
+      'Lưu Hóa Lộc vào Thiên Đồng và Hóa Lộc vào Thiên Cơ.', // hoá sau kế thừa lớp lưu: Thiên Cơ không có lưu Hóa Lộc
+    ];
+    for (const c of chan) assert.ok(loiHoaLopHan(c, b85), c);
+    // Lớp chỉ kế thừa từ hoá trước thì được ghi lớp đúng bảng; cung đúng một sao thì ghi theo cung
+    ghi('Hóa Quyền đại vận vào Thái Âm, còn Hóa Kỵ vào Liêm Trinh.', 'Hóa Quyền đại vận vào Thái Âm, còn lưu Hóa Kỵ vào Liêm Trinh.');
+    ghi('Lưu Hóa Lộc vào Thiên Đồng và Hóa Lộc vào Thiên Cơ.', 'Lưu Hóa Lộc vào Thiên Đồng và Hóa Lộc gốc vào Thiên Cơ.');
+    ghi('Hóa Lộc ở Thiên Di năm nay.', 'Lưu Hóa Lộc ở Thiên Di năm nay.');
+    ghi('Hóa Kỵ ở Phu Thê khiến hôn nhân căng.', 'Hóa Kỵ đại vận ở Phu Thê khiến hôn nhân căng.');
+    assert.equal(ghiLopHoa('Lưu Hóa Lộc ở Quan Lộc năm nay.', b85), 'Lưu Hóa Lộc ở Quan Lộc năm nay.');
+    assert.equal(ghiLopHoa('Hóa Lộc chiếu Thiên Di.', b85), 'Hóa Lộc chiếu Thiên Di.');
+    // Đường Focused ghi lớp cho cả văn lẫn claims trước khi kiểm (trước đây chỉ STANDARD ghi)
+    const bn = ghiLopBan({ answer: 'Hóa Kỵ vào Liêm Trinh khiến bạn nghi ngờ.', claims: [{ claim: 'Hóa Quyền vào Thái Âm.', evidenceIds: ['F018'], timeRefs: [] }], suggestedQuestions: [] }, b85);
+    assert.equal(bn.answer, 'Lưu Hóa Kỵ vào Liêm Trinh khiến bạn nghi ngờ.');
+    assert.equal(bn.claims[0].claim, 'Hóa Quyền đại vận vào Thái Âm.');
+    assert.equal(ghiLopBan(bn, undefined), bn);
+    // CELES-111: log câu bị chặn chỉ mang khuôn — không tên sao, cung, năm, chuyện riêng người dùng kể.
+    const rieng = 'Hóa Kỵ vào Liêm Trinh và Thiên Cơ ở Điền Trạch năm 2026 khiến chuyện mẹ bạn nằm viện thêm căng.';
+    const khuon = khuonLoiHoa(cacLoiHoaLopHan(rieng, b85));
+    assert.equal(khuon.length, 1, String(khuon));
+    assert.ok(khuon[0].startsWith('nhieu-sao: Hóa Kỵ vào ⟨sao⟩ và ⟨sao⟩ ở ⟨cung⟩ năm ⟨năm⟩ khiến …'), khuon[0]);
+    for (const lo of ['Liêm', 'Thiên', 'Điền', '2026', 'mẹ', 'viện', 'căng']) assert.ok(!khuon[0].includes(lo), `${lo} lộ: ${khuon[0]}`);
+    assert.deepEqual(khuonLoiHoa(cacLoiHoaLopHan('Hóa Lộc ở Tài Bạch năm nay của chị Lan 0912345678.', b85)), ['cung: Hóa Lộc ở ⟨cung⟩ năm nay của … ⟨số⟩']);
+    assert.deepEqual(khuonLoiHoa([]), []);
+    /*
+     * Quan hệ cung (soát chuyên môn 13/12): "xung chiếu / tam hợp / nhị hợp / chiếu" + tên cung nói cung
+     * ĐƯỢC chiếu tới, không phải chỗ hoá đứng. Trước đây cả câu đúng lẫn câu sai đều bị chặn hoặc lọt.
+     * Lá này: lưu Hóa Kỵ (Liêm Trinh) đứng ở Điền Trạch; Điền Trạch xung Tử Tức, tam hợp Tật Ách.
+     */
+    assert.equal(b85.cungChi?.['Mệnh'], 11);
+    assert.equal(b85.cungChi?.['Điền Trạch'], 2);
+    const quaQuanHe = [
+      'Lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch, xung chiếu Tử Tức.',
+      'Lưu Hóa Kỵ ở Điền Trạch, tam hợp Tật Ách.',
+      'Tử Tức bị lưu Hóa Kỵ (Liêm Trinh) xung chiếu.',
+      'Lưu Hóa Kỵ vào Liêm Trinh xung chiếu Tử Tức.',
+      'Ở Điền Trạch, lưu Hóa Kỵ vào Liêm Trinh xung chiếu Tử Tức.',
+      'Mệnh được lưu Hóa Lộc (Thiên Đồng) chiếu.',
+      'Hóa Kỵ năm nay vào Liêm Trinh.',
+      'Hóa Kỵ năm 2026 vào Liêm Trinh.',
+      'Trong đại vận, lưu Hóa Kỵ vào Liêm Trinh.',
+    ];
+    for (const c of quaQuanHe) assert.equal(loiHoaLopHan(c, b85), null, c);
+    for (const c of ['Hóa Kỵ năm nay vào Liêm Trinh.', 'Hóa Kỵ năm 2026 vào Liêm Trinh.']) assert.equal(ghiLopHoa(c, b85), c);
+    const khuonMot = (c: string) => khuonLoiHoa(cacLoiHoaLopHan(c, b85))[0] ?? '';
+    assert.ok(khuonMot('Lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch, xung chiếu Quan Lộc.').startsWith('quan-he: '));
+    assert.ok(khuonMot('Lưu Hóa Kỵ vào Liêm Trinh ở Quan Lộc, xung chiếu Phu Thê.').startsWith('sai-cap: '));
+    assert.ok(khuonMot('Hóa Lộc chiếu Thiên Di.').startsWith('thieu-sao: '));
+    assert.ok(loiHoaLopHan('Hóa Kỵ năm nay vào Thái Âm.', b85));
+    // Chữ "nhịp" theo nghĩa đời thường không phải ẩn dụ cấm
+    for (const c of ['Để ý nhịp tim khi thức khuya.', 'Giữ nhịp thở đều.', 'Nhịp độ làm việc tăng.', 'Hai bên phối hợp nhịp nhàng.']) assert.deepEqual(cacChuLopHan(c), [], c);
+    // Danh sách cấm được chép vào hướng dẫn viết trong dấu ngoặc kép: mục nào chứa " là vỡ câu
+    for (const c of CHU_CAM_LOP_HAN) assert.ok(!c.includes('"'), c);
+    // Câu kể về kho: bỏ được. "Nguồn thu" là chuyện tiền; câu có tên sao / cung là câu luận.
+    assert.equal(laCauKho('Kho chưa có tài liệu riêng về chuyện này.'), true);
+    assert.equal(laCauKho('Năm nay không có nguồn thu mới.'), false);
+    assert.equal(loiChuLopHan('Năm nay không có nguồn thu mới.'), null);
+    assert.equal(laCauKho('Kho chưa có tài liệu về Thiên Cơ ở vị trí này.'), false);
+    // Bỏ câu: câu rào không được bỏ lặng lẽ, trừ khi nó chỉ kể về kho
+    const phamThu = (c: string) => /ZZ/u.test(c);
+    for (const rao of ['ZZ nên tránh ký vội.', 'ZZ coi chừng hao tiền.', 'ZZ còn vướng giấy tờ.']) assert.equal(boCauPham(`Việc tiến đều. ${rao}`, phamThu), null, rao);
+    assert.equal(boCauPham('Việc tiến đều. ZZ kho chưa có tài liệu.', phamThu, () => true), 'Việc tiến đều.');
   }
   const nguon = 'LƯU Ý: không có nguồn tham chiếu nào. Chỉ nói dữ kiện.';
   assert.equal(chuNguonLopHan(nguon), nguon);
@@ -216,6 +298,14 @@ async function main() {
     assert.equal(soGoi, hetLoi ? 2 : 3);
     assert.ok(kq.van && kq.banNhap, 'Lỗi chữ lặp không được làm mất câu trả lời');
     assert.equal(loiChuLopHan(kq.van), null);
+  }
+  {
+    // CELES-111: hai lần đều gắn hoá sai sao → 502, vết mang KHUÔN câu bị chặn (không tên sao) để phân loại.
+    const sai = bang.hoa.find((x) => x.nguon !== 'nam' && !bang.hoa.some((y) => y.nguon === 'nam' && y.hoa === h.hoa && y.sao === x.sao))!.sao;
+    const kq = await chayFocused({ prompt, ctx, goi: async () => ({ text: JSON.stringify({ ...draft, answer: `Lưu ${h.hoa} vào ${sai}.` }), provider: 'groq', model: 'gia', tokensIn: 1, tokensOut: 1, daThuHong: [] }) });
+    assert.equal(kq.van, '');
+    assert.equal(kq.vet.dangHoa?.length, 1, String(kq.vet.dangHoa));
+    assert.match(kq.vet.dangHoa![0], /^[a-z-]+: Lưu Hóa \p{L}+ vào ⟨sao⟩$/u);
   }
   process.env.CELES_META_KHOA = 'khoa-gia-cel200';
   const van = 'Câu trả lời trước.';
