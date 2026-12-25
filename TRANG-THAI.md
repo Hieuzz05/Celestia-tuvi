@@ -16,20 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-
-## Tạm dừng — chờ chủ dự án quyết gộp hay bỏ
-
-Các việc dưới đây dừng từ 11/10 (việc gộp: CELES-14 trên Vibe Board; vận hạn lớp hạn: CELES-3, CELES-12). Nhánh còn đó nhưng chưa gộp main. Danh sách đầy đủ kèm số commit: `D:\Celestia\PHAN-LOAI-WORKTREE-NHANH-2026-11-15.md` (CELES-23).
-
-| Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
-|---|---|---|---|---|
-| Claude (máy 1) | Bộ đo chất lượng luận offline (CEL-197) — làm lần lượt, từng nhánh, chưa gộp | `viec/do-chat-luong-luan` | scripts/ mới, .github/workflows/kiem-tra.yml | 11/10 |
-| Claude (máy 1) | Dịch EN các trang sâu (CEL-058/081) — làm lần lượt, từng nhánh, chưa gộp | `viec/en-trang-sau` | lib/i18n/*, app/luan-giai, hoi-dap, hop-tuoi, ho-so, tai-khoan, gioi-thieu | 11/10 |
-| Claude (máy 1) | Xuất PDF bằng bản in (CEL-074) — làm lần lượt, từng nhánh, chưa gộp | `viec/xuat-pdf` | app/globals.css (@media print), nút in ở la-so / luan-giai | 11/10 |
-| Claude (máy 1) | Từ điển thuật ngữ (CEL-075) — làm lần lượt, từng nhánh, chưa gộp | `viec/tu-dien` | app/tu-dien mới, lib/i18n | 11/10 |
-| Claude (máy 1) | Bộ E2E Playwright (CEL-076) — làm lần lượt, từng nhánh, chưa gộp | `viec/e2e` | e2e/ mới, package.json | 11/10 |
-| Claude (máy 1) | Hạ 5 lỗi lint cũ — làm lần lượt, từng nhánh, chưa gộp | `viec/ha-lint` | 5 trang có set-state-in-effect, scripts/dem-loi-lint.mjs | 11/10 |
-| Claude (máy 1) | Dọn tài liệu lệch (CEL-084/205/206) — làm lần lượt, từng nhánh, chưa gộp | `viec/don-tai-lieu` | HUONG-DAN.md, kiem-tra.yml comment | 11/10 |
+| Claude (máy 1) | Đợt 1 hoàn thiện Hỏi Celes: hết mất câu trả lời, câu ngắn vẫn giữ giọng, bớt chờ lâu (CELES-93, 102, 114, 51, 32, 99). Kế hoạch cả 7 đợt: `D:\Celestia\KE-HOACH-HOAN-THIEN-CELES-2026-12-25.md` | `viec/hoi-celes-dot-1` | lib/rag/** (trừ v3), app/api/hoi-dap, scripts/test-* của chat | 25/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -43,6 +30,8 @@ Các việc dưới đây dừng từ 11/10 (việc gộp: CELES-14 trên Vibe B
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** bộ kiểm câu trả lời Hỏi Celes (CELES-111, CELES-96, CEL-200): đọc đúng quan hệ xung chiếu / tam hợp / nhị hợp giữa các cung nên hết chặn nhầm câu đúng; câu còn chữ cấm không làm mất cả lượt; câu kết luận gắn hoá sai thì chặn lượt thay vì lặng lẽ bỏ; bước viết lại câu không được thêm tên sao | `viec/loi-chu-duong-cu` | 25/12 |
+| Bảy nhánh từng nằm ở mục "Tạm dừng" (đo chất lượng, EN trang sâu, xuất PDF, từ điển, E2E, hạ lint, dọn tài liệu) đều đã nằm trong main qua `viec/gop-chay-token` (CELES-14); bỏ mục đó khỏi bảng | `1928322` | 25/12 |
 | Tắt Cerebras hết credit trong chuỗi model (CELES-19); chuỗi giờ là luna → gemini → groq → gpt-4o-mini | `9f26a3f` (nhánh `viec/uy-quyen-ai`) | 13/12 |
 | **ĐÃ LÊN PRODUCTION** sửa Hỏi Celes báo "chưa trả lời được" (CELES-92, `viec/sua-hoa-tuoi-dai-van`): bộ kiểm hoá lớp hạn hết chặn nhầm câu đúng, Focused báo đủ mọi câu phạm kèm nguyên văn, log mã lỗi khi `/api/hoi-dap` trả 502. Đo 6 câu × 2 lá số: hỏng 6/12 → 1/12. Chờ chủ dự án quyết CELES-93 (sửa lời dặn lớp hạn, bỏ riêng câu sai); việc sau CELES-94 | `0253da3` `02d2b9b` | 21/11 |
 | **ĐÃ GỘP MAIN** vận hạn lớp hạn (`viec/van-han-3b`, CEL-200 / CELES-46): lớp hạn bật mặc định, sách tứ hoá làm nguồn cho câu vận hạn, Celes phân biệt lưu tứ hoá / tứ hoá đại vận / gốc. 19/11 (CELES-90): bỏ chặn cứng theo tên trong cách cục; sao lưu và tứ hoá hạn xét chiều theo bộ sao cung đang đứng, không gán sẵn tốt/xấu. Việc tiếp: CELES-91 | 3daa6dc | 19/11 |
