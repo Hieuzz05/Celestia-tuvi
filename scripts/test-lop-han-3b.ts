@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lapLaSo } from '../lib/tuvi/ansao';
 import { lapKeHoach } from '../lib/rag/planner';
-import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe } from '../lib/rag/nghieng-ve';
 import { khoiNghiengFocused, dungPromptFocused, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
@@ -205,6 +205,44 @@ async function main() {
     for (const lo of ['Liêm', 'Thiên', 'Điền', '2026', 'mẹ', 'viện', 'căng']) assert.ok(!khuon[0].includes(lo), `${lo} lộ: ${khuon[0]}`);
     assert.deepEqual(khuonLoiHoa(cacLoiHoaLopHan('Hóa Lộc ở Tài Bạch năm nay của chị Lan 0912345678.', b85)), ['cung: Hóa Lộc ở ⟨cung⟩ năm nay của … ⟨số⟩']);
     assert.deepEqual(khuonLoiHoa([]), []);
+    /*
+     * Quan hệ cung (soát chuyên môn 13/12): "xung chiếu / tam hợp / nhị hợp / chiếu" + tên cung nói cung
+     * ĐƯỢC chiếu tới, không phải chỗ hoá đứng. Trước đây cả câu đúng lẫn câu sai đều bị chặn hoặc lọt.
+     * Lá này: lưu Hóa Kỵ (Liêm Trinh) đứng ở Điền Trạch; Điền Trạch xung Tử Tức, tam hợp Tật Ách.
+     */
+    assert.equal(b85.cungChi?.['Mệnh'], 11);
+    assert.equal(b85.cungChi?.['Điền Trạch'], 2);
+    const quaQuanHe = [
+      'Lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch, xung chiếu Tử Tức.',
+      'Lưu Hóa Kỵ ở Điền Trạch, tam hợp Tật Ách.',
+      'Tử Tức bị lưu Hóa Kỵ (Liêm Trinh) xung chiếu.',
+      'Lưu Hóa Kỵ vào Liêm Trinh xung chiếu Tử Tức.',
+      'Ở Điền Trạch, lưu Hóa Kỵ vào Liêm Trinh xung chiếu Tử Tức.',
+      'Mệnh được lưu Hóa Lộc (Thiên Đồng) chiếu.',
+      'Hóa Kỵ năm nay vào Liêm Trinh.',
+      'Hóa Kỵ năm 2026 vào Liêm Trinh.',
+      'Trong đại vận, lưu Hóa Kỵ vào Liêm Trinh.',
+    ];
+    for (const c of quaQuanHe) assert.equal(loiHoaLopHan(c, b85), null, c);
+    for (const c of ['Hóa Kỵ năm nay vào Liêm Trinh.', 'Hóa Kỵ năm 2026 vào Liêm Trinh.']) assert.equal(ghiLopHoa(c, b85), c);
+    const khuonMot = (c: string) => khuonLoiHoa(cacLoiHoaLopHan(c, b85))[0] ?? '';
+    assert.ok(khuonMot('Lưu Hóa Kỵ vào Liêm Trinh ở Điền Trạch, xung chiếu Quan Lộc.').startsWith('quan-he: '));
+    assert.ok(khuonMot('Lưu Hóa Kỵ vào Liêm Trinh ở Quan Lộc, xung chiếu Phu Thê.').startsWith('sai-cap: '));
+    assert.ok(khuonMot('Hóa Lộc chiếu Thiên Di.').startsWith('thieu-sao: '));
+    assert.ok(loiHoaLopHan('Hóa Kỵ năm nay vào Thái Âm.', b85));
+    // Chữ "nhịp" theo nghĩa đời thường không phải ẩn dụ cấm
+    for (const c of ['Để ý nhịp tim khi thức khuya.', 'Giữ nhịp thở đều.', 'Nhịp độ làm việc tăng.', 'Hai bên phối hợp nhịp nhàng.']) assert.deepEqual(cacChuLopHan(c), [], c);
+    // Danh sách cấm được chép vào hướng dẫn viết trong dấu ngoặc kép: mục nào chứa " là vỡ câu
+    for (const c of CHU_CAM_LOP_HAN) assert.ok(!c.includes('"'), c);
+    // Câu kể về kho: bỏ được. "Nguồn thu" là chuyện tiền; câu có tên sao / cung là câu luận.
+    assert.equal(laCauKho('Kho chưa có tài liệu riêng về chuyện này.'), true);
+    assert.equal(laCauKho('Năm nay không có nguồn thu mới.'), false);
+    assert.equal(loiChuLopHan('Năm nay không có nguồn thu mới.'), null);
+    assert.equal(laCauKho('Kho chưa có tài liệu về Thiên Cơ ở vị trí này.'), false);
+    // Bỏ câu: câu rào không được bỏ lặng lẽ, trừ khi nó chỉ kể về kho
+    const phamThu = (c: string) => /ZZ/u.test(c);
+    for (const rao of ['ZZ nên tránh ký vội.', 'ZZ coi chừng hao tiền.', 'ZZ còn vướng giấy tờ.']) assert.equal(boCauPham(`Việc tiến đều. ${rao}`, phamThu), null, rao);
+    assert.equal(boCauPham('Việc tiến đều. ZZ kho chưa có tài liệu.', phamThu, () => true), 'Việc tiến đều.');
   }
   const nguon = 'LƯU Ý: không có nguồn tham chiếu nào. Chỉ nói dữ kiện.';
   assert.equal(chuNguonLopHan(nguon), nguon);

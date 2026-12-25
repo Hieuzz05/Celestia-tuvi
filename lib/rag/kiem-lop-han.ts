@@ -6,16 +6,27 @@ import { CUM_TIENG_LONG_CAM } from './chuan-ngon-ngu';
 import { AN_DU_CAM } from './dau-an';
 import { khoaTen, quetTen } from './focused/quet-ten';
 
-export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.1';
+export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.2';
 const chuan = (s: string) => s.normalize('NFC').toLowerCase().replaceAll('hoá', 'hóa');
 const thoat = (s: string) => [...s].map((c) => '.*+?^${}()|[]'.includes(c) || c.charCodeAt(0) === 92 ? String.fromCharCode(92) + c : c).join('');
-const cumCam = [...CUM_TIENG_LONG_CAM, 'chiếc xe', 'con đường', 'mặt đường', 'đường xấu', 'đường tốt', 'xe tốt', 'xe xấu', 'xe vững', 'xe yếu', 'chồng lớp', 'lớp nền', 'nền sẵn', 'lớp hạn', 'tín hiệu', 'lực cản', 'kho chưa có', 'không có tài liệu', 'không có nguồn', 'chưa có căn cứ trong kho'];
-const CAM = new RegExp(`(?<![\\p{L}\\p{M}])(?:${cumCam.map(thoat).join('|')})(?![\\p{L}\\p{M}])`, 'iu');
+/** Lời kể về kho / tài liệu: model tự thuật tình trạng kho thay vì nói chuyện lá số (celes-domain P4, 13/12). */
+const CUM_KHO = ['kho chưa có', 'không có tài liệu', 'không có nguồn', 'chưa có căn cứ trong kho'];
+const cumCam = [...CUM_TIENG_LONG_CAM, 'chiếc xe', 'con đường', 'mặt đường', 'đường xấu', 'đường tốt', 'xe tốt', 'xe xấu', 'xe vững', 'xe yếu', 'chồng lớp', 'lớp nền', 'nền sẵn', 'lớp hạn', 'tín hiệu', 'lực cản', ...CUM_KHO];
+/** "không có nguồn thu / nguồn vốn" là chuyện tiền bạc của người hỏi, không phải lời kể về kho. */
+const mauCum = (c: string) => thoat(c)
+  + (c.endsWith('nguồn') ? '(?!\\s+(?:thu|tiền|vốn|lực|hàng|khách|sống|lợi|cung|nước|điện|tin|nhân)(?![\\p{L}\\p{M}]))' : '');
+const mauCam = (ds: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${ds.map(mauCum).join('|')})(?![\\p{L}\\p{M}])`, 'iu');
+const CAM = mauCam(cumCam);
+const KHO_RE = mauCam(CUM_KHO);
 /**
  * "nền tảng" là từ thường, không phải ẩn dụ "nền": doiTenCung tự viết Điền Trạch thành
  * "phần chỗ ở và nền tảng" (sua-chua.ts), nên câu nhà cửa nào cũng dính. Đo 31/10.
+ * "nhịp tim / nhịp thở / nhịp độ / nhịp nhàng" cũng là từ thường, không phải ẩn dụ "nhịp" (celes-domain P6, 13/12).
  */
-const AN_DU_LOP_HAN = new RegExp(AN_DU_CAM.source.replace('nền|', 'nền(?!\\s+tảng)|'), AN_DU_CAM.flags);
+const AN_DU_LOP_HAN = new RegExp(
+  AN_DU_CAM.source.replace('nền|', 'nền(?!\\s+tảng)|').replace('nhịp|', 'nhịp(?!\\s+(?:tim|thở|độ|nhàng)(?![\\p{L}\\p{M}]))|'),
+  AN_DU_CAM.flags,
+);
 /**
  * Danh sách chữ cấm IN RA CHO MODEL — dựng từ đúng hai mẫu mà máy soát dùng (CAM, AN_DU_LOP_HAN), để
  * lời dặn và bộ lọc không bao giờ lệch nhau (CELES-95, 21/11: lời dặn Focused không liệt kê gì, model
@@ -23,10 +34,19 @@ const AN_DU_LOP_HAN = new RegExp(AN_DU_CAM.source.replace('nền|', 'nền(?!\\s
  */
 export const CHU_CAM_LOP_HAN: readonly string[] = [
   ...cumCam,
-  ...(AN_DU_CAM.source.match(/\(\?:([^)]*)\)/)?.[1].split('|') ?? []).map((c) => (c === 'nền' ? 'nền (trừ "nền tảng")' : c)),
+  ...(AN_DU_CAM.source.match(/\(\?:([^)]*)\)/)?.[1].split('|') ?? []).map((c) => (c === 'nền' ? 'nền (trừ nền tảng)' : c)),
 ];
 export function loiChuLopHan(van: string): string | null {
   return van.match(CAM)?.[0] ?? van.match(AN_DU_LOP_HAN)?.[0] ?? null;
+}
+/**
+ * Câu CHỈ kể về kho / tài liệu ("Kho chưa có căn cứ cho phần này."), không nêu sao hay cung nào: không phải lời
+ * luận nên bỏ được, kể cả khi có chữ rào. Câu vừa nêu dữ kiện vừa nhắc kho thì theo luật chữ cấm như thường.
+ */
+export function laCauKho(cau: string): boolean {
+  if (!KHO_RE.test(cau) || quetTen(cau).length) return false;
+  const chu = chuan(cau);
+  return !TEN_CUNG.some((c) => new RegExp(`(?<![\\p{L}\\p{M}])${chuan(c)}(?![\\p{L}\\p{M}])`, 'u').test(chu));
 }
 /**
  * MỌI cụm cấm trong văn, không trùng. CELES-92 (20/11): báo mỗi cụm đầu tiên thì lượt viết lại bỏ
@@ -51,7 +71,13 @@ export function chuNguonLopHan(s: string, bat = false): string {
 }
 
 export interface HoaTrongPrompt extends HoaHan { nam: number; ma: string; cuaSo: string[] }
-export interface BangHoaLoi { hoa: HoaTrongPrompt[]; nam: number[]; cuaSo: Record<string, string[]> }
+export interface BangHoaLoi {
+  hoa: HoaTrongPrompt[];
+  nam: number[];
+  cuaSo: Record<string, string[]>;
+  /** Tên cung → chi (Tý = 0) của lá số, để kiểm quan hệ xung / chiếu / giáp giữa hai cung (celes-domain P2, 13/12). */
+  cungChi?: Record<string, number>;
+}
 /** Không lấy d.sao làm bằng chứng: cặp phải xuất hiện nguyên văn trong noiDung. */
 export function bangHoaChoLoi(laSo: LaSo, duKien: readonly DuKienLaSo[], nam: number[], cuaSo: Record<string, string[]> = {}): BangHoaLoi {
   const hoa: HoaTrongPrompt[] = [];
@@ -67,7 +93,7 @@ export function bangHoaChoLoi(laSo: LaSo, duKien: readonly DuKienLaSo[], nam: nu
       }
     }
   }
-  return { hoa, nam: [...new Set(nam)], cuaSo };
+  return { hoa, nam: [...new Set(nam)], cuaSo, cungChi: Object.fromEntries(laSo.cungs.map((c) => [c.tenCung, c.chiIndex])) };
 }
 
 const HOA_RE = /(?<![\p{L}\p{M}])(?:lưu\s+)?hóa\s+(?:lộc|quyền|khoa|kỵ)(?![\p{L}\p{M}])/giu;
@@ -89,16 +115,74 @@ const docLop = (s: string): HoaHan['nguon'] | undefined =>
   /đại vận|major period|decade/u.test(s) ? 'dai-van'
   : /(?:lá số )?gốc|năm sinh|natal|birth/u.test(s) ? 'goc'
   : /lưu niên|annual|yearly|(?:của|theo|thuộc)\s+(?:can\s+)?năm/u.test(s) ? 'nam' : undefined;
-const docCung = (s: string) => TEN_CUNG.filter((c) => new RegExp(`(?<![\\p{L}\\p{M}])${chuan(c)}(?![\\p{L}\\p{M}])`, 'u').test(s));
+/** "Hóa Kỵ năm 2026 vào…", "Hóa Kỵ (năm nay)": năm đứng SÁT hoá là gọi hoá của năm, không phải hoá gốc hay đại vận. */
+const NAM_SAT = /^\s*\(?\s*(?:(?:của|trong)\s+)?năm\s+(?:nay|sau|tới|\d{4})(?![\p{L}\p{M}\d])/u;
 const docNam = (s: string) => [...s.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/gu)].map((x) => +x[0]);
 const catHeQua = (s: string) => s.slice(0, VE_HE_QUA.exec(s)?.index ?? s.length);
 const laSao = (s: string) => quetTen(s).filter((t) => t.loai === 'sao' && !t.ten.startsWith('Hóa '));
+/**
+ * Quan hệ giữa hai cung (celes-domain P2, 13/12). Cung nêu qua quan hệ ("…ở Phu Thê, xung chiếu Quan Lộc") là cung
+ * KHÁC chỗ hoá đứng: không được lấy làm cung của hoá, mà phải đúng quan hệ ấy với cung sao đứng.
+ * Loại từ thường: "xung đột", "xung quanh", "giáp Tết", "giáp ranh", "năm xung", "tuổi xung", "đối chiếu", "soi chiếu".
+ */
+const QUAN_HE = /(?<![\p{L}\p{M}])(?<!(?:đối|tham|soi|phản|năm|can|tuổi|sinh|người)\s+)(?:xung chiếu|(?:tam )?hợp chiếu|chiếu|xung(?!\s+(?:đột|quanh|phong|kích|khắc|lực|yếu))|giáp(?!\s+(?:tý|sửu|dần|mão|mẹo|thìn|tỵ|tị|ngọ|mùi|thân|dậu|tuất|hợi|tết|mặt|ranh|năm))|tam hợp|tam phương|nhị hợp|lục hợp|đối cung)(?![\p{L}\p{M}])/gu;
+/** Chữ đệm giữa quan hệ và tên cung ("chiếu thẳng sang cung Quan Lộc"), và chữ nối giữa hai cung cùng chịu một quan hệ. */
+const DEM_QH = /^(?:\s+(?:là|với|sang|tới|đến|lên|vào|qua|về|cả|thẳng|hai|ba|các|cung)(?![\p{L}\p{M}]))*\s*/u;
+const NOI_QH = /^\s*(?:,|(?:và|với|cùng)(?![\p{L}\p{M}]))\s*(?:cung\s+)?/u;
+/** "Quan Lộc BỊ lưu Hóa Kỵ ở Phu Thê xung chiếu": cung đứng trước là cung chịu quan hệ, không phải chỗ hoá đứng. */
+const BI_DONG = /(?<![\p{L}\p{M}])(?:bị|chịu|được|nhận)(?![\p{L}\p{M}])/u;
+
+/**
+ * Tách cung trong một đoạn thành `loc` (cung nêu thẳng, là chỗ hoá đứng) và `dich` (cung nêu qua quan hệ).
+ * `treo`: quan hệ viết ra mà không có cung nào theo sau ("…ở Phu Thê xung chiếu").
+ */
+function tachQuanHe(s: string): { loc: string[]; dich: { cung: string; qh: string }[]; treo: string | null } {
+  const dich: { cung: string; qh: string }[] = [];
+  const buoc = new Set<number>(); // vị trí tên cung đã thuộc về một quan hệ
+  let treo: string | null = null;
+  for (const q of s.matchAll(QUAN_HE)) {
+    let vt = q.index! + q[0].length;
+    let co = false;
+    for (;;) {
+      vt += DEM_QH.exec(s.slice(vt))![0].length;
+      const c = TEN_CUNG.find((t) => s.startsWith(chuan(t), vt) && !/[\p{L}\p{M}]/u.test(s[vt + chuan(t).length] ?? ''));
+      if (!c) break;
+      dich.push({ cung: c, qh: q[0] });
+      buoc.add(vt);
+      co = true;
+      vt += chuan(c).length;
+      const noi = NOI_QH.exec(s.slice(vt));
+      if (!noi) break;
+      vt += noi[0].length;
+    }
+    if (!co) treo ??= q[0];
+  }
+  const loc = TEN_CUNG.filter((c) => [...s.matchAll(new RegExp(`(?<![\\p{L}\\p{M}])${chuan(c)}(?![\\p{L}\\p{M}])`, 'gu'))]
+    .some((x) => !buoc.has(x.index!)));
+  return { loc, dich, treo };
+}
+
+/**
+ * Cung chi `b` có đứng đúng quan hệ `qh` với cung chi `a` (chỗ sao nhận hoá) không. "xung", "xung chiếu", "đối cung"
+ * giữ chặt cung đối. "chiếu" trơn nhận cả chính cung ấy: model hay viết "chiếu vào" cho cung hoá đứng, câu đó
+ * không sai về cung chịu hoá.
+ */
+function dungQuanHe(qh: string, a: number, b: number): boolean {
+  const d = (b - a + 12) % 12;
+  if (/^(?:xung|xung chiếu|đối cung)$/u.test(qh)) return d === 6;
+  if (/hợp chiếu$|^tam hợp$/u.test(qh)) return d === 4 || d === 8;
+  if (qh === 'chiếu' || qh === 'tam phương') return [0, 4, 6, 8].includes(d);
+  if (qh === 'giáp') return d === 1 || d === 11;
+  if (qh === 'nhị hợp' || qh === 'lục hợp') return (a + b) % 12 === 1;
+  return true;
+}
 
 /**
  * Đọc từng hoá trong MỘT câu (đã chuẩn hoá): gắn sao nào, lớp nào viết ra, cung / năm nào kèm theo.
  * Cung / năm / lớp lấy ở vế RIÊNG của hoá (phần dẫn sau ranh vế + phần đuôi đã cắt vế hệ quả); vế riêng
  * không nêu thì mới dùng phần đầu câu (trước hoá thứ nhất): "Ở Quan Lộc, lưu Hóa Kỵ vào Liêm Trinh" vẫn là
  * lời "Hóa Kỵ ở Quan Lộc". Năm thì mang sang hoá sau trong câu ("Năm 2026 lưu Hóa Lộc…, còn lưu Hóa Kỵ…").
+ * Cung tách hai loại: `cung` là chỗ hoá đứng, `dich` là cung nêu qua quan hệ xung / chiếu / giáp (tachQuanHe).
  */
 function docHoa(cau: string) {
   const ds = [...cau.matchAll(HOA_RE)];
@@ -111,7 +195,7 @@ function docHoa(cau: string) {
   });
   const dauCau = ds.length ? cau.slice(0, ds[0].index!) : '';
   const lopDau = docLop(dauCau);
-  const cungDau = docCung(dauCau);
+  const qhDau = tachQuanHe(dauCau);
   let namGan = docNam(dauCau);
   let lopKeThua: HoaHan['nguon'] | undefined;
   const ra = ds.map((m, i) => {
@@ -120,7 +204,8 @@ function docHoa(cau: string) {
     const truoc = cau.slice(i ? ds[i - 1].index! + ds[i - 1][0].length : 0, tu);
     const sau = cau.slice(den, ds[i + 1]?.index ?? cau.length);
     const dan = i && ranh[i] ? cau.slice(ranh[i]!.het, tu) : '';
-    const rieng = dan + ' ' + catHeQua(cau.slice(den, ranh[i + 1]?.dau ?? ds[i + 1]?.index ?? cau.length));
+    const duoi = catHeQua(cau.slice(den, ranh[i + 1]?.dau ?? ds[i + 1]?.index ?? cau.length));
+    const rieng = dan + ' ' + duoi;
     const saoSau = laSao(sau);
     const saoTruoc = laSao(truoc);
     // Chọn hướng có quan hệ được viết rõ; không đoán sao từ tên hoá.
@@ -133,7 +218,7 @@ function docHoa(cau: string) {
     // Trạng từ trước động từ ("Hóa Kỵ gốc cũng vào Thái Âm") cũng là cách nói đúng (CELES-92).
     // Tên sao trong ngoặc, sau hai chấm hay gạch ngay sau hoá ("Lưu Hóa Kỵ (Liêm Trinh) làm…"), tên lớp trong
     // ngoặc ("Hóa Kỵ (đại vận) vào Thiên Cơ"): CELES-111.
-    const sauRo = /^\s*(?:\(?\s*(?:của\s+)?(?:đại vận|lưu niên|năm sinh|năm(?:\s+(?:nay|sau|\d{4}))?|(?:lá số\s+)?gốc)\s*\)?(?:\s*\(?\s*(?:từ\s+)?(?:tuổi\s+)?\d{1,3}\s*(?:[–—-]|đến)\s*\d{1,3}(?:\s*tuổi)?\s*\)?)?\s*,?\s+)?(?:(?:cũng|vẫn|lại|đều|còn|đang)\s+)?(?:(?:nhập vào|nhập|đi vào|rơi vào|vào|trên|của|tại|ở|gắn với|ứng với|on|to|in|of)\s+|[(（:–—-]\s*)?(?:sao\s+)?/u.exec(sau)?.[0].length ?? 0;
+    const sauRo = /^\s*(?:\(?\s*(?:của\s+)?(?:đại vận|lưu niên|năm sinh|năm(?:\s+(?:nay|sau|tới|\d{4}))?|(?:lá số\s+)?gốc)\s*\)?(?:\s*\(?\s*(?:từ\s+)?(?:tuổi\s+)?\d{1,3}\s*(?:[–—-]|đến)\s*\d{1,3}(?:\s*tuổi)?\s*\)?)?\s*,?\s+)?(?:(?:cũng|vẫn|lại|đều|còn|đang)\s+)?(?:(?:nhập vào|nhập|đi vào|rơi vào|vào|trên|của|tại|ở|gắn với|ứng với|on|to|in|of)\s+|[(（:–—-]\s*)?(?:sao\s+)?/u.exec(sau)?.[0].length ?? 0;
     const tenSau = saoSau[0] && chuan(sau).slice(sauRo).startsWith(khoaTen(saoSau[0].ten)) ? saoSau[0].ten : null;
     // Sao đứng SÁT trước và "có / mang / nhận / kèm" hoá ("Thái Âm có Hóa Khoa"): sao nhận hoá được viết rõ
     // dù câu còn sao khác phía trước. "gặp / cùng / đi cùng" không tính: đó là sao hội, không phải sao nhận hoá.
@@ -145,19 +230,24 @@ function docHoa(cau: string) {
     const sao = tenSau ?? tenTruocSat ?? (saoTruocRieng.length === 1 ? saoTruocRieng[0].ten : null);
     // Lớp VIẾT RA: ở vế riêng, không thì ở đầu câu. Lớp chỉ kế thừa từ hoá trước trong câu không tính là viết
     // ra: kiểm vẫn đọc theo lớp ấy (người đọc cũng hiểu vậy), còn ghiLopHoa được ghi lớp đúng bảng.
-    const lopViet: HoaHan['nguon'] | undefined = m[0].startsWith('lưu') ? 'nam' : docLop(rieng) ?? lopDau;
+    const lopViet: HoaHan['nguon'] | undefined = m[0].startsWith('lưu') || NAM_SAT.test(sau) ? 'nam' : docLop(rieng) ?? lopDau;
     const nguon = lopViet ?? lopKeThua;
     if (nguon) lopKeThua = nguon;
-    const cungRieng = docCung(rieng);
-    const cung = cungRieng.length ? cungRieng : cungDau;
+    // Vế riêng nêu cung thì lấy cung ở đó, không thì lấy đầu câu. Bị động ("Quan Lộc bị lưu Hóa Kỵ ở Phu Thê
+    // xung chiếu"): cung đứng trước là cung chịu quan hệ, cung sau "ở" mới là chỗ hoá đứng.
+    const S = tachQuanHe(duoi);
+    const T = i ? tachQuanHe(dan) : qhDau;
+    const R = tachQuanHe(rieng);
+    const biDong = !!S.treo && T.loc.length > 0 && BI_DONG.test(i ? dan : dauCau);
+    const { cung, dich } = biDong ? { cung: S.loc, dich: [...T.loc.map((c) => ({ cung: c, qh: S.treo! })), ...T.dich, ...S.dich] }
+      : R.loc.length ? { cung: R.loc, dich: R.dich } : { cung: qhDau.loc, dich: [...qhDau.dich, ...R.dich] };
     const namRieng = docNam(rieng);
     const namTrongVe = namRieng.length ? namRieng : namGan;
     if (namRieng.length) namGan = namRieng;
     // Tên lớp đứng SÁT hoá ("lưu Hóa Kỵ đại vận"), khác chữ "đại vận" nói về sao khác cùng câu
-    const lopSat = sau.slice(0, sauRo) + ' ' + (/(?:đại vận|lưu niên|gốc)\s*,?\s*$/u.exec(truoc)?.[0] ?? '');
-    // Cung nêu qua quan hệ chiếu / xung / giáp là cung KHÁC chỗ hoá đứng: không suy sao từ cung ấy.
-    const chieu = /(?<![\p{L}\p{M}])(?:chiếu|xung|giáp|tam hợp)(?![\p{L}\p{M}])/u.test(cungRieng.length ? rieng : dauCau);
-    return { m, tu, den, sau, lopSat, saoSau, saoTruoc, tenSau, tenTruocSat, sao, nguon, lopViet, cung, namTrongVe, chieu, boQua: null as string | null };
+    // Có dấu phẩy ở giữa là hết cụm: "Trong đại vận, lưu Hóa Kỵ vào Liêm Trinh" nói đúng (celes-domain P3, 13/12).
+    const lopSat = sau.slice(0, sauRo) + ' ' + (/(?:đại vận|lưu niên|gốc)\s*$/u.exec(truoc)?.[0] ?? '');
+    return { m, tu, den, sau, lopSat, saoSau, saoTruoc, tenSau, tenTruocSat, sao, nguon, lopViet, cung, dich, namTrongVe, boQua: null as string | null };
   });
   // Sao đứng sát trước hoá SAU và "có" hoá ấy ("…, còn Liêm Trinh có lưu Hóa Kỵ") là sao của hoá sau, không
   // phải sao thứ hai của hoá trước (CELES-111). "và Thiên Cơ cùng Hóa Lộc" thì không gắn rõ, vẫn tính.
@@ -204,7 +294,7 @@ export function ghiLopHoa(van: string, bang: BangHoaLoi): string {
       // Lớp viết ra thì giữ. Lớp chỉ kế thừa từ hoá trước trong câu thì vẫn ghi lớp đúng bảng (CELES-111):
       // "Hóa Quyền đại vận vào Thái Âm, còn Hóa Kỵ vào Liêm Trinh" → "…, còn lưu Hóa Kỵ vào Liêm Trinh".
       if (h.lopViet || ganNhieuSao(h, bang)) continue;
-      const sao = h.sao ?? (h.chieu ? null : saoTheoCung(h.m[0], h.cung, bang));
+      const sao = h.sao ?? saoTheoCung(h.m[0], h.cung, bang);
       if (!sao) continue;
       const lop = new Set(bang.hoa.filter((x) => chuan(x.hoa) === h.m[0] && khoaTen(x.sao) === khoaTen(sao)
         && (!h.cung.length || h.cung.every((cg) => cg === x.tenCung))).map((x) => x.nguon));
@@ -249,11 +339,13 @@ export function cacLoiHoaLopHan(van: string, bang: BangHoaLoi, canCu?: readonly 
 const TU_KHUON = new Set(('hóa lộc quyền khoa kỵ kị lưu đại vận gốc năm nay sau tới trước sinh lá số tuổi từ đến tháng '
   + 'vào nhập đi rơi trên của tại ở gắn với ứng có mang nhận kèm được thêm nằm đóng thuộc theo cũng vẫn lại đều còn đang '
   + 'và nhưng trong khi đồng thời riêng nên khiến làm cho vì vậy do đó nhờ chiếu xung giáp tam hợp cung sao cùng gặp hội '
+  + 'phương nhị lục đối bị chịu '
   + 'chính phụ tinh annual yearly natal birth major period decade on to in of the and').split(' '));
 const MA_LOI_HOA: [RegExp, string][] = [
   [/can tháng\/ngày/u, 'can-thang-ngay'], [/tiểu hạn/u, 'tieu-han'], [/gắn nhiều sao/u, 'nhieu-sao'],
   [/và cung .+ phải khớp/u, 'cung'], [/không suy tên sao/u, 'thieu-sao'], [/Phân biệt lưu/u, 'lop-lan'],
   [/nhiều lớp/u, 'nhieu-lop'], [/phải đúng cung, lớp/u, 'sai-cap'], [/chỉ rõ thời điểm/u, 'hai-nam'],
+  [/với cung sao đứng/u, 'quan-he'],
 ];
 
 /**
@@ -296,7 +388,7 @@ function loiMotCau(
     const hop = (x: HoaTrongPrompt) => (!canCu || canCu.includes(x.ma)) && (!maW.length || maW.every((w) => x.cuaSo.includes(w)))
       && (!namTrongVe.length || namTrongVe.every((n) => n === x.nam));
     // Không tên sao mà nêu đúng một cung: lấy sao duy nhất nhận hoá ấy ở cung ấy (CELES-111).
-    const saoCung = h.sao || h.chieu ? null : saoTheoCung(khoa, cung, bang, h.nguon, hop);
+    const saoCung = h.sao ? null : saoTheoCung(khoa, cung, bang, h.nguon, hop);
     const keThua = !h.sao && !saoCung && khongSaoKhac ? daGan.get(khoa) : undefined;
     const sao = h.sao ?? saoCung ?? keThua?.sao ?? null;
     const nguon = h.nguon ?? keThua?.nguon;
@@ -314,6 +406,12 @@ function loiMotCau(
     if (!namTrongVe.length && !maW.length && bang.nam.some((n) => !mau.some((x) => x.nam === n))) {
       return `${m[0]} và ${sao} cần chỉ rõ thời điểm; không dùng quan hệ của một năm cho cả hai năm.`;
     }
+    // Cung nêu qua quan hệ phải đúng quan hệ ấy với cung sao đứng (celes-domain P2, 13/12): "lưu Hóa Kỵ vào Liêm
+    // Trinh xung chiếu Quan Lộc" chỉ đúng khi Liêm Trinh ở cung đối của Quan Lộc.
+    const chi = bang.cungChi;
+    const lech = chi && h.dich.find((q) => chi[q.cung] !== undefined
+      && !mau.some((x) => x.chiIndex < 0 || dungQuanHe(q.qh, x.chiIndex, chi[q.cung])));
+    if (lech) return `${m[0]} và ${sao}: cung ${lech.cung} không ${lech.qh} với cung sao đứng; sửa quan hệ hoặc bỏ cung ấy.`;
     if (h.sao || saoCung) {
       const cu = daGan.get(khoa);
       daGan.set(khoa, cu === undefined || (cu && khoaTen(cu.sao) === khoaTen(sao) && cu.nguon === nguon) ? { sao, nguon } : null);

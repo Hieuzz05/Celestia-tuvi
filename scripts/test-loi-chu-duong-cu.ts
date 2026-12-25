@@ -11,6 +11,8 @@
  * 2. `traLoiCoCanCu` với model giả: lượt sửa câu luôn hỏng (trả rỗng), nên chữ cấm còn nguyên sau
  *    hai lần sửa. Bài vẫn phải ra; câu rào gắn hoá sai thì vẫn chặn như trước.
  * 3. Log `[lop-han]` không chép nguyên văn câu trả lời (cùng luật vết CELES-111).
+ * 4. Soát sau 13/12: lời miễn trừ tâm lý nối sau cùng, câu kết luận không bị bỏ lặng lẽ, câu kể về kho
+ *    bị bỏ, lời cảnh báo ở phần phụ được giữ, bản sửa câu tự thêm tên sao thì bị loại.
  *
  * Offline: không Supabase, model giả bằng cách chặn `fetch`, không gọi mạng thật.
  */
@@ -36,6 +38,7 @@ async function main() {
   const { lapKeHoach } = await import('../lib/rag/planner');
   const { bangHoaChoLoi } = await import('../lib/rag/kiem-lop-han');
   const { boCauLopHan, traLoiCoCanCu } = await import('../lib/rag/tra-loi');
+  const { datMienTruTamLy, doAnToan } = await import('../lib/rag/an-toan');
 
   /* ------------------------------------------------------- 1. boCauLopHan */
 
@@ -68,11 +71,26 @@ async function main() {
     boCauLopHan(`${SACH_1} ${CHU_CAM} ${HOA_SAI}`, bang) === `${SACH_1} ${CHU_CAM}`,
     'bỏ cả hai câu thì còn một câu: chỉ bỏ câu hoá sai, giữ câu chữ cấm'
   );
+  // Câu cảnh báo không có "nhưng / chưa / nếu" vẫn là câu rào: bỏ nó là để lại mỗi vế lạc quan
+  kiem(
+    boCauLopHan(`${SACH_1} Hóa Quyền đại vận vào Thiên Cơ, nên tránh chi khoản lớn kẻo hao.`, bang) === null,
+    'câu "nên tránh … hao" gắn hoá sai phải tính là câu rào'
+  );
+  // Câu kết luận gắn hoá sai: để nguyên cho bước kiểm sau chặn cả lượt, không lặng lẽ bỏ
+  kiem(boCauLopHan(`${HOA_SAI} ${SACH_1} ${SACH_2}`, bang, 2, true) === `${HOA_SAI} ${SACH_1} ${SACH_2}`, 'giuCauDau: câu kết luận gắn hoá sai phải còn nguyên');
+  kiem(boCauLopHan(`${SACH_1} ${HOA_SAI} ${SACH_2}`, bang, 2, true) === `${SACH_1} ${SACH_2}`, 'giuCauDau: câu sau gắn hoá sai vẫn bị bỏ');
+  // Câu kể về kho bỏ được kể cả khi có chữ rào, và kể cả khi chỉ còn một câu
+  const KE_KHO = 'Kho chưa có tài liệu riêng về chuyện này nên khó nói chắc.';
+  kiem(boCauLopHan(`${SACH_1} ${KE_KHO}`, bang) === SACH_1, 'câu kể về kho phải bị bỏ');
+  // Tiêu đề ý không phải câu nội dung: bỏ câu duy nhất dưới tiêu đề là mất ý, nên giữ câu
+  kiem(boCauLopHan(`### Việc làm\n${CHU_CAM}`, bang, 1) === `### Việc làm\n${CHU_CAM}`, 'tiêu đề không được tính là một câu nội dung');
   console.log('1. boCauLopHan: bỏ câu hoá sai, giữ bài khi chỉ vướng chữ cấm');
 
   /* ------------------------------------------------- 2. traLoiCoCanCu */
 
   let traLoiGia = '';
+  /** Câu model giả trả cho lượt sửa; rỗng = lượt sửa hỏng, chữ cấm còn nguyên sau cả hai lần. */
+  let suaGia = '';
   let soLuotSua = 0;
   const urlLa: string[] = [];
   globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -81,12 +99,12 @@ async function main() {
       urlLa.push(u);
       return new Response('khong co mang trong test', { status: 500 });
     }
-    // Lượt sửa câu (sua-chua.ts) luôn hỏng: chữ cấm còn nguyên sau cả hai lần sửa
     const laLuotSua = String(init?.body ?? '').includes('Bạn là biên tập viên của Celestia');
     if (laLuotSua) soLuotSua++;
+    const banSua = JSON.stringify({ cau: suaGia ? [{ id: 'C1', moi: suaGia }] : [] });
     return new Response(
       JSON.stringify({
-        choices: [{ message: { content: laLuotSua ? '{"cau":[]}' : traLoiGia }, finish_reason: 'stop' }],
+        choices: [{ message: { content: laLuotSua ? banSua : traLoiGia }, finish_reason: 'stop' }],
         usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -105,7 +123,7 @@ async function main() {
     canhBao.length = 0;
     const kq = (await traLoiCoCanCu({ laSo: ls85, cauHoi, namXem: 2026, thangXem: 10, ghiNhatKy: false, dungModelPhanLoai: false })) as unknown as {
       van: string;
-      coCauTruc: { ketLuan?: string } | null;
+      coCauTruc: { ketLuan?: string; canNhac?: string[] } | null;
     };
     return { kq, soLuotSua, lopHan: canhBao.filter((c) => c.startsWith('[lop-han]')) };
   };
@@ -141,10 +159,58 @@ async function main() {
     });
     kiem(c.soLuotSua >= 2, `c: lớp hạn phải chạy đủ hai lượt sửa (gọi ${c.soLuotSua})`);
     kiem(c.kq.van === '' && c.kq.coCauTruc === null, 'c: câu rào gắn hoá sai phải chặn lượt');
-    kiem(c.lopHan.some((x) => x.includes('chặn lượt chat') && x.includes('"ly":"cau-rao"')), 'c: log chặn phải mang lý do cau-rao');
+    kiem(c.lopHan.some((x) => x.includes('chặn lượt chat') && x.includes('"ly":"hoa"')), 'c: kết luận gắn hoá sai thì log chặn mang lý do hoa');
+
+    // c2. Câu rào gắn hoá sai nằm SAU kết luận: không bỏ lẻ được, chặn lượt với lý do cau-rao
+    const c2 = await hoi('Năm nay tôi có nên đổi việc không?', {
+      ketLuan: SACH_1,
+      tomTat: HOA_SAI_RAO,
+      yChinh: [{ noiDung: SACH_2, canCu: ['F002'] }],
+    });
+    kiem(c2.kq.van === '' && c2.kq.coCauTruc === null, 'c2: câu rào gắn hoá sai ở phần tóm tắt phải chặn lượt');
+    kiem(c2.lopHan.some((x) => x.includes('chặn lượt chat') && x.includes('"ly":"cau-rao"')), 'c2: log chặn phải mang lý do cau-rao');
+
+    // d. Câu kết luận gắn hoá sai, không có chữ rào: trước đây bị bỏ lặng lẽ, bài ra mất câu trả lời thẳng
+    const d = await hoi('Năm nay công việc của tôi thế nào?', {
+      ketLuan: HOA_SAI,
+      tomTat: SACH_1,
+      yChinh: [{ noiDung: SACH_2, canCu: ['F002'] }],
+    });
+    kiem(d.kq.van === '' && d.kq.coCauTruc === null, 'd: kết luận gắn hoá sai phải chặn lượt, không trả bài mất kết luận');
+
+    // e. Lời cảnh báo ở phần phụ chỉ vướng một chữ cấm thì giữ; câu kể về kho thì bỏ khỏi cả văn lẫn cấu trúc
+    const e = await hoi('Năm nay công việc của tôi thế nào?', {
+      ketLuan: SACH_1,
+      tomTat: `${SACH_2} ${KE_KHO}`,
+      yChinh: [{ noiDung: 'Phần việc quản lý hợp với bạn ở nửa cuối năm.', canCu: ['F002'] }],
+      canNhac: ['Cần giữ nhịp đều, chưa nên đổi chỗ vội.', KE_KHO],
+    });
+    kiem(e.kq.van.includes('quản lý'), 'e: bài phải còn nội dung');
+    kiem(!/kho|tài liệu/iu.test(`${e.kq.van} ${JSON.stringify(e.kq.coCauTruc)}`), 'e: câu kể về kho còn sót');
+    kiem(e.kq.coCauTruc?.canNhac?.length === 1 && e.kq.coCauTruc.canNhac[0].includes('đổi chỗ vội'), 'e: lời cảnh báo ở phần phụ phải được giữ');
+
+    // f. Câu hỏi nhạy cảm: lời miễn trừ đứng cuối bài; lượt bị chặn thì không nối gì để route còn hoàn lượt
+    const NHAY_CAM = 'Dạo này mình thấy tuyệt vọng về mọi thứ, năm nay công việc có khá hơn không?';
+    const MIEN_TRU = datMienTruTamLy('Thân.').slice('Thân.'.length);
+    kiem(doAnToan(NHAY_CAM).muc === 'SENSITIVE', 'f: câu mẫu phải là SENSITIVE');
+    const f = await hoi(NHAY_CAM, { ketLuan: SACH_1, tomTat: CHU_CAM_RAO, yChinh: [{ noiDung: SACH_2, canCu: ['F002'] }] });
+    kiem(f.kq.van.includes('việc mới') && f.kq.van.endsWith(MIEN_TRU.trim()), 'f: lời miễn trừ phải đứng cuối bài');
+    kiem(f.kq.van.split(MIEN_TRU.trim()).length === 2, 'f: lời miễn trừ chỉ được nối một lần');
+    const f2 = await hoi(NHAY_CAM, { ketLuan: HOA_SAI, tomTat: SACH_1, yChinh: [{ noiDung: SACH_2, canCu: ['F002'] }] });
+    kiem(f2.kq.van === '', 'f2: lượt bị chặn phải rỗng hẳn, không trơ lời miễn trừ');
+
+    // g. Bản sửa câu tự thêm tên sao không có trong bài: loại bản sửa. Bản sửa sạch thì dùng.
+    const baiG = { ketLuan: CHU_CAM, tomTat: SACH_1, yChinh: [{ noiDung: SACH_2, canCu: ['F002'] }] };
+    suaGia = 'Năm nay công việc có Thiên Phủ giúp đỡ từ cấp trên.';
+    const g1 = await hoi('Năm nay công việc của tôi thế nào?', baiG);
+    kiem(g1.kq.van !== '' && !g1.kq.van.includes('Thiên Phủ'), 'g: bản sửa thêm tên sao mới phải bị loại');
+    suaGia = 'Năm nay công việc được cấp trên đứng ra giúp tận tay.';
+    const g2 = await hoi('Năm nay công việc của tôi thế nào?', baiG);
+    kiem(g2.kq.van.includes('giúp tận tay') && !g2.kq.van.includes('lực đỡ'), 'g: bản sửa sạch phải được dùng');
+    suaGia = '';
 
     // 3. Log không chép nguyên văn: chỉ lý do cố định, chữ cấm và khuôn câu
-    for (const [ten, r] of [['a', a], ['b', b], ['c', c]] as const) {
+    for (const [ten, r] of [['a', a], ['b', b], ['c', c], ['c2', c2], ['d', d], ['e', e], ['f', f], ['f2', f2], ['g1', g1], ['g2', g2]] as const) {
       for (const dong of r.lopHan) {
         kiem(!/đổi chỗ vội|cấp trên|thăng tiến|đổi việc|tiếng nói|quản lý/u.test(dong), `${ten}: log lớp hạn chép nguyên văn: ${dong.slice(0, 120)}`);
       }
@@ -155,6 +221,7 @@ async function main() {
   kiem(urlLa.length === 0, `fetch lạ: ${urlLa.join(', ')}`);
   console.log('2. traLoiCoCanCu: chữ cấm sót không làm rỗng lượt; câu rào hoá sai vẫn chặn');
   console.log('3. log lớp hạn không chép nguyên văn bài');
+  console.log('4. miễn trừ nối sau cùng; kết luận không bị bỏ lặng lẽ; câu kể kho bị bỏ; tên sao mới bị loại');
 
   if (loi) {
     console.error(`\nTRƯỢT: ${loi} lỗi`);

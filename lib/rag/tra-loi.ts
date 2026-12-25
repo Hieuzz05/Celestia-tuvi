@@ -1,5 +1,5 @@
 import { lopHanBat } from './co-lop-han';
-import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, loiChuLopHan, loiHoaLopHan, PHIEN_BAN_VALIDATOR_LOP_HAN, type BangHoaLoi } from './kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, PHIEN_BAN_VALIDATOR_LOP_HAN, type BangHoaLoi } from './kiem-lop-han';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { LaSo } from '@/lib/tuvi/ansao';
@@ -20,7 +20,7 @@ import { haGiong, loiDiTiep, type LoiDiTiep } from './hinh-dang-tra-loi';
 import { khoiNghiengVe, tinhNghiengVe, PHIEN_BAN_NGHIENG, PHIEN_BAN_NGHIENG_LOP_HAN } from './nghieng-ve';
 import { doAnToan, datMienTruTamLy, type MucAnToan } from './an-toan';
 import { chonDauAn, PHIEN_BAN_DAU_AN, type DauAnLuot } from './dau-an';
-import { boCauPham, demChuRao, doiTenCung, suaCauTiengLong, tachManh } from './sua-chua';
+import { boCauPham, demChuRao, doiTenCung, laTieuDe, suaCauTiengLong, tachManh } from './sua-chua';
 import { laCauNoiTiep } from './tiep-noi';
 import { kiemDuyet, locYHong, PHIEN_BAN_VALIDATOR, type KetQuaKiemDuyet } from './kiem-duyet';
 import { PHIEN_BAN_NGON_NGU, soatNgonNgu, type KetQuaNgonNgu } from './ngon-ngu';
@@ -384,7 +384,12 @@ async function docDaNoiTruoc(vao: DauVaoTraLoi, namHieuLuc: number): Promise<str
   return [...soV3, ...bangCu].slice(0, 8);
 }
 
-const soCauNoiDung = (van: string) => tachManh(van).filter((m) => m.loai === 'NOI_DUNG').length;
+/** Câu nội dung THẬT: tiêu đề ý ("### Việc làm") không tính, còn mỗi tiêu đề là bài đã rỗng. */
+const cauNoiDung = (van: string) => {
+  const manh = tachManh(van);
+  return manh.filter((m, i) => m.loai === 'NOI_DUNG' && !laTieuDe(manh, i));
+};
+const soCauNoiDung = (van: string) => cauNoiDung(van).length;
 const coNoiDung = (van: string) => soCauNoiDung(van) > 0;
 
 /**
@@ -394,11 +399,15 @@ const coNoiDung = (van: string) => soCauNoiDung(van) > 0;
  * - Câu chỉ còn chữ cấm (đã qua các lần sửa): bỏ khi không phải câu rào và còn ít nhất `conToiThieu`
  *   câu (cả bài: 2, như CELES-102 Q8, để không trơ mỗi câu dẫn; một trường: 1). Không thì giữ nguyên
  *   câu, vì một chữ "nhịp" không đáng đổi bằng cả câu trả lời.
+ * - Câu kể về kho ("Kho chưa có tài liệu về việc này nên khó nói."): bỏ, dù có chữ rào (laCauKho).
+ * - `giuCauDau`: câu đầu là câu KẾT LUẬN. Nó gắn hoá sai thì để nguyên, bước kiểm sau chặn cả lượt:
+ *   bỏ nó đi là trả một bài mất câu trả lời thẳng mà người đọc không biết.
  */
-export function boCauLopHan(van: string, bang: BangHoaLoi, conToiThieu = 2): string | null {
-  const saiHoa = (c: string) => !!loiHoaLopHan(c, bang);
-  const ra = boCauPham(van, (c) => saiHoa(c) || (!!loiChuLopHan(c) && !demChuRao(c)));
-  return ra !== null && soCauNoiDung(ra) < conToiThieu ? boCauPham(van, saiHoa) : ra;
+export function boCauLopHan(van: string, bang: BangHoaLoi, conToiThieu = 2, giuCauDau = false): string | null {
+  const dau = giuCauDau ? cauNoiDung(van)[0]?.text : undefined;
+  const saiHoa = (c: string) => c !== dau && !!loiHoaLopHan(c, bang);
+  const ra = boCauPham(van, (c) => laCauKho(c) || saiHoa(c) || (c !== dau && !!loiChuLopHan(c) && !demChuRao(c)), laCauKho);
+  return ra !== null && soCauNoiDung(ra) < conToiThieu ? boCauPham(van, (c) => laCauKho(c) || saiHoa(c), laCauKho) : ra;
 }
 
 export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
@@ -658,21 +667,7 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
    */
   const vanDaDoiTen = doiTenCung(vanDaSua);
 
-  /*
-   * Lời miễn trừ tâm lý cho câu hỏi SENSITIVE — NỐI SAU CÙNG.
-   *
-   * Cùng khuôn với `datMienTruYTe` ở `ban-doc-sau.ts`: câu chữ là HẰNG trong
-   * mã, không để model sinh. Một ràng buộc an toàn giao cho thứ không tất định
-   * thì nó đúng phần lớn các lần, và "phần lớn" không phải mức đủ ở đây.
-   *
-   * Nối sau `doiTenCung` chứ không sớm hơn. Hiện `suaCauTiengLong` chỉ viết lại
-   * những câu khớp regex tiếng lóng, nên một câu miễn trừ đặt trước nó vẫn đi
-   * qua nguyên vẹn — nhưng đó là bảo đảm dựa vào việc một biểu thức chính quy
-   * tiếp tục không khớp, và nó không mua lại được gì so với việc nối ở cuối.
-   *
-   * CRITICAL không đi qua đây: route đã dừng từ trước, không có bài nào để nối.
-   */
-  let van = mucAnToan === 'SENSITIVE' ? datMienTruTamLy(vanDaDoiTen) : vanDaDoiTen;
+  let van = vanDaDoiTen;
   let cauTrucCuoi: TraLoiCoCauTruc | null = daLoc;
   if (coLopHan && keHoach.lopHan.some((l) => l !== 'ban-menh')) {
     const bang = bangHoaChoLoi(vao.laSo, goi.duKien, [namHieuLuc]);
@@ -683,8 +678,9 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
     const pham = (c: string) => !!(loiChuLopHan(c) || loiHoaLopHan(c, bang));
     const conPham = (s: string) => tachManh(s).some((m) => m.loai === 'NOI_DUNG' && pham(m.text));
     if (conPham(van)) van = ghiLopHoa(doiTenCung(await suaCauTiengLong(van, tenSua, pham)), bang);
-    // Sửa rồi vẫn còn chữ cấm thì vẫn trả bài (CELES-96): chỉ hoá gắn sai còn chặn lượt
-    const vanBo = boCauLopHan(van, bang);
+    // Sửa rồi vẫn còn chữ cấm thì vẫn trả bài (CELES-96): chỉ hoá gắn sai còn chặn lượt. Bài có kết luận
+    // thì câu đầu là câu kết luận (dungVan đặt nó lên trước), không được lặng lẽ bỏ.
+    const vanBo = boCauLopHan(van, bang, 2, !!daLoc.ketLuan?.trim());
     van = vanBo ?? van;
     const sai = vanBo === null ? 'câu rào còn gắn hoá sai, không bỏ lẻ được'
       : coNoiDung(van) ? loiHoaLopHan(van, bang) : 'không còn câu nào sau khi bỏ câu phạm';
@@ -714,11 +710,16 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
       if (ra.length === canSua.length) canSua.forEach((s, i) => daSuaThem.set(s, ghiLopHoa(ra[i].trim(), bang)));
     }
     // Trường chính (kết luận, tóm tắt, ý chính) giữ câu chỉ vướng chữ cấm (CELES-96); câu rào gắn hoá
-    // sai thì giữ nguyên để bước kiểm dưới chặn cả lượt. Trường phụ ở phần "vì sao" còn phạm gì thì bỏ
-    // câu đó, câu rào thì bỏ hẳn cả trường, không để nửa câu lạc quan.
+    // sai, và câu kết luận gắn hoá sai, thì giữ nguyên để bước kiểm dưới chặn cả lượt. Trường phụ ở phần
+    // "vì sao": bỏ câu gắn hoá sai, câu kể về kho và câu còn chữ cấm; câu rào gắn hoá sai thì bỏ hẳn cả
+    // trường, không để nửa câu lạc quan; câu rào chỉ vướng một chữ cấm thì giữ, nó là lời cảnh báo.
     const CHINH = new Set(['ketLuan', 'tomTat', 'tieuDe', 'noiDung']);
+    const phamPhu = (c: string) => laCauKho(c) || !!loiHoaLopHan(c, bang) || (!!loiChuLopHan(c) && !demChuRao(c));
+    const boMotChuoi = (x: string, khoa: string) => CHINH.has(khoa)
+      ? boCauLopHan(x, bang, 1, khoa === 'ketLuan') ?? x
+      : boCauPham(x, phamPhu, laCauKho) ?? '';
     const boChuoi = (x: unknown, khoa = ''): unknown => typeof x === 'string'
-      ? CHINH.has(khoa) ? boCauLopHan(daSuaThem.get(x) ?? x, bang, 1) ?? daSuaThem.get(x) ?? x : boCauPham(daSuaThem.get(x) ?? x, pham) ?? ''
+      ? boMotChuoi(daSuaThem.get(x) ?? x, khoa)
       : Array.isArray(x) ? x.map((v) => boChuoi(v, khoa)).filter((v) => v !== '')
       : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, boChuoi(v, k)])) : x;
     const daBo = boChuoi(dongBoDa) as TraLoiCoCauTruc;
@@ -736,6 +737,21 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
       cauTrucCuoi = null;
     } else if (chuCon.length) console.warn('[lop-han] trả kèm chữ cấm:', JSON.stringify(chuCon));
   }
+
+  /*
+   * Lời miễn trừ tâm lý cho câu hỏi SENSITIVE — NỐI SAU CÙNG.
+   *
+   * Cùng khuôn với `datMienTruYTe` ở `ban-doc-sau.ts`: câu chữ là HẰNG trong mã, không để model sinh.
+   * Một ràng buộc an toàn giao cho thứ không tất định thì nó đúng phần lớn các lần, và "phần lớn"
+   * không phải mức đủ ở đây.
+   *
+   * Phải đứng sau cả bước soát lớp hạn (CELES-96): nối sớm hơn thì câu miễn trừ đi qua lượt viết lại
+   * của model, và được đếm là một câu nội dung, nên một bài đã bị bỏ hết câu vẫn tưởng là còn bài.
+   * Lượt bị chặn (`van` rỗng) thì không nối, để lớp gọi còn thấy rỗng mà hoàn lượt.
+   *
+   * CRITICAL không đi qua đây: route đã dừng từ trước, không có bài nào để nối.
+   */
+  if (mucAnToan === 'SENSITIVE' && van) van = datMienTruTamLy(van);
 
   const ketQuaNgonNgu = soatNgonNgu(
     van,

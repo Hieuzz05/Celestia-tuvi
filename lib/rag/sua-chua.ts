@@ -1,5 +1,6 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { docObjectJson } from './doc-json';
+import { khoaTen, quetTen, tenNgoaiTap } from './focused/quet-ten';
 import { CHU_CAM_LOP_HAN } from './kiem-lop-han';
 import { nhanDangThucThe } from './thuc-the';
 
@@ -199,7 +200,7 @@ function lamSachCauMoi(moi: string, goc: string): string {
  * như một câu thì nhận về một câu dài nằm sau `###` — tiêu đề thành đoạn văn.
  * Để nguyên: cổng ngôn ngữ vẫn ghi nó vào trace.
  */
-function laTieuDe(manh: readonly ManhVanBan[], i: number): boolean {
+export function laTieuDe(manh: readonly ManhVanBan[], i: number): boolean {
   const truoc = manh[i - 1];
   return !!truoc && truoc.loai === 'PHAN_CACH' && /#{1,6}[ \t]+$/.test(truoc.text);
 }
@@ -348,16 +349,19 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
  *
  * Trả `null` khi câu phải bỏ là câu RÀO (điều kiện, cảnh báo, Hóa Kỵ): bỏ nó là để lại
  * vế lạc quan trơ trọi, sai hơn không trả lời — lớp gọi chặn cả lượt (celes-domain 31/10).
+ * `boCaRao`: câu được bỏ dù có chữ rào ("Kho chưa có tài liệu nên khó nói." chỉ kể về kho, không cảnh báo gì).
+ *
+ * KHÔNG thêm "dễ" vào CAU_RAO: "dễ" đứng trong cả lời khen lẫn lời cảnh báo.
  */
-const CAU_RAO = /(?<![\p{L}\p{M}])(?:tuy|nhưng|trừ khi|nếu|chưa|khó|không nên|đừng|cẩn thận|dè chừng|rủi ro|kỵ)(?![\p{L}\p{M}])/iu;
+const CAU_RAO = /(?<![\p{L}\p{M}])(?:tuy|nhưng|trừ khi|nếu|chưa|khó|không nên|đừng|tránh|cẩn thận|coi chừng|dè chừng|thận trọng|đề phòng|lưu ý|rủi ro|bất lợi|trục trặc|trắc trở|hao|tổn|vướng|hạn chế|áp lực|căng thẳng|kỵ)(?![\p{L}\p{M}])/iu;
 /** Số chữ rào trong văn — bản sửa câu mà ít chữ rào hơn là đã gạt mất một điều kiện / cảnh báo (CELES-95). */
 export const demChuRao = (van: string) => van.match(new RegExp(CAU_RAO.source, 'giu'))?.length ?? 0;
 
-export function boCauPham(van: string, pham: (cau: string) => boolean): string | null {
+export function boCauPham(van: string, pham: (cau: string) => boolean, boCaRao?: (cau: string) => boolean): string | null {
   const manh = tachManh(van);
   const bo = new Set(manh.flatMap((m, i) => (m.loai === 'NOI_DUNG' && pham(m.text) ? [i] : [])));
   if (!bo.size) return van;
-  if ([...bo].some((i) => CAU_RAO.test(manh[i].text))) return null;
+  if ([...bo].some((i) => CAU_RAO.test(manh[i].text) && !boCaRao?.(manh[i].text))) return null;
   const ra = manh.map((m, i) => (bo.has(i) ? { ...m, text: '' } : m));
   return rapManh(ra)
     .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d{1,3}[.)]|>)[ \t]*$/gmu, '')
@@ -399,16 +403,19 @@ LUẬT:
 - Không thêm lời khuyên, không thêm câu hỏi.
 
 Sai:  "Năm 2026 chưa rõ khả năng mua nhà, vì các yếu tố cản vẫn khá mạnh."
-Đúng: "Năm 2026 chưa phải lúc: Hóa Kỵ đóng ở phần nền tảng vật chất, nghĩa là việc ở đây hay vướng và hay phải làm lại."
+Đúng (chỉ minh hoạ cách viết; sao, hoá và cung phải lấy đúng từ bài này): "Năm 2026 chưa phải lúc: lưu Hóa Kỵ vào Liêm Trinh, nghĩa là giấy tờ, thủ tục hay vướng và hay phải làm lại."
 
 TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
 { "cau": [ { "id": "C1", "moi": "..." } ] }${phamThem ? `
 Đây cũng là lượt sửa quan hệ tứ hoá: chỉ dùng đúng hoá, sao nhận hoá, cung, lớp và năm từ dữ kiện đã cho; không ghép chéo. Bỏ ẩn dụ, chữ nội bộ và lời kể về kho/tài liệu. Giữ nguyên kết luận, mức chắc chắn và các tên dữ kiện hợp lệ.
-- KHÔNG dùng các chữ (cùng danh sách máy soát dùng, CELES-96): ${CHU_CAM_LOP_HAN.map((c) => `"${c}"`).join(', ')}. Viết việc cụ thể thay vào: "dựng nền lâu dài" → "tích góp dần qua nhiều năm"; "giữ nhịp" → "làm đều tay".
+- KHÔNG dùng các chữ: ${CHU_CAM_LOP_HAN.map((c) => `"${c}"`).join(', ')}. Viết việc cụ thể thay vào: "dựng nền lâu dài" → "tích góp dần qua nhiều năm"; "giữ nhịp" → "làm đều tay".
 - Mỗi "Hóa Lộc/Quyền/Khoa/Kỵ" phải có tên sao nhận hoá đứng NGAY SAU nó, lấy đúng cặp trong dữ kiện: "Hóa Kỵ vào Văn Xương", không viết "Hóa Kỵ ở phần công việc". Không biết sao nào thì bỏ hẳn chữ Hóa đó.
 - Câu ngắn không có dấu chấm (tiêu đề) thì trả về tiêu đề ngắn, không thêm dấu chấm.` : ""}`;
 
   const danhSach = pham.map((p, i) => `C${i + 1}. ${p.c}`).join('\n');
+
+  // Luật "không thêm tên sao nào ngoài danh sách" trước đây chỉ là lời dặn, không ai kiểm (celes-domain, 13/12).
+  const tapTen = new Set(tenDuKien.flatMap((t) => [khoaTen(t), ...quetTen(t).map((x) => khoaTen(x.ten))]));
 
   const sua = new Map<number, string>();
   try {
@@ -429,6 +436,11 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
       const moi = lamSachCauMoi(m.moi, goc.c);
       // Sửa xong mà vẫn phạm, hoặc cụt hơn hẳn câu gốc, thì coi như hỏng
       if (moi.length < 15 || TIENG_LONG_MOT_CAU.test(moi) || phamThem?.(moi)) continue;
+      // Câu mới chỉ được gọi tên có trong danh sách hoặc trong chính câu gốc. Tên hoá thì `phamThem` của lớp hạn
+      // đã kiểm theo bảng, nên ở lượt ấy không xét lại.
+      const tap = new Set([...tapTen, ...quetTen(goc.c).map((t) => khoaTen(t.ten))]);
+      const lopHanMoi = !!phamThem || quetTen(goc.c).some((t) => t.loai === 'luu-hoa');
+      if (tenNgoaiTap(moi, tap, false, lopHanMoi).some((t) => !(phamThem && t.startsWith('Hóa ')))) continue;
       sua.set(goc.i, moi);
     }
   } catch {
