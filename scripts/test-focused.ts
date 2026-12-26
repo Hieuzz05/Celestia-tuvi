@@ -181,10 +181,15 @@ for (const laSo of dsLaSo) {
     kiem(JSON.stringify(nGoc) === JSON.stringify(nTat), `tinhNghiengVe focused:false ≠ không truyền — "${cauHoi}"`);
     kiem(khoiNghiengVe(nGoc) === khoiNghiengVe(nTat), `khoiNghiengVe lệch khi cờ tắt — "${cauHoi}"`);
 
-    // Đường Focused: mục lưu tinh nối vào CUỐI, mã F### của mục cũ không dịch.
+    // Đường Focused: mục lưu tinh nối vào CUỐI, mã F### của mục cũ không dịch. Chỗ khác DUY NHẤT được phép: hoá gốc
+    // in liền với sao nhận nó ("Thiên Đồng có Hóa Quyền gốc") thay vì đứng rời cuối câu ("; Hóa Quyền").
     const bcFo = chonBoiCanh({ laSo, keHoach: kh, namXem, thangXem, focused: true });
     const cu = JSON.parse(bcGoc);
-    if (JSON.stringify(bcFo.duKien.slice(0, cu.duKien.length)) !== JSON.stringify(cu.duKien)) {
+    const boHoa = (s: string) => s
+      .replace(/; \p{Lu}\p{L}+ \p{Lu}\p{L}+ có Hóa \p{L}+ gốc(?:, \p{Lu}\p{L}+ \p{Lu}\p{L}+ có Hóa \p{L}+ gốc)*/gu, '')
+      .replace(/ có Hóa \p{L}+ gốc/gu, '')
+      .replace(/; Hóa \p{L}+(?:, Hóa \p{L}+)*/gu, '');
+    if (boHoa(JSON.stringify(bcFo.duKien.slice(0, cu.duKien.length))) !== boHoa(JSON.stringify(cu.duKien))) {
       hong.push(`Focused đổi thứ tự / nội dung mục cũ — "${cauHoi}"`);
     }
     if (bcFo.duKien.some((m) => m.loai === 'luu-tinh')) soLuuTinh++;

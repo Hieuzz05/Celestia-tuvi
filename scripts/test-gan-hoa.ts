@@ -5,6 +5,10 @@
  * SAI nào cũng phải bị bắt. Chạy: npx tsx scripts/test-gan-hoa.ts
  */
 import { cacLoiHoaLopHan, suaLopHoa, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
+import { lapKeHoach } from '../lib/rag/planner';
+import { lapLaSo } from '../lib/tuvi/ansao';
+import { tuHoaGoc } from '../lib/tuvi/tu-hoa-han';
 
 const CHI: Record<string, number> = {
   'Huynh Đệ': 0, 'Mệnh': 1, 'Phụ Mẫu': 2, 'Phúc Đức': 3, 'Điền Trạch': 4, 'Quan Lộc': 5, 'Nô Bộc': 6, 'Thiên Di': 7,
@@ -138,6 +142,34 @@ haiVan('Về sau, Tham Lang ở cung Phu Thê có Hóa Lộc của đại vận 
 haiVan('Lưu Hóa Quyền vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.', 'Lưu Hóa Quyền năm 2026 vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.');
 haiVan('Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.', 'Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.');
 haiVan('Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.', 'Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.');
+// Khoảng năm của cả đại vận (đo 27/12, câu "con cái có hiếu không" mất trắng lần hai): câu đúng nhắc "2019 đến 2028"
+// không được bị chặn, câu nhầm lớp thì mã sửa được, câu gán hoá sang đại vận khác vẫn bị bắt.
+const QUANG = 'Trong đại vận 33–42 tuổi, từ năm âm 2019 đến hết 2028, ';
+haiVan(QUANG + 'Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', QUANG + 'Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.');
+haiVan(QUANG + 'Thiên Đồng ở cung Điền Trạch có Hóa Quyền gốc nên bạn tự quyết được.', QUANG + 'Thiên Đồng ở cung Điền Trạch có Hóa Quyền gốc nên bạn tự quyết được.');
+haiVan(QUANG + 'Thiên Đồng hãm địa ở cung Điền Trạch và có Hóa Quyền đại vận vào Thiên Đồng, nên việc nhà phải lo nhiều.',
+  QUANG + 'Thiên Đồng hãm địa ở cung Điền Trạch và có Hóa Quyền gốc vào Thiên Đồng, nên việc nhà phải lo nhiều.');
+haiVan('Từ 2029 đến 2038, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', 'Từ 2029 đến 2038, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', false);
+haiVan('Trong hai năm 2026 và 2036, Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.', 'Trong hai năm 2026 và 2036, Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.');
+haiVan('Trong hai năm 2026 và 2036, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', 'Trong hai năm 2026 và 2036, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', false);
+
+// Gốc của lỗi ấy: dữ kiện in rời "Đại vận 33–42 tuổi đóng tại cung Điền Trạch có Thiên Đồng (hãm địa); Hóa Quyền".
+// Hỏi Celes phải in hoá gốc liền với sao nhận nó; bài dài giữ nguyên chữ cũ.
+for (const [ngay, thang, nam, gio, gioiTinh] of [[7, 11, 1987, 18, 'nu'], [30, 1, 1999, 2, 'nam'], [19, 6, 1979, 11, 'nam'], [12, 4, 1994, 7, 'nu']] as const) {
+  const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh });
+  const keHoach = lapKeHoach({ cauHoi: 'Năm nay của tôi thế nào?', saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 11 });
+  keHoach.cungLienQuan = laSo.cungs.map((c) => c.tenCung);
+  const chu = (focused: boolean) => chonBoiCanh({ laSo, keHoach, namXem: 2026, thangXem: 11, focused }).duKien.map((d) => d.noiDung);
+  const chat = chu(true), dai = chu(false);
+  so += 2;
+  if (chat.some((d) => /; Hóa /.test(d))) hong.push(`CHAT in hoá rời sao: ${chat.find((d) => /; Hóa /.test(d))}`);
+  if (!dai.some((d) => /; Hóa /.test(d))) hong.push('BÀI DÀI đổi chữ dữ kiện cung');
+  for (const h of tuHoaGoc(laSo)) {
+    so += 1;
+    const cungDo = chat.filter((d) => d.startsWith(`Cung ${h.tenCung} (`));
+    if (!cungDo.length || cungDo.some((d) => !new RegExp(`${h.sao}(?: \\([^)]*\\))? có ${h.hoa} gốc`, 'u').test(d))) hong.push(`CHAT thiếu ${h.sao} có ${h.hoa} gốc: ${cungDo[0]}`);
+  }
+}
 haiVan('Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.', 'Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.'); // có ở cả hai năm: đúng, để nguyên
 haiVan('Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', 'Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', false); // sai đại vận: không đoán hộ
 
