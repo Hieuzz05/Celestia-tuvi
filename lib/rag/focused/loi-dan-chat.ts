@@ -115,9 +115,14 @@ export function doiKyHieuSang(van: string): string {
 
 /** Dữ kiện và nguồn cho chat. Khác `dungKhoiChoPrompt`: không in nhãn nội bộ, không in mục rỗng. */
 export function khoiDuKienChat(goi: Pick<GoiBangChung, 'duKien' | 'bangChung'>): string {
-  const phan = [
-    `DỮ KIỆN LÁ SỐ (máy đã tính, luôn đúng):\n${goi.duKien.map((f) => `${f.id}. ${doiKyHieuSang(f.noiDung)}`).join('\n')}`,
-  ];
+  const in1 = (ds: GoiBangChung['duKien']) => ds.map((f) => `${f.id}. ${doiKyHieuSang(f.noiDung)}`).join('\n');
+  const quanHe = goi.duKien.filter((f) => f.loai === 'quan-he');
+  const phan = [`DỮ KIỆN LÁ SỐ (máy đã tính, luôn đúng):\n${in1(goi.duKien.filter((f) => f.loai !== 'quan-he'))}`];
+  if (quanHe.length) {
+    phan.push(
+      `SAO GỐC PHÁ HAY ĐỠ NHAU Ở CUNG ${(quanHe[0].cung ?? '').toLocaleUpperCase('vi')} (đúng cho cả đời; dùng khi nó nói rõ vì sao, không đổi chiều kết luận):\n${in1(quanHe)}`
+    );
+  }
   if (goi.bangChung.length) {
     phan.push(
       `NGUỒN THAM CHIẾU (điều sách nói; hai nguồn ngược nhau thì theo bậc cao hơn, và dữ kiện lá số luôn đứng trên nguồn):\n${goi.bangChung

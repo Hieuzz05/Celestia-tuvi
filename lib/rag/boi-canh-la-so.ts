@@ -46,7 +46,9 @@ export interface DuKienLaSo {
     | 'luu-tu-hoa'
     /** Tứ hoá theo can cung đại vận — CHỈ khi cờ lớp hạn bật (CEL-200), nối cuối danh sách */
     | 'tu-hoa-dai-van'
-    | 'tu-hoa-goc';
+    | 'tu-hoa-goc'
+    /** Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi — CHỈ Hỏi Celes (`focused/can-cu-quan-he.ts`), nối cuối */
+    | 'quan-he';
   /**
    * Lớp nguồn THỜI GIAN của dữ kiện: nó đúng cho cả đời, hay chỉ cho một quãng.
    * Không vào prompt (prompt chỉ in `id. noiDung`); dùng cho trace và cho bài
@@ -71,7 +73,7 @@ export type LopDuKien = 'ban-menh' | 'dai-han' | 'tieu-han' | 'luu-nien' | 'nguy
  * dựng từ sao gốc, nên chúng thuộc `ban-menh`, kể cả cách cục `loai: 'han'`.
  * `luu-nien` (loại) là dữ kiện TIỂU HẠN, còn `luu-tinh` mới là sao lưu NIÊN.
  */
-const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
+export const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   cuc: 'ban-menh',
   menh: 'ban-menh',
   than: 'ban-menh',
@@ -84,6 +86,7 @@ const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   // Hai hệ tên lớp (L9, phương án CEL-200): ở đây theo `LopDuKien` — `luu-nien` là
   // sao lưu / lưu hoá của năm, `dai-han` là lớp đại vận. Không phải `LopHan` của planner.
   'tu-hoa-goc': 'ban-menh',
+  'quan-he': 'ban-menh',
   'luu-tu-hoa': 'luu-nien',
   'tu-hoa-dai-van': 'dai-han',
   'nguyet-han': 'nguyet-han',

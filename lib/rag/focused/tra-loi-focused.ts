@@ -33,6 +33,7 @@ import { canGoiModel, gopTheoTruong, phanLoaiFocused, type KetQuaGop } from './h
 import { layDoanTheoId, truyHoi } from '../truy-hoi';
 import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
 import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
+import { duKienQuanHe, quanHeBat } from './can-cu-quan-he';
 import { chipHaiVe, cauNhuanChuaTach, chipCuoiNam, hoiLaiVanRieng, type CauMa } from './cau-ma';
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
@@ -597,6 +598,22 @@ export async function traLoiFocused(
   // nghiêng (đầu mốc có tên, cách cục), câu tra cứu. `d.sao` không cấp quyền (xem `nghiengHienThi`).
   // Nhiều cửa sổ: hợp tên của mọi cửa sổ.
   const loiDan = loiDanChat(nn);
+
+  // Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi (CEL-200 #17): dữ kiện có mã F, chỉ để giải
+  // thích. Phải nối vào gói TRƯỚC khi dựng bộ tên và mã hợp lệ bên dưới, không thì câu đúng bị chặn.
+  if (loiDan === 'moi' && coLopHan && quanHeBat()) {
+    goi.duKien = [
+      ...goi.duKien,
+      ...duKienQuanHe({
+        laSo: vao.laSo,
+        cung: nghiengDs[0]?.n.cung ?? doiTuong?.cung ?? 'Mệnh',
+        chuDe: keHoach.chuDe,
+        tenNen: nghiengDs.flatMap((x) => x.n.lopHan?.nen ?? []).map((d) => d.ten),
+        tuSo: goi.duKien.length + 1,
+      }),
+    ];
+  }
+
   const tapTen = new Set<string>();
   for (const x of nghiengDs.length ? nghiengDs.map((y) => y.n) : [null]) {
     const { tapTen: t } = tenDuocGoiTrongLuot({
@@ -656,7 +673,7 @@ export async function traLoiFocused(
     ...(huongThang ? { huongThang } : {}),
     ...(maTheoCuaSo ? { maTheoCuaSo } : {}),
     ngonNgu: nn,
-    ...(coLopHan && keHoach.lopHan.some((l) => l !== 'ban-menh') ? { bangHoa: bangHoaChoLoi(vao.laSo, duKien, cuaSo?.length ? cuaSo.map((w) => w.namAm) : [namHieuLuc], maTheoCuaSo) } : {}),
+    ...(coLopHan && keHoach.lopHan.some((l) => l !== 'ban-menh') ? { bangHoa: bangHoaChoLoi(vao.laSo, goi.duKien, cuaSo?.length ? cuaSo.map((w) => w.namAm) : [namHieuLuc], maTheoCuaSo) } : {}),
   };
 
   const moc: MocTinhSan = {
