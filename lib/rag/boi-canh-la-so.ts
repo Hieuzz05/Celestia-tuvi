@@ -48,7 +48,9 @@ export interface DuKienLaSo {
     | 'tu-hoa-dai-van'
     | 'tu-hoa-goc'
     /** Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi — CHỈ Hỏi Celes (`focused/can-cu-quan-he.ts`), nối cuối */
-    | 'quan-he';
+    | 'quan-he'
+    /** Nét của sao theo sáng hãm, cho câu hỏi về con người và nghề hợp — CHỈ Hỏi Celes (`focused/la-goc.ts`) */
+    | 'net-goc';
   /**
    * Lớp nguồn THỜI GIAN của dữ kiện: nó đúng cho cả đời, hay chỉ cho một quãng.
    * Không vào prompt (prompt chỉ in `id. noiDung`); dùng cho trace và cho bài
@@ -87,6 +89,7 @@ export const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   // sao lưu / lưu hoá của năm, `dai-han` là lớp đại vận. Không phải `LopHan` của planner.
   'tu-hoa-goc': 'ban-menh',
   'quan-he': 'ban-menh',
+  'net-goc': 'ban-menh',
   'luu-tu-hoa': 'luu-nien',
   'tu-hoa-dai-van': 'dai-han',
   'nguyet-han': 'nguyet-han',

@@ -22,7 +22,9 @@ import type { GoiBangChung } from '../bang-chung';
 import type { DauMoc, NghiengVe } from '../nghieng-ve';
 import type { MucAnToan } from '../an-toan';
 import { NHAN_TIN_CAY } from '../uu-tien-nguon';
+import type { KetLuanChangKhac } from './chang-van';
 import { nhomCuaHuong } from './chot-huong';
+import type { KieuGoc } from './la-goc';
 import type { PhanLoai } from './phan-loai';
 
 /* ------------------------------------------------------------ lời dặn chung */
@@ -80,8 +82,29 @@ const KHUON_CHAT: Record<PhanLoai['khuon'], string> = {
   G: 'KIỂU CÂU: giải thích, tra cứu, hoặc hỏi về chính con người mình; không có chiều thuận hay vướng. Trả lời thẳng điều được hỏi, lấy sao và cung làm căn cứ. Hỏi về con người mình thì chọn hai ba nét riêng nhất của lá số này, có cả nét khó, mỗi nét gắn với sao và một việc họ hay làm. "claims" không cần "direction".',
 };
 
-export function khoiKhuonChat(pl: Pick<PhanLoai, 'khuon' | 'loaiSuKien' | 'sau'>, muc: MucAnToan): string {
-  const dong = [KHUON_CHAT[pl.khuon]].filter(Boolean);
+const CA_DOI = 'Đây là nét của cả đời: không nói năm nay, tháng này hay mười năm này.';
+const KHONG_CHIEU = 'Không chấm thuận hay vướng; "claims" không cần "direction".';
+
+/** Câu hỏi về con người mình hay về cả đời: đọc lá số gốc, không đọc năm (CEL-200 #18) */
+const KHUON_GOC: Record<KieuGoc, string> = {
+  net: `KIỂU CÂU: hỏi về chính con người mình. Câu đầu trả lời thẳng điều được hỏi bằng nét rõ nhất. Chọn hai ba nét riêng nhất của lá số này trong phần NÉT NGƯỜI, có cả nét khó, mỗi nét gắn với sao và một việc họ hay làm. ${KHONG_CHIEU} ${CA_DOI}`,
+  'net-co-khong': `KIỂU CÂU: hỏi mình có nét ấy hay không. Câu đầu nói có, không, hay có một phần, đúng theo phần NÉT NGƯỜI; rồi nói nét nào làm nên điều đó, gắn với sao và một việc họ hay làm. Không có nét nào nói tới điều được hỏi thì nói thẳng lá số không có nét ấy rõ, rồi nói nét gần nhất. ${KHONG_CHIEU} ${CA_DOI}`,
+  nghe: `KIỂU CÂU: hỏi nghề hợp. Câu đầu nêu thẳng một hai loại việc hợp nhất trong các việc hợp đã in, gọi bằng tên việc. Rồi nói sao nào ở cung nào làm nên điều đó, họ làm việc theo kiểu nào, và kiểu việc nào dễ làm họ nản hoặc vướng. Nêu để họ cân, không chọn nghề thay họ. ${KHONG_CHIEU} ${CA_DOI}`,
+  'nghe-co-khong': `KIỂU CÂU: hỏi mình có hợp một việc hay không. Câu đầu nói hợp, ít hợp hay hợp một phần với đúng việc được hỏi, so nó với các việc hợp đã in. Rồi nói sao nào ở cung nào làm nên điều đó, phần nào của việc ấy hợp và phần nào dễ làm họ vướng. Nêu để họ cân, không bảo họ làm hay bỏ. ${KHONG_CHIEU} ${CA_DOI}`,
+  'nguoi-hop': `KIỂU CÂU: hỏi kiểu người hợp với mình. Câu đầu tả kiểu người ấy bằng một hai nét đã in ở cung Phu Thê. Rồi nói nét nào của chính người hỏi dễ va với người ấy và thường va ở chuyện gì. Không nói người ấy tên gì, làm gì, trông ra sao, bao giờ gặp. ${KHONG_CHIEU} ${CA_DOI}`,
+  'phan-doi': `KIỂU CÂU: hỏi một phần đời vốn thế nào trong cả lá số. Câu đầu nói phần đời ấy vốn thuận, vốn vướng hay được một phần, đúng mức của kết luận đã chốt. Rồi nói sao nào làm nên điều đó và nó hiện ra ở việc gì. ${CA_DOI}`,
+  'phan-doi-co-khong': `KIỂU CÂU: hỏi cả đời mình có được chuyện ấy hay không. Câu đầu nói có, có một phần hay khó, đúng mức của kết luận đã chốt. Rồi nói sao nào làm nên điều đó và nó hiện ra ở việc gì. ${CA_DOI}`,
+};
+
+export function khoiKhuonChat(
+  pl: Pick<PhanLoai, 'khuon' | 'loaiSuKien' | 'sau'>,
+  muc: MucAnToan,
+  goc?: KieuGoc,
+  /** Dòng dặn của câu hỏi nhiều năm (`cauDanNhieuNam`) */
+  nhieuNam?: string
+): string {
+  const dong = [goc ? KHUON_GOC[goc] : KHUON_CHAT[pl.khuon]].filter(Boolean);
+  if (nhieuNam) dong.push(nhieuNam);
   if (pl.loaiSuKien === 'xau') {
     dong.push(
       'Người hỏi đang lo một chuyện KHÔNG mong. Kết luận đã chốt nói về phần đời ấy (thuận là phần đời đó êm), không phải về việc chuyện xấu có tới hay không. Câu đầu nói phần đời ấy êm hay vướng; không mở bằng "có", vì với câu này "có" nghĩa là chuyện xấu sẽ tới.'
@@ -117,7 +140,10 @@ export function doiKyHieuSang(van: string): string {
 export function khoiDuKienChat(goi: Pick<GoiBangChung, 'duKien' | 'bangChung'>): string {
   const in1 = (ds: GoiBangChung['duKien']) => ds.map((f) => `${f.id}. ${doiKyHieuSang(f.noiDung)}`).join('\n');
   const quanHe = goi.duKien.filter((f) => f.loai === 'quan-he');
-  const phan = [`DỮ KIỆN LÁ SỐ (máy đã tính, luôn đúng):\n${in1(goi.duKien.filter((f) => f.loai !== 'quan-he'))}`];
+  const net = goi.duKien.filter((f) => f.loai === 'net-goc');
+  const chinh = goi.duKien.filter((f) => f.loai !== 'quan-he' && f.loai !== 'net-goc');
+  const phan = [`DỮ KIỆN LÁ SỐ (máy đã tính, luôn đúng):\n${in1(chinh)}`];
+  if (net.length) phan.push(`NÉT NGƯỜI THEO LÁ SỐ GỐC (đúng cho cả đời; chỉ dùng nét in ở đây):\n${in1(net)}`);
   if (quanHe.length) {
     phan.push(
       `SAO GỐC PHÁ HAY ĐỠ NHAU Ở CUNG ${(quanHe[0].cung ?? '').toLocaleUpperCase('vi')} (đúng cho cả đời; dùng khi nó nói rõ vì sao, không đổi chiều kết luận):\n${in1(quanHe)}`
@@ -281,6 +307,19 @@ const quangDangDoc = (n: NghiengVe, phan?: PhanThang) =>
       ? tenDaiVan(n)
       : `năm ${n.namXem}`;
 
+/** Quãng còn lại của câu hỏi nhiều năm: kết luận riêng và nhiều nhất hai căn cứ nặng nhất */
+function dongChangKhac({ viTri, tuNam, denNam, n }: KetLuanChangKhac): string[] {
+  const quang = quangDangDoc(n);
+  const chieu = nhomCuaHuong(n.huong);
+  const phia = (h: DauMoc['huong']) => n.dauMoc.filter((d) => !d.haiMat && d.huong === h);
+  const motBen = chieu === 'ngang' ? [...phia('do').slice(0, 1), ...phia('can').slice(0, 1)] : phia(chieu === 'thuan' ? 'do' : 'can').slice(0, 2);
+  const lyDo = motBen.length ? motBen : n.dauMoc.filter((d) => d.haiMat).slice(0, 2);
+  return [
+    `${viTri === 'sau' ? 'Sau đó' : 'Trước đó'} là ${quang}${n.cap === 'giai-doan' ? `, từ năm âm ${tuNam} tới hết năm âm ${denNam}` : ''}. Kết luận cho ${n.cap === 'giai-doan' ? 'quãng ấy' : 'năm ấy'}: ${cauKetLuan(n, quang)}.${lyDo.length ? ' Vì:' : ''}`,
+    ...lyDo.map((d) => dongDauHieu(d, n)),
+  ];
+}
+
 /**
  * Khối kết luận của một quãng đọc, chỉ cho phép cân theo lớp hạn (`n.lopHan`).
  *
@@ -288,7 +327,7 @@ const quangDangDoc = (n: NghiengVe, phan?: PhanThang) =>
  * đầu là lý do của chính kết luận, nên "lấy căn cứ đứng đầu" luôn ra câu giải thích đúng
  * chiều. Nhóm rỗng thì không in dòng nào: dòng "(không có)" từng đẩy model đi bịa cho đủ.
  */
-export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang?: PhanThang } = {}): string {
+export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang?: PhanThang; chang?: KetLuanChangKhac } = {}): string {
   const lh = n.lopHan;
   if (!lh) return '';
   const chieu = nhomCuaHuong(n.huong);
@@ -325,5 +364,6 @@ export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang
     );
   }
   if (n.cachCuc.length) dong.push(`Cách cục ở phần này: ${n.cachCuc.join(', ')}.`);
+  if (v.chang) dong.push(...dongChangKhac(v.chang));
   return dong.join('\n');
 }

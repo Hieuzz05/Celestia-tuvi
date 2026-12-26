@@ -43,7 +43,7 @@ const noi = (ds: string[]) => (ds.length < 2 ? (ds[0] ?? '') : `${ds.slice(0, -1
 const chung = (a: string[], b: string[]) => a.some((x) => b.includes(x));
 
 /** Nơi đứng của từng sao gốc; hoá thì kèm sao mang nó */
-function viTriSao(laSo: LaSo) {
+export function viTriSao(laSo: LaSo) {
   const cungCua = new Map<string, string>();
   for (const c of laSo.cungs) for (const s of c.sao) if (!cungCua.has(s.ten)) cungCua.set(s.ten, c.tenCung);
   const mangHoa = new Map<string, string>();
@@ -69,7 +69,7 @@ const CHINH_TINH = new Set(['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc
  * Hoá luôn kèm sao mang nó, lớp "gốc" và cung riêng: đó là dạng bộ kiểm hoá (`kiem-lop-han.ts`) đọc được,
  * viết khác đi thì chính câu của máy bị máy chặn.
  */
-function goiSao(ten: string[], vt: ViTri): string {
+export function goiSao(ten: string[], vt: ViTri): string {
   const cum: { cung: string; sao: string[]; hoa: boolean }[] = [];
   for (const t of ten) {
     const cung = vt.cungCua.get(t)!;

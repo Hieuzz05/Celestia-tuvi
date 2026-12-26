@@ -77,6 +77,8 @@ jobs:
         run: npx tsx scripts/test-loi-dan-chat.ts
       - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)
         run: npx tsx scripts/test-nam-nay.ts
+      - name: Câu hỏi đọc đúng phần của lá số (tính cách đọc lá số gốc, nhiều năm đọc đại vận, hai năm đọc từng năm)
+        run: npx tsx scripts/test-quang-doc.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung

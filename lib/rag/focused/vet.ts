@@ -74,6 +74,8 @@ export interface VetPreview {
   };
   /** Lượt chạy bản lời dặn nào (`loiDanChat`); không có = bản cũ */
   loiDan?: 'gon' | 'moi';
+  /** Lượt đọc lá số gốc: mã việc trong `quang-doc.ts`, không phải chữ của câu hỏi */
+  goc?: string;
 }
 
 export const vetBat = (env: Env = process.env) => env.CELES_FOCUSED_TRACE === '1' && !laProductionThat(env);

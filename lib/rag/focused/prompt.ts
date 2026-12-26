@@ -25,6 +25,8 @@ import { chonBoiCanhHoiThoai } from '../tiep-noi';
 import { VAN_PHONG_CELES_CHAT } from '../van-phong';
 import { nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
 import { CHUAN_NGON_NGU_GON, chenChuGiai, thayMotLan } from './giong-gon';
+import { cauDanNhieuNam, khoiMocNhieuNam, type ChangDoc, type KetLuanChangKhac } from './chang-van';
+import type { KieuGoc } from './la-goc';
 import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
 import type { NgonNgu } from './ngon-ngu';
@@ -265,12 +267,17 @@ export function khoiKetLuanLuot(
     /** Phần của tháng đang hỏi, khi các phần được đọc riêng */
     phanThang?: PhanThang;
     loiDan?: LoiDan;
+    /** Khối của lượt đọc lá số gốc: thay hẳn khối kết luận của lớp hạn */
+    goc?: string;
+    /** Quãng còn lại của câu hỏi nhiều năm */
+    chang?: KetLuanChangKhac;
   }
 ): string {
+  if (v.goc !== undefined) return v.goc;
   if (v.loiDan !== 'moi' || !n?.lopHan || v.khuon === 'G') return khoiNghiengFocused(n, v.goi, v.khuon, v.hoiThang, v.phanThang?.ma);
   // Sao gốc vắng ở phần dữ kiện thì không nêu: model không có mã F nào để dẫn cho nó
   const nen = n.lopHan.nen.filter(tenCoTrongDuKien(v.goi));
-  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang });
+  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang });
 }
 
 /** Dấu hiệu chỉ gọi những tên sao đã in ở phần dữ kiện của lượt */
@@ -293,6 +300,10 @@ export function tenDuocGoiTrongLuot(v: {
   hoiThang?: boolean;
   /** Bản lời dặn của lượt: phải trùng bản đưa cho `dungPromptFocused` */
   loiDan?: LoiDan;
+  /** Khối của lượt đọc lá số gốc, đúng chuỗi đưa vào prompt */
+  goc?: string;
+  /** Quãng còn lại của câu hỏi nhiều năm, đúng bản đưa vào prompt */
+  chang?: KetLuanChangKhac;
 }): { tapTen: Set<string>; tenHien: string[] } {
   const hien = nghiengHienThi(v.nghieng, v.goi, v.khuon);
   const tenHien = hien ? [...hien.dauMoc.map((d) => d.ten), ...hien.cachCuc] : [];
@@ -518,6 +529,11 @@ export interface DauVaoPromptFocused {
   nghiemLy?: NghiemLyTrongGoi[];
   /** Bản lời dặn của lượt; không có = bản `cu` */
   loiDan?: LoiDan;
+  /** Lượt đọc lá số gốc: khối kết luận riêng và kiểu câu riêng */
+  goc?: { khoi: string; kieu: KieuGoc };
+  /** Câu hỏi nhiều năm: mốc của quãng đang đọc thay cho khối mốc theo năm */
+  nhieuNam?: ChangDoc;
+  chang?: KetLuanChangKhac;
 }
 
 /** Dòng "lá số của ai" sau khi người dùng trả lời câu hỏi lại (spec 6.1) */
@@ -569,12 +585,15 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
       hoiThang,
       phanThang: cuaSo ? { ...v.moc.thoiGian.thang?.cuaSo.find((w) => w.ma === cuaSo), ma: cuaSo } : undefined,
       loiDan: v.loiDan,
+      goc: v.goc?.khoi,
+      chang: v.chang,
     });
   const nghieng = v.lopHanMoi && v.nghiengTheoCuaSo?.length
     ? v.nghiengTheoCuaSo.map((x) => (moi ? khoi(x.n, x.cuaSo) : `Cửa sổ ${x.cuaSo}:\n${khoi(x.n, x.cuaSo)}`)).join('\n\n')
     : khoi(v.nghieng);
   if (nghieng) phan.push(nghieng);
-  phan.push(khoiMoc(v.moc, v.phanLoai.khuon));
+  // Chuyện của cả đời thì không đưa mốc thời gian: thấy "năm nay" là model kéo câu trả lời về năm nay
+  if (!v.goc) phan.push(v.nhieuNam ? khoiMocNhieuNam(v.nhieuNam) : khoiMoc(v.moc, v.phanLoai.khuon));
   // N1: hỏi một tháng thì phải có câu dựa trên lớp tháng (eval 03/10: một ca chỉ dẫn sao gốc).
   const maThang = v.goi.duKien.filter((d) => d.loai === 'nguyet-han').map((d) => d.id);
   if (v.moc.thoiGian.thang && maThang.length && v.moc.huongThang?.kieu !== 'hai-nua') {
@@ -610,7 +629,9 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
   }
 
   const cu = moDauCu(v.lichSu);
-  const dan: string[] = [(moi ? khoiKhuonChat : khoiKhuon)(v.phanLoai, v.mucAnToan)];
+  const dan: string[] = [
+    moi ? khoiKhuonChat(v.phanLoai, v.mucAnToan, v.goc?.kieu, v.nhieuNam && cauDanNhieuNam(v.nhieuNam, !!v.chang)) : khoiKhuon(v.phanLoai, v.mucAnToan),
+  ];
   if (v.cauMa.length) {
     dan.push(`Câu mở của lượt đã có sẵn, người đọc sẽ thấy nó trước phần của bạn:\n"${v.cauMa.join(' ')}"\nĐừng viết lại ý đó.`);
   }

@@ -18,10 +18,12 @@ import type { LaSo } from '@/lib/tuvi/ansao';
 import { chonBoiCanh, type BoiCanhLaSo } from '../boi-canh-la-so';
 import type { ChuDe, KeHoachTruyVan, LopHan, YDinh } from '../planner';
 import { cauVanRieng, chipLaSoCuaNguoiDuocHoi, chipQuanHe } from './cau-ma';
+import { quangNamHopLe, type QuangNam } from './chang-van';
 import { nhanDangDoiTuong, type DoiTuongCauHoi, type VaiNguoi } from './doi-tuong';
 import { soAmTiet, TRAN_AM_TIET_CAU_NGAN } from './ke-thua';
 import type { NgonNgu } from './ngon-ngu';
 import type { BoiCanhThoiGian, Khuon, MucTieuThoiGian } from './phan-loai';
+import type { LoiGoc, ViecDoc } from './quang-doc';
 import { ngayDuongCua, soVoiBayGio, trangThaiThangDuong, type CuaSoAm } from './thang-am';
 
 /* ------------------------------------------------------------- kiểu */
@@ -43,6 +45,10 @@ export interface MetaLuot {
   chuDe: ChuDe;
   yDinh: YDinh;
   khuon: Khuon;
+  /** Lượt đọc lá số gốc (CEL-200 #18): "vì sao?" sau đó đọc lại đúng chỗ ấy, không nhảy sang năm nay */
+  goc?: { loi: LoiGoc; viec: ViecDoc };
+  /** Lượt hỏi về nhiều năm: "vì sao" phải đọc lại đúng đại vận ấy */
+  quangNam?: QuangNam;
   keHoach: { cungLienQuan: string[]; lopHan: LopHan[] };
   namHieuLuc: number;
   cuaSo: CuaSoAm[] | null;
@@ -116,6 +122,14 @@ const laSoNguyen = (x: unknown): x is number => typeof x === 'number' && Number.
 const dsChuoi = (x: unknown, tran = 20): x is string[] => Array.isArray(x) && x.length <= tran && x.every((s) => laChuoi(s, 200));
 const laObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
+function laGocHopLe(x: unknown): boolean {
+  if (!laObj(x) || (x.loi !== 'chan-dung' && x.loi !== 'chieu') || !laObj(x.viec)) return false;
+  const { ma, ten, cung, chuDe } = x.viec;
+  return (
+    laChuoi(ma, 20) && laChuoi(ten, 60) && dsChuoi(cung, 4) && cung.length > 0 && (chuDe === undefined || laChuoi(chuDe, 30))
+  );
+}
+
 function laCuaSo(x: unknown): x is CuaSoAm {
   return (
     laObj(x) &&
@@ -151,6 +165,8 @@ export function docMetaLuot(x: unknown): MetaLuot | null {
     laChuoi(x.chuDe, 30) &&
     laChuoi(x.yDinh, 30) &&
     laChuoi(x.khuon, 4) &&
+    (x.goc === undefined || laGocHopLe(x.goc)) &&
+    (x.quangNam === undefined || quangNamHopLe(x.quangNam)) &&
     laObj(kh) &&
     dsChuoi(kh.cungLienQuan) &&
     dsChuoi(kh.lopHan) &&
