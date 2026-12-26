@@ -23,7 +23,7 @@ import { bayGioAm, namDuongHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
 /** Phần vết Focused được ghi ra log (chỉ mã lỗi / cụm chữ cố định, không có câu chữ người dùng) */
-type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaCau?: { ms: number; nhan: boolean; conChu: boolean }; lamMem?: boolean };
+type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaMa?: string[]; suaCau?: { ms: number; soCau: number; nhan: number; bo: number } };
 
 export const maxDuration = 60;
 
@@ -300,7 +300,7 @@ export async function POST(req: Request) {
     // cấm cố định, không ghi câu hỏi hay nội dung trả lời.
     const vetTra = (kq as { vetFocused?: VetLog }).vetFocused;
     if (vetTra?.traKemLoiChu) {
-      console.warn('[hoi-dap] tra kem loi chu', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai, conLai: vetTra.traKemLoiChu, chu: vetTra.chuBat, suaCau: vetTra.suaCau, lamMem: vetTra.lamMem }));
+      console.warn('[hoi-dap] tra kem loi chu', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai, conLai: vetTra.traKemLoiChu, chu: vetTra.chuBat, suaMa: vetTra.suaMa, suaCau: vetTra.suaCau }));
     }
 
     // Lá số không có gì để đọc (Focused: trước ngày sinh, chưa hợp tuổi, lệch giới tính) — không tính lượt.

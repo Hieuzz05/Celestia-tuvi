@@ -97,7 +97,7 @@ function main() {
         tokRa += x.tokRa ?? 0;
       }
       if (l.vet.focused?.lanGoi) soLuotModel++;
-      if ((l.vet.focused?.lanGoi ?? 0) > 1) soVietLai++;
+      if (l.vet.focused?.thuLai) soVietLai++;
       if (l.loi) soLoi++;
       else if (l.ra && !l.ra.van && l.ra.provider !== 'ma') so502++;
       if (!cuoi) return; // chẩn đoán lượt cuối — kỳ vọng chỉ khai cho lượt cuối

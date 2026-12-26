@@ -566,13 +566,30 @@ export function khoiVietLai(v: NonNullable<DauVaoPromptFocused['vietLai']>): str
   return `Viết lại TOÀN BỘ câu trả lời. Lỗi:\n${loi}${cu}`;
 }
 
+/** Khối dữ kiện của lượt, đúng chữ model viết bài thấy. Lượt sửa câu (`sua-ban.ts`) in lại y nguyên. */
+export function khoiDuKienLuot(v: DauVaoPromptFocused): string {
+  if (v.loiDan === 'moi') return khoiDuKienChat(v.goi);
+  const khoi = dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc });
+  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
+  return v.loiDan === 'gon' && v.ngonNgu !== 'en' ? chenChuGiai(khoi) : khoi;
+}
+
+/** Khối mốc thời gian của lượt; null khi câu hỏi chỉ đọc lá gốc. */
+export function khoiMocLuot(v: DauVaoPromptFocused): string | null {
+  if (v.goc) return null;
+  return v.nhieuNam ? khoiMocNhieuNam(v.nhieuNam) : khoiMoc(v.moc, v.phanLoai.khuon);
+}
+
+/** Dữ kiện + mốc của lượt cho lần sửa câu: đúng chữ model viết bài đã thấy, không kèm lời dặn viết bài. */
+export const khoiChoSuaCau = (v: DauVaoPromptFocused): string =>
+  chuNguonLopHan([khoiDuKienLuot(v), khoiMocLuot(v)].filter(Boolean).join('\n\n'), v.lopHanMoi);
+
 export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; user: string } {
   const bc = chonBoiCanhHoiThoai(v.cauHoiGoc, v.lichSu, v.laTiepTuChip);
   // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
   const gon = v.loiDan === 'gon' && v.ngonNgu !== 'en';
   const moi = v.loiDan === 'moi';
-  const khoiDuKien = moi ? khoiDuKienChat(v.goi) : dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc });
-  const phan: string[] = [gon ? chenChuGiai(khoiDuKien) : khoiDuKien];
+  const phan: string[] = [khoiDuKienLuot(v)];
   // T### đứng ngay sau dữ kiện + nguồn, trước mọi khối dẫn khác: cách đọc ưu tiên của lượt.
   const t = khoiNghiemLy(v.nghiemLy ?? []);
   if (t) phan.push(t);
@@ -593,7 +610,8 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
     : khoi(v.nghieng);
   if (nghieng) phan.push(nghieng);
   // Chuyện của cả đời thì không đưa mốc thời gian: thấy "năm nay" là model kéo câu trả lời về năm nay
-  if (!v.goc) phan.push(v.nhieuNam ? khoiMocNhieuNam(v.nhieuNam) : khoiMoc(v.moc, v.phanLoai.khuon));
+  const moc = khoiMocLuot(v);
+  if (moc) phan.push(moc);
   // N1: hỏi một tháng thì phải có câu dựa trên lớp tháng (eval 03/10: một ca chỉ dẫn sao gốc).
   const maThang = v.goi.duKien.filter((d) => d.loai === 'nguyet-han').map((d) => d.id);
   if (v.moc.thoiGian.thang && maThang.length && v.moc.huongThang?.kieu !== 'hai-nua') {

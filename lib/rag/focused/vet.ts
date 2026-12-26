@@ -20,7 +20,9 @@ export type ThoiGianVet =
   | { loai: 'thang-am'; namAm: number; thangAm: number; nhuan: boolean };
 
 export interface LanGoiVet {
-  stt: 1 | 2;
+  /** Thứ tự trong lượt: nhiều nhất 3 (viết, sửa câu, viết lại) */
+  stt: number;
+  viec: 'viet' | 'sua-cau' | 'viet-lai';
   ms: number;
   tokVao?: number;
   tokRa?: number;

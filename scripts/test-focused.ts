@@ -73,7 +73,7 @@ import { CLAIM_TOI_DA, docBanNhap, type BanNhap } from '../lib/rag/focused/hop-d
 import { tenModelThay, tenNgoaiModelThay, tenTrongChu } from './oracle-ten-prompt';
 import { dungPromptFocused, khoiNghiengFocused, khoiMoc, lopCoTrongGoi, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
 import { CHU_GIAI_DO_SANG, DONG_BO_GON, KHOI_BO_GON, THAY_GON, XET_BO_SAO_GON } from '../lib/rag/focused/giong-gon';
-import { chayFocused, giuNghia } from '../lib/rag/focused/chay';
+import { chayFocused } from '../lib/rag/focused/chay';
 import { dungGoiBangChung } from '../lib/rag/bang-chung';
 import { type KetQuaFocused, focusedBat, loiDanChat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai, traLoiCoCanCu } from '../lib/rag/tra-loi';
@@ -1675,56 +1675,25 @@ async function kiemNoi() {
       kiem(users.length === 2 && kq.van === '' && kq.vet.thuLai === 'SCHEMA', `JSON gãy: ${users.length} lần / ${kq.vet.thuLai}`);
     }
     {
-      // Còn < 16 giây thì không viết lại.
+      // Còn < 8 giây thì không viết lại.
       const users: string[] = [];
-      const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, batDau: Date.now() - 40_000, goi: traGia([banMaLa], users) as never });
+      const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, batDau: Date.now() - 43_000, goi: traGia([banMaLa], users) as never });
       kiem(users.length === 1 && kq.van === '', `hết giờ vẫn viết lại: ${users.length}`);
     }
 
     /*
      * CELES-95 (chủ dự án quyết 21/11/2026): lỗi TỪ NGỮ không bao giờ làm mất câu trả lời. Production
-     * 20/11 trả "Celes chưa trả lời được" vì một chữ "nền"/"nhịp" còn sót sau lượt viết lại. Bản cuối chỉ
-     * còn lỗi tầng B → sửa riêng câu phạm (nếu còn giờ) → vẫn trả bài. Lỗi tầng A vẫn 502 (ca 10 ở trên).
+     * 20/11 trả "Celes chưa trả lời được" vì một chữ "nền"/"nhịp" còn sót sau lượt viết lại. Từ CELES-102
+     * bước f lỗi chữ không tốn thêm lần gọi nào: mã sửa được thì sửa, chữ ẩn dụ chỉ đếm. Sai dữ kiện: scripts/test-sua-ban.ts.
      */
     {
       const ctxHan: NguCanhKiem = { ...ctxGia, bangHoa: { hoa: [], nam: [2026], cuaSo: {} } };
-      const sua = (moi: string) => ({ cau: [{ id: 'C1', moi }] });
-      // (a) hai lần đều vướng chữ cấm → lượt sửa câu (lần gọi 3) ra câu sạch → trả câu sạch.
+      // (a) chữ cấm chỉ đếm: một lần gọi, bài tới người hỏi nguyên văn, vết ghi cụm chữ (CELES-102 bước f).
       {
         const users: string[] = [];
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, sua('Năm nay công việc khá ổn, có người đỡ.')], users) as never });
-        kiem(users.length === 3 && kq.van === 'Năm nay công việc khá ổn, có người đỡ.', `CELES-95 (a) lỗi chữ không ra câu đã sửa: ${users.length} lần / "${kq.van}"`);
-        kiem(kq.vet.suaCau?.conChu === false && (kq.vet.chuBat ?? ['x']).length === 0 && kq.vet.loi.length === 0, `CELES-95 (a) vết sai: ${JSON.stringify({ s: kq.vet.suaCau, c: kq.vet.chuBat, l: kq.vet.loi.map((l) => l.ma) })}`);
-        kiem(users[2].includes('C1.') && kq.chip.includes('Còn tiền bạc thì sao?'), 'CELES-95 (a) lượt sửa không nhận câu phạm / mất câu gợi ý');
-      }
-      // (b) lượt sửa hỏng (không trả câu) → VẪN trả bài gốc, vết ghi cụm chữ còn lại.
-      {
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, { cau: [] }], []) as never });
-        kiem(kq.van === banSach.answer && !!kq.banNhap, `CELES-95 (b) sửa hỏng mà ra văn rỗng: "${kq.van}"`);
-        kiem((kq.vet.traKemLoiChu ?? []).includes('CHU_LOP_HAN') && (kq.vet.chuBat ?? []).length > 0, `CELES-95 (b) vết thiếu: ${JSON.stringify({ t: kq.vet.traKemLoiChu, c: kq.vet.chuBat })}`);
-      }
-      // (c) lượt sửa sinh lỗi dữ kiện (tên sao ngoài dữ kiện) → bỏ bản sửa, giữ bản trước.
-      {
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banSach, sua('Năm nay công việc khá ổn nhờ Thiên Lương đỡ.')], []) as never });
-        kiem(kq.van === banSach.answer, `CELES-95 (c) nhận bản sửa có tên ngoài dữ kiện: "${kq.van}"`);
-      }
-      // (d) lần một chỉ lỗi chữ, lần hai sai dữ kiện → dùng bản lần một (đã sửa câu), không 502.
-      {
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach, banMaLa, sua('Năm nay công việc khá ổn, có người đỡ.')], []) as never });
-        kiem(kq.van === 'Năm nay công việc khá ổn, có người đỡ.', `CELES-95 (d) lần hai sai dữ kiện làm mất bản lần một: "${kq.van}"`);
-      }
-      // (e) còn quá ít giờ: không viết lại, không sửa câu, vẫn trả bài.
-      {
-        const users: string[] = [];
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, batDau: Date.now() - 45_000, goi: traGia([banSach], users) as never });
-        kiem(users.length === 1 && kq.van === banSach.answer && !kq.vet.suaCau, `CELES-95 (e) hết giờ: ${users.length} lần / "${kq.van}"`);
-      }
-      // (f) chữ cấm chỉ nằm trong claims ẩn → không bắt viết lại.
-      {
-        const users: string[] = [];
-        const banClaim = { ...banSach, answer: 'Năm nay công việc khá ổn, có người đỡ.', claims: [{ claim: 'giữ nhịp', evidenceIds: ['F001'], direction: 'thuan' }] };
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banClaim], users) as never });
-        kiem(users.length === 1 && kq.van === banClaim.answer, `CELES-95 (f) chữ trong claims ẩn vẫn bắt viết lại: ${users.length}`);
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banSach], users) as never });
+        kiem(users.length === 1 && kq.van === banSach.answer && kq.vet.thuLai === null && !kq.vet.suaCau, `CELES-95 (a) chữ cấm tốn thêm lần gọi: ${users.length} lần / "${kq.van}"`);
+        kiem((kq.vet.traKemLoiChu ?? []).includes('CHU_LOP_HAN') && (kq.vet.chuBat ?? []).length > 0, `CELES-95 (a) vết thiếu: ${JSON.stringify({ t: kq.vet.traKemLoiChu, c: kq.vet.chuBat })}`);
       }
       // (g) lời dặn model in ĐỦ danh sách cấm từ cùng nguồn với bộ lọc, và chính lời dặn không tự dùng chữ cấm.
       {
@@ -1744,18 +1713,6 @@ async function kiemNoi() {
         }
         kiem(soKhoi > 0, 'CELES-95 (g) lá mẫu không dựng được khối lớp hạn nào — ca không canh gì');
       }
-      // (h) bản sửa gạt mất chữ rào ("nếu") → đổi nghĩa → giữ bản cũ (celes-domain 21/11).
-      {
-        const banRao = { ...banSach, answer: 'Năm nay công việc khá ổn nếu có nền đỡ.' };
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxHan, goi: traGia([banRao, banRao, sua('Năm nay công việc khá ổn, có người đỡ.')], []) as never });
-        kiem(kq.van === banRao.answer && kq.vet.suaCau?.nhan === false, `CELES-95 (h) nhận bản sửa mất điều kiện: "${kq.van}"`);
-      }
-      // (i) chốt giữ nghĩa: không mất / thêm tứ hoá, không thêm tên sao, không bớt chữ rào.
-      kiem(giuNghia('Có nền đỡ.', 'Có người đỡ.'), 'CELES-95 (i) chốt giữ nghĩa chặn nhầm bản sửa vô hại');
-      kiem(!giuNghia('Thái Âm có Hóa Kỵ, giữ nền.', 'Thái Âm vẫn ổn.'), 'CELES-95 (i) bản sửa bỏ Hóa Kỵ vẫn được nhận');
-      kiem(!giuNghia('Thái Âm có Hoá Kỵ, giữ nền.', 'Thái Âm có Hóa Lộc.'), 'CELES-95 (i) bản sửa đổi Kỵ thành Lộc vẫn được nhận');
-      kiem(!giuNghia('Có nền đỡ.', 'Có Thiên Lương đỡ.'), 'CELES-95 (i) bản sửa thêm tên sao vẫn được nhận');
-      kiem(!giuNghia('Ổn, trừ khi giữ nhịp kém.', 'Ổn.'), 'CELES-95 (i) bản sửa bỏ câu rào vẫn được nhận');
       // (j) làm mềm tất định cụm nói quá chắc: chỉ đúng cụm bộ kiểm báo, rào đón không đụng.
       const memCa: [string, boolean, string][] = [
         ['Chắc chắn bạn sẽ đổi việc.', false, 'Nhiều khả năng bạn sẽ đổi việc.'],
@@ -1768,12 +1725,12 @@ async function kiemNoi() {
         ['Tháng này chắc chắn có tin vui.', false, 'Tháng này chắc chắn có tin vui.'],
       ];
       for (const [vao, thang, ra] of memCa) kiem(lamMemDoChac(vao, thang) === ra, `CELES-95 (j) làm mềm "${vao}" → "${lamMemDoChac(vao, thang)}", cần "${ra}"`);
-      // (k) hai lần đều nói quá chắc → không 502, không gọi model thêm, trả bản đã làm mềm.
+      // (k) nói quá chắc → mã làm mềm ngay, không gọi model thêm, không 502.
       {
         const users: string[] = [];
         const banChac = { ...banSach, answer: 'Năm nay công việc chắc chắn sẽ khá ổn.' };
-        const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, goi: traGia([banChac, banChac], users) as never });
-        kiem(users.length === 2 && kq.van === 'Năm nay công việc nhiều khả năng sẽ khá ổn.' && kq.vet.lamMem === true, `CELES-95 (k) nói chắc không được làm mềm: ${users.length} lần / "${kq.van}"`);
+        const kq = await chayFocused({ prompt: promptGia, ctx: ctxGia, goi: traGia([banChac], users) as never });
+        kiem(users.length === 1 && kq.van === 'Năm nay công việc nhiều khả năng sẽ khá ổn.' && !!kq.vet.suaMa?.includes('CHAC_CHAN_GIA'), `CELES-95 (k) nói chắc không được làm mềm: ${users.length} lần / "${kq.van}"`);
         kiem(kq.vet.loi.length === 0, `CELES-95 (k) còn lỗi sau làm mềm: ${kq.vet.loi.map((l) => l.ma).join(',')}`);
       }
     }

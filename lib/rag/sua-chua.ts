@@ -170,7 +170,7 @@ export function rapManh(manh: readonly ManhVanBan[]): string {
  * theo — xuống dòng, tiền tố `C1.` lặp lại từ đề bài, gạch đầu dòng — sẽ chèn
  * thêm cấu trúc vào bài. Đó là cùng loại lỗi đang sửa, chỉ theo chiều ngược lại.
  */
-function lamSachCauMoi(moi: string, goc: string): string {
+export function lamSachCauMoi(moi: string, goc: string): string {
   let ra = moi
     // Xuống dòng — kèm luôn dấu đầu dòng model chèn sau nó — thành một dấu cách
     .replace(/\s*[\r\n]+[ \t]*(?:(?:[-*+]|\d{1,3}[.)]|#{1,6}|>)[ \t]+)?/g, ' ')
@@ -357,18 +357,23 @@ const CAU_RAO = /(?<![\p{L}\p{M}])(?:tuy|nhưng|trừ khi|nếu|chưa|khó|khôn
 /** Số chữ rào trong văn — bản sửa câu mà ít chữ rào hơn là đã gạt mất một điều kiện / cảnh báo (CELES-95). */
 export const demChuRao = (van: string) => van.match(new RegExp(CAU_RAO.source, 'giu'))?.length ?? 0;
 
+/** Dọn khoảng trống, dấu đầu dòng mồ côi và dòng trống thừa mà việc bỏ câu để lại. */
+export function donVanSauKhiBo(van: string): string {
+  return van
+    .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d{1,3}[.)]|>)[ \t]*$/gmu, '')
+    .replace(/(\S)[ \t]{2,}/gu, '$1 ')
+    .replace(/[ \t]+$/gmu, '')
+    .replace(/\n{3,}/gu, '\n\n')
+    .trim();
+}
+
 export function boCauPham(van: string, pham: (cau: string) => boolean, boCaRao?: (cau: string) => boolean): string | null {
   const manh = tachManh(van);
   const bo = new Set(manh.flatMap((m, i) => (m.loai === 'NOI_DUNG' && pham(m.text) ? [i] : [])));
   if (!bo.size) return van;
   if ([...bo].some((i) => CAU_RAO.test(manh[i].text) && !boCaRao?.(manh[i].text))) return null;
   const ra = manh.map((m, i) => (bo.has(i) ? { ...m, text: '' } : m));
-  return rapManh(ra)
-    .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d{1,3}[.)]|>)[ \t]*$/gmu, '')
-    .replace(/(\S)[ \t]{2,}/gu, '$1 ')
-    .replace(/[ \t]+$/gmu, '')
-    .replace(/\n{3,}/gu, '\n\n')
-    .trim();
+  return donVanSauKhiBo(rapManh(ra));
 }
 
 export async function suaCauTiengLong(
