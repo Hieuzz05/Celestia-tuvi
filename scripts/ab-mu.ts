@@ -101,7 +101,7 @@ export interface KetQuaAB {
   vetPreview?: {
     lan: readonly unknown[];
     lyDoVietLai?: readonly string[];
-    loiDan?: 'gon';
+    loiDan?: 'gon' | 'moi';
     hieu: { giaiThichLuotTruoc: boolean };
     luotTruocBo?: string;
   };
@@ -123,7 +123,7 @@ export interface BaiAB {
   /** Mã lỗi của lần viết đầu (vì sao phải viết lại) */
   lyDoVietLai: string[];
   /** Lời dặn thật sự đã chạy; không có vết thì bỏ trống (không kết luận được) */
-  loiDan?: 'gon' | null;
+  loiDan?: 'gon' | 'moi' | null;
   soTen: number;
   soCau: number;
   soDoan: number;

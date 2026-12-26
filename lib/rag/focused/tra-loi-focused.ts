@@ -64,7 +64,7 @@ import { tinhMocHopLe, type NguCanhKiem } from './kiem';
 import type { BanNhap } from './hop-dong';
 import { docChieu, gopHuongThang, nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
 import { boiCanhThoiGian, phanKhuon, type BoiCanhThoiGian, type PhanLoai } from './phan-loai';
-import { tenDuocGoiTrongLuot, type MocTinhSan } from './prompt';
+import { tenDuocGoiTrongLuot, type LoiDan, type MocTinhSan } from './prompt';
 import { goiCoPhucDuc } from './quet-ten';
 import { demAmTiet, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
 import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
@@ -76,11 +76,19 @@ export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
 /**
- * CELES-99: lời dặn chat gọn (lib/rag/focused/giong-gon.ts). Không đổi `PHIEN_BAN_FOCUSED`: số đó còn
- * dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao" của mọi cuộc trò chuyện đang dở. Vết tách
- * hai bản bằng `loiDan`.
+ * Bản lời dặn của ô chat (CELES-102): `CELES_CHAT_LOI_DAN` = cu | gon | moi, không đặt thì `moi`.
+ * `CELES_CHAT_GON=1` (CELES-99) vẫn chạy khi cờ kia trống. Bản gọn chỉ viết cho tiếng Việt nên lượt
+ * tiếng Anh rơi về bản cũ.
+ *
+ * Không đổi `PHIEN_BAN_FOCUSED`: số đó còn dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao"
+ * của mọi cuộc trò chuyện đang dở. Vết tách các bản bằng `loiDan`.
  */
-export const chatGonBat = () => process.env.CELES_CHAT_GON === '1';
+export function loiDanChat(ngonNgu?: string): LoiDan {
+  const co = process.env.CELES_CHAT_LOI_DAN;
+  const ban: LoiDan =
+    co === 'cu' || co === 'gon' || co === 'moi' ? co : process.env.CELES_CHAT_GON === '1' ? 'gon' : 'moi';
+  return ban === 'gon' && ngonNgu === 'en' ? 'cu' : ban;
+}
 
 /* ------------------------------------------------------------ tiện ích */
 
@@ -88,7 +96,8 @@ export const chatGonBat = () => process.env.CELES_CHAT_GON === '1';
 export function tuoiTrongGoi(goi: Pick<GoiBangChung, 'duKien'>): [number, number][] {
   const ra: [number, number][] = [];
   for (const d of goi.duKien) {
-    if (d.loai === 'dai-van') {
+    // Tháng vắt qua Tết có khi sang đại vận mới: đại vận ấy chỉ có mặt ở dữ kiện tứ hoá của nó
+    if (d.loai === 'dai-van' || d.loai === 'tu-hoa-dai-van') {
       const m = /(\d+)\s*[–-]\s*(\d+)\s*tuổi/u.exec(d.noiDung);
       if (m) ra.push([Number(m[1]), Number(m[2])]);
     } else if (d.loai === 'luu-nien') {
@@ -583,6 +592,7 @@ export async function traLoiFocused(
   // Tên được phép gọi: chỉ những gì prompt của lượt này thực sự in — chữ dữ kiện, khối
   // nghiêng (đầu mốc có tên, cách cục), câu tra cứu. `d.sao` không cấp quyền (xem `nghiengHienThi`).
   // Nhiều cửa sổ: hợp tên của mọi cửa sổ.
+  const loiDan = loiDanChat(nn);
   const tapTen = new Set<string>();
   for (const x of nghiengDs.length ? nghiengDs.map((y) => y.n) : [null]) {
     const { tapTen: t } = tenDuocGoiTrongLuot({
@@ -591,6 +601,7 @@ export async function traLoiFocused(
       khuon: phanLoai.khuon,
       cauTraCuu: keHoach.yDinh === 'tra-cuu' ? cauHoi : undefined,
       hoiThang: !!thoiGian.thang,
+      loiDan,
     });
     for (const ten of t) tapTen.add(ten);
   }
@@ -652,7 +663,6 @@ export async function traLoiFocused(
     maTheoCuaSo,
   };
 
-  const gon = chatGonBat() && nn !== 'en';
   const truocModel = Date.now();
   const kq = await chayFocused({
     prompt: {
@@ -672,7 +682,7 @@ export async function traLoiFocused(
       ...(laSoCuaAiPrompt ? { laSoCuaAi: laSoCuaAiPrompt } : {}),
       ...(hoanCanhTruoc.length ? { hoanCanhTruoc } : {}),
       ...(nghiemLy.length ? { nghiemLy } : {}),
-      ...(gon ? { loiDan: 'gon' as const } : {}),
+      loiDan,
     },
     ctx,
     batDau,
@@ -717,7 +727,7 @@ export async function traLoiFocused(
     ...(canCuEMat ? { canCuEMat } : {}),
     ...(canCuFMat ? { canCuFMat } : {}),
     ...(kqNghiemLy ? { nghiemLy: vetNghiemLy(kqNghiemLy) } : {}),
-    ...(gon ? { loiDan: 'gon' as const } : {}),
+    ...(loiDan === 'cu' ? {} : { loiDan }),
   };
 
   const ban = kq.banNhap;

@@ -333,8 +333,9 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
    * Khối hướng nghiêng nêu lưu tinh làm căn cứ, nhưng gói cũ không có mục nào
    * chứa chúng — câu nêu "Lưu Thiên Mã" không trỏ được về F### nào. Chỉ 9 lưu
    * tinh engine có. Lưu tứ hoá đi riêng ở mục `luu-tu-hoa` cuối hàm, sau cờ lớp hạn.
+   * Lớp hạn bật thì mục này nhường cho khối bên dưới, nơi kể cả sao lưu chiếu tới.
    */
-  if (focused && cungChinh && keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
+  if (focused && cungChinh && !(lopHanMoi && xetHan) && keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
     const luu = luuTinhTheoNam(namXem).filter((s) => s.chiIndex === cungChinh.chiIndex);
     if (luu.length) {
       them({
@@ -358,10 +359,20 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         for (const w of cuaSo ?? []) if (w.namAm === nam) maTheoCuaSo?.[w.ma]?.push(duKien[duKien.length - 1].id);
       };
       if (keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
-        if (focused && cuaSo?.length) {
-          const tinh = luuTinhTheoNam(nam);
-          them({ loai: 'luu-tinh', noiDung: `Năm ${nam} lưu tinh: ${tinh.map((x) => `${x.ten} tại cung ${laSo.cungs[x.chiIndex].tenCung}`).join('; ')}.`, sao: tinh.map((x) => x.ten) });
-          ganCuaSo();
+        if (focused) {
+          /*
+           * Sao lưu đóng ở cung đang hỏi và ở các cung chiếu tới nó: đúng tập mà lớp hạn đem
+           * cân (`heSo`, nghieng-ve.ts). Chỉ kể sao đóng tại chỗ thì cứ sáu căn cứ có một cái
+           * mang tên sao không nằm ở mục F nào, model không trích được mã (đo 26/12/2026).
+           */
+          const hoi = cungChinh && tamPhuongTuChinh(cungChinh.chiIndex);
+          const tinh = luuTinhTheoNam(nam).filter(
+            (x) => !hoi || x.chiIndex === cungChinh.chiIndex || hoi.tamHop.includes(x.chiIndex) || x.chiIndex === hoi.xungChieu
+          );
+          if (tinh.length) {
+            them({ loai: 'luu-tinh', noiDung: `Năm ${nam} lưu tinh: ${tinh.map((x) => `${x.ten} tại cung ${laSo.cungs[x.chiIndex].tenCung}`).join('; ')}.`, sao: tinh.map((x) => x.ten) });
+            ganCuaSo();
+          }
         }
         const luu = luuTuHoaTheoNam(laSo, nam);
         if (luu.length) {

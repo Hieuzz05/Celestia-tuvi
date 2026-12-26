@@ -73,6 +73,8 @@ jobs:
         run: npx tsx scripts/test-lop-han-chat.ts
       - name: Mức rõ / nhẹ và câu căn cứ của lớp hạn (rõ phải có dấu hiệu đóng tại cung, mỗi sao một câu có mốc và mảng đời)
         run: npx tsx scripts/test-muc-lop-han.ts
+      - name: Lời dẫn đưa cho Celes ở Hỏi Celes (không chữ thiết kế, mỗi sao một câu đúng cung, chép y nguyên thì bộ kiểm cho qua)
+        run: npx tsx scripts/test-loi-dan-chat.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung

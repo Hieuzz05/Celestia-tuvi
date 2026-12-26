@@ -113,10 +113,16 @@ export interface DauMoc {
   /* Bốn trường dưới chỉ có ở phép cân theo lớp hạn */
   /** Cung (chiIndex) mà dữ kiện đang đứng */
   viTri?: number;
+  /** Tên cung của `viTri` */
+  cungDung?: string;
   /** Đóng ngay cung đang hỏi, không phải chiếu sang */
   toaThu?: true;
+  /** Câu `y` bỏ phần chỉ chỗ đứng, cho nơi đã nêu cung bằng lời khác */
+  yGon?: string;
   /** Cả một bộ sao khớp luật tổ hợp, không phải sao lẻ */
   boSao?: true;
+  /** Bộ gồm những gì: từng sao / hoá, hoá của lớp nào, đang ở cung nào */
+  boGom?: { ten: string; nguonHoa?: HoaHan['nguon']; cung: string }[];
   /** Tứ hoá của năm / đại vận: hoá nào, vào sao nào, sao ấy đang ở cung nào */
   hoaHan?: { hoa: TenHoa; sao: string; cung: string; nguon: HoaHan['nguon'] };
 }
@@ -640,7 +646,11 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     const heSo = (i: number) =>
       i === cung.chiIndex ? 1 : tamHop.includes(i) || i === xungChieu ? TRONG_HAN.tamPhuong : 0;
     /** Mốc đứng ở đâu: vào cửa "rõ" chỉ tính mốc đóng ngay cung đang hỏi (HS:737) */
-    const dung = (i: number) => ({ viTri: i, ...(i === cung.chiIndex ? { toaThu: true as const } : {}) });
+    const dung = (i: number) => ({
+      viTri: i,
+      cungDung: vao.laSo.cungs[i].tenCung,
+      ...(i === cung.chiIndex ? { toaThu: true as const } : {}),
+    });
     const khiNam = ngonNgu === 'vi' ? `năm ${vao.namXem}` : `in ${vao.namXem}`;
     const khiDaiVan = ngonNgu === 'vi' ? 'mười năm này' : 'over this decade';
 
@@ -676,6 +686,11 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
         y: kl.luat.nghia,
         ...dung(kl.chiIndex),
         boSao: true,
+        boGom: kl.viTri.map((v) => ({
+          ten: v.ten,
+          ...(v.nguonHoa ? { nguonHoa: v.nguonHoa } : {}),
+          cung: vao.laSo.cungs[v.chiIndex].tenCung,
+        })),
         ...(kl.luat.chieu === 'hai-mat' ? { haiMat: true as const } : {}),
       });
     }
@@ -726,7 +741,12 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     // Nền: sao gốc ở phần đang hỏi — dẫn chứng, KHÔNG vào tổng.
     const nen = dauMocCuaCung(vao.laSo, cung, 'nen', ngonNgu, fo)
       .sort((a, b) => b.trong - a.trong)
-      .slice(0, 3);
+      .slice(0, 3)
+      .map((d): DauMoc => {
+        // Hoá gốc phải nói kèm sao mang nó: "Hóa Quyền" trơ trọi là một hoá không ở đâu cả
+        const h = lh.tuHoaGoc.find((x) => x.hoa === d.ten && x.chiIndex === cung.chiIndex);
+        return h ? { ...d, hoaHan: { hoa: h.hoa, sao: h.sao, cung: h.tenCung, nguon: 'goc' } } : d;
+      });
     if (dauMoc.length === 0 && nen.length === 0) return null;
 
     const do_ = dauMoc.filter((d) => d.huong === 'do' && !d.haiMat).reduce((t, d) => t + d.trong, 0);

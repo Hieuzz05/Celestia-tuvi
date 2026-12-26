@@ -6,7 +6,7 @@ import { CUM_TIENG_LONG_CAM } from './chuan-ngon-ngu';
 import { AN_DU_CAM } from './dau-an';
 import { khoaTen, quetTen } from './focused/quet-ten';
 
-export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.2';
+export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.3';
 const chuan = (s: string) => s.normalize('NFC').toLowerCase().replaceAll('hoá', 'hóa');
 const thoat = (s: string) => [...s].map((c) => '.*+?^${}()|[]'.includes(c) || c.charCodeAt(0) === 92 ? String.fromCharCode(92) + c : c).join('');
 /** Lời kể về kho / tài liệu: model tự thuật tình trạng kho thay vì nói chuyện lá số (celes-domain P4, 13/12). */
@@ -70,7 +70,18 @@ export function chuNguonLopHan(s: string, bat = false): string {
     .replace(/Không có nguồn tham chiếu[^\n]*/gu, 'Chỉ nói trong phạm vi dữ kiện xác nhận, với mức chắc chắn vừa phải; không tự bổ sung học thuyết.');
 }
 
-export interface HoaTrongPrompt extends HoaHan { nam: number; ma: string; cuaSo: string[] }
+export interface HoaTrongPrompt extends HoaHan {
+  nam: number;
+  ma: string;
+  cuaSo: string[];
+  /** Hoá đại vận: khoảng tuổi của đại vận ấy ("45-54"), đọc từ chính dữ kiện */
+  tuoi?: string;
+}
+/** "đại vận 45–54 tuổi" thành "45-54" */
+const khoangTuoi = (s: string) => {
+  const m = /(?<!\d)(\d{1,3})\s*[–—-]\s*(\d{1,3})\s*tuổi/u.exec(s);
+  return m ? `${m[1]}-${m[2]}` : undefined;
+};
 export interface BangHoaLoi {
   hoa: HoaTrongPrompt[];
   nam: number[];
@@ -88,7 +99,10 @@ export function bangHoaChoLoi(laSo: LaSo, duKien: readonly DuKienLaSo[], nam: nu
         if (loai !== 'tu-hoa-goc' && !d.noiDung.startsWith(`Năm ${n} `) && !d.noiDung.includes(`năm ${n}:`)) continue;
         for (const h of ds) {
           if (!chuan(d.noiDung).includes(chuan(`${h.hoa} vào ${h.sao} (cung ${h.tenCung})`))) continue;
-          hoa.push({ ...h, nam: n, ma: d.id, cuaSo: Object.keys(cuaSo).filter((w) => loai === 'tu-hoa-goc' || cuaSo[w].includes(d.id)) });
+          hoa.push({
+            ...h, nam: n, ma: d.id, cuaSo: Object.keys(cuaSo).filter((w) => loai === 'tu-hoa-goc' || cuaSo[w].includes(d.id)),
+            ...(loai === 'tu-hoa-dai-van' ? { tuoi: khoangTuoi(d.noiDung) } : {}),
+          });
         }
       }
     }
@@ -398,12 +412,17 @@ function loiMotCau(
         : `Nêu ${m[0]} phải gắn đúng sao như dữ kiện, không suy tên sao từ hoá.`;
     }
     if (m[0].startsWith('lưu') && /đại vận/u.test(lopSat)) return 'Phân biệt lưu tứ hoá của năm với tứ hoá đại vận.';
+    // Khoảng tuổi viết kèm hoá đại vận phải đúng đại vận ấy: tháng vắt qua Tết có khi sang luôn đại vận mới.
+    const tuoi = khoangTuoi(lopSat) ?? (nguon === 'dai-van' ? khoangTuoi(cau) : undefined);
     const mau = bang.hoa.filter((x) => chuan(x.hoa) === khoa && khoaTen(x.sao) === khoaTen(sao)
-      && (!nguon || x.nguon === nguon) && (!cung.length || cung.every((c) => c === x.tenCung)) && hop(x));
+      && (!nguon || x.nguon === nguon) && (!cung.length || cung.every((c) => c === x.tenCung)) && hop(x)
+      && (!tuoi || !x.tuoi || x.tuoi === tuoi));
     if (!nguon && new Set(mau.map((x) => x.nguon)).size > 1) return 'Quan hệ có ở nhiều lớp: nêu rõ hoá gốc, lưu hoá hay hoá đại vận đúng căn cứ.';
     if (!mau.length) return `${m[0]} và ${sao} phải đúng cung, lớp và thời điểm trong căn cứ đang dẫn.`;
-    // Câu không chỉ năm trong tháng qua Tết phải đúng ở mọi năm đang đọc.
-    if (!namTrongVe.length && !maW.length && bang.nam.some((n) => !mau.some((x) => x.nam === n))) {
+    // Câu không chỉ năm trong tháng qua Tết phải đúng ở mọi năm đang đọc. Nêu đúng khoảng tuổi của đại vận là
+    // đã chỉ rõ thời điểm: "Hóa Khoa của đại vận 45–54 tuổi" không ai đọc nhầm sang đại vận sau (CELES-102).
+    if (!namTrongVe.length && !maW.length && !(tuoi && mau.every((x) => x.tuoi === tuoi))
+      && bang.nam.some((n) => !mau.some((x) => x.nam === n))) {
       return `${m[0]} và ${sao} cần chỉ rõ thời điểm; không dùng quan hệ của một năm cho cả hai năm.`;
     }
     // Cung nêu qua quan hệ phải đúng quan hệ ấy với cung sao đứng (celes-domain P2, 13/12): "lưu Hóa Kỵ vào Liêm

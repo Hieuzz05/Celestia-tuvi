@@ -75,7 +75,7 @@ import { dungPromptFocused, khoiNghiengFocused, khoiMoc, lopCoTrongGoi, tenDuocG
 import { CHU_GIAI_DO_SANG, DONG_BO_GON, KHOI_BO_GON, THAY_GON, XET_BO_SAO_GON } from '../lib/rag/focused/giong-gon';
 import { chayFocused, giuNghia } from '../lib/rag/focused/chay';
 import { dungGoiBangChung } from '../lib/rag/bang-chung';
-import { type KetQuaFocused, chatGonBat, focusedBat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
+import { type KetQuaFocused, focusedBat, loiDanChat, themLopChoThang, traLoiFocused, tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai, traLoiCoCanCu } from '../lib/rag/tra-loi';
 import { ghiVetPreview } from '../lib/rag/focused/vet';
 import { nhomCuaHuong } from '../lib/rag/focused/chot-huong';
@@ -1183,7 +1183,8 @@ for (const ca of CA_DOI_TUONG) {
     ];
     let soCa = 0, soDotBienBat = 0, soChiMeta = 0;
     for (const laSo of laSoOr) {
-      for (const cauHoi of cauOr) {
+      // Hai lời dặn in tên theo hai lối khác nhau: guard phải khớp chữ in ra ở cả hai.
+      for (const [cauHoi, loiDan] of cauOr.flatMap((c) => [[c, 'cu'], [c, 'moi']] as const)) {
         const kh = themLopChoThang(lapKeHoachFocused({ cauHoi, lichSu: [], saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 8 }).keHoach);
         const pl = phanKhuon({ cauHoi, keHoach: kh, doiTuong: null });
         const { duKien: dk } = chonBoiCanh({ laSo, keHoach: kh, namXem: 2026, thangXem: 8, focused: true });
@@ -1194,10 +1195,10 @@ for (const ca of CA_DOI_TUONG) {
         const p = {
           goi: dungGoiBangChung(cauHoi, kh, dk, []), cauHoiGoc: cauHoi, lichSu: [], daNoiTruoc: [], nghieng: n,
           phanLoai: pl, mucAnToan: 'NORMAL' as const, moc: { bayGio, thoiGian: tgOr },
-          laTiepTuChip: false, cauMa: [],
+          laTiepTuChip: false, cauMa: [], loiDan,
         };
         const thay = tenModelThay(p, traCuu);
-        const { tapTen: tap } = tenDuocGoiTrongLuot({ goi: { duKien: dk }, nghieng: n, khuon: pl.khuon, cauTraCuu: traCuu ? cauHoi : undefined });
+        const { tapTen: tap } = tenDuocGoiTrongLuot({ goi: { duKien: dk }, nghieng: n, khuon: pl.khuon, cauTraCuu: traCuu ? cauHoi : undefined, loiDan });
         soCa += 1;
         const thua = [...tap].filter((t) => !thay.has(t));
         kiem(thua.length === 0, `GROUND-04 oracle: guard cho gọi tên model không thấy [${thua.join(', ')}] — "${cauHoi}"`);
@@ -1503,15 +1504,24 @@ async function kiemNoi() {
     kiem(!focusedBat(), 'thiếu cờ vẫn bật Focused');
     process.env.CELES_FOCUSED_CHAT = '1';
     kiem(focusedBat(), 'cờ "1" không bật Focused');
-    // CELES-99: cờ chat gọn cũng đọc mỗi lượt; chỉ "1" mới bật.
+    // CELES-99 / CELES-102: bản lời dặn cũng đọc cờ mỗi lượt. Không cờ thì chạy bản mới.
     const gonCu = process.env.CELES_CHAT_GON;
+    const loiDanCu = process.env.CELES_CHAT_LOI_DAN;
+    delete process.env.CELES_CHAT_LOI_DAN;
     process.env.CELES_CHAT_GON = 'true';
-    kiem(!chatGonBat(), 'cờ chat gọn "true" vẫn bật');
+    kiem(loiDanChat() === 'moi', 'cờ chat gọn "true" vẫn bật');
     process.env.CELES_CHAT_GON = '1';
-    kiem(chatGonBat(), 'cờ chat gọn "1" không bật');
+    kiem(loiDanChat() === 'gon' && loiDanChat('en') === 'cu', 'cờ chat gọn "1" không bật, hoặc bật cả cho tiếng Anh');
+    for (const ban of ['cu', 'gon', 'moi'] as const) {
+      process.env.CELES_CHAT_LOI_DAN = ban;
+      kiem(loiDanChat() === ban, `CELES_CHAT_LOI_DAN="${ban}" mà chạy bản ${loiDanChat()}`);
+    }
+    process.env.CELES_CHAT_LOI_DAN = 'khac';
     delete process.env.CELES_CHAT_GON;
-    kiem(!chatGonBat(), 'thiếu cờ chat gọn vẫn bật');
+    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'cờ lạ hoặc thiếu cờ mà không chạy bản mới');
+    delete process.env.CELES_CHAT_LOI_DAN;
     if (gonCu !== undefined) process.env.CELES_CHAT_GON = gonCu;
+    if (loiDanCu !== undefined) process.env.CELES_CHAT_LOI_DAN = loiDanCu;
 
     // F2 đi trọn đường qua traLoiCoCanCu: hỏi lại, không truy hồi, không gọi model, KHÔNG tính lượt.
     const f2 = (await traLoiCoCanCu({ ...vaoGoc, cauHoi: 'Bố tôi năm nay sức khỏe thế nào?' })) as KetQuaFocused;
@@ -1831,9 +1841,18 @@ async function kiemNoi() {
         const r2 = await traLoiFocused({ ...vaoGoc, cauHoi: `Năm nay công việc của tôi ra sao? ${DAU_HOI}` }, phienBanHienTai, async () => [], bayGio);
         kiem(r2.van === r.van, 'cờ vết làm đổi văn trả lời');
 
-        // CELES-99: cờ chat gọn đi tới đúng lời dặn gửi model, vết mang `loiDan`, số phiên bản không đổi.
+        // CELES-99 / CELES-102: cờ đi tới đúng lời dặn gửi model, vết mang `loiDan`, số phiên bản không đổi.
         const DAU_GON = 'Thuận và nghịch cùng mạnh thì nói cả hai';
-        kiem(!r.vetPreview?.loiDan && thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_GON), 'cờ chat gọn tắt mà lượt mang bản gọn');
+        const DAU_MOI = 'lấy một hoặc hai căn cứ đứng đầu danh sách';
+        kiem(
+          r.vetPreview?.loiDan === 'moi' && thanGui.includes(DAU_MOI) && !thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_GON),
+          'không cờ mà lượt không chạy lời dặn mới'
+        );
+        process.env.CELES_CHAT_LOI_DAN = 'cu';
+        thanGui = '';
+        const r0 = await traLoiFocused({ ...vaoGoc, cauHoi: 'Năm nay công việc của tôi ra sao?' }, phienBanHienTai, async () => [], bayGio);
+        kiem(!r0.vetPreview?.loiDan && thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_MOI), 'cờ "cu" mà lượt không chạy lời dặn cũ');
+        delete process.env.CELES_CHAT_LOI_DAN;
         process.env.CELES_CHAT_GON = '1';
         thanGui = '';
         const r3 = await traLoiFocused({ ...vaoGoc, cauHoi: 'Năm nay công việc của tôi ra sao?' }, phienBanHienTai, async () => [], bayGio);

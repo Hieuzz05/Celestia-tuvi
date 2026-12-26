@@ -7,7 +7,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lapLaSo } from '../lib/tuvi/ansao';
 import { lapKeHoach } from '../lib/rag/planner';
-import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe } from '../lib/rag/nghieng-ve';
 import { khoiNghiengFocused, dungPromptFocused, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
@@ -273,6 +274,18 @@ async function main() {
     const khac = cuaSo.find((x) => x.namAm !== w.namAm)!;
     assert.ok(loiHoaLopHan(van, wb, [row.ma], [khac.ma]), 'Không gán đúng cặp sang sai cửa sổ');
   }
+  // Qua Tết mà sang luôn đại vận mới: nêu đúng khoảng tuổi là đã chỉ rõ thời điểm, sai khoảng tuổi thì chặn (CELES-102).
+  const haiVan: BangHoaLoi = {
+    nam: [2026, 2027], cuaSo: {}, hoa: [
+      { hoa: 'Hóa Khoa', sao: 'Thái Âm', chiIndex: 0, tenCung: 'Quan Lộc', nguon: 'dai-van', nam: 2026, ma: 'F018', cuaSo: ['W1'], tuoi: '45-54' },
+      { hoa: 'Hóa Kỵ', sao: 'Cự Môn', chiIndex: 3, tenCung: 'Tài Bạch', nguon: 'dai-van', nam: 2027, ma: 'F019', cuaSo: ['W2'], tuoi: '55-64' },
+    ],
+  };
+  assert.equal(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận 45–54 tuổi, đóng ngay cung Quan Lộc.', haiVan), null);
+  assert.equal(loiHoaLopHan('Trong đại vận 45-54 tuổi, Hóa Khoa đại vận vào Thái Âm.', haiVan), null);
+  assert.ok(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận 55–64 tuổi.', haiVan), 'gán hoá sang sai đại vận mà vẫn lọt');
+  assert.ok(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận.', haiVan), 'không nêu tuổi thì chưa rõ đại vận nào');
+  assert.deepEqual(tuoiTrongGoi({ duKien: [{ id: 'F019', loai: 'tu-hoa-dai-van', noiDung: 'Đại vận 55–64 tuổi (can Ất), tại năm 2027: Hóa Kỵ vào Cự Môn (cung Tài Bạch)' }] as never }), [[55, 64]]);
   const ctx: NguCanhKiem = { cauHoi, phanLoai: pl, mucAnToan: 'NORMAL', chuDe: kh.chuDe, doiTuong: null, tapTen: tap, phucDucLaSao: false, maHopLe: new Set(bc.duKien.map((d) => d.id)), maNguonHopLe: new Set(), nghieng: null, thoiGian: tg, tuoiHopLe: [], mocHopLeAnswer: { nam: new Set([2026]), thang: new Set() }, mocHopLeChip: { nam: new Set([2026]), thang: new Set() }, cauMa: [], chipTruoc: [], bangHoa: bang };
   const draft = { answer: cau + '.', claims: [{ claim: cau, evidenceIds: [h.ma] }], suggestedQuestions: [] };
   assert.ok(!kiemCung(draft, ctx).some((x) => ['LUU_HOA','HOA_SAI_QUAN_HE'].includes(x.ma)));
