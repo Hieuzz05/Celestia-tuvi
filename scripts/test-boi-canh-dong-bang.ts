@@ -34,6 +34,8 @@
  *    sao này dời cung; năm lá số còn lại không đổi ô nào (hai lá nữ kia sinh giờ Tý nên hai chiều trùng nhau).
  *    Cùng ngày (CELES-86): Cự Nhật chỉ phát ở đúng thế sách nêu. 32 / 384 khoá đổi, chỉ BỚT dòng "Cách cục Cự
  *    Nhật" của cặp sao gặp nhau trong tam phương (Sửu, Mão), không thêm chữ nào.
+ *    Cùng ngày (CELES-49, Tuần Triệt đọc theo sách): 32 / 25.218 ô đổi, đúng ba kiểu: 16 ô câu Tuần Triệt ở Tật
+ *    Ách, 12 ô câu Triệt chắn ở Quan Lộc trống mà sẵn có sao xấu, 4 ô Hoả Linh thêm vế "đang ở thế khó".
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */

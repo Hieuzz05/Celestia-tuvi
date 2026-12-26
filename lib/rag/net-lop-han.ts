@@ -263,6 +263,7 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
     case 'loc-tuan-triet':
     case 'tuan-triet-giai':
     case 'tuan-triet-be':
+    case 'triet-chan':
       return gap(tuanTriet);
     case 'ma-tuan':
     case 'ky-tuan':

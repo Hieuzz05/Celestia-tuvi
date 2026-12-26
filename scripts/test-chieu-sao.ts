@@ -26,6 +26,7 @@ import {
   chieuSaoLuu,
   chieuTuanTriet,
   chieuTuHoaHan,
+  loiTuanTriet,
   phiaCuaChieu,
   SAT_TINH,
   xetVoChinhDieu,
@@ -140,12 +141,12 @@ console.log('\n1. Bộ sao dựng tay');
   const ls2 = laSoGia({ [DAN]: { sao: [['Vũ Khúc', 'D'], ['Hóa Kỵ'], ['Địa Kiếp', 'H']], triet: true } }, 8);
   kiem('Kỵ + Triệt + Địa Kiếp đồng cung → nặng thêm, cản', chieuCua(ls2, DAN, 'Hóa Kỵ') === 'can');
   const ls3 = laSoGia({ [TY]: { sao: [['Kình Dương', 'H'], ['Hóa Kỵ']], tuan: true } });
-  kiem('Cung có Kỵ thì Tuần không "giải" trọn → tối đa hai mặt', chieuTuanTriet(ls3.cungs[TY])?.chieu !== 'thuan');
+  kiem('Cung có Kỵ thì Tuần không "giải" trọn → tối đa hai mặt', chieuTuanTriet(ls3, ls3.cungs[TY])?.chieu !== 'thuan');
 }
 {
   const ls = laSoGia({ [DAN]: { sao: [['Thiên Hình', 'D']], triet: true } });
   kiem('Thiên Hình đắc gặp Triệt → yếu (kiếm gẫy, KL:2647)', chieuCua(ls, DAN, 'Thiên Hình') === 'yeu');
-  kiem('…và Tuần Triệt ở cung đó không ra "giải"', chieuTuanTriet(ls.cungs[DAN])?.chieu !== 'thuan');
+  kiem('…và Tuần Triệt ở cung đó không ra "giải"', chieuTuanTriet(ls, ls.cungs[DAN])?.chieu !== 'thuan');
   const ls2 = laSoGia({ [TY]: { sao: [['Thiên Hình', 'H']], tuan: true } });
   kiem('Thiên Hình hãm gặp Tuần → hai mặt, không lên thuận', chieuCua(ls2, TY, 'Thiên Hình') === 'hai-mat');
 }
@@ -229,12 +230,62 @@ console.log('\n2. Cung đối chiếu sang không mặc định là cản');
 console.log('\n3. Tuần Triệt và vô chính diệu');
 {
   const ls = laSoGia({ [TY]: { sao: [['Kình Dương', 'H']], tuan: true } });
-  kiem('Tuần trên sát hãm → giải', chieuTuanTriet(ls.cungs[TY])?.ly === 'giai');
+  kiem('Tuần trên sát hãm → giải', chieuTuanTriet(ls, ls.cungs[TY])?.ly === 'giai');
   const ls2 = laSoGia({ [TY]: { sao: [['Tử Vi', 'M']], tuan: true } });
-  kiem('Tuần trên chính tinh sáng → bẻ', chieuTuanTriet(ls2.cungs[TY])?.ly === 'be');
+  kiem('Tuần trên chính tinh sáng → bẻ', chieuTuanTriet(ls2, ls2.cungs[TY])?.ly === 'be');
   const ls3 = laSoGia({ [TY]: { sao: [['Tử Vi', 'M']], tuan: true, tenCung: 'Tật Ách' } });
-  kiem('Tuần ở Tật Ách → tốt', chieuTuanTriet(ls3.cungs[TY])?.ly === 'tat-ach');
-  kiem('Cung không Tuần Triệt → null', chieuTuanTriet(laSoGia({}).cungs[TY]) === null);
+  kiem('Tuần ở Tật Ách → tốt', chieuTuanTriet(ls3, ls3.cungs[TY])?.ly === 'tat-ach');
+  const trong = laSoGia({});
+  kiem('Cung không Tuần Triệt → null', chieuTuanTriet(trong, trong.cungs[TY]) === null);
+}
+{
+  // CELES-49: Tuần và Triệt không cùng một luật. Mỗi ca kèm chỗ sách nói.
+  const xet = (dat: Record<number, DatCung>, chi: number) => {
+    const ls = laSoGia(dat);
+    return { ls, r: chieuTuanTriet(ls, ls.cungs[chi]) };
+  };
+  const tat = xet({ [TY]: { sao: [['Kình Dương', 'H']], triet: true, tenCung: 'Tật Ách' } }, TY).r;
+  kiem('Triệt ở Tật Ách, kể cả khi có sát → điều lành (HS:4254)', tat?.chieu === 'thuan' && tat.ly === 'tat-ach', tat);
+
+  const thatSat = xet({ [DAN]: { sao: [['Thất Sát', 'H']], triet: true } }, DAN).r;
+  kiem('Thất Sát hãm gặp Triệt → giải (AB:4806)', thatSat?.ly === 'giai', thatSat);
+  const phu = xet({ [TY]: { sao: [['Thiên Phủ', 'M']], tuan: true } }, TY).r;
+  kiem('Thiên Phủ gặp Tuần → bẻ (KL:2671)', phu?.ly === 'be', phu);
+
+  // CK:1238: cung trống sẵn có Kình, Kiếp: gặp Tuần thì hay, gặp Triệt thì tối nguy
+  const saoXau: [string, DoSang?][] = [['Kình Dương', 'H'], ['Địa Kiếp', 'H']];
+  const gapTuan = xet({ [TY]: { sao: saoXau, tuan: true } }, TY);
+  kiem('Cung trống có sát sẵn, gặp Tuần → giải', gapTuan.r?.chieu === 'thuan' && gapTuan.r.ly === 'giai', gapTuan.r);
+  const gapTriet = xet({ [TY]: { sao: saoXau, triet: true } }, TY);
+  kiem('Cung trống có sát sẵn, chỉ gặp Triệt → chắn, cản', gapTriet.r?.chieu === 'can' && gapTriet.r.ly === 'chan', gapTriet.r);
+  kiem('…và sát tinh ở đó không được gỡ', chieuCua(gapTriet.ls, TY, 'Kình Dương') === 'can');
+  const gapCaHai = xet({ [TY]: { sao: saoXau, tuan: true, triet: true } }, TY).r;
+  kiem('…có cả Tuần lẫn Triệt → hai mặt', gapCaHai?.chieu === 'hai-mat', gapCaHai);
+  kiem('Cung trống không có sát, gặp Triệt → không phải "chắn"', xet({ [TY]: { triet: true } }, TY).r?.ly !== 'chan');
+  kiem(
+    'Đà La một mình ở tứ sinh gặp Triệt → không phải "chắn" (Đà La độc thủ)',
+    xet({ [DAN]: { sao: [['Đà La', 'H']], triet: true } }, DAN).r?.ly !== 'chan'
+  );
+  kiem(
+    'Có chính tinh đi cùng sát hãm, gặp Triệt → không phải "chắn"',
+    xet({ [TY]: { sao: [['Thiên Đồng', 'H'], ...saoXau], triet: true } }, TY).r?.ly !== 'chan'
+  );
+
+  // KL:2671 tướng mất đầu; AB:4794 đủ bộ Tử Phủ Vũ Tướng thì không sợ lắm
+  const tuong = xet({ [SUU]: { sao: [['Thiên Tướng', 'D']], triet: true } }, SUU).r;
+  kiem('Thiên Tướng đơn gặp Triệt → cản', tuong?.chieu === 'can' && tuong.ly === 'be', tuong);
+  const duBo = xet(
+    { [THIN]: { sao: [['Tử Vi', 'V'], ['Thiên Tướng', 'V']], triet: true }, [TY]: { sao: [['Vũ Khúc', 'V'], ['Thiên Phủ', 'M']] } },
+    THIN
+  ).r;
+  kiem('Thiên Tướng trong đủ bộ Tử Phủ Vũ Tướng gặp Triệt → hai mặt', duBo?.chieu === 'hai-mat', duBo);
+  const tuongTuan = xet({ [SUU]: { sao: [['Thiên Tướng', 'D']], tuan: true } }, SUU).r;
+  kiem('Thiên Tướng gặp Tuần (không phải Triệt) → bẻ như sao sáng khác', tuongTuan?.ly === 'be', tuongTuan);
+
+  // HS:4236: Tuần chỉ làm nhẹ, Triệt mới có thể xoay hẳn
+  kiem('Lời Tuần giải: nhẹ đi chứ không thành tốt', loiTuanTriet('Tuần', 'giai').includes('chứ không thành tốt'));
+  kiem('Lời Triệt giải: có thể thành tốt', loiTuanTriet('Triệt', 'giai').includes('thành tốt'));
+  kiem('Lời Tật Ách không hứa khỏi bệnh', loiTuanTriet('Tuần', 'tat-ach').includes('không có nghĩa là không bao giờ ốm'));
 }
 {
   const ls = laSoGia({ [TY]: { tuan: true }, [THIN]: { triet: true }, [THAN]: { sao: [['Địa Không', 'H']] } });
@@ -313,6 +364,8 @@ console.log('\n5. Mẫu rộng lá số thật');
 {
   const chieuTheoSao = new Map<string, Set<Chieu>>();
   const doiTheoChieu = new Map<Chieu, number>();
+  const demTuanTriet = new Map<string, number>();
+  const ttSai: string[] = [];
   let soLaSo = 0;
   let loi: unknown = null;
   const xemHanSai: string[] = [];
@@ -336,7 +389,13 @@ console.log('\n5. Mẫu rộng lá số thật');
               }
               const d = chieuCungDoi(laSo, cung).chieu;
               doiTheoChieu.set(d, (doiTheoChieu.get(d) ?? 0) + 1);
-              chieuTuanTriet(cung);
+              const tt = chieuTuanTriet(laSo, cung);
+              if (tt) {
+                demTuanTriet.set(tt.ly, (demTuanTriet.get(tt.ly) ?? 0) + 1);
+                const trong = !cung.sao.some((x) => CHINH.has(x.ten));
+                if (cung.tenCung === 'Tật Ách' && tt.chieu !== 'thuan') ttSai.push(`Tật Ách ${cung.chi}`);
+                if (tt.ly === 'chan' && !(cung.coTriet && !cung.coTuan && trong)) ttSai.push(`chắn ${cung.chi}`);
+              }
               xetVoChinhDieu(laSo, cung);
               capKhacTrongCung(laSo, cung);
             }
@@ -363,6 +422,12 @@ console.log('\n5. Mẫu rộng lá số thật');
   );
   kiem('Phụ tinh không có độ sáng không ra một chiều trên mọi lá số', muoiSao.length === 0,
     muoiSao.map((t) => [t, [...(chieuTheoSao.get(t) ?? [])]]));
+  kiem('Tuần Triệt trên lá số thật: Tật Ách luôn lành, "chắn" chỉ ở cung trống chỉ gặp Triệt', ttSai.length === 0, ttSai.slice(0, 5));
+  kiem(
+    'Tuần Triệt trên lá số thật ra đủ các ca, không ca nào nuốt hết',
+    ['giai', 'be', 'chan', 'hai-mat', 'tat-ach'].every((k) => (demTuanTriet.get(k) ?? 0) > 0),
+    Object.fromEntries(demTuanTriet)
+  );
   const tong = [...doiTheoChieu.values()].reduce((a, b) => a + b, 0);
   const tiCan = (doiTheoChieu.get('can') ?? 0) / Math.max(tong, 1);
   kiem(

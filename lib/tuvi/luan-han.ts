@@ -165,7 +165,7 @@ function yeuToCuaCung(laSo: LaSo, cung: Cung, lop: string, k: KhuonChu): { thuan
 
   // Tuần/Triệt đảo nghĩa theo độ sáng (HS:4252, KL:1163): giải sao hãm → thuận;
   // bẻ sao sáng → lưu ý; cung có cả hai loại → làm dịu cả hai, không kê.
-  const tt = chieuTuanTriet(cung);
+  const tt = chieuTuanTriet(laSo, cung);
   if (tt && tt.chieu !== 'hai-mat') {
     const nhan = [cung.coTuan ? 'Tuần' : null, cung.coTriet ? 'Triệt' : null]
       .filter(Boolean)
@@ -175,7 +175,16 @@ function yeuToCuaCung(laSo: LaSo, cung: Cung, lop: string, k: KhuonChu): { thuan
       sao: nhan,
       cung: ten,
       lop,
-      cau: dien(laGiai ? k.luanHan.tuanTrietGiaiCau : k.luanHan.tuanTrietCau, { ten: nhan, cung: ten, chuDe }),
+      cau: dien(
+        tt.ly === 'tat-ach'
+          ? k.luanHan.tuanTrietTatAchCau
+          : tt.ly === 'chan'
+            ? k.luanHan.tuanTrietChanCau
+            : laGiai
+              ? k.luanHan.tuanTrietGiaiCau
+              : k.luanHan.tuanTrietCau,
+        { ten: nhan, cung: ten, chuDe }
+      ),
     });
   }
 

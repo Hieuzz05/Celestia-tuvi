@@ -1053,6 +1053,7 @@ export const en: TuDien = {
     tuan: 'Both the good and the bad here are softened',
     tuanGiai: 'The hard side of the weak star here is eased',
     tuanBe: 'The good side of the bright star here is cut back',
+    tuanChan: 'Good things from outside struggle to arrive, and what is here is hard to use',
     hungDungBo: 'Here this star does its work because it sits with the right stars',
     catBiGiam: 'Here the stars beside it take away some of its strength',
     botNang: ' (eased because the star sits well)',

@@ -466,6 +466,10 @@ export interface KhuonChu {
     tuanTrietCau: string;
     /** Tuần / Triệt giải bớt phần xấu của sao hãm — nhóm thuận (HS:4252, KL:1163) */
     tuanTrietGiaiCau: string;
+    /** Triệt trên cung trống đang có sát tinh: chắn luôn điều tốt từ ngoài */
+    tuanTrietChanCau: string;
+    /** Tuần / Triệt ở cung Tật Ách */
+    tuanTrietTatAchCau: string;
     linhVucCo: readonly string[];
     linhVucTrong: string;
     trangThaiThuan: string;
@@ -488,6 +492,8 @@ export interface KhuonChu {
     doanTuanTriet: string;
     doanTuanTrietGiai: string;
     doanTuanTrietBe: string;
+    doanTuanTrietChan: string;
+    doanTuanTrietTatAch: string;
     doanTamPhuong: string;
     doanTrong: string;
     doanPhuTinh: readonly string[];
@@ -963,7 +969,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       tuHoaY:
         '{sao} làm lệch cách nét trên biểu hiện ra, nên cùng một bộ sao vẫn cho ra trải nghiệm khác nhau.',
       tuanTriet: 'Có {ten} tại cung này',
-      tuanTrietY: '{ten} làm nét của cung khó hiện ra sớm, thường phải qua một giai đoạn mới rõ.',
+      tuanTrietY: '{ten} làm dịu cung nó đóng: điểm mạnh khó hiện ra sớm, mà chỗ khó cũng bớt nặng.',
       thanCu: 'Thân cư {cung}',
       thanCuY:
         'Cung Thân cho biết phần đời bạn dồn sức vào nhiều nhất, thường rõ dần từ tuổi trung niên. Của bạn rơi vào {cung}.',
@@ -1061,6 +1067,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       ],
       tuanTrietCau: '{ten} đóng tại {cung} bẻ bớt phần tốt của sao sáng ở đó — {chuDe} thường chậm hiện ra đúng lúc cần',
       tuanTrietGiaiCau: '{ten} đóng tại {cung} giải bớt phần khó của sao hãm ở đó — {chuDe} nhẹ hơn mức các sao ấy báo',
+      tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới — {chuDe} nên đi chậm và chắc',
+      tuanTrietTatAchCau: '{ten} đóng tại {cung}: bệnh nặng, tai nạn lớn được giảm nhẹ. Có dấu hiệu bất thường thì vẫn nên đi khám',
       linhVucCo: [
         'Phần {nhan} đọc từ {cung}: {trangThai}.{them}',
         '{nhan} nhìn từ {cung} thì {trangThai}.{them}',
@@ -1170,6 +1178,10 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'Có {ten} đóng ở đây và giải bớt phần khó, nên chuyện ở phần này nhẹ hơn mức các sao báo.',
       doanTuanTrietBe:
         'Có {ten} đóng ở đây, bẻ bớt phần tốt của các sao đang thuận, nên phần này hay đến muộn: nhiều người phải qua một quãng chệch nhịp rồi mới thấy rõ mình thế nào ở chỗ này.',
+      doanTuanTrietChan:
+        'Có {ten} đóng ở đây trong khi cung không có chính tinh mà sẵn có sao xấu, nên điều tốt từ bên ngoài khó tới, cái sẵn có cũng khó phát huy. Đây là chỗ nên đi chậm và chắc.',
+      doanTuanTrietTatAch:
+        'Có {ten} đóng ở đây, giúp bệnh nặng, tai nạn lớn được giảm nhẹ. Như vậy không có nghĩa là không bao giờ ốm, và giảm tới đâu còn tuỳ cả lá số. Có dấu hiệu bất thường thì nên đi khám.',
       doanTamPhuong:
         'Phần này không đứng một mình: nó nhận ảnh hưởng từ {hoTro}, và {xung} ở phía đối diện chiếu sang.',
       doanTrong:
@@ -1420,6 +1432,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       ],
       tuanTrietCau: '{ten} sits on {cung} and blunts the good of the bright stars there — {chuDe} is usually slow to show up when needed',
       tuanTrietGiaiCau: '{ten} sits on {cung} and eases the hard side of the weak stars there — {chuDe} is lighter than those stars suggest',
+      tuanTrietChanCau: '{ten} sits on {cung} and also blocks the good coming from outside — take {chuDe} slowly and steadily',
+      tuanTrietTatAchCau: '{ten} sits on {cung}: serious illness and major accidents are eased. See a doctor all the same if something feels wrong',
       linhVucCo: [
         '{nhan} is read from {cung}: {trangThai}.{them}',
         'Seen from {cung}, {nhan} shows that {trangThai}.{them}',
@@ -1514,6 +1528,10 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'There is {ten} sitting here and it eases the hard side, so this area weighs less than the stars suggest.',
       doanTuanTrietBe:
         'There is {ten} sitting here, blunting the good of the favourable stars, so this area tends to arrive late: many people go through a stretch of being out of step before they see how they actually are here.',
+      doanTuanTrietChan:
+        'There is {ten} sitting here while the palace has no main star and already holds a difficult one, so good things from outside struggle to arrive and what you have is hard to use. Go slowly and steadily here.',
+      doanTuanTrietTatAch:
+        'There is {ten} sitting here, which eases serious illness and major accidents. It does not mean you never fall ill, and how much it helps depends on the whole chart. See a doctor if something feels wrong.',
       doanTamPhuong:
         'This part does not stand alone: it draws from {hoTro}, and {xung} shines on it from the opposite side.',
       doanTrong:

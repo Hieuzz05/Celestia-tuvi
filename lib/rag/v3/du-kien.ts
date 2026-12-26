@@ -9,7 +9,7 @@ import {
 } from '@/lib/tuvi/ansao';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
 import { canCuaNam, luuTuHoaTheoNam, tuHoaDaiVan, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
-import { chieuSao, chieuTuanTriet, xetVoChinhDieu, type Chieu } from '@/lib/tuvi/chieu-sao';
+import { chieuSao, chieuTuanTriet, loiTuanTriet, xetVoChinhDieu, type Chieu } from '@/lib/tuvi/chieu-sao';
 import type { Sao } from '@/lib/tuvi/constants';
 import { CHINH_TINH as DS_CHINH_TINH, TU_HOA } from '@/lib/tuvi/constants';
 import { KHUON, netSaoTheoChieu } from '@/lib/tuvi/quick-read-noi-dung';
@@ -93,8 +93,8 @@ export interface GopDiem {
    * hiện nghĩa xấu của sao ở cột "giúp" (CELES-72).
    */
   nhom?: 'cat' | 'hung';
-  /** Chỉ cho loai 'tuan': Tuần Triệt đang giải sao hãm, bẻ sao sáng, hay lẫn cả hai */
-  ly?: 'giai' | 'be' | 'lan';
+  /** Chỉ cho loai 'tuan': đang giải sao hãm, bẻ sao sáng, chắn điều tốt từ ngoài, hay lẫn cả hai */
+  ly?: 'giai' | 'be' | 'chan' | 'lan';
 }
 
 /** Tên ba nhóm khi nói với người đọc — prompt và Bản đồ mạnh–yếu dùng chung, để hai bên gọi cùng một tên */
@@ -152,16 +152,19 @@ function chiTietBanCung(laSo: LaSo, c: Cung, xung?: Cung): { diem: number; gop: 
   }
   const d = gop.reduce((a, g) => a + g.diem, 0);
   // Tuần / Triệt: tác động đã nằm trong chiều từng sao (giải sao hãm, bẻ sao sáng)
-  const tt = chieuTuanTriet(c);
+  const tt = chieuTuanTriet(laSo, c);
   if (tt) {
     const ten = c.coTuan && c.coTriet ? 'Tuần và Triệt' : c.coTuan ? 'Tuần' : 'Triệt';
-    const ly = tt.ly === 'giai' || tt.ly === 'tat-ach' ? 'giai' : tt.ly === 'be' ? 'be' : 'lan';
+    const ly =
+      tt.ly === 'giai' || tt.ly === 'tat-ach' ? 'giai' : tt.ly === 'be' ? 'be' : tt.ly === 'chan' ? 'chan' : 'lan';
     const loi =
       ly === 'giai'
         ? 'giải bớt phần xấu của sao hãm'
         : ly === 'be'
           ? 'bẻ bớt phần tốt của sao sáng'
-          : 'làm dịu cả tốt lẫn xấu';
+          : ly === 'chan'
+            ? 'chắn cả điều tốt từ ngoài tới'
+            : 'làm dịu cả tốt lẫn xấu';
     gop.push({ ten: `${ten} — ${loi}`, diem: 0, loai: 'tuan', sao: ten, ly });
   }
   return { diem: d, gop };
@@ -482,22 +485,17 @@ function moTaCung(
   const nhan = nhanChuNgu(c, docLaThan);
   /*
    * Tuần Triệt đảo nghĩa theo độ sáng (CELES-66/72): giải sao hãm, bẻ sao sáng
-   * (HS:4252, KL:1163, AB:4817). Mốc: HS:4226, 4248 (Triệt mạnh tới tuổi tự lập, Tuần
-   * suốt đời); AB:4819 (Tuần rõ hơn nửa đời sau); không ghi con số tuổi (HS:4226).
+   * (HS:4252, KL:1163, AB:4817), Tuần và Triệt khác mức (HS:4236). Mốc: HS:4226, 4248 (Triệt
+   * mạnh tới tuổi tự lập, Tuần suốt đời); AB:4819 (Tuần rõ hơn nửa đời sau); không ghi con số
+   * tuổi (HS:4226).
    */
-  const ttc = chieuTuanTriet(c);
-  const tacDungTT = !ttc
-    ? ''
-    : ttc.ly === 'giai'
-      ? 'giải bớt phần xấu của các sao đang ở thế khó ở đây'
-      : ttc.ly === 'tat-ach'
-        ? 'ở cung Tật Ách thì là điều tốt, bệnh tật được giải'
-        : ttc.ly === 'be'
-          ? 'bẻ bớt phần tốt của các sao đang thuận ở đây'
-          : 'làm dịu cả tốt lẫn xấu';
+  const ttc = chieuTuanTriet(laSo, c);
+  const tacDungTT = (ten: 'Tuần' | 'Triệt') => (ttc ? loiTuanTriet(ten, ttc.ly) : '');
+  // Hai sao cùng đóng mà cùng một nghĩa thì không chép câu ấy hai lần
+  const loiTuan = c.coTriet && tacDungTT('Tuần') === tacDungTT('Triệt') ? 'cũng vậy' : tacDungTT('Tuần');
   const tuanTriet = [
-    c.coTriet ? `Triệt: ${tacDungTT}${coMoc ? ' — rõ nhất ở quãng đầu đời, nhạt dần từ khi đã tự lập' : ''}` : '',
-    c.coTuan ? `Tuần: ${tacDungTT}${coMoc ? ' — nhẹ tay hơn Triệt nhưng theo suốt đời, càng về sau càng thấy rõ' : ''}` : '',
+    c.coTriet ? `Triệt: ${tacDungTT('Triệt')}${coMoc ? ' — rõ nhất ở quãng đầu đời, nhạt dần từ khi đã tự lập' : ''}` : '',
+    c.coTuan ? `Tuần: ${loiTuan}${coMoc ? ' — nhẹ tay hơn Triệt nhưng theo suốt đời, càng về sau càng thấy rõ' : ''}` : '',
   ].filter(Boolean);
   /*
    * Lượt 3 TQ12 (01/10/2026): Thiên Di có Triệt + Địa Không hãm, model vẫn chỉ kể

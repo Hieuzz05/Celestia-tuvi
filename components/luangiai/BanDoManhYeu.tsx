@@ -54,7 +54,14 @@ function yNghia(g: GopDiem, t: TuDien): { loi: string; sao?: string } {
     };
   if (g.loai === 'tuan')
     return {
-      loi: g.ly === 'giai' ? t.manhYeu.tuanGiai : g.ly === 'be' ? t.manhYeu.tuanBe : t.manhYeu.tuan,
+      loi:
+        g.ly === 'giai'
+          ? t.manhYeu.tuanGiai
+          : g.ly === 'be'
+            ? t.manhYeu.tuanBe
+            : g.ly === 'chan'
+              ? t.manhYeu.tuanChan
+              : t.manhYeu.tuan,
       sao: g.sao,
     };
   /*

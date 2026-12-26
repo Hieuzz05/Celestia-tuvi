@@ -529,13 +529,17 @@ function theoHan(pv: PhamVi): CachCuc[] {
     const ten = [pv.goc.coTuan ? 'Tuần' : null, pv.goc.coTriet ? 'Triệt' : null]
       .filter(Boolean)
       .join(' và ');
-    const tt = chieuTuanTriet(pv.goc);
+    const tt = chieuTuanTriet(pv.laSo, pv.goc);
     const yTT =
-      tt?.ly === 'giai' || tt?.ly === 'tat-ach'
+      tt?.ly === 'tat-ach'
+        ? 'Ở cung này nó là điều lành: bệnh nặng, tai nạn lớn được giảm nhẹ. Không có nghĩa là không bao giờ ốm, và giảm tới đâu còn tuỳ cả lá số.'
+        : tt?.ly === 'giai'
         ? 'Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.'
         : tt?.ly === 'be'
           ? 'Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.'
-          : 'Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.';
+          : tt?.ly === 'chan'
+            ? 'Cung không có chính tinh mà sẵn có sao xấu, nên nó chắn luôn điều tốt từ ngoài tới, cái đang có cũng khó phát huy. Đây là chỗ nên đi chậm và chắc.'
+            : 'Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.';
     ra.push({
       ma: 'TUAN_TRIET_AN_NGU',
       ten: `${ten} án ngữ`,

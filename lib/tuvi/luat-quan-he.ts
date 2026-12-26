@@ -1484,7 +1484,7 @@ export const TUAN_TRIET: KhoiTuanTriet = {
     kieu: 'cong-huong',
   },
   cuongDo: {
-    ...tt('Triệt mạnh hơn Tuần; Triệt mạnh đến khoảng 30 tuổi, sau đó luận như Tuần. Tuần đều suốt đời.', [
+    ...tt('Triệt mạnh hơn Tuần; Triệt mạnh đến khoảng 30 tuổi, sau đó luận như Tuần. Tuần nhẹ mà theo suốt đời.', [
       n(HS, 4236, 'Triệt, vì ảnh hưởng mạnh và quyết liệt hơn'),
       n(HS, 4236, 'Khi Triệt giảm dần hiệu lực, mức độ ảnh hưởng sẽ luận như sao tuần'),
       n(HS, 4248, 'Tuần ảnh hưởng suốt đời, còn Triệt chỉ mạnh cho đến khoảng 30 tuổi'),
@@ -1516,7 +1516,7 @@ export const TUAN_TRIET: KhoiTuanTriet = {
     tuan: [2, 3],
   },
   voChinhDieu: {
-    ...tt('Cung vô chính diệu gặp Triệt: chắn cả sát lẫn cát từ ngoài vào, kết quả tuỳ phía ngoài. Gặp Tuần: che sát, nhẹ hơn.', [
+    ...tt('Cung vô chính diệu gặp Tuần: che bớt cái xấu từ ngoài chiếu vào. Gặp Triệt: chắn cả xấu lẫn tốt từ ngoài, nên kết quả tuỳ phía ngoài; trong cung đã có sẵn sát tinh thì xấu, vì điều tốt bên ngoài cũng khó tới.', [
       n(KL, 2012, 'Tuần Triệt cón bảo vệ cho những cung vô chính diệu'),
       n(AB, 5308, 'nếu được Triệt tinh án ngữ tại bản cung'),
       n(CK, 1238, 'gặp Triệt thì tối nguy, tựa như cái cửa chắn cả ngoài lẫn trong'),

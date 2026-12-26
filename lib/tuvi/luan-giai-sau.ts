@@ -324,17 +324,21 @@ function khoiTheoCung(
   ];
 
   // Tuần Triệt đảo nghĩa theo độ sáng: giải sao hãm, bẻ sao sáng (HS:4252, KL:1163)
-  const tt = chieuTuanTriet(cung);
+  const tt = chieuTuanTriet(laSo, cung);
   if (tt) {
     const tenVong = [cung.coTuan ? 'Tuần' : null, cung.coTriet ? 'Triệt' : null]
       .filter(Boolean)
       .join(' + ');
     const mau =
-      tt.ly === 'giai' || tt.ly === 'tat-ach'
-        ? k.luanSau.doanTuanTrietGiai
-        : tt.ly === 'be'
-          ? k.luanSau.doanTuanTrietBe
-          : k.luanSau.doanTuanTriet;
+      tt.ly === 'tat-ach'
+        ? k.luanSau.doanTuanTrietTatAch
+        : tt.ly === 'giai'
+          ? k.luanSau.doanTuanTrietGiai
+          : tt.ly === 'be'
+            ? k.luanSau.doanTuanTrietBe
+            : tt.ly === 'chan'
+              ? k.luanSau.doanTuanTrietChan
+              : k.luanSau.doanTuanTriet;
     doanLienKet.push(dien(mau, { ten: tenVong }));
   }
 
