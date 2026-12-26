@@ -16,7 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Đo giọng mới của Hỏi Celes bằng model thật rồi bật (CELES-102, 99, 93); câu ngắn, câu "tháng nào", làm sạch chữ gửi về máy (CELES-114, 118, 97, 32) | `viec/hoi-celes-dot-2` | lib/rag/focused/**, lib/rag/an-toan.ts, scripts/ab-*, scripts/test-* của chat | 26/12 |
+| Claude (máy 1) | Cụm engine và luật sao, một lần đổi phiên bản: Hoả Linh lá nữ, sao đồng cung, Tuần/Triệt, Thiên Thương/Sứ, vòng Thái Tuế, phi hoá 12 cung (CELES-68, 86, 49, 101, 103, 104, 5, 29, 80, 88, 100, 17, 73, 76, 87) | `viec/engine-dot-2` | lib/tuvi/**, lib/rag/** (dữ kiện + kết luận), KHÔNG chạm apps/celes-app | 27/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -30,6 +30,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** giọng mới của Hỏi Celes bật cho mọi người (CELES-102, CELES-93, CELES-99, CEL-186, CEL-200): câu trả lời mở bằng kết luận, 3–6 câu, ít kê sao; câu "vì sao đang khó" mở bằng chỗ vướng nặng nhất; sức khoẻ không nêu thời gian đọc Tật Ách và Mệnh gốc; hoá gốc in liền tên sao nên câu đúng không còn bị chặn. Đo 20 câu bằng model thật: trả lời đủ, nửa số câu dưới 17 giây. Quay lại giọng cũ khi cần: biến `CELES_CHAT_LOI_DAN=cu` | `558cd86` | 27/12 |
 | **ĐÃ GỘP MAIN** bộ kiểm tứ hoá thôi chặn câu đúng (CELES-102, CELES-93, CEL-200): trước đây câu như "Ở Quan Lộc, lưu Hoá Kỵ vào Liêm Trinh" bị coi là gắn sai, câu trả lời phải viết lại hoặc mất hẳn. Nay chỉ chặn khi sao và hoá thật sự gắn sai; máy canh mới `scripts/test-gan-hoa.ts` (678 câu đúng phải qua, câu sai phải bị bắt) | `64cf58f` | 27/12 |
 | **ĐÃ GỘP MAIN** đợt 1 Hỏi Celes (CELES-102, CELES-93, CELES-89, CELES-51, CEL-200, CEL-186): "năm nay" từ 1/1 tới Tết hiểu là năm dương đang chạy, ngày lấy theo giờ Việt Nam; hỏi chung thì đọc cung hạn của quãng được hỏi; "bao giờ / năm nào" chấm từng năm và trả lời bằng một năm; sửa đúng câu sai thay vì viết lại cả bài, tối đa 3 lần gọi model và 50 giây; nhận tên sao có dấu. Giọng mới (`CELES_CHAT_LOI_DAN=moi`) và khối quan hệ sao (`CELES_LUAN_QUAN_HE=1`) còn TẮT, chờ đo | `viec/hoi-celes-dot-1` `0a637d6` | 26/12 |
 | **ĐÃ GỘP MAIN** bộ kiểm câu trả lời Hỏi Celes (CELES-111, CELES-96, CEL-200): đọc đúng quan hệ xung chiếu / tam hợp / nhị hợp giữa các cung nên hết chặn nhầm câu đúng; câu còn chữ cấm không làm mất cả lượt; câu kết luận gắn hoá sai thì chặn lượt thay vì lặng lẽ bỏ; bước viết lại câu không được thêm tên sao | `viec/loi-chu-duong-cu` | 25/12 |
