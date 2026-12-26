@@ -11,12 +11,18 @@ import { chonBoiCanh, type DuKienLaSo } from '../boi-canh-la-so';
 import type { NghiengVe } from '../nghieng-ve';
 import { soNamDuocHoi, type KeHoachTruyVan, type LopHan } from '../planner';
 import { khopCum } from './khop';
+import { KIEU_QUET, khoiMocQuet, type KetQuaQuet, type KieuQuet } from './quet-nam';
 
 /** `so` > 0: quãng phía trước, < 0: quãng tới giờ, 0: chính đại vận đang chạy */
 export interface QuangNam {
   so: number;
   /** Hỏi đích danh đại vận kế tiếp */
   vanSau?: true;
+  /** "Bao giờ", "năm nào", "năm nay hay sang năm": chấm từng năm, `so` năm kể từ năm `tu` */
+  quet?: KieuQuet;
+  tu?: number;
+  /** Các năm người hỏi tự nêu */
+  nam?: number[];
 }
 
 const VAN_SAU = '(?:đại vận|đại hạn|vận) (?:sau|kế|kế tiếp|tiếp theo|sắp tới)|(?:đại vận|đại hạn) tới|giai đoạn (?:sau|kế tiếp|tiếp theo)';
@@ -36,8 +42,15 @@ export function docQuangNam(cauHoi: string): QuangNam {
 
 export function quangNamHopLe(x: unknown): x is QuangNam {
   if (typeof x !== 'object' || x === null) return false;
-  const { so, vanSau } = x as Record<string, unknown>;
-  return Number.isInteger(so) && Math.abs(so as number) <= 30 && (vanSau === undefined || vanSau === true);
+  const { so, vanSau, quet, tu, nam } = x as Record<string, unknown>;
+  const laNam = (n: unknown) => Number.isInteger(n) && (n as number) >= 1900 && (n as number) <= 2200;
+  return (
+    Number.isInteger(so) &&
+    Math.abs(so as number) <= 30 &&
+    (vanSau === undefined || vanSau === true) &&
+    (quet === undefined ? tu === undefined && nam === undefined : KIEU_QUET.includes(quet as KieuQuet) && (so as number) > 0 && laNam(tu)) &&
+    (nam === undefined || (Array.isArray(nam) && nam.length >= 2 && nam.length <= 6 && nam.every(laNam)))
+  );
 }
 
 export interface Chang {
@@ -62,6 +75,8 @@ export interface ChangDoc {
   hetNam?: number;
   /** Quãng còn lại của câu hỏi */
   khac?: Chang & { viTri: 'truoc' | 'sau' };
+  /** Lượt chấm từng năm: `chinh` là năm đã chọn, `khac` là năm nêu kèm */
+  quet?: KetQuaQuet;
 }
 
 const changNam = (nam: number): Chang => ({ ten: `năm ${nam}`, tuNam: nam, denNam: nam });
@@ -106,6 +121,7 @@ export function chonChang(laSo: LaSo, namXem: number, q: QuangNam): ChangDoc | n
 
 /** Thay cho khối mốc thời gian theo năm: thấy "năm đang đọc" là model kéo câu trả lời về riêng năm nay */
 export function khoiMocNhieuNam(c: ChangDoc): string {
+  if (c.quet) return khoiMocQuet(c.quet, c.nay);
   const dai = (x: Chang) => (c.cap === 'nam' ? x.ten : `${x.ten}, từ năm âm ${x.tuNam} tới hết năm âm ${x.denNam}`);
   const dong = [`Bây giờ là năm âm ${c.nay}. Câu hỏi nói về ${c.cap === 'nam' ? 'hai năm' : 'một quãng nhiều năm, không phải riêng năm nay'}.`];
   if (c.hetNam) dong.push(`Đại vận đang chạy hết vào cuối năm âm ${c.hetNam}, nên lượt này đọc đại vận kế tiếp.`);

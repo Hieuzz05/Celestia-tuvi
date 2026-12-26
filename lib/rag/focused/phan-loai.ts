@@ -83,7 +83,7 @@ const KHI_NAO_KHONG_DAU =
  * "chưa bao giờ có người yêu". Gỡ chúng ra trước khi dò (lỗi eval 04/10, ca 05).
  */
 const THOI_QUEN =
-  /(?<![\p{L}\p{M}])(?:(?:lúc|khi|năm|tháng|ngày|luc|nam|thang|ngay) (?:nào|nao)(?: mà| ma)? (?:cũng|cung)|(?:bao giờ|bao gio) (?:cũng|cung)|(?:chưa|chẳng|không|ko|chua|chang|khong) (?:bao giờ|bao gio))(?![\p{L}\p{M}])/giu;
+  /(?<![\p{L}\p{M}])(?:(?:lúc|khi|năm|tháng|ngày|luc|nam|thang|ngay) (?:nào|nao)(?: (?:mà|ma|thì|thi|tôi|toi|mình|minh|em|anh|chị|chi|con|cháu|chau))? (?:cũng|cung)|(?:bao giờ|bao gio) (?:cũng|cung)|(?:chưa|chẳng|không|ko|chua|chang|khong) (?:bao giờ|bao gio))(?![\p{L}\p{M}])/giu;
 
 export function laHoiKhiNao(cauHoi: string): boolean {
   return khop(cauHoi.normalize('NFC').replace(THOI_QUEN, ' '), KHI_NAO_CO_DAU, KHI_NAO_KHONG_DAU);

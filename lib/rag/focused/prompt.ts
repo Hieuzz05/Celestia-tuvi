@@ -26,6 +26,7 @@ import { VAN_PHONG_CELES_CHAT } from '../van-phong';
 import { nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
 import { CHUAN_NGON_NGU_GON, chenChuGiai, thayMotLan } from './giong-gon';
 import { cauDanNhieuNam, khoiMocNhieuNam, type ChangDoc, type KetLuanChangKhac } from './chang-van';
+import { cauDanQuet } from './quet-nam';
 import type { KieuGoc } from './la-goc';
 import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
@@ -653,7 +654,15 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
 
   const cu = moDauCu(v.lichSu);
   const dan: string[] = [
-    moi ? khoiKhuonChat(v.phanLoai, v.mucAnToan, v.goc?.kieu, v.nhieuNam && cauDanNhieuNam(v.nhieuNam, !!v.chang)) : khoiKhuon(v.phanLoai, v.mucAnToan),
+    moi
+      ? khoiKhuonChat(
+          v.phanLoai,
+          v.mucAnToan,
+          v.goc?.kieu,
+          v.nhieuNam && !v.nhieuNam.quet ? cauDanNhieuNam(v.nhieuNam, !!v.chang) : undefined,
+          v.nhieuNam?.quet && cauDanQuet(v.nhieuNam.quet)
+        )
+      : khoiKhuon(v.phanLoai, v.mucAnToan),
   ];
   if (v.cauMa.length) {
     dan.push(`Câu mở của lượt đã có sẵn, người đọc sẽ thấy nó trước phần của bạn:\n"${v.cauMa.join(' ')}"\nĐừng viết lại ý đó.`);

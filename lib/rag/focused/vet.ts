@@ -113,6 +113,8 @@ export interface VetPreview {
   goc?: string;
   /** Việc đang hỏi: mã trong `linh-vuc.ts`, không phải chữ của câu hỏi */
   linhVuc?: string;
+  /** Câu "bao giờ": chấm kiểu gì, từ năm nào tới năm nào, đọc kỹ năm nào ("mo:2027-2032>2030") */
+  quet?: string;
 }
 
 export const vetBat = (env: Env = process.env) => env.CELES_FOCUSED_TRACE === '1' && !laProductionThat(env);

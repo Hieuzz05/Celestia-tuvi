@@ -101,11 +101,13 @@ export function khoiKhuonChat(
   muc: MucAnToan,
   goc?: KieuGoc,
   /** Dòng dặn của câu hỏi nhiều năm (`cauDanNhieuNam`) */
-  nhieuNam?: string
+  nhieuNam?: string,
+  /** Lượt chấm từng năm (`cauDanQuet`): đã nói đủ câu đầu là năm nào nên thay cả khuôn lẫn dòng chuyện không mong */
+  quet?: string
 ): string {
-  const dong = [goc ? KHUON_GOC[goc] : KHUON_CHAT[pl.khuon]].filter(Boolean);
+  const dong = [quet ?? (goc ? KHUON_GOC[goc] : KHUON_CHAT[pl.khuon])].filter(Boolean);
   if (nhieuNam) dong.push(nhieuNam);
-  if (pl.loaiSuKien === 'xau') {
+  if (pl.loaiSuKien === 'xau' && !quet) {
     dong.push(
       'Người hỏi đang lo một chuyện KHÔNG mong. Kết luận đã chốt nói về phần đời ấy (thuận là phần đời đó êm), không phải về việc chuyện xấu có tới hay không. Câu đầu nói phần đời ấy êm hay vướng; không mở bằng "có", vì với câu này "có" nghĩa là chuyện xấu sẽ tới.'
     );

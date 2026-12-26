@@ -35,6 +35,7 @@ import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
 import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
 import { duKienQuanHe, quanHeBat } from './can-cu-quan-he';
 import { chonChang, docQuangNam, duKienNhieuNam, khoiMocNhieuNam, type KetLuanChangKhac } from './chang-van';
+import { docQuet, namTrongQuet, quetNam, vetQuet } from './quet-nam';
 import { docLaGoc, duKienNetGoc } from './la-goc';
 import { quangDocLuot, type QuangDocLuot } from './quang-doc';
 import { chipHaiVe, cauNhuanChuaTach, chipCuoiNam, hoiLaiVanRieng, type CauMa } from './cau-ma';
@@ -544,11 +545,29 @@ export async function traLoiFocused(
       : keHoachThang;
 
   const namHieuLuc = thoiGian.namHieuLuc;
+  // Cung lấy làm kết luận. Hỏi chung ("năm nay tôi thế nào", "bao giờ tôi hết khổ") thì đọc cung Mệnh:
+  // cả cuộc sống người hỏi nằm ở Mệnh cùng Tài, Quan, Di chiếu về. Không có cung thì câu trả lời không có chiều nào.
+  const cungHoi =
+    doiTuong?.cung ?? cungViec ?? (loiDan === 'moi' && coLopHan && !docGoc && keHoachLuot.chuDe === 'tong-quan' ? 'Mệnh' : undefined);
   // Câu hỏi nhiều năm: đại vận hay năm nào phủ quãng ấy (CEL-200 #18). Lượt "vì sao" đọc lại đúng quãng lượt trước
   const chiDaiVan = keHoachLuot.lopHan.includes('dai-van') && keHoachLuot.lopHan.every((l) => l === 'dai-van' || l === 'ban-menh');
-  const quangNam =
-    loiDan !== 'moi' || !coLopHan || docGoc || thoiGian.thang ? undefined : mGT ? mGT.quangNam : chiDaiVan ? docQuangNam(cauHoi) : undefined;
-  const nhieuNam = quangNam ? chonChang(vao.laSo, namHieuLuc, quangNam) : null;
+  // "Bao giờ", "năm nào", "năm nay hay sang năm": chấm từng năm rồi đọc kỹ năm đã chọn (CELES-102)
+  const docQuangNamLuot = () =>
+    docQuet({ cauHoi, phanLoai, lich: { namAm: bayGio.nam, thangAm: bayGio.thang, namLich: namNay } }) ?? (chiDaiVan ? docQuangNam(cauHoi) : undefined);
+  const quangNam = loiDan !== 'moi' || !coLopHan || docGoc || thoiGian.thang ? undefined : mGT ? mGT.quangNam : docQuangNamLuot();
+  const nhieuNam = !quangNam
+    ? null
+    : quangNam.quet
+      ? quetNam({
+          laSo: vao.laSo,
+          chuDe: keHoachLuot.chuDe,
+          cungChinh: cungHoi,
+          q: quangNam,
+          namNay: bayGio.nam,
+          thangNay: bayGio.thang,
+        })
+      : chonChang(vao.laSo, namHieuLuc, quangNam);
+  if (nhieuNam?.quet) phanLoai = { ...phanLoai, khuon: 'D' };
   const keHoach = nhieuNam ? { ...keHoachLuot, lopHan: nhieuNam.lopHan } : keHoachLuot;
   const namDoc = nhieuNam?.namDoc ?? namHieuLuc;
   const cuaSo = thoiGian.thang?.cuaSo;
@@ -614,7 +633,7 @@ export async function traLoiFocused(
             lopHan: keHoach.lopHan,
             namXem: w?.namAm ?? namDoc,
             thangXem: w?.thangAm ?? thangHieuLuc,
-            cungChinh: doiTuong?.cung ?? cungViec,
+            cungChinh: cungHoi,
             focused: true,
             ...(coLopHan ? { lopHanMoi: true } : {}),
           });
@@ -629,7 +648,7 @@ export async function traLoiFocused(
           lopHan: keHoach.lopHan,
           namXem: khac.tuNam,
           thangXem: thangHieuLuc,
-          cungChinh: doiTuong?.cung ?? cungViec,
+          cungChinh: cungHoi,
           focused: true,
           lopHanMoi: true,
         })
@@ -643,7 +662,7 @@ export async function traLoiFocused(
       ...goi.duKien,
       ...duKienQuanHe({
         laSo: vao.laSo,
-        cung: docGoc?.cung ?? nghiengDs[0]?.n.cung ?? doiTuong?.cung ?? cungViec ?? 'Mệnh',
+        cung: docGoc?.cung ?? nghiengDs[0]?.n.cung ?? cungHoi ?? 'Mệnh',
         chuDe: keHoach.chuDe,
         tenNen: nghiengDs.flatMap((x) => x.n.lopHan?.nen ?? []).map((d) => d.ten),
         tuSo: goi.duKien.length + 1,
@@ -736,7 +755,7 @@ export async function traLoiFocused(
     ...(kqNghiemLy ? { maNghiemLyHopLe: new Set(nghiemLy.map((n) => n.id)) } : {}),
     nghieng,
     thoiGian,
-    tuoiHopLe: tuoiTrongGoi(goi),
+    tuoiHopLe: [...tuoiTrongGoi(goi), ...(nhieuNam?.quet ? namTrongQuet(nhieuNam.quet).map((n): [number, number] => [n.tuoi, n.tuoi]) : [])],
     mocHopLeAnswer: mocHopLe.answer,
     mocHopLeChip: mocHopLe.chip,
     cauMa,
@@ -834,6 +853,7 @@ export async function traLoiFocused(
     ...(loiDan === 'cu' ? {} : { loiDan }),
     ...(docGoc ? { goc: docGoc.viec.ma } : {}),
     ...(linhVuc ? { linhVuc: linhVuc.ma } : {}),
+    ...(nhieuNam?.quet ? { quet: vetQuet(nhieuNam.quet) } : {}),
   };
 
   const ban = kq.banNhap;
