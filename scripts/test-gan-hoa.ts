@@ -1,0 +1,103 @@
+/**
+ * Bộ kiểm tứ hoá phải đọc đúng câu tự nhiên (CELES-102, 27/12). Đo 26/12: "sao A ở cung X có Hóa Lộc gốc, còn sao B
+ * ở cung Y có Hóa Quyền gốc" bị chặn 678/678 lần dù đúng cả hai vế, nên câu "Năm nay của tôi thế nào?" mất trắng.
+ * Bài này dựng câu ĐÚNG theo nhiều khuôn từ một bảng hoá thật: không câu nào được bị chặn; rồi đổi cung, đổi sao: câu
+ * SAI nào cũng phải bị bắt. Chạy: npx tsx scripts/test-gan-hoa.ts
+ */
+import { cacLoiHoaLopHan, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+
+const CHI: Record<string, number> = {
+  'Huynh Đệ': 0, 'Mệnh': 1, 'Phụ Mẫu': 2, 'Phúc Đức': 3, 'Điền Trạch': 4, 'Quan Lộc': 5, 'Nô Bộc': 6, 'Thiên Di': 7,
+  'Tật Ách': 8, 'Tài Bạch': 9, 'Tử Tức': 10, 'Phu Thê': 11,
+};
+const CUNG = Object.keys(CHI);
+type Hoa = { hoa: string; sao: string; cung: string; lop: 'goc' | 'nam' | 'dai-van'; ma: string };
+/** Bảng hoá của một lá thật (nữ, 7/11/1987, giờ Dậu), năm 2026, đại vận 33–42. */
+const HOA: Hoa[] = ([
+  ['Hóa Lộc', 'Thái Âm', 'Tật Ách', 'goc', 'F013'], ['Hóa Quyền', 'Thiên Đồng', 'Điền Trạch', 'goc', 'F013'],
+  ['Hóa Khoa', 'Thiên Cơ', 'Tật Ách', 'goc', 'F013'], ['Hóa Kỵ', 'Cự Môn', 'Tử Tức', 'goc', 'F013'],
+  ['Hóa Lộc', 'Thiên Đồng', 'Điền Trạch', 'nam', 'F015'], ['Hóa Quyền', 'Thiên Cơ', 'Tật Ách', 'nam', 'F015'],
+  ['Hóa Khoa', 'Văn Xương', 'Mệnh', 'nam', 'F015'], ['Hóa Kỵ', 'Liêm Trinh', 'Mệnh', 'nam', 'F015'],
+  ['Hóa Lộc', 'Liêm Trinh', 'Mệnh', 'dai-van', 'F016'], ['Hóa Quyền', 'Phá Quân', 'Quan Lộc', 'dai-van', 'F016'],
+  ['Hóa Khoa', 'Vũ Khúc', 'Quan Lộc', 'dai-van', 'F016'], ['Hóa Kỵ', 'Thái Dương', 'Nô Bộc', 'dai-van', 'F016'],
+] as const).map(([hoa, sao, cung, lop, ma]) => ({ hoa, sao, cung, lop, ma }));
+const BANG: BangHoaLoi = {
+  nam: [2026], cuaSo: {}, cungChi: CHI,
+  hoa: HOA.map((h) => ({
+    hoa: h.hoa, sao: h.sao, tenCung: h.cung, nguon: h.lop, ma: h.ma, nam: 2026, cuaSo: [], chiIndex: CHI[h.cung],
+    ...(h.lop === 'dai-van' ? { tuoi: '33-42' } : {}),
+  })) as unknown as BangHoaLoi['hoa'],
+};
+/** Sao không nhận hoá, có cung riêng trong câu: cả sao lưu của năm và Triệt. */
+const SAO_KHAC: [string, string][] = [
+  ['Lộc Tồn', 'Quan Lộc'], ['Lưu Lộc Tồn', 'Quan Lộc'], ['Kình Dương', 'Nô Bộc'], ['Địa Không', 'Tử Tức'],
+  ['Lưu Kình Dương', 'Thiên Di'], ['Tả Phù', 'Tài Bạch'], ['Triệt', 'Tử Tức'], ['Thất Sát', 'Phu Thê'],
+];
+const LOP = {
+  goc: ['gốc'], nam: ['của năm 2026', 'năm 2026', 'năm nay'], 'dai-van': ['của đại vận 33–42 tuổi', 'đại vận', 'của đại vận'],
+};
+const MOT_HOA: Record<string, (a: Hoa, la: string) => string> = {
+  'sao ở cung có hoá': (a, la) => `${a.sao} ở cung ${a.cung} có ${a.hoa} ${la} nên việc này dễ có kết quả.`,
+  'hoá vào sao ở cung': (a, la) => `${a.hoa} ${la} vào ${a.sao} ở cung ${a.cung} làm việc này dễ vướng.`,
+  'cung có sao mang hoá': (a, la) => `Cung ${a.cung} có ${a.sao} mang ${a.hoa} ${la}, nên cần để ý.`,
+  'ở cung, sao nhận hoá': (a, la) => `Ở cung ${a.cung}, ${a.sao} nhận ${a.hoa} ${la}.`,
+  'sao có hoá, ở cung': (a, la) => `${a.sao} có ${a.hoa} ${la}, ở cung ${a.cung}, cho thấy việc dễ chậm.`,
+};
+const HAI_HOA: Record<string, (a: Hoa, la: string, b: Hoa, lb: string) => string> = {
+  'hai vế "còn"': (a, la, b, lb) => `${a.sao} ở cung ${a.cung} có ${a.hoa} ${la}, còn ${b.sao} ở cung ${b.cung} có ${b.hoa} ${lb}.`,
+  'hai vế phẩy': (a, la, b, lb) => `${a.sao} ở cung ${a.cung} có ${a.hoa} ${la}, ${b.sao} ở cung ${b.cung} có ${b.hoa} ${lb}, nên hai việc kéo nhau.`,
+  'hai hoá vào hai sao': (a, la, b, lb) => `${a.hoa} ${la} vào ${a.sao} ở cung ${a.cung}, nhưng ${b.hoa} ${lb} vào ${b.sao} ở cung ${b.cung}.`,
+  'hai sao, không cung': (a, la, b, lb) => `${a.sao} có ${a.hoa} ${la} và ${b.sao} có ${b.hoa} ${lb}, nên vừa có việc vừa có vướng.`,
+  'dù … vẫn': (a, la, b, lb) => `Dù ${a.sao} ở cung ${a.cung} có ${a.hoa} ${la}, ${b.hoa} ${lb} vào ${b.sao} vẫn kéo chậm.`,
+};
+const HOA_VA_SAO: Record<string, (a: Hoa, la: string, k: string, ck: string) => string> = {
+  'và sao khác ở cung khác': (a, la, k, ck) => `${a.hoa} ${la} vào ${a.sao} ở cung ${a.cung} và ${k} ở cung ${ck} giúp công việc vẫn có đường tiến.`,
+  'sao khác đứng trước': (a, la, k, ck) => `${k} ở cung ${ck} và ${a.sao} ở cung ${a.cung} có ${a.hoa} ${la} đều có mặt.`,
+  'nhưng sao khác': (a, la, k, ck) => `${a.sao} ở cung ${a.cung} có ${a.hoa} ${la}, nhưng ${k} ở cung ${ck} làm việc khó trọn.`,
+  'sao khác, còn hoá': (a, la, k, ck) => `${k} đứng ở cung ${ck}, còn ${a.hoa} ${la} vào ${a.sao} ở cung ${a.cung}.`,
+  'hai cung hai sao': (a, la, k, ck) => `Cung ${ck} có ${k}, cung ${a.cung} có ${a.sao} mang ${a.hoa} ${la}.`,
+  'hoá không nêu cung': (a, la, k, ck) => `${a.hoa} ${la} vào ${a.sao}, còn ${k} ở cung ${ck} thì ngược lại.`,
+};
+
+let so = 0;
+const hong: string[] = [];
+const kiem = (cau: string, phaiBat: boolean, khuon: string) => {
+  so += 1;
+  if (cacLoiHoaLopHan(cau, BANG).length > 0 !== phaiBat) hong.push(`${phaiBat ? 'BỎ LỌT câu sai' : 'BẮT OAN câu đúng'} [${khuon}]: ${cau}`);
+};
+
+for (const a of HOA) for (const la of LOP[a.lop]) {
+  for (const [k, f] of Object.entries(MOT_HOA)) kiem(f(a, la), false, k);
+  for (const b of HOA) if (b.sao !== a.sao) for (const lb of LOP[b.lop]) for (const [k, f] of Object.entries(HAI_HOA)) kiem(f(a, la, b, lb), false, k);
+  for (const [s, c] of SAO_KHAC) for (const [k, f] of Object.entries(HOA_VA_SAO)) kiem(f(a, la, s, c), false, k);
+
+  // Đổi cung, rồi đổi sao (sao không nhận đúng hoá đó ở lớp đó): câu nào cũng phải bị bắt.
+  const saiCung = { ...a, cung: CUNG[(CUNG.indexOf(a.cung) + 5) % 12] };
+  const khac = HOA.find((x) => x.sao !== a.sao && !HOA.some((y) => y.sao === x.sao && y.hoa === a.hoa && y.lop === a.lop))!;
+  const saiSao = { ...a, sao: khac.sao, cung: khac.cung };
+  for (const [k, f] of Object.entries(MOT_HOA)) { kiem(f(saiCung, la), true, k); kiem(f(saiSao, la), true, k); }
+  for (const b of HOA) if (b.sao !== a.sao && b.sao !== khac.sao) for (const [k, f] of Object.entries(HAI_HOA)) {
+    const lb = LOP[b.lop][0];
+    if (f(saiCung, la, b, lb).includes(saiCung.cung)) { kiem(f(saiCung, la, b, lb), true, `${k}, vế đầu sai cung`); }
+    if (k !== 'hai sao, không cung' && k !== 'dù … vẫn') kiem(f(b, lb, saiCung, la), true, `${k}, vế sau sai cung`);
+    kiem(f(saiSao, la, b, lb), true, `${k}, vế đầu sai sao`);
+    kiem(f(b, lb, saiSao, la), true, `${k}, vế sau sai sao`);
+  }
+  for (const [s, c] of SAO_KHAC) for (const [k, f] of Object.entries(HOA_VA_SAO)) {
+    if (c !== saiCung.cung && k !== 'hoá không nêu cung') kiem(f(saiCung, la, s, c), true, k);
+    kiem(f(saiSao, la, s, c), true, k);
+  }
+}
+
+// Hai câu thật đã làm mất câu trả lời khi đo 26/12.
+kiem('Hóa Lộc của năm 2026 vào Thiên Đồng ở cung Điền Trạch và Lưu Lộc Tồn ở cung Quan Lộc giúp công việc vẫn có đường tiến.', false, 'câu thật');
+kiem('Dù Thái Âm ở cung Tật Ách có Hóa Lộc gốc, Hóa Quyền gốc vào Thiên Đồng ở cung Điền Trạch vẫn giữ được việc.', false, 'câu thật');
+
+if (hong.length) {
+  console.error(`✗ ${hong.length}/${so} câu sai kết quả`);
+  const theoKhuon = new Map<string, string[]>();
+  for (const h of hong) { const k = h.slice(0, h.indexOf(']:') + 1); theoKhuon.set(k, [...(theoKhuon.get(k) ?? []), h]); }
+  for (const [k, ds] of theoKhuon) console.error(`✗ ${k} ${ds.length} câu, vd: ${ds[0].slice(k.length + 2)}`);
+  process.exit(1);
+}
+console.log(`✓ ${so} câu tứ hoá: câu đúng không bị chặn, câu sai cung / sai sao đều bị bắt`);

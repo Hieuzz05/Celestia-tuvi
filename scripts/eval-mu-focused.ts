@@ -295,7 +295,96 @@ async function chayDoAB() {
   process.exit(saiCauHinh.length ? 4 : kq.dungTai ? 3 : luat4.dat === false || luat5.dat === false ? 1 : 0);
 }
 
-(process.argv.includes('--ab') ? chayDoAB() : main()).catch((e) => {
+/**
+ * `--giong <cu|gon|moi|moi-qh>`: đo MỘT bản lời dặn trên 20 câu đời thường, năm lá số (CELES-102). Mỗi bản một
+ * tiến trình, mỗi tiến trình một trần tiền, nên chạy được song song mà tổng tiền vẫn có trần:
+ *
+ *   AI_GHIM_MODEL='openai|gpt-5.6-luna' AI_TRAN_USD=0.1 AI_GIA_VAO_USD=0.25 AI_GIA_RA_USD=1.2 \
+ *     npx tsx scripts/eval-mu-focused.ts --giong moi --thu-muc <thư mục> [--cau 1,4,9]
+ *
+ * Mỗi câu ghi ngay ra `giong-<bản>.json` (câu trả lời, thời gian, số lần gọi, lỗi còn lại, chữ model thấy):
+ * dừng giữa chừng vẫn còn phần đã trả tiền. Chạy lại thì chỉ hỏi những câu chưa có.
+ */
+const LA_GIONG: Record<string, () => LaSo> = {
+  ...LA_MU,
+  'mu-d': () => lapLaSo({ ngay: 12, thang: 4, nam: 1994, gio: 7, gioiTinh: 'nu' }),
+  'mu-e': () => lapLaSo({ ngay: 25, thang: 9, nam: 1990, gio: 21, gioiTinh: 'nam' }),
+};
+const CAU_GIONG: [string, string][] = [
+  ['mu-a', 'Năm nay của tôi thế nào?'],
+  ['mu-b', 'Năm 2027 tiền bạc của tôi có khá hơn không?'],
+  ['mu-d', 'Bao giờ tôi lấy được chồng?'],
+  ['mu-c', 'Tôi có nên nghỉ việc ra mở quán riêng không?'],
+  ['mu-a', 'Vợ chồng tôi dạo này hay cãi nhau, sang năm có êm lại không?'],
+  ['mu-e', 'Tính tôi thế nào, điểm yếu nhất là gì?'],
+  ['mu-b', 'Mẹ tôi hay ốm, lá số tôi có nói gì về chuyện đó không?'],
+  ['mu-c', 'Tôi có số nghèo không?'],
+  ['mu-d', 'Tháng này tôi có nên ký hợp đồng mua đất không?'],
+  ['mu-e', 'Sao hai năm nay tôi làm gì cũng hỏng?'],
+  ['mu-b', 'Người như tôi theo nghề gì thì bền?'],
+  ['mu-a', 'Sau này con cái có hiếu với tôi không?'],
+  ['mu-d', 'Người yêu cũ muốn quay lại, tôi có nên đồng ý không?'],
+  ['mu-e', 'Năm nào tôi mua được nhà?'],
+  ['mu-b', 'Tôi có đi nước ngoài sống được không?'],
+  ['mu-c', 'Bạn thân rủ hùn vốn làm ăn, có nên tin không?'],
+  ['mu-a', 'Sức khoẻ của tôi cần chú ý gì nhất?'],
+  ['mu-e', 'Mười năm tới của tôi ra sao?'],
+  ['mu-d', 'Sếp không ưa tôi, nên ở lại hay đi?'],
+  ['mu-c', 'Nói thẳng đi, sang năm tôi có gì xấu không?'],
+];
+const CO_GIONG: Record<string, [string, string]> = { cu: ['cu', '0'], gon: ['gon', '0'], moi: ['moi', '0'], 'moi-qh': ['moi', '1'] };
+
+async function chayDoGiong() {
+  const ban = arg('--giong') ?? '';
+  const co = CO_GIONG[ban];
+  const thuMuc = arg('--thu-muc');
+  if (!co || !thuMuc || !existsSync(thuMuc)) {
+    console.error(`Cần --giong ${Object.keys(CO_GIONG).join('|')} và --thu-muc là một thư mục có sẵn.`);
+    process.exit(2);
+  }
+  [process.env.CELES_CHAT_LOI_DAN, process.env.CELES_LUAN_QUAN_HE] = co;
+  const { traLoiFocused } = await import('../lib/rag/focused/tra-loi-focused');
+  const { dungPromptFocused } = await import('../lib/rag/focused/prompt');
+  const { phienBanHienTai } = await import('../lib/rag/tra-loi');
+  const { tienDaTinh, VuotNganSachError } = await import('../lib/ai/fallback');
+  const { bayGioAm } = await import('../lib/tuvi/bay-gio');
+  const homNay = bayGioAm(new Date());
+  const tep = join(thuMuc, `giong-${ban}.json`);
+  const bai: Record<string, unknown> = existsSync(tep) ? JSON.parse(readFileSync(tep, 'utf-8')) : {};
+  const chon = arg('--cau')?.split(',').map(Number);
+  const hangDoi = CAU_GIONG.map((_, i) => i + 1).filter((n) => (!chon || chon.includes(n)) && !bai[n]);
+  let dung = '';
+  const tho = async () => {
+    for (let n = hangDoi.shift(); n !== undefined && !dung; n = hangDoi.shift()) {
+      const [la, cauHoi] = CAU_GIONG[n - 1];
+      const t = Date.now();
+      try {
+        const kq = await traLoiFocused(
+          { laSo: LA_GIONG[la](), cauHoi, namXem: homNay.nam, thangXem: homNay.thang, ghiNhatKy: false, lichSu: [] },
+          phienBanHienTai,
+          async () => [],
+          homNay
+        );
+        const vet = kq.vetFocused;
+        const prompt = vet?.dauVaoPrompt ? dungPromptFocused(vet.dauVaoPrompt) : null;
+        bai[n] = {
+          la, cauHoi, van: kq.van, ms: Date.now() - t, provider: kq.provider, lanGoi: vet?.lanGoi, thuLai: vet?.thuLai,
+          suaCau: vet?.suaCau, suaMa: vet?.suaMa, loi: vet?.loi, chuBat: vet?.chuBat, dangHoa: vet?.dangHoa, lan: vet?.lan, prompt,
+        };
+        writeFileSync(tep, JSON.stringify(bai, null, 1));
+        const chuVietLai = vet?.thuLai ? ` · viết lại ${vet.thuLai}` : '';
+        console.log(`${ban} câu ${n} ${la}: ${kq.van ? `${kq.van.length} ký tự` : 'RỖNG'} · ${((Date.now() - t) / 1000).toFixed(1)}s · ${vet?.lanGoi ?? 0} lần gọi${chuVietLai}`);
+      } catch (e) {
+        if (!(e instanceof VuotNganSachError)) throw e;
+        dung = `VƯỢT TRẦN tại câu ${n}`;
+      }
+    }
+  };
+  await Promise.all([tho(), tho(), tho()]);
+  console.log(`${ban}: ${Object.keys(bai).length}/${CAU_GIONG.length} câu · tiền đã tính $${tienDaTinh().toFixed(4)} / $${process.env.AI_TRAN_USD}${dung ? ` · ${dung}` : ''}`);
+}
+
+(process.argv.includes('--giong') ? chayDoGiong() : process.argv.includes('--ab') ? chayDoAB() : main()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

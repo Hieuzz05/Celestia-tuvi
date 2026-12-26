@@ -87,6 +87,8 @@ jobs:
         run: npx tsx scripts/test-cung-han.ts
       - name: Sửa đúng câu sai trong câu trả lời, không viết lại cả câu trả lời (model giả)
         run: npx tsx scripts/test-sua-ban.ts
+      - name: Bộ kiểm tứ hoá không chặn câu đúng, không bỏ lọt câu sai (offline)
+        run: npx tsx scripts/test-gan-hoa.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung

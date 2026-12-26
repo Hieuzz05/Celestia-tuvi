@@ -29,6 +29,7 @@ npx tsx scripts/test-linh-vuc.ts      # việc đời thường mở đúng cung
 npx tsx scripts/test-bao-gio.ts      # hỏi "bao giờ", "năm nào", "năm nay hay sang năm" thì trả lời bằng một năm (CELES-102): 29 câu phải chấm từng năm và 14 câu không được chấm, ở ba thời điểm quanh Tết; luật chọn năm; quét 40 lá; lượt thật với model giả, "vì sao" đọc lại đúng năm ấy, nói năm ngoài bảng hay "sau Tết" thì bị trả về — offline
 npx tsx scripts/test-cung-han.ts     # hỏi chung một quãng ("năm nay tôi thế nào") thì đọc cung hạn của quãng đó, sao lưu năm nào cũng gặp cung hạn thì không tính (CELES-102)
 npx tsx scripts/test-sua-ban.ts       # sửa đúng câu sai (CELES-102, CELES-93), model giả: câu dữ kiện sai thì chỉ sửa câu đó (một lần), vẫn sai thì bỏ riêng câu khi còn từ 2 câu; không bao giờ bỏ câu cảnh báo; lỗi chữ không tốn lần gọi model nào; hết giờ / hết tiền / mất mạng vẫn trả được bản dùng được
+npx tsx scripts/test-gan-hoa.ts      # bộ kiểm tứ hoá (CELES-102): gần 12.000 câu dựng từ một bảng hoá thật; câu đúng không câu nào bị chặn, đổi cung hay đổi sao thì câu nào cũng bị bắt
 npx tsx scripts/test-chieu-sao.ts     # chiều sao theo bộ sao đi cùng (CELES-72): không sao nào mặc định tốt xấu, cung đối không mặc định cản, cấm đọc tinhChat để luận, cấm câu khuôn "luôn có lực ngược" — offline
 npx tsx scripts/test-12-cung.ts       # bài luận 12 cung: bao phủ, ngân sách mở đầu — offline
 npx tsx scripts/test-phu-du-kien.ts   # độ phủ dữ kiện: mọi sao cung chính có nghĩa theo cung, xung chiếu có nghĩa — offline
