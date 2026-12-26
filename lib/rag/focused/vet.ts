@@ -111,6 +111,8 @@ export interface VetPreview {
   loiDan?: 'gon' | 'moi';
   /** Lượt đọc lá số gốc: mã việc trong `quang-doc.ts`, không phải chữ của câu hỏi */
   goc?: string;
+  /** Việc đang hỏi: mã trong `linh-vuc.ts`, không phải chữ của câu hỏi */
+  linhVuc?: string;
 }
 
 export const vetBat = (env: Env = process.env) => env.CELES_FOCUSED_TRACE === '1' && !laProductionThat(env);

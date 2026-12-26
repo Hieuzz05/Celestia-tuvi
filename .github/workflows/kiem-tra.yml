@@ -79,6 +79,8 @@ jobs:
         run: npx tsx scripts/test-nam-nay.ts
       - name: Câu hỏi đọc đúng phần của lá số (tính cách đọc lá số gốc, nhiều năm đọc đại vận, hai năm đọc từng năm)
         run: npx tsx scripts/test-quang-doc.ts
+      - name: Việc đời thường mở đúng cung cần đọc (bảng lĩnh vực và cung, có dấu và không dấu)
+        run: npx tsx scripts/test-linh-vuc.ts
       - name: Sửa đúng câu sai trong câu trả lời, không viết lại cả câu trả lời (model giả)
         run: npx tsx scripts/test-sua-ban.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)

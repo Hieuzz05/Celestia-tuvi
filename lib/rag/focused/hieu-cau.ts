@@ -21,6 +21,7 @@ import { cauVanRieng, chipLaSoCuaNguoiDuocHoi, chipQuanHe } from './cau-ma';
 import { quangNamHopLe, type QuangNam } from './chang-van';
 import { nhanDangDoiTuong, type DoiTuongCauHoi, type VaiNguoi } from './doi-tuong';
 import { soAmTiet, TRAN_AM_TIET_CAU_NGAN } from './ke-thua';
+import { laTenCung, linhVucTheoMa } from './linh-vuc';
 import type { NgonNgu } from './ngon-ngu';
 import type { BoiCanhThoiGian, Khuon, MucTieuThoiGian } from './phan-loai';
 import type { LoiGoc, ViecDoc } from './quang-doc';
@@ -49,6 +50,9 @@ export interface MetaLuot {
   goc?: { loi: LoiGoc; viec: ViecDoc };
   /** Lượt hỏi về nhiều năm: "vì sao" phải đọc lại đúng đại vận ấy */
   quangNam?: QuangNam;
+  /** Mã trong bảng lĩnh vực và cung đã đọc: "vì sao" phải đọc lại đúng cung ấy */
+  linhVuc?: string;
+  cungChinh?: string;
   keHoach: { cungLienQuan: string[]; lopHan: LopHan[] };
   namHieuLuc: number;
   cuaSo: CuaSoAm[] | null;
@@ -167,6 +171,8 @@ export function docMetaLuot(x: unknown): MetaLuot | null {
     laChuoi(x.khuon, 4) &&
     (x.goc === undefined || laGocHopLe(x.goc)) &&
     (x.quangNam === undefined || quangNamHopLe(x.quangNam)) &&
+    (x.linhVuc === undefined || (typeof x.linhVuc === 'string' && !!linhVucTheoMa(x.linhVuc))) &&
+    (x.cungChinh === undefined || (typeof x.cungChinh === 'string' && laTenCung(x.cungChinh))) &&
     laObj(kh) &&
     dsChuoi(kh.cungLienQuan) &&
     dsChuoi(kh.lopHan) &&

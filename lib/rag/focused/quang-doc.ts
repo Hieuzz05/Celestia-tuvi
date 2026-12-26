@@ -14,6 +14,7 @@
 
 import { goiQuangNam, type ChuDe, type KeHoachTruyVan } from '../planner';
 import { khopCum } from './khop';
+import { cungDichDanh, timLinhVuc, type LinhVuc } from './linh-vuc';
 import type { PhanLoai } from './phan-loai';
 
 /** chan-dung: tả nét, không có chiều. chieu: một phần đời vốn thuận hay vốn vướng. */
@@ -121,32 +122,10 @@ const VIEC: DongViec[] = [
   },
 ];
 
-/** Hỏi đích danh một cung: đọc đúng cung ấy trên lá số gốc */
-const TEN_CUNG: [ten: string, coDau: string, khongDau: string, chuDe: ChuDe][] = [
-  ['Mệnh', 'mệnh', 'menh', 'tong-quan'],
-  ['Phụ Mẫu', 'phụ mẫu', 'phu mau', 'gia-dao'],
-  ['Phúc Đức', 'phúc(?: đức)?', 'phuc(?: duc)?', 'gia-dao'],
-  ['Điền Trạch', 'điền(?: trạch)?', 'dien(?: trach)?', 'gia-dao'],
-  ['Quan Lộc', 'quan(?: lộc)?', 'quan(?: loc)?', 'su-nghiep'],
-  ['Nô Bộc', 'nô(?: bộc)?|giao hữu', 'no(?: boc)?|giao huu', 'gia-dao'],
-  ['Thiên Di', 'thiên di|di', 'thien di', 'tong-quan'],
-  ['Tật Ách', 'tật(?: ách)?', 'tat(?: ach)?', 'suc-khoe'],
-  ['Tài Bạch', 'tài(?: bạch)?', 'tai(?: bach)?', 'tai-chinh'],
-  ['Tử Tức', 'tử(?: tức)?', 'tu(?: tuc)?', 'gia-dao'],
-  ['Phu Thê', 'phu thê|phối', 'phu the', 'tinh-cam'],
-  ['Huynh Đệ', 'huynh(?: đệ)?|bào', 'huynh(?: de)?', 'gia-dao'],
-];
-
 /** Hỏi một phần đời theo lối "số tôi", "đường con cái", "có quý nhân không" */
 const CHIEU = `số (?:của )?${TOI}|${TOI} có số|đường (?:tình duyên|tình cảm|tình|công danh|sự nghiệp|con cái|tài lộc|tiền bạc|hôn nhân|học hành)|quý nhân|phúc phần|(?:lấy|cưới) (?:vợ|chồng) (?:sớm|muộn)|(?:kết hôn|lập gia đình) (?:sớm|muộn)|muộn (?:vợ|chồng|con)`;
 const CHIEU_KD = `so (?:cua )?${TOI_KD}|${TOI_KD} co so|duong (?:tinh duyen|tinh cam|tinh|cong danh|su nghiep|con cai|tai loc|tien bac|hon nhan|hoc hanh)|quy nhan|phuc phan|(?:lay|cuoi) (?:vo|chong) (?:som|muon)|(?:ket hon|lap gia dinh) (?:som|muon)|muon (?:vo|chong|con)`;
 
-/** Phần đời theo chữ người ta dùng, khi câu rơi vào `CHIEU`. Xét trước cung của chủ đề. */
-const PHAN_DOI_THEO_CHU: [coDau: string, khongDau: string, ten: string, cung: string[]][] = [
-  ['con cái|muộn con|đường con|sinh con|có con', 'con cai|muon con|duong con|sinh con|co con', 'đường con cái', ['Tử Tức', 'Mệnh']],
-  ['quý nhân', 'quy nhan', 'chuyện có người đỡ', ['Mệnh', 'Phúc Đức']],
-  ['phúc phần', 'phuc phan', 'phúc phần', ['Phúc Đức', 'Mệnh']],
-];
 const CUNG_CUA_CHU_DE: Record<ChuDe, { ten: string; cung: string[] }> = {
   'su-nghiep': { ten: 'đường công việc', cung: ['Quan Lộc', 'Mệnh'] },
   'tai-chinh': { ten: 'chuyện tiền bạc', cung: ['Tài Bạch', 'Điền Trạch'] },
@@ -176,11 +155,9 @@ function viecCua({ ma, ten, cung, chuDe }: DongViec): ViecDoc {
   return { ma, ten, cung, chuDe };
 }
 
-function cungDichDanh(cauHoi: string): ViecDoc | null {
-  for (const [ten, coDau, khongDau, chuDe] of TEN_CUNG)
-    if (khopCum(cauHoi, `cung (?:${coDau})`, `cung (?:${khongDau})`))
-      return { ma: 'cung', ten: `cung ${ten}`, cung: [ten], chuDe };
-  return null;
+function goiTenCung(cauHoi: string): ViecDoc | null {
+  const c = cungDichDanh(cauHoi);
+  return c && { ma: 'cung', ten: `cung ${c.ten}`, cung: [c.ten], chuDe: c.chuDe };
 }
 
 export function quangDocLuot(v: {
@@ -189,8 +166,11 @@ export function quangDocLuot(v: {
   keHoach: Pick<KeHoachTruyVan, 'yDinh' | 'phamViThoiGian' | 'chuDe' | 'namMucTieu'>;
   /** Câu hỏi nhắm vào một hay vài tháng cụ thể */
   coThang: boolean;
+  /** Việc đang hỏi, khi bước lập kế hoạch đã biết (kể cả việc nối từ câu trước) */
+  linhVuc?: LinhVuc;
 }): QuangDocLuot {
   const { cauHoi, khuon, keHoach } = v;
+  const viec = v.linhVuc ?? timLinhVuc(cauHoi, keHoach.chuDe)?.chinh;
   const nhieuNam = goiQuangNam(cauHoi) !== cauHoi.normalize('NFC');
   // "Mấy năm nay tôi thua lỗ, bao giờ mới khá lên?": quãng nhiều năm là hoàn cảnh, điều hỏi là lúc nào
   if (khuon === 'D' && nhieuNam && !v.coThang && keHoach.namMucTieu === undefined) return LUC_NAY;
@@ -203,11 +183,10 @@ export function quangDocLuot(v: {
   if (!vaiNam && !khopCum(cauHoi, HIEN_TAI, HIEN_TAI_KD)) {
     const dong = VIEC.find((x) => khopCum(cauHoi, x.coDau, x.khongDau));
     if (dong) return { tang: 'goc', loiGoc: dong.loiGoc, viec: viecCua(dong) };
-    const cung = keHoach.yDinh === 'tra-cuu' ? null : cungDichDanh(cauHoi);
+    const cung = keHoach.yDinh === 'tra-cuu' ? null : goiTenCung(cauHoi);
     if (cung) return { tang: 'goc', loiGoc: 'chieu', viec: cung };
     if (khopCum(cauHoi, CHIEU, CHIEU_KD)) {
-      const theoChu = PHAN_DOI_THEO_CHU.find(([co, khong]) => khopCum(cauHoi, co, khong));
-      const phan = theoChu ? { ten: theoChu[2], cung: theoChu[3] } : CUNG_CUA_CHU_DE[keHoach.chuDe];
+      const phan = viec ? { ten: viec.ten, cung: viec.cung.slice(0, 2) } : CUNG_CUA_CHU_DE[keHoach.chuDe];
       return { tang: 'goc', loiGoc: 'chieu', viec: { ma: 'phan-doi', ...phan, chuDe: keHoach.chuDe } };
     }
     if (khopCum(cauHoi, HAY_THE, HAY_THE_KD)) return { tang: 'goc', loiGoc: 'chan-dung', viec: viecCua(NET) };
@@ -217,7 +196,7 @@ export function quangDocLuot(v: {
   if (vaiNam) return VAI_NAM_TOI;
   // "Tương lai công việc của tôi thế nào?": không phải năm nay, cũng không phải nét cả đời
   if (keHoach.phamViThoiGian === 'giai-doan') return VAI_NAM_TOI;
-  if (keHoach.chuDe !== 'tong-quan') return LUC_NAY;
+  if (keHoach.chuDe !== 'tong-quan' || viec) return LUC_NAY;
   const lucNay = khopCum(cauHoi, `${HIEN_TAI}|${TAM_TRANG}`, `${HIEN_TAI_KD}|${TAM_TRANG_KD}`);
   return lucNay ? LUC_NAY : { tang: 'goc', loiGoc: 'chan-dung', viec: viecCua(NET) };
 }

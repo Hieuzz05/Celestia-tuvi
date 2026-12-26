@@ -271,13 +271,15 @@ export function khoiKetLuanLuot(
     goc?: string;
     /** Quãng còn lại của câu hỏi nhiều năm */
     chang?: KetLuanChangKhac;
+    /** Tên việc đang hỏi, theo bảng lĩnh vực */
+    tenViec?: string;
   }
 ): string {
   if (v.goc !== undefined) return v.goc;
   if (v.loiDan !== 'moi' || !n?.lopHan || v.khuon === 'G') return khoiNghiengFocused(n, v.goi, v.khuon, v.hoiThang, v.phanThang?.ma);
   // Sao gốc vắng ở phần dữ kiện thì không nêu: model không có mã F nào để dẫn cho nó
   const nen = n.lopHan.nen.filter(tenCoTrongDuKien(v.goi));
-  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang });
+  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang, tenViec: v.tenViec });
 }
 
 /** Dấu hiệu chỉ gọi những tên sao đã in ở phần dữ kiện của lượt */
@@ -534,6 +536,8 @@ export interface DauVaoPromptFocused {
   /** Câu hỏi nhiều năm: mốc của quãng đang đọc thay cho khối mốc theo năm */
   nhieuNam?: ChangDoc;
   chang?: KetLuanChangKhac;
+  /** Tên việc đang hỏi, theo bảng lĩnh vực */
+  tenViec?: string;
 }
 
 /** Dòng "lá số của ai" sau khi người dùng trả lời câu hỏi lại (spec 6.1) */
@@ -604,6 +608,7 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
       loiDan: v.loiDan,
       goc: v.goc?.khoi,
       chang: v.chang,
+      tenViec: v.tenViec,
     });
   const nghieng = v.lopHanMoi && v.nghiengTheoCuaSo?.length
     ? v.nghiengTheoCuaSo.map((x) => (moi ? khoi(x.n, x.cuaSo) : `Cửa sổ ${x.cuaSo}:\n${khoi(x.n, x.cuaSo)}`)).join('\n\n')

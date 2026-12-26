@@ -327,7 +327,7 @@ function dongChangKhac({ viTri, tuNam, denNam, n }: KetLuanChangKhac): string[] 
  * đầu là lý do của chính kết luận, nên "lấy căn cứ đứng đầu" luôn ra câu giải thích đúng
  * chiều. Nhóm rỗng thì không in dòng nào: dòng "(không có)" từng đẩy model đi bịa cho đủ.
  */
-export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang?: PhanThang; chang?: KetLuanChangKhac } = {}): string {
+export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang?: PhanThang; chang?: KetLuanChangKhac; tenViec?: string } = {}): string {
   const lh = n.lopHan;
   if (!lh) return '';
   const chieu = nhomCuaHuong(n.huong);
@@ -348,7 +348,7 @@ export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang
   const quang = quangDangDoc(n, v.phanThang);
   const dong = [
     `KẾT LUẬN ĐÃ CHỐT${ma ? ` CHO ${ma}` : ''} (đã cân xong, không đảo chiều, không cân lại)`,
-    `Đang đọc: ${quang}, về ${PHAN_DOI[n.cung] ?? n.phanDoi} (cung ${n.cung}).`,
+    `Đang đọc: ${quang}, về ${v.tenViec ?? PHAN_DOI[n.cung] ?? n.phanDoi} (cung ${n.cung}).`,
     `Kết luận: ${cauKetLuan(n, quang)}.${(n.huong === 'thuan-ro' || n.huong === 'can-ro') && !v.hoiThang ? ' Nói dứt khoát.' : ''}`,
     ma
       ? `Claim về phần này dùng "timeRefs": ["${ma}"] và "direction": "${chieu}"; đây là chiều của riêng phần này, không phải của cả tháng. Mã ${ma} không viết vào answer.`

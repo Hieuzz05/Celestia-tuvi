@@ -41,7 +41,8 @@ import { chipHaiVe, cauNhuanChuaTach, chipCuoiNam, hoiLaiVanRieng, type CauMa } 
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
 import type { DoiTuongCauHoi } from './doi-tuong';
-import { lapKeHoachFocused, type KetQuaKeThua } from './ke-thua';
+import { docViec, lapKeHoachFocused, type KetQuaKeThua } from './ke-thua';
+import { linhVucTheoMa, type LinhVuc } from './linh-vuc';
 import { keThuaVanHan } from '../van-han-qua-luot';
 import {
   bamTraLoi,
@@ -261,12 +262,11 @@ export async function traLoiFocused(
   const apHoiLai = (k: KetQuaKeThua, tenCachCuc?: string[]): KetQuaKeThua => {
     if (!phatLai || !k.doiTuong) return k;
     if (hoiLai === 'nguoi-hoi') return { ...k, doiTuong: { ...k.doiTuong, loai: 'quan-he' } };
-    return {
-      keHoach: lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay }),
-      doiTuong: null,
-    };
+    const keHoach = lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay });
+    return docViec({ ...dauVaoKeHoach, tenCachCuc }, keHoach, null);
   };
 
+  const loiDan = loiDanChat(nn);
   const dauVaoKeHoach = {
     cauHoi,
     laTiepTuChip: vao.laTiepTuChip,
@@ -275,6 +275,8 @@ export async function traLoiFocused(
     namXem: vao.namXem,
     thangXem: vao.thangXem,
     namNay,
+    // Đọc đúng cung của việc đang hỏi; hai bản lời dặn cũ giữ cách chọn cung cũ
+    theoLinhVuc: loiDan === 'moi' && coLopHan,
   };
 
   // Câu nối không mốc nhận trục thời gian của câu gốc — xem van-han-qua-luot.ts.
@@ -310,6 +312,8 @@ export async function traLoiFocused(
     khuon: PhanLoai['khuon'];
     goc?: MetaLuot['goc'];
     quangNam?: MetaLuot['quangNam'];
+    linhVuc?: MetaLuot['linhVuc'];
+    cungChinh?: MetaLuot['cungChinh'];
     tg: BoiCanhThoiGian;
     doiTuong: MetaLuot['doiTuong'];
     laSoCuaAi: LaSoCuaAi;
@@ -331,6 +335,8 @@ export async function traLoiFocused(
         khuon: o.khuon,
         ...(o.goc ? { goc: o.goc } : {}),
         ...(o.quangNam ? { quangNam: o.quangNam } : {}),
+        ...(o.linhVuc ? { linhVuc: o.linhVuc } : {}),
+        ...(o.cungChinh ? { cungChinh: o.cungChinh } : {}),
         keHoach: { cungLienQuan: [...o.keHoach.cungLienQuan], lopHan: [...o.keHoach.lopHan] },
         namHieuLuc: o.tg.namHieuLuc,
         cuaSo: o.tg.thang?.cuaSo ?? null,
@@ -424,6 +430,9 @@ export async function traLoiFocused(
   let hieuTruong: { nguonTruong: KetQuaGop['nguonTruong']; timeIntentModel: KetQuaGop['timeIntentModel']; cong: string | null } | null = null;
   let thoiGian: BoiCanhThoiGian;
   let phanLoai: PhanLoai;
+  /** Việc và cung đang hỏi về chính người hỏi; hỏi về người khác thì cung nằm ở `doiTuong` */
+  let linhVuc: LinhVuc | undefined;
+  let cungViec: string | undefined;
 
   if (mGT) {
     // Chủ đề, khuôn, người được hỏi, mốc: của lượt trước. Cung và lớp hạn đúng bộ đã dựng F### lượt trước.
@@ -437,6 +446,8 @@ export async function traLoiFocused(
       phamViThoiGian: mGT.cuaSo?.length ? 'thang' : kh0.phamViThoiGian,
     };
     doiTuong = doiTuongTuMeta(mGT);
+    linhVuc = (mGT.linhVuc && linhVucTheoMa(mGT.linhVuc)) || undefined;
+    cungViec = mGT.cungChinh;
     nguonKeHoach = 'luot-truoc';
     thoiGian = thoiGianTuMeta(mGT, bayGio);
     phanLoai = { ...phanKhuon({ cauHoi, keHoach: keHoachGoc, doiTuong }), khuon: mGT.khuon };
@@ -482,6 +493,8 @@ export async function traLoiFocused(
       hieuTruong = { nguonTruong: gop.nguonTruong, timeIntentModel: gop.timeIntentModel, cong: cong.lyDo };
     }
     doiTuong = hai.doiTuong;
+    linhVuc = hai.linhVuc;
+    cungViec = hai.cungChinh;
     nguonKeHoach = phatLai ? 'phat-lai-hoi-lai' : hai.keThuaTu ? 'ke-thua' : keHoachGoc === hai.keHoach ? 'luat' : 'model-phan-loai';
     thoiGian = boiCanhThoiGian({ cauHoi, keHoach: keHoachGoc, namXem: vao.namXem, bayGio });
     // Tháng mà planner bỏ sót ("this October"): đọc như câu hỏi một tháng. Sao chép, không sửa planner.
@@ -500,7 +513,6 @@ export async function traLoiFocused(
       return traNgay(cauNhuanChuaTach(thoiGian.thang, bayGio.nam, nn), 'focused-nhuan-chua-tach', phanLoai.khuon, true);
     }
   }
-  const loiDan = loiDanChat(nn);
   // Lượt này đọc tầng nào (CEL-200 #18): hỏi con người mình hay chuyện cả đời thì đọc lá số gốc;
   // hỏi chuyện lúc này mà không nêu thời gian thì phải có kết luận của năm đi kèm. "Vì sao?" giữ
   // đúng tầng của lượt trước. Chỉ chạy với lời dặn mới; hai bản cũ giữ nguyên từng chữ.
@@ -511,7 +523,7 @@ export async function traLoiFocused(
         ? mGT.goc
           ? { tang: 'goc', loiGoc: mGT.goc.loi, viec: mGT.goc.viec }
           : { tang: 'giu' }
-        : quangDocLuot({ cauHoi, khuon: phanLoai.khuon, keHoach: keHoachGoc, coThang: !!thoiGian.thang });
+        : quangDocLuot({ cauHoi, khuon: phanLoai.khuon, keHoach: keHoachGoc, coThang: !!thoiGian.thang, linhVuc });
   const docGoc =
     quang.tang === 'goc'
       ? docLaGoc({ laSo: vao.laSo, loi: quang.loiGoc, viec: quang.viec, namXem: thoiGian.namHieuLuc, coKhong: phanLoai.khuon === 'A' })
@@ -602,7 +614,7 @@ export async function traLoiFocused(
             lopHan: keHoach.lopHan,
             namXem: w?.namAm ?? namDoc,
             thangXem: w?.thangAm ?? thangHieuLuc,
-            cungChinh: doiTuong?.cung,
+            cungChinh: doiTuong?.cung ?? cungViec,
             focused: true,
             ...(coLopHan ? { lopHanMoi: true } : {}),
           });
@@ -617,7 +629,7 @@ export async function traLoiFocused(
           lopHan: keHoach.lopHan,
           namXem: khac.tuNam,
           thangXem: thangHieuLuc,
-          cungChinh: doiTuong?.cung,
+          cungChinh: doiTuong?.cung ?? cungViec,
           focused: true,
           lopHanMoi: true,
         })
@@ -631,7 +643,7 @@ export async function traLoiFocused(
       ...goi.duKien,
       ...duKienQuanHe({
         laSo: vao.laSo,
-        cung: docGoc?.cung ?? nghiengDs[0]?.n.cung ?? doiTuong?.cung ?? 'Mệnh',
+        cung: docGoc?.cung ?? nghiengDs[0]?.n.cung ?? doiTuong?.cung ?? cungViec ?? 'Mệnh',
         chuDe: keHoach.chuDe,
         tenNen: nghiengDs.flatMap((x) => x.n.lopHan?.nen ?? []).map((d) => d.ten),
         tuSo: goi.duKien.length + 1,
@@ -773,6 +785,7 @@ export async function traLoiFocused(
       ...(laSoCuaAiPrompt ? { laSoCuaAi: laSoCuaAiPrompt } : {}),
       ...(hoanCanhTruoc.length ? { hoanCanhTruoc } : {}),
       ...(nghiemLy.length ? { nghiemLy } : {}),
+      ...(linhVuc ? { tenViec: linhVuc.ten } : {}),
       loiDan,
     },
     ctx,
@@ -820,6 +833,7 @@ export async function traLoiFocused(
     ...(kqNghiemLy ? { nghiemLy: vetNghiemLy(kqNghiemLy) } : {}),
     ...(loiDan === 'cu' ? {} : { loiDan }),
     ...(docGoc ? { goc: docGoc.viec.ma } : {}),
+    ...(linhVuc ? { linhVuc: linhVuc.ma } : {}),
   };
 
   const ban = kq.banNhap;
@@ -831,6 +845,8 @@ export async function traLoiFocused(
     khuon: phanLoai.khuon,
     ...(docGoc ? { goc: { loi: docGoc.loi, viec: docGoc.viec } } : {}),
     ...(nhieuNam ? { quangNam } : {}),
+    linhVuc: linhVuc?.ma,
+    cungChinh: cungViec,
     tg: thoiGian,
     doiTuong: doiTuong
       ? { vai: doiTuong.vai, nhan: doiTuong.nhan, cung: doiTuong.cung || null }
