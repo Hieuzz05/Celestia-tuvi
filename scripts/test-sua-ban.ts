@@ -14,6 +14,7 @@ import { tinhMocHopLe } from '../lib/rag/focused/kiem';
 import type { DauVaoPromptFocused } from '../lib/rag/focused/prompt';
 import { tapTenTuGoi } from '../lib/rag/focused/quet-ten';
 import { boCauSai, boPhanSai, dungPromptSuaCau, phanLoaiLoi, sachBangMa, sachRoi } from '../lib/rag/focused/sua-ban';
+import { kiemDuyetFocused } from '../lib/rag/focused/vet';
 
 let hong = 0;
 let so = 0;
@@ -182,6 +183,24 @@ async function chinh() {
     const b = ban(noi(DAU, DUNG, SAI));
     const p = dungPromptSuaCau({ ban: b, pl: phanLoaiLoi(b, ctx), khoi: 'x', cauHoi, ngonNgu: 'en' });
     kiem(/tiếng Anh/.test(p.system) && !/—/.test(p.system), '(11) lời nhờ sửa bản tiếng Anh');
+  }
+  // (12) Vết production của lượt: chỉ mã và số, đủ để đếm lượt đúng ngay, lượt sửa câu, lượt báo lỗi.
+  {
+    const lan = (stt: number, ma: string[]) => ({ stt, viec: 'viet' as const, ms: 1, loi: ma.map((m) => ({ ma: m })) });
+    const y = [{ evidenceIds: ['F001'] }, { evidenceIds: [] }];
+    const chung = { claims: y, phienBan: 'v1' };
+    const a = kiemDuyetFocused({ ...chung, van: 'x', vet: { lanGoi: 1, loi: [], lan: [lan(1, [])] } });
+    kiem(JSON.stringify(a) === JSON.stringify({ dat: true, loi: [], phuSong: 0.5, phienBan: 'v1', soLanGoi: 1 }), `(12) lượt đúng ngay: ${JSON.stringify(a)}`);
+    const b = kiemDuyetFocused({
+      ...chung,
+      van: 'x',
+      vet: { lanGoi: 2, loi: [{ ma: 'CHU_LOP_HAN' }], lan: [lan(1, ['HOA_SAI_QUAN_HE', 'CHU_LOP_HAN'])], suaMa: ['PHAN_TRAM'], suaCau: { nhan: 1, bo: 0 } },
+    });
+    kiem(!b.dat && b.loi.length === 1 && b.loi[0].ma === 'CHU_LOP_HAN' && b.loi[0].mucDo === 'canh-bao', `(12) lỗi chữ trả kèm: ${JSON.stringify(b)}`);
+    kiem(b.daSua?.join() === 'HOA_SAI_QUAN_HE,PHAN_TRAM' && b.soCauSua === 1 && b.soCauBo === 0 && b.soLanGoi === 2, `(12) mã đã sửa: ${JSON.stringify(b)}`);
+    const c = kiemDuyetFocused({ ...chung, claims: [], van: '', vet: { lanGoi: 3, loi: [{ ma: 'TEN_BIA' }, { ma: 'TEN_BIA' }], lan: [lan(1, ['TEN_BIA'])] } });
+    kiem(!c.dat && c.loi.length === 1 && c.loi[0].mucDo === 'chan' && c.phuSong === 0 && !c.daSua, `(12) lượt báo lỗi: ${JSON.stringify(c)}`);
+    kiem([a, b, c].every((k) => k.loi.every((l) => l.moTa === '')), '(12) vết mang chữ mô tả');
   }
   console.log(hong ? `HỎNG ${hong}/${so}` : `Tất cả đạt (${so} phép kiểm).`);
   process.exit(hong ? 1 : 0);

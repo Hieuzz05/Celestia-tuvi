@@ -71,7 +71,7 @@ import { boiCanhThoiGian, phanKhuon, type BoiCanhThoiGian, type PhanLoai } from 
 import { tenDuocGoiTrongLuot, type LoiDan, type MocTinhSan } from './prompt';
 import { goiCoPhucDuc } from './quet-ten';
 import { namDuongCua } from './thang-am';
-import { demAmTiet, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
+import { demAmTiet, kiemDuyetFocused, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
 import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
 import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
 
@@ -884,7 +884,12 @@ export async function traLoiFocused(
       : [],
     coCauTruc,
     goi,
-    kiemDuyet: null,
+    kiemDuyet: kiemDuyetFocused({
+      van: kq.van,
+      claims: kq.banNhap?.claims ?? [],
+      vet: kq.vet,
+      phienBan: phienBan(coLopHan).validator,
+    }),
     ngonNgu: null,
     soYBiBo: 0,
     provider: kq.provider,

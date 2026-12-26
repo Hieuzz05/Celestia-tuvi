@@ -133,7 +133,17 @@ export interface VetTraLoi {
 /** Kiểm duyệt chỉ còn mã / mức / số / phiên bản — `moTa` và `tai` chứa văn trả lời. */
 export function rutGonKiemDuyet(k?: KetQuaKiemDuyet | null) {
   if (!k) return null;
-  return { dat: k.dat, phuSong: k.phuSong, phienBan: k.phienBan, loi: k.loi.map((l) => ({ ma: l.ma, mucDo: l.mucDo })) };
+  return {
+    dat: k.dat,
+    phuSong: k.phuSong,
+    phienBan: k.phienBan,
+    loi: k.loi.map((l) => ({ ma: l.ma, mucDo: l.mucDo })),
+    ...(k.soLanGoi === undefined ? {} : { soLanGoi: k.soLanGoi }),
+    // Chỉ nhận mã viết hoa cố định, để một chuỗi lạ không mang chữ của người dùng vào đây
+    ...(k.daSua?.length ? { daSua: k.daSua.filter((m) => /^[A-Z][A-Z0-9_]*$/.test(m)) } : {}),
+    ...(k.soCauSua === undefined ? {} : { soCauSua: k.soCauSua }),
+    ...(k.soCauBo === undefined ? {} : { soCauBo: k.soCauBo }),
+  };
 }
 
 /** Dòng chèn vào ai_requests — hàm thuần, test PRIV-01 kiểm trực tiếp. */

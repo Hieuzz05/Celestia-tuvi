@@ -260,6 +260,10 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
   const maLoi = vet.loi.map((l) => l.ma);
   if (vet.lanGoi !== 1 || vet.thuLai || maLoi.length) ghi(k, c.cau, `bị chặn: gọi ${vet.lanGoi} lần, lần một [${vet.thuLai ?? ''}], cuối [${maLoi.join(',')}] ${(vet.dangHoa ?? []).slice(0, 2).join(' / ')} ${(vet.chuBat ?? []).join(' / ')}`);
 
+  // Nhật ký production của lượt đúng ngay: một lần gọi, không mã lỗi
+  const kd = r.kiemDuyet;
+  if (!kd?.dat || kd.soLanGoi !== 1 || kd.loi.length || kd.daSua) ghi(k, c.cau, `vết kiểm duyệt sai: ${JSON.stringify(kd)}`);
+
   const p = vet.dauVaoPrompt as DauVaoPromptFocused;
   const user = goi[0]?.user ?? '';
   assert.ok(goi[0]?.system.startsWith('Bạn là Celes'), 'phải chạy lời dẫn mới');
