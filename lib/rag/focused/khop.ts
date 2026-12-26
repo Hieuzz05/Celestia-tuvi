@@ -43,6 +43,21 @@ export function viTriCum(cau: string, coDau: string, khongDau = '', chuTron = ''
   return cho.length ? Math.min(...cho) : -1;
 }
 
+const ROI = '(?:(?:xin )?(?:nghỉ|bỏ|thôi|rời)(?: (?:hẳn|luôn|ngang|quách))? (?:việc|làm|nghề|học|công ty|chỗ làm|cơ quan|nhà nước|ngân hàng)|(?:xin )?(?:nghi|bo)(?: (?:han|luon|ngang))? (?:viec|lam|nghe|hoc|cong ty|cho lam|co quan|nha nuoc|ngan hang)|thoi viec)';
+const DUOI_HOI = '(?:không|khong|ko|k|hay|sao|gì|gi|đâu|dau|thế|the|chưa|chua|có|co|được|duoc|thì|nữa|nua|nhé|năm|nam|tháng|thang|tuần|tuan|tết|tet|hè|giêng|gieng)(?![\\p{L}\\p{M}])';
+const DEN = `(?:(?:ra|về|ve|đi|di|sang|qua|để|de|theo)(?: (?:ngoài|ngoai|hẳn|han))? (?!${DUOI_HOI})\\p{L}|(?:rồi |roi )?(?:mở|mo|tự|tu|kinh doanh|buôn|buon|khởi nghiệp|khoi nghiep|lập nghiệp|lap nghiep|làm (?:riêng|ngoài|ăn)|lam (?:rieng|ngoai|an)|ở nhà|o nha)(?![\\p{L}\\p{M}]))`;
+const ROI_DEN = new RegExp(`(?<![\\p{L}\\p{M}])${ROI}(?: [^\\s,.;?!]+){0,4}? (?=${DEN})`, 'iu');
+
+/**
+ * "Có nên nghỉ việc ra mở quán riêng không": điều được hỏi là chỗ ĐẾN (mở quán), còn "nghỉ việc" chỉ là bước rời đi.
+ * Trả về phần nói về chỗ đến và câu đã bỏ bước rời đi; không có chỗ đến thì null ("có nên nghỉ việc không").
+ */
+export function tachRoiDi(cau: string): { den: string; conLai: string } | null {
+  const c = cau.normalize('NFC');
+  const m = ROI_DEN.exec(c);
+  return m && { den: c.slice(m.index + m[0].length), conLai: c.slice(0, m.index) + c.slice(m.index + m[0].length) };
+}
+
 /** Có cụm nào trong hai danh sách (chuỗi `a|b|c`) xuất hiện không. Rỗng thì bỏ lượt đó. */
 export function khopCum(cau: string, coDau: string, khongDau = ''): boolean {
   if (coDau && tu(coDau).test(cau.normalize('NFC').toLowerCase())) return true;

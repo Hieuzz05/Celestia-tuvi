@@ -374,6 +374,13 @@ async function main() {
       assert.ok(!/—/.test(chu), `khuôn ${khuon} có gạch ngang dài`);
       assert.deepEqual(quetTen(chu).filter((t) => !HOA.has(t.ten) && t.loai !== 'cung').map((t) => t.ten), [], `khuôn ${khuon} nêu tên sao`);
     }
+  // Nghỉ việc để làm việc khác là chuyện tự chọn; nghỉ mà không nói đi đâu, bị nghỉ, đang lỗ thì vẫn là chuyện lo
+  for (const c of ['Tôi có nên nghỉ việc ra mở quán riêng không?', 'Co nen nghi viec ra mo quan khong', 'Có nên bỏ học đi làm không?', 'Nghỉ việc về quê có ổn không?', 'Có nên nghỉ việc để ở nhà chăm con không?', 'Tôi định nghỉ ngân hàng ra làm riêng']) {
+    assert.notEqual(loaiSuKienCua(c), 'xau', c);
+  }
+  for (const c of ['Tôi có nên nghỉ việc không?', 'Nghỉ việc đi có sao không?', 'Nghỉ việc ra sao?', 'Tôi có nên nghỉ việc sang năm không?', 'Đang thua lỗ, có nên nghỉ việc ra mở quán không?', 'Tôi có bị mất việc rồi phải ra mở quán không?']) {
+    assert.equal(loaiSuKienCua(c), 'xau', c);
+  }
   // Chuyện không mong: không bao giờ bảo model mở câu bằng "có"
   for (const c of ['Số tôi có nghèo không?', 'Tôi có lấy chồng muộn không?', 'Số tôi có muộn vợ không?', 'Đời tôi có khổ không?', 'Tôi có ế không?']) {
     assert.equal(loaiSuKienCua(c), 'xau', c);

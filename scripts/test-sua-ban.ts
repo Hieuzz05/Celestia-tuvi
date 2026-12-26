@@ -123,6 +123,12 @@ async function chinh() {
     const bo = (van: string, chu: string) => boCauSai(van, [tachManh(van).findIndex((m) => m.text.includes(chu))]);
     kiem(bo(noi(DAU, DUNG, SAI, 'Nhờ vậy bạn đỡ lo.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu hệ quả của câu đã bỏ');
     kiem(bo(noi(DAU, DUNG, SAI, 'Sao này còn giúp chuyện giấy tờ.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu "Sao này" trỏ vào chỗ trống');
+    // Đo 26/12: câu sai nằm cuối đoạn trên, đoạn dưới mở bằng " Nhưng cung này…" thành trỏ vào chỗ trống.
+    kiem(bo(noi(DAU, DUNG, SAI, 'Nhưng sao này không hợp chuyện giấy tờ.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu "Nhưng sao này" trỏ vào chỗ trống');
+    kiem(bo(noi(DAU, DUNG, SAI, 'Nhưng Vũ Khúc vẫn giữ được tiền.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Vũ Khúc vẫn giữ được tiền.', CUOI), '(6) chữ "Nhưng" nối vào câu đã bỏ');
+    kiem(bo(noi(DAU, DUNG, 'Nhưng Vũ Khúc vẫn giữ được tiền.', SAI, CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Nhưng Vũ Khúc vẫn giữ được tiền.', CUOI), '(6) gỡ nhầm chữ "Nhưng" của câu không đứng sau câu bị bỏ');
+    kiem(bo(noi(DAU, DUNG, SAI, 'Song Lộc gặp nhau ở Tài Bạch.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Song Lộc gặp nhau ở Tài Bạch.', CUOI), '(6) cắt nhầm tên bộ Song Lộc');
+    kiem(bo(`${noi(DAU, DUNG)}\n\n${noi(SAI, CUOI)}`, 'Thiên Lương') === `${noi(DAU, DUNG)}\n\n${CUOI}`, `(6) đoạn sau câu đã bỏ mở bằng dấu cách: ${JSON.stringify(bo(`${noi(DAU, DUNG)}\n\n${noi(SAI, CUOI)}`, 'Thiên Lương'))}`);
     kiem(bo(noi(DAU, SAI), 'Thiên Lương') === null, '(6) bỏ câu mà bài chỉ còn một câu');
     kiem(bo(noi(DAU, SAI, 'Bạn cứ bình tĩnh.'), 'Thiên Lương') === null, '(6) bỏ câu mà bài không còn căn cứ nào');
   }

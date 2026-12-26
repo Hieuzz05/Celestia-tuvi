@@ -1801,7 +1801,7 @@ async function kiemNoi() {
 
         // CELES-99 / CELES-102: cờ đi tới đúng lời dặn gửi model, vết mang `loiDan`, số phiên bản không đổi.
         const DAU_GON = 'Thuận và nghịch cùng mạnh thì nói cả hai';
-        const DAU_MOI = 'lấy một hoặc hai căn cứ đứng đầu danh sách';
+        const DAU_MOI = 'bằng một hoặc hai căn cứ đứng đầu danh sách';
         kiem(
           r.vetPreview?.loiDan === 'moi' && thanGui.includes(DAU_MOI) && !thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_GON),
           'cờ "moi" mà lượt không chạy lời dặn mới'

@@ -83,6 +83,13 @@ const CAU: [cau: string, ma: string, cung: string][] = [
   // học, đi
   ['Năm nay tôi thi có đỗ không?', 'hoc-thi', 'Quan Lộc'],
   ['Tôi có nên đi du học không?', 'di-xa', 'Thiên Di'],
+  // nghỉ việc / bỏ học để làm việc khác: đọc việc ở chỗ ĐẾN
+  ['Tôi có nên nghỉ việc ra mở quán riêng không?', 'kinh-doanh', 'Quan Lộc'],
+  ['Năm nay có nên nghỉ việc ở công ty này về quê kinh doanh không?', 'kinh-doanh', 'Quan Lộc'],
+  ['Tôi muốn bỏ việc đi du học, có ổn không?', 'di-xa', 'Thiên Di'],
+  ['Có nên nghỉ việc để đầu tư chứng khoán không?', 'dau-tu', 'Tài Bạch'],
+  ['Tôi có nên nghỉ việc ở công ty này không?', 'doi-viec', 'Quan Lộc'],
+  ['Nghỉ việc đi thì năm sau có tìm được việc mới không?', 'doi-viec', 'Quan Lộc'],
   ['Có nên đi nước ngoài làm việc không?', 'di-xa', 'Thiên Di'],
   // sức khoẻ, rủi ro, pháp lý
   ['Sức khoẻ năm nay của tôi thế nào?', 'suc-khoe', 'Tật Ách'],
@@ -106,7 +113,7 @@ const NHIEU_VIEC: [string, string][] = [
   ['Thua lỗ liên tục, bao giờ mua được nhà?', 'Điền Trạch'],
   ['Có nên cùng bạn bè mở quán không?', 'Quan Lộc'],
   ['Có nên mở quán chung với bạn không?', 'Tử Tức'],
-  ['Tôi có nên nghỉ việc để đi du học không?', 'Quan Lộc'],
+  ['Tôi có nên nghỉ việc để đi du học không?', 'Thiên Di'], // điều được hỏi là chỗ ĐẾN (27/12)
 ];
 for (const [cau, cung] of NHIEU_VIEC) kiem(cungDoc(chay(cau)) === cung, `«${cau}» → ${cungDoc(chay(cau))}, mong ${cung}`);
 

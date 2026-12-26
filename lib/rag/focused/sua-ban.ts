@@ -10,7 +10,7 @@
  */
 import { boMaTrongChu } from '../bo-ma-may';
 import { docObjectJson } from '../doc-json';
-import { cacLoiHoaLopHan, ghiLopHoa, laCauKho } from '../kiem-lop-han';
+import { cacLoiHoaLopHan, ghiLopHoa, laCauKho, suaLopHoa } from '../kiem-lop-han';
 import { boMarkdown, demChuRao, donVanSauKhiBo, lamSachCauMoi, rapManh, tachManh, type ManhVanBan } from '../sua-chua';
 import { CLAIM_TOI_DA, TANG_CUA, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
 import {
@@ -218,7 +218,7 @@ export function apDungSua(ban: BanNhap, pl: PhanLoaiLoi, text: string, ctx: NguC
     if (i === undefined || !(pl.cau.has(i) || pl.y.size)) continue;
     const goc = manh[i].text;
     const sach = sachChu(lamSachCauMoi(boMarkdown(moi), goc), ctx);
-    const chu = ctx.bangHoa ? ghiLopHoa(sach, ctx.bangHoa) : sach;
+    const chu = ctx.bangHoa ? suaLopHoa(ghiLopHoa(sach, ctx.bangHoa), ctx.bangHoa) : sach;
     if (!chu.trim() || chu === goc || chu.length > goc.length * 2 + 60) continue;
     if (demChuRao(goc) && !demChuRao(chu)) continue;
     const thu = manh.map((m, j) => (j === i ? { ...m, text: chu } : m));
@@ -236,6 +236,8 @@ const HET_CHU = '(?![\\p{L}\\p{M}])';
 const NOI_VI = new RegExp(`^(\\s*)(?:Nhờ (?:vậy|đó|thế)|Vì (?:thế|vậy)|Do (?:đó|vậy)|Bởi (?:thế|vậy)|Cho nên|Thế nên|Thành ra)${HET_CHU}[,\\s]*`, 'u');
 /** Câu nhắc lại thứ vừa nêu ở câu trước ("Sao này…"): câu trước mất thì câu này trỏ vào chỗ trống. */
 const NHAC_LAI = new RegExp(`^\\s*(?:Hai |Ba |Cặp |Bộ )?(?:Sao|sao|Cung|cung|Hóa|Hoá|Bộ|Điều|Cái|Chỗ) (?:này|đó|ấy|kia)${HET_CHU}`, 'u');
+/** Chữ nối ngược hoặc nối thêm ở đầu câu: câu trước mất thì chữ nối này nối vào chỗ trống ("Nhưng cung này gặp Triệt…"). */
+const NOI_CAU = new RegExp(`^(\\s*)(?:Tuy (?:nhiên|vậy|thế)|Dù (?:vậy|thế|sao)|Ngược lại|Bù lại|Đồng thời|Ngoài ra|Hơn nữa|Thêm vào đó|Nhưng|Còn|Và|Song(?! Lộc))${HET_CHU}[,\\s]*`, 'u');
 
 /**
  * Bỏ các câu sai khỏi văn. null = không bỏ được: đụng câu kết luận (câu đầu), đụng câu có lời dặn cẩn thận,
@@ -248,9 +250,13 @@ export function boCauSai(van: string, sai: Iterable<number>): string | null {
   if (bo.has(cau[0]) || [...bo].some((i) => demChuRao(manh[i]?.text ?? '') > 0)) return null;
   cau.forEach((i, n) => {
     if (n === 0 || bo.has(i) || !bo.has(cau[n - 1])) return;
-    const chu = manh[i].text;
+    const roi = NOI_CAU.test(manh[i].text);
+    const chu = roi ? hoaDau(manh[i].text.replace(NOI_CAU, '$1')) : manh[i].text;
     const noi = NOI_VI.test(chu);
-    if (!noi && !NHAC_LAI.test(chu)) return;
+    if (!noi && !NHAC_LAI.test(chu)) {
+      if (roi) manh[i] = { ...manh[i], text: chu };
+      return;
+    }
     if (!demChuRao(chu)) bo.add(i);
     else if (noi) manh[i] = { ...manh[i], text: hoaDau(chu.replace(NOI_VI, '$1')) };
     else bo.add(cau[0]); // không gỡ được mà cũng không được bỏ: để người gọi viết lại
@@ -258,7 +264,7 @@ export function boCauSai(van: string, sai: Iterable<number>): string | null {
   const con = cau.filter((i) => !bo.has(i));
   const coCanCu = con.filter((i) => i === cau[0] || quetTen(manh[i].text).length > 0);
   if (bo.has(cau[0]) || con.length < 2 || coCanCu.length < 2) return null;
-  return donVanSauKhiBo(rapManh(manh.map((m, i) => (bo.has(i) ? { ...m, text: '' } : m))));
+  return donVanSauKhiBo(rapManh(manh.map((m, i) => (bo.has(i) ? { ...m, text: '' } : m)))).replace(/\n[ \t]+/gu, '\n');
 }
 
 /** Bỏ câu sai và ý ẩn sai sau khi đã thử sửa. null = phải viết lại cả bài. */

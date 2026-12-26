@@ -13,7 +13,7 @@
  */
 
 import type { ChuDe } from '../planner';
-import { khopCum, viTriCum } from './khop';
+import { khopCum, tachRoiDi, viTriCum } from './khop';
 
 export type MaSach = 'HS' | 'TH' | 'TT2' | 'THP1' | 'THP2';
 
@@ -510,6 +510,9 @@ export interface LinhVucCuaCau {
 /** Từ chỗ này trở đi mới là điều được hỏi: "Đang thua lỗ, bao giờ mua được nhà?" */
 const MOC_HOI = /(?<![\p{L}\p{M}])(?:có|co|nên|bao giờ|bao gio|khi nào|khi nao|lúc nào|năm nào|tháng nào)(?![\p{L}\p{M}])/giu;
 
+/** Việc có thể là chỗ ĐẾN sau khi nghỉ việc, bỏ học: làm ăn riêng, học tiếp, đi xa, đầu tư. */
+const CHO_DEN = new Set(['kinh-doanh', 'hoc-thi', 'di-xa', 'dau-tu', 'hun-von']);
+
 function xepTheoCho(cau: string): LinhVuc[] {
   return LINH_VUC.map((lv, i) => ({ lv, i, cho: viTriCum(cau, lv.coDau, lv.khongDau, lv.chuTron) }))
     .filter((x) => x.cho >= 0)
@@ -532,6 +535,11 @@ export function timLinhVuc(cauHoi: string, chuDe?: ChuDe): LinhVucCuaCau | null 
     const moHo = caCau[0];
     return moHo && (chuDe === undefined || chuDe === 'tong-quan' || chuDe === 'suc-khoe') ? { chinh: moHo, phu: [] } : null;
   }
+  const roi = tachRoiDi(cau);
+  // "về quê mở quán": về quê chỉ là nơi, việc được hỏi là mở quán
+  const noiDen = roi ? xepTheoCho(roi.den).filter((x) => CHO_DEN.has(x.ma)) : [];
+  const den = (roi && khopCum(roi.den, 'về quê', 've que') && noiDen.find((x) => x.ma !== 'di-xa')) || noiDen[0];
+  if (den) return { chinh: den, phu: viec.filter((x) => x.ma !== den.ma) };
   const doan = [...cau.matchAll(MOC_HOI)].map((m) => cau.slice(m.index)).reverse();
   for (const phan of [...doan, cau]) {
     const o = xepTheoCho(phan).filter((x) => !x.moHo);

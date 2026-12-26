@@ -252,7 +252,7 @@ async function luotThat() {
       if (kem) kiem(duKien(nhac).some((d) => d.includes(`Năm ${kem}`)), `${ten}: không có dữ kiện của năm ${kem}`);
       kiem(/KẾT LUẬN/u.test(nhac) && nhac.includes('"direction" của claims[0]'), `${ten}: không có kết luận cho năm đã chọn`);
       if (cau.startsWith('Bao giờ')) {
-        const dau = ds.find((x) => x.muc.startsWith('thuận'));
+        const dau = ds.find((x) => x.muc.includes('thuận'));
         if (dau) kiem(dau.nam === chon, `${ten}: đọc năm ${chon}, năm thuận sớm nhất là ${dau.nam}`);
       }
 

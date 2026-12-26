@@ -4,7 +4,7 @@
  * Bài này dựng câu ĐÚNG theo nhiều khuôn từ một bảng hoá thật: không câu nào được bị chặn; rồi đổi cung, đổi sao: câu
  * SAI nào cũng phải bị bắt. Chạy: npx tsx scripts/test-gan-hoa.ts
  */
-import { cacLoiHoaLopHan, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { cacLoiHoaLopHan, suaLopHoa, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
 
 const CHI: Record<string, number> = {
   'Huynh Đệ': 0, 'Mệnh': 1, 'Phụ Mẫu': 2, 'Phúc Đức': 3, 'Điền Trạch': 4, 'Quan Lộc': 5, 'Nô Bộc': 6, 'Thiên Di': 7,
@@ -92,6 +92,26 @@ for (const a of HOA) for (const la of LOP[a.lop]) {
 // Hai câu thật đã làm mất câu trả lời khi đo 26/12.
 kiem('Hóa Lộc của năm 2026 vào Thiên Đồng ở cung Điền Trạch và Lưu Lộc Tồn ở cung Quan Lộc giúp công việc vẫn có đường tiến.', false, 'câu thật');
 kiem('Dù Thái Âm ở cung Tật Ách có Hóa Lộc gốc, Hóa Quyền gốc vào Thiên Đồng ở cung Điền Trạch vẫn giữ được việc.', false, 'câu thật');
+
+// Đúng hoá, đúng sao, ghi nhầm lớp (đo 27/12): mã ghi lại lớp đúng; câu sai sao, sai cung thì giữ nguyên cho bộ kiểm chặn.
+for (const a of HOA) for (const [lop, ds] of Object.entries(LOP)) if (lop !== a.lop) for (const la of ds) {
+  for (const [k, f] of Object.entries(MOT_HOA)) {
+    const cu = f(a, la);
+    const moi = suaLopHoa(cu, BANG);
+    so += 1;
+    if (!cacLoiHoaLopHan(cu, BANG).length) hong.push(`BỎ LỌT câu sai lớp [${k}]: ${cu}`);
+    else if (cacLoiHoaLopHan(moi, BANG).length || !moi.includes(a.sao) || !moi.includes(a.cung) || moi.includes(la)) hong.push(`KHÔNG SỬA được lớp [${k}]: ${cu} → ${moi}`);
+    const saiCung = { ...a, cung: CUNG[(CUNG.indexOf(a.cung) + 5) % 12] };
+    if (suaLopHoa(f(saiCung, la), BANG) !== f(saiCung, la)) hong.push(`SỬA NHẦM câu sai cung [${k}]: ${f(saiCung, la)}`);
+  }
+}
+const nguyen = (cau: string, mong = cau) => { so += 1; const ra = suaLopHoa(cau, BANG); if (ra !== mong) hong.push(`SỬA LỚP ra khác mong đợi [câu lẻ]: ${ra}`); };
+nguyen('Đại vận 33–42 tuổi có Thiên Đồng hãm địa tại cung Điền Trạch và Hóa Quyền đại vận vào Thiên Đồng, nên chuyện nhà cửa dễ đổi ý.',
+  'Đại vận 33–42 tuổi có Thiên Đồng hãm địa tại cung Điền Trạch và Hóa Quyền gốc vào Thiên Đồng, nên chuyện nhà cửa dễ đổi ý.');
+nguyen('Câu này đúng. Lưu Hóa Kỵ vào Thái Dương ở cung Nô Bộc. Câu sau vẫn đúng.', 'Câu này đúng. Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc. Câu sau vẫn đúng.');
+nguyen('Hóa Kỵ gốc vào Liêm Trinh ở cung Mệnh khiến bạn cả đời hay lo.'); // nói cả đời: không hạ xuống hoá một năm
+nguyen('Hóa Quyền đại vận vào Thái Dương ở cung Nô Bộc giúp bạn có người nể.'); // Thái Dương không hề có Hóa Quyền
+nguyen('Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc, bạn bè dễ hiểu lầm.');
 
 if (hong.length) {
   console.error(`✗ ${hong.length}/${so} câu sai kết quả`);

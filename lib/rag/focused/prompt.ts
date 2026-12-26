@@ -274,13 +274,15 @@ export function khoiKetLuanLuot(
     chang?: KetLuanChangKhac;
     /** Tên việc đang hỏi, theo bảng lĩnh vực */
     tenViec?: string;
+    /** Người hỏi muốn nghe kỹ: in thêm căn cứ */
+    sau?: boolean;
   }
 ): string {
   if (v.goc !== undefined) return v.goc;
   if (v.loiDan !== 'moi' || !n?.lopHan || v.khuon === 'G') return khoiNghiengFocused(n, v.goi, v.khuon, v.hoiThang, v.phanThang?.ma);
   // Sao gốc vắng ở phần dữ kiện thì không nêu: model không có mã F nào để dẫn cho nó
   const nen = n.lopHan.nen.filter(tenCoTrongDuKien(v.goi));
-  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang, tenViec: v.tenViec });
+  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang, tenViec: v.tenViec, sau: v.sau });
 }
 
 /** Dấu hiệu chỉ gọi những tên sao đã in ở phần dữ kiện của lượt */
@@ -610,6 +612,7 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
       goc: v.goc?.khoi,
       chang: v.chang,
       tenViec: v.tenViec,
+      sau: v.phanLoai.sau,
     });
   const nghieng = v.lopHanMoi && v.nghiengTheoCuaSo?.length
     ? v.nghiengTheoCuaSo.map((x) => (moi ? khoi(x.n, x.cuaSo) : `Cửa sổ ${x.cuaSo}:\n${khoi(x.n, x.cuaSo)}`)).join('\n\n')

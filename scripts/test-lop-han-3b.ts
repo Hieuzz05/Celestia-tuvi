@@ -312,7 +312,8 @@ async function main() {
   }
   {
     // CELES-111: hai lần đều gắn hoá sai sao → 502, vết mang KHUÔN câu bị chặn (không tên sao) để phân loại.
-    const sai = bang.hoa.find((x) => x.nguon !== 'nam' && !bang.hoa.some((y) => y.nguon === 'nam' && y.hoa === h.hoa && y.sao === x.sao))!.sao;
+    // Sao phải không có hoá ấy ở lớp nào: có ở lớp khác thì chỉ là ghi nhầm lớp, mã tự ghi lại (CELES-102, 27/12)
+    const sai = bang.hoa.find((x) => !bang.hoa.some((y) => y.hoa === h.hoa && y.sao === x.sao))!.sao;
     const kq = await chayFocused({ prompt, ctx, goi: async () => ({ text: JSON.stringify({ ...draft, answer: `Lưu ${h.hoa} vào ${sai}.` }), provider: 'groq', model: 'gia', tokensIn: 1, tokensOut: 1, daThuHong: [] }) });
     assert.equal(kq.van, '');
     assert.equal(kq.vet.dangHoa?.length, 1, String(kq.vet.dangHoa));

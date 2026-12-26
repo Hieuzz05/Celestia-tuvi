@@ -14,7 +14,7 @@ import { boDau } from '../thuc-the';
 import type { ThoiDiemAm } from '@/lib/tuvi/bay-gio';
 import type { DoiTuongCauHoi } from './doi-tuong';
 import { laCauChieuXau } from './chot-huong';
-import { khopCum } from './khop';
+import { khopCum, tachRoiDi } from './khop';
 import {
   coThangNhuan,
   cuaSoAmCuaThangDuong,
@@ -183,7 +183,8 @@ const MONG_MUON_KD = [
 ].join('|');
 
 export function loaiSuKienCua(cauHoi: string): LoaiSuKien {
-  const s = cauHoi.normalize('NFC').toLowerCase();
+  // "Nghỉ việc ra mở quán" là chuyện tự chọn, không phải chuyện người hỏi sợ
+  const s = (tachRoiDi(cauHoi)?.conLai ?? cauHoi).normalize('NFC').toLowerCase();
   if (khop(s, THOAT_XAU, THOAT_XAU_KD)) return 'mong-muon';
   if (laCauChieuXau(s) || khop(s, XAU, XAU_KD)) return 'xau';
   if (khop(s, MONG_MUON, MONG_MUON_KD)) return 'mong-muon';

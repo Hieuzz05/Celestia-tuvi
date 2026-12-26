@@ -464,6 +464,44 @@ export function ghiLopHoa(van: string, bang: BangHoaLoi): string {
   return ra;
 }
 
+/** Lớp viết SÁT sau tên hoá: "Hóa Quyền đại vận", "Hóa Kỵ (gốc)", "Hóa Lộc của năm 2026". */
+const LOP_SAT = /^\s*\(?\s*(?:(?:của|trong|thuộc|theo)\s+)?(?:đại vận(?:\s+(?:này|hiện tại|\d+\s*[–—-]\s*\d+(?:\s+tuổi)?))?|năm\s+(?:này|nay|sau|tới|sinh|\d{4})|lưu niên|(?:lá số\s+)?gốc)\s*\)?(?![\p{L}\p{M}\d])/u;
+/** Hoá gốc theo cả đời, hoá đại vận theo mười năm, lưu hoá một năm. */
+const BE_RONG: Record<HoaHan['nguon'], number> = { nam: 0, 'dai-van': 1, goc: 2 };
+const NOI_LAU = /cả đời|suốt đời|bẩm sinh|trời sinh|từ nhỏ|mười năm|chục năm|(?<!\d)10 năm/u;
+
+/**
+ * Model gọi đúng hoá, đúng sao mà ghi nhầm lớp: "Hóa Quyền đại vận vào Thiên Đồng" khi Thiên Đồng chỉ có Hóa Quyền
+ * gốc. Đo 27/12 lỗi này làm mất cả câu trả lời sau hai lượt viết. Cặp hoá + sao (+ cung) chỉ có MỘT lớp trong bảng
+ * thì ghi lại lớp ấy. Chỉ đụng câu đang phạm, và chỉ nhận khi câu sửa xong qua được bộ kiểm; câu nói chuyện lâu dài
+ * thì không hạ lớp xuống hẹp hơn, vì khi đó ý của câu cũng sai theo.
+ */
+export function suaLopHoa(van: string, bang: BangHoaLoi): string {
+  const goc = van.normalize('NFC');
+  const chu = chuan(goc);
+  let ra = goc;
+  for (const c of [...chu.matchAll(/[^.!?;\n]+/gu)].reverse()) {
+    const cu = goc.slice(c.index!, c.index! + c[0].length);
+    if (!loiHoaLopHan(cu, bang)) continue;
+    let moi = cu;
+    for (const h of docHoa(c[0]).reverse()) {
+      if (!h.sao || !h.lopViet || ganNhieuSao(h, bang)) continue;
+      const ten = h.m[0].replace(/^lưu\s+/u, '');
+      const lop = new Set(bang.hoa.filter((x) => chuan(x.hoa) === ten && khoaTen(x.sao) === khoaTen(h.sao!)
+        && (!h.cung.length || h.cung.every((cg) => cg === x.tenCung))).map((x) => x.nguon));
+      const [dung] = lop;
+      if (lop.size !== 1 || dung === h.lopViet) continue;
+      if (BE_RONG[dung] < BE_RONG[h.lopViet] && NOI_LAU.test(c[0])) continue;
+      const boSau = LOP_SAT.exec(c[0].slice(h.den))?.[0].length ?? 0;
+      const tenGoc = cu.slice(h.den - ten.length, h.den);
+      const thay = dung === 'nam' ? `${cu.slice(0, h.tu).trim() ? 'lưu' : 'Lưu'} ${tenGoc}` : `${tenGoc} ${dung === 'dai-van' ? 'đại vận' : 'gốc'}`;
+      moi = moi.slice(0, h.tu) + thay + moi.slice(h.den + boSau);
+    }
+    if (moi !== cu && !loiHoaLopHan(moi, bang)) ra = ra.slice(0, c.index!) + moi + ra.slice(c.index! + c[0].length);
+  }
+  return ra;
+}
+
 /** Kiểm từng vế có hoá; mơ hồ thì viết lại, không ghép chéo hai cặp đúng riêng lẻ. */
 export function loiHoaLopHan(van: string, bang: BangHoaLoi, canCu?: readonly string[], timeRefs?: readonly string[]): string | null {
   return cacLoiHoaLopHan(van, bang, canCu, timeRefs)[0]?.loi ?? null;

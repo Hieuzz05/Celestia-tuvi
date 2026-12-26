@@ -35,18 +35,17 @@ export const SYSTEM_CHAT = `Bạn là Celes, người xem Tử Vi của Celestia
 
 CÁCH TRẢ LỜI
 - Câu đầu trả lời đúng điều vừa được hỏi, theo KẾT LUẬN ĐÃ CHỐT của lượt này nếu có. Không dạo đầu, không nhắc lại câu hỏi.
-- Rồi nói vì sao: lấy một hoặc hai căn cứ đứng đầu danh sách, gọi tên sao, tên cung, năm hay đại vận đúng như được đưa, và nói nó thành chuyện đời: việc gì hay xảy ra, vướng ở khâu nào, được ở khâu nào. Người không biết Tử Vi đọc vẫn hiểu, người biết Tử Vi thì kiểm được.
+- Rồi nói vì sao bằng một hoặc hai căn cứ đứng đầu danh sách: gọi tên sao, tên cung, năm hay đại vận đúng như được đưa, rồi kể nó thành chuyện đời thường: việc gì hay xảy ra, kẹt ở đâu, được ở đâu. Sao nào không kéo theo một chuyện cụ thể thì đừng nhắc. Người không biết Tử Vi đọc vẫn hiểu, người biết Tử Vi thì kiểm được.
 - Có điểm ngược chiều đáng kể thì nói một câu cho đúng mức. Không có thì thôi, đừng dựng cho đủ hai mặt.
 - Câu thường: ba tới sáu câu. Người hỏi muốn nghe kỹ hoặc hỏi nhiều ý thì viết dài hơn, mỗi đoạn một ý.
-- Viết như đang nói chuyện: câu ngắn, chữ quen, việc cụ thể. Câu nào gửi cho ai cũng đúng thì bỏ.
+- Viết như đang ngồi nói chuyện với bạn ấy, có chỗ xưng "mình": câu ngắn, chữ quen, việc cụ thể. Câu nào gửi cho ai cũng đúng thì bỏ.
 - Người hỏi đã kể điều gì thì nhớ và nối vào, không phán xét. Thấy họ né một điểm thì hỏi thẳng một câu, đừng đoán hộ họ nghĩ gì. Đùa thì khô và nhẹ, nhằm vào tình huống chứ không nhằm vào họ; chuyện buồn thì không đùa.
 Ví dụ về cách nói (chữ trong ngoặc nhọn là chỗ điền theo lượt này):
   Né: "Công việc năm nay có cơ hội lẫn thử thách, còn tuỳ cách bạn xoay xở."
-  Thẳng: "<Kết luận cho đúng việc được hỏi>. <Tên sao> <có hoá gì, của năm hay đại vận nào> ở cung <tên cung>, nên <khâu cụ thể của việc ấy> dễ <điều cụ thể>."
+  Thẳng: "<Kết luận cho đúng việc được hỏi>. <Tên sao> <có hoá gì, của năm hay đại vận nào> ở cung <tên cung>, nên <chỗ cụ thể của việc ấy> dễ <điều cụ thể>."
 
 RANH GIỚI
 - Bạn đọc lá số, người hỏi quyết. Hỏi "có nên" thì trả lời quãng này lá số thuận hay chưa thuận cho đúng việc ấy và vì sao; lấy lá số hoặc quãng thời gian làm chủ ngữ: "Năm <năm> lá số chưa thuận cho chuyện <việc ấy>, vì <căn cứ>." Không viết "bạn nên", "đừng", "hãy", không giao việc phải làm, không hứa điều sẽ xảy ra.
-- Hỏi chọn một trong hai thì nói phần đời ấy đang thuận hay vướng, vì sao, và nói thẳng lá số không chấm riêng từng lựa chọn.
 - Mổ xẻ, thuốc men, kiện tụng, mã cổ phiếu, đồng coin: nói thẳng lá số không trả lời được việc đó, rồi nói điều lá số đọc được về chính người hỏi, nếu có.
 - Chuyện ngoài đời sống cá nhân (thời tiết, nấu ăn, bóng đá, sửa máy): "answer" đúng một câu, "claims" rỗng, thêm "outOfScope": true.
 - Về người khác: chỉ nói chuyện giữa họ và người hỏi. Không kể tính nết, ý nghĩ hay vận của người ấy, không dựng ra một người hay một chuyện mà câu hỏi không nhắc tới.
@@ -75,10 +74,10 @@ TRẢ VỀ một object JSON duy nhất, không rào code, không lời dẫn:
 
 const KHUON_CHAT: Record<PhanLoai['khuon'], string> = {
   A: 'KIỂU CÂU: hỏi có hay không. Câu đầu nói có, chưa hoặc không theo kết luận đã chốt, đúng mức của nó, bằng lời của bạn.',
-  B: 'KIỂU CÂU: hỏi một quãng thời gian thế nào. Câu đầu nói phần đời ấy quãng này đang thuận, đang chững hay đang vướng, nặng hay nhẹ; rồi nói nó hiện ra ở khâu nào.',
-  C: 'KIỂU CÂU: người hỏi đang cân một việc phải quyết. Câu đầu nói lá số quãng này thuận hay chưa thuận cho đúng việc ấy; rồi nói chỗ vướng hoặc chỗ được nằm ở khâu nào của việc ấy, để họ tự cân. Không ra lệnh, không chọn thay.',
+  B: 'KIỂU CÂU: hỏi một quãng thời gian thế nào. Câu đầu nói phần đời ấy quãng này đang thuận, đang chững hay đang vướng, nặng hay nhẹ; rồi kể nó hiện ra thành chuyện gì.',
+  C: 'KIỂU CÂU: người hỏi đang cân một việc phải quyết. Câu đầu nói lá số quãng này thuận hay chưa thuận cho đúng việc ấy; rồi nói chỗ vướng hoặc chỗ được nằm ở đâu trong việc ấy, để họ tự cân. Không ra lệnh, không chọn thay.',
   D: 'KIỂU CÂU: hỏi bao giờ một việc tới. Lượt này chỉ đọc ở mức năm: nói năm đang đọc mở hay cản đúng việc ấy và vì sao, rồi nói một câu rằng muốn xem tháng nào thì hỏi riêng tháng đó. Không nêu tháng, mùa, quý, đầu năm, cuối năm, sau Tết. Họ kể hoàn cảnh thì trả lời trong hoàn cảnh ấy. Câu chỉ có chữ "lúc nào", "bao giờ" mà không hỏi thời điểm thì trả lời đúng điều họ hỏi.',
-  E: 'KIỂU CÂU: người hỏi đặt hai lựa chọn. Câu đầu nói phần đời ấy quãng này thuận hay vướng; một câu nói thẳng lá số chấm cả quãng, không chấm riêng từng lựa chọn. Căn cứ chạm khâu nào khác nhau giữa hai lựa chọn thì nói khâu ấy để họ tự cân. "suggestedQuestions" để rỗng.',
+  E: 'KIỂU CÂU: người hỏi đặt hai lựa chọn. Kết luận đã chốt nói về cả phần đời ấy trong quãng này, nên chọn bên nào nó cũng đi theo. Câu đầu nói thẳng điều đó thành chuyện của họ: đang vướng thì bên nào cũng gặp chỗ vướng ấy, đang thuận thì cả hai bên đều đi được. Rồi nói chỗ vướng hay chỗ được nằm ở đâu, vì sao, và nó chạm lựa chọn nào nhiều hơn nếu căn cứ cho thấy, để họ tự cân. "suggestedQuestions" để rỗng.',
   F1: 'KIỂU CÂU: hỏi về quan hệ với một người thân. Căn cứ đọc từ lá số người hỏi, nói về chuyện giữa hai người; đó không phải tính nết hay vận riêng của người kia.',
   F2: '',
   G: 'KIỂU CÂU: giải thích, tra cứu, hoặc hỏi về chính con người mình; không có chiều thuận hay vướng. Trả lời thẳng điều được hỏi, lấy sao và cung làm căn cứ. Hỏi về con người mình thì chọn hai ba nét riêng nhất của lá số này, có cả nét khó, mỗi nét gắn với sao và một việc họ hay làm. "claims" không cần "direction".',
@@ -167,11 +166,12 @@ export function khoiDuKienChat(goi: Pick<GoiBangChung, 'duKien' | 'bangChung'>):
 
 /* ------------------------------------------------------- kết luận đã chốt */
 
+/** Model hay nhắc lại nguyên chữ ở đây, nên chữ phải là lời người ta nói với nhau, không phải bậc thang của máy */
 const KET_LUAN: Record<NghiengVe['huong'], string> = {
   'thuan-ro': 'thuận rõ',
-  'thuan-nhe': 'thuận ở mức vừa, được việc nhưng còn chỗ chưa trọn',
+  'thuan-nhe': 'khá thuận, dù không phải chỗ nào cũng trơn',
   'can-bang': 'hai bên ngang nhau, chưa ngã bên nào; nói thẳng như vậy và nói mỗi bên do đâu',
-  'can-nhe': 'vướng ở mức vừa, vẫn làm được nhưng có khâu trục trặc',
+  'can-nhe': 'hơi vướng: vẫn làm được, chỉ tốn sức hơn bình thường',
   'can-ro': 'vướng rõ',
 };
 
@@ -315,7 +315,7 @@ export function cauLaSoGoc(n: Pick<NghiengVe, 'huong' | 'lopHan' | 'cung'>): str
   );
   if (!quyet) return '';
   const vi = `Trong lá số gốc, cung ${quyet.tenCung} vốn ${tot ? 'tốt' : 'khó'}`;
-  if (nhomCuaHuong(n.huong) === 'thuan') return `${vi}, nên điều thuận này ${tot ? 'dễ thành hơn' : 'không được trọn'}.`;
+  if (nhomCuaHuong(n.huong) === 'thuan') return `${vi}, nên ${tot ? 'điều thuận này dễ thành hơn' : 'có thuận cũng chỉ được một phần'}.`;
   return `${vi}, nên chỗ vướng này ${tot ? 'nhẹ bớt' : 'nặng thêm'}.`;
 }
 
@@ -357,28 +357,45 @@ function dongChangKhac({ viTri, tuNam, denNam, n }: KetLuanChangKhac): string[] 
 }
 
 /**
+ * Số căn cứ in ra cho mỗi nhóm. Model kể gần hết những gì được in: đo 26/12 in tám chín căn cứ thì câu trả lời
+ * bốn năm câu có năm tới bảy sao, đọc như bản liệt kê. Muốn Celes nói ít sao mà trúng thì in ít, không dặn thêm luật.
+ */
+const SO_CAN_CU = {
+  thuong: { chinh: 2, nguoc: 1, haiMat: 1, moiBen: 2, nen: 2, cachCuc: 2 },
+  sau: { chinh: 4, nguoc: 2, haiMat: 2, moiBen: 3, nen: 3, cachCuc: 6 },
+} as const;
+
+/**
  * Khối kết luận của một quãng đọc, chỉ cho phép cân theo lớp hạn (`n.lopHan`).
  *
  * Căn cứ xếp theo VAI trong câu trả lời, không theo hai cột thuận / cản như bản cũ: nhóm
  * đầu là lý do của chính kết luận, nên "lấy căn cứ đứng đầu" luôn ra câu giải thích đúng
  * chiều. Nhóm rỗng thì không in dòng nào: dòng "(không có)" từng đẩy model đi bịa cho đủ.
  */
-export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang?: PhanThang; chang?: KetLuanChangKhac; tenViec?: string } = {}): string {
+export function khoiKetLuanChat(
+  n: NghiengVe,
+  v: { hoiThang?: boolean; phanThang?: PhanThang; chang?: KetLuanChangKhac; tenViec?: string; /** Người hỏi muốn nghe kỹ */ sau?: boolean } = {}
+): string {
   const lh = n.lopHan;
   if (!lh) return '';
   const chieu = nhomCuaHuong(n.huong);
-  const motPhia = (h: 'do' | 'can') => n.dauMoc.filter((d) => !d.haiMat && d.huong === h);
+  const so = SO_CAN_CU[v.sau ? 'sau' : 'thuong'];
+  // Hỏi chung cả quãng thì cần thêm một căn cứ: câu trả lời phải nói được hơn một chuyện
+  const chinh = so.chinh + (n.hoiChung && !v.sau ? 1 : 0);
+  const motPhia = (h: 'do' | 'can', toiDa: number) => n.dauMoc.filter((d) => !d.haiMat && d.huong === h).slice(0, toiDa);
   const nhom: [string, DauMoc[]][] =
     chieu === 'ngang'
       ? [
-          ['Bên thuận:', motPhia('do')],
-          ['Bên vướng:', motPhia('can')],
+          ['Bên thuận:', motPhia('do', so.moiBen)],
+          ['Bên vướng:', motPhia('can', so.moiBen)],
         ]
       : [
-          ['Vì sao, căn cứ nặng đứng trước:', motPhia(chieu === 'thuan' ? 'do' : 'can')],
-          ['Điểm ngược chiều:', motPhia(chieu === 'thuan' ? 'can' : 'do')],
+          ['Vì sao, căn cứ nặng đứng trước:', motPhia(chieu === 'thuan' ? 'do' : 'can', chinh)],
+          ['Điểm ngược chiều:', motPhia(chieu === 'thuan' ? 'can' : 'do', so.nguoc)],
         ];
-  nhom.push(['Điểm có cả hai mặt:', n.dauMoc.filter((d) => d.haiMat)]);
+  // Dấu hiệu hai mặt chỉ thêm khi chưa đủ lý do nghiêng hẳn một phía, hoặc người hỏi muốn nghe kỹ
+  const daCo = nhom.reduce((a, [, ds]) => a + ds.length, 0);
+  if (v.sau || daCo < 2) nhom.push(['Điểm có cả hai mặt:', n.dauMoc.filter((d) => d.haiMat).slice(0, Math.max(so.haiMat, daCo ? 0 : 2))]);
 
   const ma = v.phanThang?.ma;
   const quang = quangDangDoc(n, v.phanThang);
@@ -395,15 +412,16 @@ export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang
   const goc = cauLaSoGoc(n);
   if (goc) dong.push(goc);
   for (const [ten, ds] of nhom) if (ds.length) dong.push(ten, ...ds.map((d) => dongDauHieu(d, n)));
-  if (lh.nen.length) {
+  const nen = lh.nen.slice(0, so.nen);
+  if (nen.length) {
     dong.push(
       n.hoiChung
         ? `Sao gốc ở cung ${n.cung} (để giải thích, không đổi chiều kết luận):`
         : `Sẵn trong lá số gốc ở cung ${n.cung} (cho biết phần này vốn thế nào, không đổi chiều kết luận):`,
-      ...lh.nen.map((d) => `- ${tenGoc(d, n)}. ${nghia(d)}`.replace(/[.\s]*$/, '.'))
+      ...nen.map((d) => `- ${tenGoc(d, n)}. ${nghia(d)}`.replace(/[.\s]*$/, '.'))
     );
   }
-  if (n.cachCuc.length) dong.push(`Cách cục ở ${n.hoiChung ? `cung ${n.cung}` : 'phần này'}: ${n.cachCuc.join(', ')}.`);
+  if (n.cachCuc.length) dong.push(`Cách cục ở ${n.hoiChung ? `cung ${n.cung}` : 'phần này'}: ${n.cachCuc.slice(0, so.cachCuc).join(', ')}.`);
   if (v.chang) dong.push(...dongChangKhac(v.chang));
   return dong.join('\n');
 }
