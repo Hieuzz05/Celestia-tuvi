@@ -747,7 +747,8 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
         const h = lh.tuHoaGoc.find((x) => x.hoa === d.ten && x.chiIndex === cung.chiIndex);
         return h ? { ...d, hoaHan: { hoa: h.hoa, sao: h.sao, cung: h.tenCung, nguon: 'goc' } } : d;
       });
-    if (dauMoc.length === 0 && nen.length === 0) return null;
+    // Hỏi Celes (`fo`) vẫn nhận kết quả rỗng: "năm này không có gì chạm tới" là một câu trả lời thật
+    if (dauMoc.length === 0 && nen.length === 0 && !fo) return null;
 
     const do_ = dauMoc.filter((d) => d.huong === 'do' && !d.haiMat).reduce((t, d) => t + d.trong, 0);
     const can = dauMoc.filter((d) => d.huong === 'can' && !d.haiMat).reduce((t, d) => t + d.trong, 0);

@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { lapLaSo, type LaSo } from '../lib/tuvi/ansao';
+import { lapLaSo, tamPhuongTuChinh, type LaSo } from '../lib/tuvi/ansao';
 import { bayGioAm, type ThoiDiemAm } from '../lib/tuvi/bay-gio';
 import { mucNenGoc } from '../lib/tuvi/xep-cung-goc';
 import { traLoiFocused } from '../lib/rag/focused/tra-loi-focused';
@@ -52,6 +52,12 @@ const DUNG_DAU: Record<string, string> = {
   thuan: 'Phần này của bạn đang thuận.',
   vuong: 'Phần này của bạn đang vướng.',
   ngang: 'Phần này của bạn hai bên ngang nhau.',
+};
+
+/** Câu mở của model làm đúng: chiều đã chốt; "cân" mà không có hai bên thì chép nguyên câu kết luận */
+const cauMo = (k: KhoiDoc) => {
+  const kl = k.dong.find((d) => d.startsWith('Kết luận: '))?.slice(10) ?? '';
+  return k.chieu === 'ngang' && !kl.startsWith('hai bên') ? kl[0].toLocaleUpperCase('vi') + kl.slice(1) : DUNG_DAU[k.chieu];
 };
 
 interface KhoiDoc { chieu: string; cuaSo: string | null; dauHieu: string[]; nen: string[]; goc: string | null; dong: string[] }
@@ -112,17 +118,19 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     return [...new Set([canCuCho(k.dauHieu[0] ?? '', trong), ...goc, ...thang])];
   };
   const doan = khoi.length
-    ? khoi.map((k) => [DUNG_DAU[k.chieu], ...k.dauHieu, ...(k.goc ? [k.goc] : []), ...k.nen].join(' ')).join('\n\n')
+    ? khoi.map((k) => [cauMo(k), ...k.dauHieu, ...(k.goc ? [k.goc] : []), ...k.nen].join(' ')).join('\n\n')
     : 'Bạn là người chắc chắn và nói được làm được.';
   const claims = khoi.length
     ? khoi.map((k) => ({
-        claim: k.dauHieu[0] ?? DUNG_DAU[k.chieu],
+        claim: k.dauHieu[0] ?? cauMo(k),
         evidenceIds: dan(k),
         direction: k.chieu,
         ...(k.cuaSo ? { timeRefs: [k.cuaSo] } : {}),
       }))
     : [{ claim: 'Người chắc chắn.', evidenceIds: [duKien[0]?.id ?? 'F001'], direction: 'thuan' }];
-  const text = JSON.stringify({ answer: doan, claims, suggestedQuestions: [] });
+  // Lời nhắc "năm mới tính từ mùng 1 Tết" cũng do máy đưa: chép nguyên văn thì phải qua
+  const nhac = /^Năm \d{4} \([^)]*\) tính từ mùng 1 Tết; từ nay tới Tết vẫn còn trong năm cũ\./m.exec(user)?.[0];
+  const text = JSON.stringify({ answer: nhac ? `${doan}\n\n${nhac}` : doan, claims, suggestedQuestions: [] });
   return new Response(
     JSON.stringify({ choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }),
     { status: 200, headers: { 'content-type': 'application/json' } }
@@ -133,6 +141,19 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 
 const HOA = new Set(['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ']);
 const cungCuaSao = (laSo: LaSo, sao: string) => laSo.cungs.find((c) => c.sao.some((s) => s.ten === sao))?.tenCung ?? null;
+
+/** Cung `a` có chiếu tới cung `b` không (tam hợp, xung chiếu, hoặc là chính nó) */
+function chieuToi(laSo: LaSo, a: string, b: string): boolean {
+  const [i, j] = [a, b].map((t) => laSo.cungs.findIndex((c) => c.tenCung === t));
+  const t = tamPhuongTuChinh(j);
+  return i === j || t.tamHop.includes(i) || t.xungChieu === i;
+}
+
+/** Tên cung đứng ngay sau cụm `dau` */
+function cungSau(van: string, dau: string): string | null {
+  const k = van.indexOf(dau);
+  return k < 0 ? null : TEN_CUNG.find((c) => van.slice(k + dau.length).startsWith(c)) ?? null;
+}
 
 /** Mọi cặp "sao … cung" mà một dòng dấu hiệu nêu ra */
 function capSaoCung(dong: string): { sao: string; cung: string }[] {
@@ -158,7 +179,7 @@ const TEN_CUNG = [...new Set(cacLa[0].laSo.cungs.map((c) => c.tenCung))].sort((a
 
 /* ------------------------------------------------------------------------ chạy */
 
-const dem = { luot: 0, may: 0, haiNam: 0, khoi: 0, bo: 0, hoa: 0, haiMat: 0, goc: 0, thang: 0, ngang: 0, nen: 0, cap: 0, tenDauHieu: 0, thieuTrongDuKien: 0 };
+const dem = { luot: 0, may: 0, haiNam: 0, khoi: 0, bo: 0, hoa: 0, hoiHan: 0, haiMat: 0, goc: 0, thang: 0, ngang: 0, khongDau: 0, toanHaiMat: 0, nen: 0, cap: 0, tenDauHieu: 0, thieuTrongDuKien: 0 };
 const thieuTen = new Map<string, number>();
 const hong: string[] = [];
 const ghi = (k: string, cau: string, loi: string) => hong.push(`${k} | ${cau} | ${loi}`);
@@ -167,6 +188,7 @@ const ghi = (k: string, cau: string, loi: string) => hong.push(`${k} | ${cau} | 
 const HOM_NAY = bayGioAm(new Date(2026, 11, 26, 12));
 // Tháng 2/2027 dương vắt qua Tết Đinh Mùi (6/2): một tháng, hai năm âm
 const SAT_TET = bayGioAm(new Date(2027, 1, 2, 12));
+const SAU_NAM_DUONG = bayGioAm(new Date(2027, 0, 10, 12));
 
 const hoi = (laSo: LaSo, cauHoi: string, bayGio: ThoiDiemAm) =>
   traLoiFocused(
@@ -204,7 +226,15 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
   for (const b of khoi) {
     dem.khoi++;
     if (b.cuaSo) dem.thang++;
-    if (b.chieu === 'ngang') dem.ngang++;
+    if (b.chieu === 'ngang') {
+      dem.ngang++;
+      // "Hai bên ngang nhau" mà không có đủ hai bên là bắt model bịa ra bên còn thiếu
+      const kl = b.dong.find((d) => d.startsWith('Kết luận: ')) ?? '';
+      const duHaiBen = b.dong.includes('Bên thuận:') && b.dong.includes('Bên vướng:');
+      if (kl.includes('hai bên ngang nhau') !== duHaiBen) ghi(k, c.cau, `câu kết luận không khớp căn cứ: ${kl}`);
+      if (!duHaiBen) dem[b.dauHieu.length ? 'toanHaiMat' : 'khongDau']++;
+      if (!b.dauHieu.length && !kl.includes('không có dấu hiệu nào')) ghi(k, c.cau, `không có căn cứ mà không nói ra: ${kl}`);
+    }
     dem.nen += b.nen.length;
     b.dong.forEach((d, i) => {
       if (/\.\.|,,|\s[,.]|\(\)|undefined|null|NaN|\[object/.test(d.replace(/\.\.\./g, ''))) ghi(k, c.cau, `dấu câu hỏng: ${d}`);
@@ -226,6 +256,13 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
         // Sao lưu không có trong lá số gốc: `cungDung` của nó do bảng sao lưu quyết, bài khác giữ
         if (that) { dem.cap++; if (that !== cung) ghi(k, c.cau, `${sao} đứng ${that}, in ra ${cung}: ${d.slice(0, 120)}`); }
       }
+      // Nói "chiếu sang", "cùng hội về" cung nào thì trên lá số phải đúng thế đứng ấy
+      const the = d.split('. ')[0];
+      const hoiVe = cungSau(the, 'cùng hội về cung ');
+      const sang = cungSau(the, 'chiếu sang cung ');
+      if (hoiVe && sang) dem.hoiHan++;
+      if (hoiVe) for (const { sao, cung } of cap) if (!chieuToi(laSo, cung, hoiVe)) ghi(k, c.cau, `${sao} ở ${cung} không hội về ${hoiVe}: ${d.slice(0, 140)}`);
+      if (sang) for (const tu of hoiVe ? [hoiVe] : cap.map((x) => x.cung)) if (!chieuToi(laSo, tu, sang)) ghi(k, c.cau, `${tu} không chiếu sang ${sang}: ${d.slice(0, 140)}`);
     }
   }
 
@@ -242,7 +279,7 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
     if (khoi[0].goc) {
       dem.goc++;
       const m = /^Trong lá số gốc, cung (.+?) vốn (tốt|khó)/.exec(khoi[0].goc)!;
-      const lai = mucNenGoc(laSo, laSo.cungs.findIndex((x) => x.tenCung === n.cung), 2026);
+      const lai = mucNenGoc(laSo, laSo.cungs.findIndex((x) => x.tenCung === n.cung), n.namXem);
       const cung = [lai.cungHoi, lai.menh, lai.than, lai.phuc].find((x) => x?.tenCung === m[1]);
       if (cung?.buc !== (m[2] === 'tốt' ? 'vung' : 'yeu')) ghi(k, c.cau, `câu lá số gốc sai cung: ${khoi[0].goc} (${cung?.buc})`);
     }
@@ -281,6 +318,9 @@ async function main() {
     await motLuot(`${k} (sát Tết)`, laSo, thang, SAT_TET);
     const nam = new Set([...(goi[0]?.user ?? '').matchAll(/^F\d{3}\. Tháng \d+(?: nhuận)? âm lịch năm ([^(\n]+) \(/gm)].map((m) => m[1]));
     if (nam.size === 2) dem.haiNam++;
+    // Sau 1/1, trước Tết: "năm nay" là năm mới, và câu nhắc năm ấy chưa bắt đầu phải qua được bộ kiểm
+    await motLuot(`${k} (sau 1/1)`, laSo, CAU[0], SAU_NAM_DUONG);
+    if (goi.length && !/^Năm 2027 \(Đinh Mùi\) tính từ mùng 1 Tết/m.test(goi[0].user)) ghi(k, CAU[0].cau, 'ngày 10/1/2027 thiếu lời nhắc năm mới chưa bắt đầu');
   }
 
   const pham = (x: number, y: number) => `${((100 * x) / Math.max(1, y)).toFixed(1)}%`;
@@ -296,7 +336,7 @@ async function main() {
   }
 
   // Bài phải thật sự chạm tới từng loại dòng, không thì xanh mà không canh gì
-  for (const [ten, so] of Object.entries({ bo: dem.bo, hoa: dem.hoa, haiMat: dem.haiMat, goc: dem.goc, ngang: dem.ngang, nen: dem.nen, cap: dem.cap, thang: dem.thang, haiNam: dem.haiNam }))
+  for (const [ten, so] of Object.entries({ bo: dem.bo, hoiHan: dem.hoiHan, hoa: dem.hoa, haiMat: dem.haiMat, goc: dem.goc, ngang: dem.ngang, khongDau: dem.khongDau, toanHaiMat: dem.toanHaiMat, nen: dem.nen, cap: dem.cap, thang: dem.thang, haiNam: dem.haiNam }))
     assert.ok(so > 0, `bộ câu không chạm tới loại "${ten}"`);
   assert.ok(dem.luot - dem.may >= 300, `chỉ ${dem.luot - dem.may}/${dem.luot} lượt có lời dẫn để soát`);
   // Tên nào đưa vào "vì sao" cũng phải có trong dữ kiện đánh mã, không thì câu trả lời không có gì để dẫn

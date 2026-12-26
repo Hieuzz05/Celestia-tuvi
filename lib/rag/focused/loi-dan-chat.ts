@@ -138,6 +138,28 @@ const KET_LUAN: Record<NghiengVe['huong'], string> = {
   'can-ro': 'vướng rõ',
 };
 
+/** Nếp gốc của chính cung đang hỏi, nói bằng lời thường */
+const NEP_GOC = {
+  vung: 'nếp ấy vốn tốt',
+  yeu: 'nếp ấy vốn khó',
+  thuong: 'nếp ấy ở mức thường, không tốt hẳn cũng không khó hẳn',
+} as const;
+
+/**
+ * Câu kết luận của quãng đang đọc. "Hai bên ngang nhau" chỉ đúng khi mỗi bên đều có căn cứ. Đo
+ * 26/12/2026 trên 3.360 lượt: 82% số lượt "cân" không có dấu hiệu nào nghiêng hẳn về một phía,
+ * mà lời dặn vẫn bắt "nói mỗi bên do đâu", nên model phải tự dựng ra hai bên. Quãng không có gì
+ * chạm tới thì nói đúng như thế, rồi nói nếp gốc của chính cung được hỏi.
+ */
+function cauKetLuan(n: NghiengVe, quang: string): string {
+  if (n.huong !== 'can-bang' || n.dauMoc.some((d) => !d.haiMat)) return KET_LUAN[n.huong];
+  const buc = n.lopHan?.goc?.cungHoi.buc;
+  const nep = buc ? `; phần này giữ nếp vốn có trong lá số gốc, ${NEP_GOC[buc]}` : '';
+  return n.dauMoc.length
+    ? `dấu hiệu của ${quang} đều có cả hai mặt, không đẩy hẳn lên cũng không kéo hẳn xuống, nói rõ được gì và vướng gì${nep}`
+    : `${quang} không có dấu hiệu nào chạm riêng tới phần này, không đẩy lên cũng không kéo xuống${nep}`;
+}
+
 /**
  * Tên ngắn của phần đời, để model nói lại được nguyên chữ. `phanDoi` của engine viết cho màn
  * lá số: dài và có hình ảnh ("nhịp sinh hoạt và những thứ bào mòn bạn một cách âm thầm").
@@ -181,16 +203,25 @@ function tenPhan(p: { ten: string; nguonHoa?: HoaHan['nguon'] }, n: QuangDoc): s
   return m ? `${m[2]} có ${m[1]}${p.nguonHoa ? ` ${lopHoa(p.nguonHoa, n)}` : ''}` : p.ten;
 }
 
+/** Cung hạn mà bộ sao hội về: tiểu hạn, nguyệt hạn hay đại vận */
+const tenHan = (lop: DauMoc['lop'], n: QuangDoc) =>
+  lop === 'dai-van' ? tenDaiVan(n) : lop === 'thang' ? 'nguyệt hạn' : `tiểu hạn năm ${n.namXem}`;
+
 /**
  * Bộ sao, nói rõ từng phần đứng ở đâu. Phần lớn bộ hợp lại từ nhiều cung; ghi chung một cung là
  * gán sao sang cung nó không đứng, lỗi mà người biết Tử Vi nhìn ra ngay.
+ *
+ * Bộ khớp ở CUNG HẠN (`cungDung`), không phải ở cung đang hỏi: sao xung chiếu cung hạn có khi
+ * không chiếu tới cung hỏi. Nói "cùng hội về" cung hỏi là sai thế đứng.
  */
-function tenBo(boGom: NonNullable<DauMoc['boGom']>, n: QuangDoc): string {
+function tenBo({ boGom = [], cungDung = '', lop }: DauMoc, n: QuangDoc): string {
   const theoCung = new Map<string, Set<string>>();
   for (const p of boGom) theoCung.set(p.cung, (theoCung.get(p.cung) ?? new Set()).add(tenPhan(p, n)));
   const cac = [...theoCung].sort(([a], [b]) => Number(b === n.cung) - Number(a === n.cung));
-  if (cac.length === 1) return `Bộ ${noiVa([...cac[0][1]])}, ${choDung(cac[0][0], n)}`;
-  return `Bộ ${noiVa(cac.map(([cung, ds]) => `${noiVa([...ds])} ở cung ${cung}`))}, cùng hội về cung ${n.cung}`;
+  const taiHan = !cungDung || cungDung === n.cung;
+  if (cac.length === 1 && (taiHan || cac[0][0] === cungDung)) return `Bộ ${noiVa([...cac[0][1]])}, ${choDung(cac[0][0], n)}`;
+  const hoi = taiHan ? n.cung : `${cungDung} (${tenHan(lop, n)}, chiếu sang cung ${n.cung})`;
+  return `Bộ ${noiVa(cac.map(([cung, ds]) => `${noiVa([...ds])} ở cung ${cung}`))}, cùng hội về cung ${hoi}`;
 }
 
 /** Nét gốc ở chính cung đang hỏi. Hoá gốc luôn gọi kèm sao mang nó, không thì là một hoá lơ lửng. */
@@ -198,7 +229,7 @@ const tenGoc = (d: DauMoc, n: QuangDoc) => (d.hoaHan ? tenDauHieu({ ...d, cungDu
 
 /** Dấu hiệu gọi bằng lời: sao nào, có hoá của lớp nào, đứng cung nào */
 export function tenDauHieu(d: DauMoc, n: QuangDoc): string {
-  if (d.boGom?.length) return tenBo(d.boGom, n);
+  if (d.boGom?.length) return tenBo(d, n);
   const ten = d.hoaHan ? `${d.hoaHan.sao} có ${d.hoaHan.hoa} ${lopHoa(d.hoaHan.nguon, n)}` : d.ten;
   return d.cungDung ? `${ten}, ${choDung(d.cungDung, n)}` : ten;
 }
@@ -270,10 +301,11 @@ export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang
   nhom.push(['Điểm có cả hai mặt:', n.dauMoc.filter((d) => d.haiMat)]);
 
   const ma = v.phanThang?.ma;
+  const quang = quangDangDoc(n, v.phanThang);
   const dong = [
     `KẾT LUẬN ĐÃ CHỐT${ma ? ` CHO ${ma}` : ''} (đã cân xong, không đảo chiều, không cân lại)`,
-    `Đang đọc: ${quangDangDoc(n, v.phanThang)}, về ${PHAN_DOI[n.cung] ?? n.phanDoi} (cung ${n.cung}).`,
-    `Kết luận: ${KET_LUAN[n.huong]}.${(n.huong === 'thuan-ro' || n.huong === 'can-ro') && !v.hoiThang ? ' Nói dứt khoát.' : ''}`,
+    `Đang đọc: ${quang}, về ${PHAN_DOI[n.cung] ?? n.phanDoi} (cung ${n.cung}).`,
+    `Kết luận: ${cauKetLuan(n, quang)}.${(n.huong === 'thuan-ro' || n.huong === 'can-ro') && !v.hoiThang ? ' Nói dứt khoát.' : ''}`,
     ma
       ? `Claim về phần này dùng "timeRefs": ["${ma}"] và "direction": "${chieu}"; đây là chiều của riêng phần này, không phải của cả tháng. Mã ${ma} không viết vào answer.`
       : `"direction" của claims[0] là "${chieu}".`,

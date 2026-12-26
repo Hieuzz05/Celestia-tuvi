@@ -11,7 +11,8 @@ import { canChiCuaNam } from '@/lib/tuvi/bay-gio';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
 import { PHU_TINH_TRONG_YEU } from '@/lib/tuvi/phu-tinh-trong-yeu';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
-import { luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
+import { khopLuatToHop } from '@/lib/tuvi/luat-to-hop';
+import { lopHan as bangLopHan, luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
 import type { KeHoachTruyVan } from './planner';
 
 /**
@@ -364,11 +365,25 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
            * Sao lưu đóng ở cung đang hỏi và ở các cung chiếu tới nó: đúng tập mà lớp hạn đem
            * cân (`heSo`, nghieng-ve.ts). Chỉ kể sao đóng tại chỗ thì cứ sáu căn cứ có một cái
            * mang tên sao không nằm ở mục F nào, model không trích được mã (đo 26/12/2026).
+           *
+           * Thêm sao lưu nằm trong bộ sao hội ở cung hạn (tiểu hạn, nguyệt hạn, đại vận): cung hạn
+           * chiếu tới cung hỏi, còn sao của bộ thì có khi không.
            */
-          const hoi = cungChinh && tamPhuongTuChinh(cungChinh.chiIndex);
-          const tinh = luuTinhTheoNam(nam).filter(
-            (x) => !hoi || x.chiIndex === cungChinh.chiIndex || hoi.tamHop.includes(x.chiIndex) || x.chiIndex === hoi.xungChieu
+          const chieuToi = (i: number) => {
+            if (!cungChinh || i === cungChinh.chiIndex) return true;
+            const t = tamPhuongTuChinh(cungChinh.chiIndex);
+            return t.tamHop.includes(i) || i === t.xungChieu;
+          };
+          const thangs = keHoach.lopHan.includes('nguyet-han')
+            ? cuaSo?.length ? cuaSo.filter((w) => w.namAm === nam).map((w) => w.thangAm) : [thangXem]
+            : [undefined];
+          const trongBo = new Set(
+            thangs
+              .flatMap((t) => khopLuatToHop(laSo, bangLopHan(laSo, nam, t), cungChinh?.chiIndex ?? null))
+              .filter((kl) => chieuToi(kl.chiIndex))
+              .flatMap((kl) => kl.viTri.filter((v) => !v.laGoc).map((v) => v.ten))
           );
+          const tinh = luuTinhTheoNam(nam).filter((x) => chieuToi(x.chiIndex) || trongBo.has(x.ten));
           if (tinh.length) {
             them({ loai: 'luu-tinh', noiDung: `Năm ${nam} lưu tinh: ${tinh.map((x) => `${x.ten} tại cung ${laSo.cungs[x.chiIndex].tenCung}`).join('; ')}.`, sao: tinh.map((x) => x.ten) });
             ganCuaSo();
