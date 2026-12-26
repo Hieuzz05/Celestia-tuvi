@@ -29,6 +29,11 @@
  *    Lần 27/12/2026 (CELES-102): Hỏi Celes in hoá gốc liền với sao nhận nó ("Vũ Khúc (V) có Hóa Quyền gốc"
  *    thay cho "; Hóa Quyền" cuối câu). So từng ô với ảnh cũ: 186 ô `noiDung` đổi, đều ở ca focused=true, bỏ
  *    phần hoá ra thì giống hệt; ca focused=false không đổi ô nào.
+ *    Lần 27/12/2026 (CELES-68): Hoả Tinh, Linh Tinh an theo âm dương nam nữ (trước đó mọi lá số nữ đi sai chiều).
+ *    So từng ô với ảnh cũ: chỉ lá số 31/12/1999 22h nữ đổi (200 ô khác, 4 khoá thêm, 16 khoá bớt), đều do hai
+ *    sao này dời cung; năm lá số còn lại không đổi ô nào (hai lá nữ kia sinh giờ Tý nên hai chiều trùng nhau).
+ *    Cùng ngày (CELES-86): Cự Nhật chỉ phát ở đúng thế sách nêu. 32 / 384 khoá đổi, chỉ BỚT dòng "Cách cục Cự
+ *    Nhật" của cặp sao gặp nhau trong tam phương (Sửu, Mão), không thêm chữ nào.
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */

@@ -169,24 +169,19 @@ export const VI_TRI_DAO_HOA = [9, 3, 6, 0];
 export const VI_TRI_KIEP_SAT = [5, 11, 2, 8];
 
 /**
- * Hỏa Tinh / Linh Tinh: mỗi nhóm tam hợp có cung khởi VÀ chiều đếm riêng — đây
- * là chỗ dễ sai nhất vì nhiều tài liệu chỉ ghi cung khởi mà bỏ qua chiều.
+ * Hỏa Tinh / Linh Tinh: cung khởi ở giờ Tý theo tam hợp chi năm. CHIỀU đếm tới
+ * giờ sinh không nằm trong bảng này mà theo âm dương nam nữ: Dương Nam, Âm Nữ
+ * thì Hỏa đếm thuận, Linh đếm nghịch; Âm Nam, Dương Nữ thì ngược lại (Khảo luận
+ * 363–365, Tử Vi hàm số 269–283, Số Tử Vi dưới mắt khoa học 851–854).
+ *
+ * Trước 2026.12.1 chiều bị gắn cứng theo nhóm tam hợp, tức là luôn dùng chiều
+ * của lá số nam: mọi lá số nữ sai chỗ hai sao này, trừ người sinh giờ Tý và giờ
+ * Ngọ (CELES-68).
+ *
  * Index theo nhomTamHop: 0 = Thân Tý Thìn, 1 = Dần Ngọ Tuất, 2 = Tỵ Dậu Sửu, 3 = Hợi Mão Mùi.
- * Mỗi mục: [cung khởi, chiều] với chiều 1 = thuận, -1 = nghịch.
  */
-export const AN_HOA_TINH: [number, number][] = [
-  [3, 1], // Thân Tý Thìn: khởi Mão, thuận
-  [2, 1], // Dần Ngọ Tuất: khởi Dần, thuận
-  [2, -1], // Tỵ Dậu Sửu: khởi Dần, nghịch
-  [8, -1], // Hợi Mão Mùi: khởi Thân, nghịch
-];
-
-export const AN_LINH_TINH: [number, number][] = [
-  [9, -1], // Thân Tý Thìn: khởi Dậu, nghịch
-  [2, -1], // Dần Ngọ Tuất: khởi Dần, nghịch
-  [11, 1], // Tỵ Dậu Sửu: khởi Hợi, thuận
-  [11, 1], // Hợi Mão Mùi: khởi Hợi, thuận
-];
+export const KHOI_HOA_TINH = [2, 1, 3, 9]; // Dần, Sửu, Mão, Dậu
+export const KHOI_LINH_TINH = [10, 3, 10, 10]; // Tuất, Mão, Tuất, Tuất
 
 /** Khởi Trường Sinh theo cục số */
 export const KHOI_TRUONG_SINH: Record<number, number> = {

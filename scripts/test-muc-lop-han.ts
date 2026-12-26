@@ -204,8 +204,15 @@ console.log('== C. Câu căn cứ trên lá số thật ==');
     'gia-dao': 'Chuyện nhà cửa năm NAM của tôi thế nào?',
     'suc-khoe': 'Sức khoẻ năm NAM của tôi thế nào?',
   };
+  // mulberry32: nhân bằng Math.imul. Bộ LCG cũ (`hat * 1103515245`) vượt 2^53, mất bit thấp nên giới tính và
+  // giờ sinh lệch hẳn về một phía (27/12/2026, cùng lỗi với bài an sao).
   let hat = 2026;
-  const r = () => (hat = (hat * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const r = () => {
+    hat = (hat + 0x6d2b79f5) | 0;
+    let t = Math.imul(hat ^ (hat >>> 15), 1 | hat);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const LA: LaSo[] = Array.from({ length: 48 }, () =>
     lapLaSo({
       ngay: 1 + Math.floor(r() * 28),

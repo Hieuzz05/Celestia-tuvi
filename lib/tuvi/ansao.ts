@@ -8,8 +8,8 @@ import {
   CAN_CUNG_DAN,
   CHI,
   CUC_THEO_HANH,
-  AN_HOA_TINH,
-  AN_LINH_TINH,
+  KHOI_HOA_TINH,
+  KHOI_LINH_TINH,
   KHOI_TIEU_HAN,
   KHOI_TRUONG_SINH,
   NAP_AM,
@@ -284,10 +284,9 @@ export function lapLaSo(input: ThongTinSinh): LaSo {
 
   // ----- Hỏa Tinh / Linh Tinh -----
   const tamHop = nhomTamHop(chiNam);
-  const [khoiHoa, chieuHoa] = AN_HOA_TINH[tamHop];
-  const [khoiLinh, chieuLinh] = AN_LINH_TINH[tamHop];
-  them(khoiHoa + chieuHoa * (chiGio - 1), 'Hỏa Tinh', 'phu-tinh', 'hung');
-  them(khoiLinh + chieuLinh * (chiGio - 1), 'Linh Tinh', 'phu-tinh', 'hung');
+  // Hỏa đếm cùng chiều đại vận, Linh đếm ngược lại — chiều theo âm dương nam nữ (CELES-68)
+  them(KHOI_HOA_TINH[tamHop] + chieu * chiGio, 'Hỏa Tinh', 'phu-tinh', 'hung');
+  them(KHOI_LINH_TINH[tamHop] - chieu * chiGio, 'Linh Tinh', 'phu-tinh', 'hung');
 
   // ----- Phụ tinh theo chi năm -----
   them(VI_TRI_THIEN_MA[tamHop], 'Thiên Mã', 'phu-tinh', 'cat');

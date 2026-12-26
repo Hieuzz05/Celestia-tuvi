@@ -14,7 +14,7 @@ import { docObjectJson } from '../doc-json';
 import { cacLoiHoaLopHan, ghiLopHoa, laCauKho, suaLopHoa } from '../kiem-lop-han';
 import { boMarkdown, demChuRao, donVanSauKhiBo, lamSachCauMoi, rapManh, tachManh, type ManhVanBan } from '../sua-chua';
 import { chuLa } from './chu-la';
-import { CLAIM_TOI_DA, TANG_CUA, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
+import { TANG_CUA, catYNgam, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
 import {
   KHONG_RO_CAU, cumLoNguon, kiemBaTang, laMaHopLe, lamMemDoChac, loiDuKienTheoManh, loiDuKienTheoY,
   type KetQuaKiem, type LoiCau, type NguCanhKiem,
@@ -222,7 +222,7 @@ export function apDungSua(ban: BanNhap, pl: PhanLoaiLoi, text: string, ctx: NguC
     if (loai === 'Y') {
       const k = Number(so) - 1;
       if (!pl.y.has(k)) continue;
-      const y = boSungMaHoa({ ...claims[k], claim: boMa(moi, !!ctx.maNghiemLyHopLe).slice(0, CLAIM_TOI_DA) }, ctx);
+      const y = boSungMaHoa({ ...claims[k], claim: catYNgam(boMa(moi, !!ctx.maNghiemLyHopLe)) }, ctx);
       if (loiDuKienTheoY([y], ctx).size) continue;
       claims[k] = y;
       nhan += 1;
@@ -300,6 +300,6 @@ export function banDuPhong(ban: BanNhap, pl: PhanLoaiLoi): BanNhap | null {
   const answer = pl.cau.size ? boCauSai(ban.answer, pl.cau.keys()) : ban.answer;
   if (!answer) return null;
   const manh = tachManh(answer);
-  const dau = manh[viTriCau(manh)[0]].text.trim().slice(0, CLAIM_TOI_DA);
+  const dau = catYNgam(manh[viTriCau(manh)[0]].text.trim());
   return { ...ban, answer, claims: ban.claims.flatMap((c, i) => (i === 0 ? [{ ...c, claim: dau }] : pl.y.has(i) ? [] : [c])) };
 }
