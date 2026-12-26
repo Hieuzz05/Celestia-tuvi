@@ -89,6 +89,7 @@ console.log('== B. Cờ bật: chiều chỉ từ lớp hạn ==');
 {
   let nenLot = 0;
   let saiThuTu = 0;
+  let quaNhieu = 0;
   let trungLuat = 0;
   let soLuat = 0;
   let saiHoa = 0;
@@ -101,10 +102,15 @@ console.log('== B. Cờ bật: chiều chỉ từ lớp hạn ==');
         if (!n || !n.lopHan) continue;
         // Không mục nào của hai danh sách là sao gốc / lớp nền
         if (n.dauMoc.some((d) => d.lop === 'nen' || tenGoc.has(d.ten))) nenLot++;
-        // Không ép hai mặt (C3/Q2): danh sách chọn là các mốc nặng nhất, xếp giảm dần
-        // (mốc hai mặt xếp với nửa trọng lượng: dẫn chứng, không chiếm chỗ căn cứ chính — CELES-90)
-        const tl = (d: { trong: number; haiMat?: true }) => d.trong * (d.haiMat ? 0.5 : 1);
-        if (n.dauMoc.some((d, i) => i > 0 && tl(d) > tl(n.dauMoc[i - 1]))) saiThuTu++;
+        // Không ép hai mặt (C3/Q2): danh sách chọn là các mốc nặng nhất, xếp giảm dần.
+        // Mốc hai mặt chỉ là dẫn chứng (CELES-90) nên đứng SAU mọi mốc nghiêng hẳn một phía
+        // (CELES-102), và mỗi nhóm có hạn riêng để không lấn chỗ căn cứ chính.
+        const motPhia = n.dauMoc.filter((d) => !d.haiMat);
+        const haiPhia = n.dauMoc.filter((d) => d.haiMat);
+        const giamDan = (ds: { trong: number }[]) => ds.every((d, i) => i === 0 || d.trong <= ds[i - 1].trong);
+        const dungNhom = n.dauMoc.slice(0, motPhia.length).every((d) => !d.haiMat);
+        if (!dungNhom || !giamDan(motPhia) || !giamDan(haiPhia)) saiThuTu++;
+        if (motPhia.length > 5 || haiPhia.length > 2 || n.dauMoc.length > 6) quaNhieu++;
         // Lưu hoá phải đúng sao như bảng sự thật lớp hạn
         for (const d of n.dauMoc) {
           const m = d.ten.match(/^Lưu (Hóa \S+) \((.+)\)$/);
@@ -123,6 +129,7 @@ console.log('== B. Cờ bật: chiều chỉ từ lớp hạn ==');
   }
   kiem(nenLot === 0, `${nenLot} ca có sao gốc lọt vào hai danh sách lớp hạn`);
   kiem(saiThuTu === 0, `${saiThuTu} ca danh sách chọn không xếp theo trọng lượng giảm dần`);
+  kiem(quaNhieu === 0, `${quaNhieu} ca đưa ra quá nhiều dấu hiệu (nhiều nhất 5 một phía, 2 hai mặt, 6 tất cả)`);
   kiem(saiHoa === 0, `${saiHoa} mục lưu hoá không khớp bảng sự thật (sai sao)`);
   kiem(soLuat > 0, 'quét không gặp ca nào có luật tổ hợp lên danh sách — bài kiểm trùng vô nghĩa');
   kiem(trungLuat === 0, `${trungLuat} sao lưu vừa trong luật tổ hợp vừa đứng lẻ (cộng hai lần)`);
@@ -203,13 +210,13 @@ console.log('== C. Phân bố hướng: đường cũ vs lớp hạn (60 lá × 
     return { d, haiMat, tong };
   };
   /*
-   * Không ép hai mặt (C3/Q2): phía có trọng lượng nhưng không lọt top 6 thì KHÔNG
-   * được chèn vào. Bản cũ chèn nên số ca này luôn bằng 0.
+   * Không ép hai mặt (C3/Q2): phía có trọng lượng nhưng không lọt vào 5 mốc một phía nặng
+   * nhất thì KHÔNG được chèn vào. Bản cũ chèn nên số ca này luôn bằng 0.
    */
   let khongChen = 0;
   for (const laSo of LA) for (const namXem of NAM) for (const chuDe of CHU_DE) {
     const n = tinhNghiengVe({ laSo, chuDe, lopHan: NAM_THANG, namXem, thangXem: 10, lopHanMoi: true });
-    if (!n || n.dauMoc.length < 6) continue;
+    if (!n || n.dauMoc.filter((x) => !x.haiMat).length < 5) continue;
     for (const phia of ['do', 'can'] as const) {
       // Mốc hai mặt có mặt cả hai phía tự nhiên (CELES-90), không phải mốc bị chèn
       if (n.canNang[phia] > 0 && !n.dauMoc.some((x) => x.huong === phia && !x.haiMat)) khongChen++;

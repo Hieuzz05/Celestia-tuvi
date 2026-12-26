@@ -71,6 +71,8 @@ jobs:
         run: npx tsx scripts/test-an-noi-bo-v3.ts
       - name: Chat cân theo lớp hạn (cờ tắt = y nguyên, cờ bật = chiều từ lớp hạn)
         run: npx tsx scripts/test-lop-han-chat.ts
+      - name: Mức rõ / nhẹ và câu căn cứ của lớp hạn (rõ phải có dấu hiệu đóng tại cung, mỗi sao một câu có mốc và mảng đời)
+        run: npx tsx scripts/test-muc-lop-han.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung

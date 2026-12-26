@@ -12,8 +12,11 @@ import {
 import { CHINH_TINH, type Sao } from '@/lib/tuvi/constants';
 import { khopLuatToHop } from '@/lib/tuvi/luat-to-hop';
 import { lopHan as bangLopHan, type HoaHan, type TenHoa } from '@/lib/tuvi/tu-hoa-han';
-import { chieuSao, chieuSaoLuu, chieuTuanTriet, chieuTuHoaHan, phiaCuaChieu, type Chieu, type KetQuaChieu, type LyDo } from '@/lib/tuvi/chieu-sao';
+import { chieuSao, chieuSaoLuu, chieuTuanTriet, chieuTuHoaHan, phiaCuaChieu, type KetQuaChieu, type LyDo } from '@/lib/tuvi/chieu-sao';
 import { KHUON, netSaoTheoChieu } from '@/lib/tuvi/quick-read-noi-dung';
+import { mucNenGoc, type NenGoc } from '@/lib/tuvi/xep-cung-goc';
+import { chotMuc, type LyMuc } from './muc-lop-han';
+import { netHan } from './net-lop-han';
 import type { ChuDe, LopHan } from './planner';
 
 /**
@@ -77,7 +80,7 @@ import type { ChuDe, LopHan } from './planner';
 // CELES-72 (12/11/2026): logic đổi nhưng chủ dự án quyết KHÔNG sinh lại bài đã đệm, nên giữ số cũ.
 export const PHIEN_BAN_NGHIENG = '2026.09.2';
 /** Phép cân theo lớp hạn (CEL-200) — chỉ chạy khi cờ `CELES_LOP_HAN` bật; ghi vết riêng */
-export const PHIEN_BAN_NGHIENG_LOP_HAN = '2026.10.2';
+export const PHIEN_BAN_NGHIENG_LOP_HAN = '2026.12.1';
 
 export type HuongNghieng = 'thuan-ro' | 'thuan-nhe' | 'can-bang' | 'can-nhe' | 'can-ro';
 
@@ -101,10 +104,21 @@ export interface DauMoc {
   /** Nét đời sống của dữ kiện này, lấy từ kho chữ chung, không viết lại ở đây */
   y: string;
   /**
-   * Sao lưu / tứ hoá hạn hai mặt: có mặt ở cả hai phía làm dẫn chứng, KHÔNG cộng vào
-   * tổng — sao hai mặt không tự lái kết luận về phía nào, cũng không kéo về "cân" (CELES-90).
+   * Sao lưu / tứ hoá hạn hai mặt: làm dẫn chứng, KHÔNG cộng vào tổng — sao hai mặt không
+   * tự lái kết luận về phía nào, cũng không kéo về "cân" (CELES-90). Phép cân cũ đẩy nó
+   * thành hai mốc ở hai phía; phép cân lớp hạn giữ MỘT mốc, `y` nói đủ hai mặt, và `huong`
+   * chỉ là chiều quen của sao nên đừng dùng để xếp phía (CELES-102).
    */
   haiMat?: true;
+  /* Bốn trường dưới chỉ có ở phép cân theo lớp hạn */
+  /** Cung (chiIndex) mà dữ kiện đang đứng */
+  viTri?: number;
+  /** Đóng ngay cung đang hỏi, không phải chiếu sang */
+  toaThu?: true;
+  /** Cả một bộ sao khớp luật tổ hợp, không phải sao lẻ */
+  boSao?: true;
+  /** Tứ hoá của năm / đại vận: hoá nào, vào sao nào, sao ấy đang ở cung nào */
+  hoaHan?: { hoa: TenHoa; sao: string; cung: string; nguon: HoaHan['nguon'] };
 }
 
 export interface NghiengVe {
@@ -134,6 +148,10 @@ export interface NghiengVe {
     nen: DauMoc[];
     /** Tiểu hạn rơi đúng cung đại vận, và cung ấy chạm phần đang hỏi */
     nhanManh: boolean;
+    /** Xếp cung gốc: thứ chỉnh mức rõ / nhẹ, không bao giờ lật chiều. null khi không xếp được */
+    goc: NenGoc | null;
+    /** Vì sao mức cuối khác mức thô — cho log và bài kiểm, KHÔNG đi vào prompt */
+    lyMuc: LyMuc[];
   };
 }
 
@@ -498,14 +516,12 @@ const TRONG_HAN = {
 } as const;
 
 /**
- * Nét đời sống của tứ hoá theo hạn, viết theo chiều quen; chiều thật do chieuTuHoaHan quyết.
- * Viết trung tính theo chủ đề — cùng một câu đứng được cho sự nghiệp, tình cảm,
- * sức khỏe, tiền bạc. Mốc thời gian ghép ở `themHoa` theo nguồn (năm / đại vận).
- */
-/**
- * Câu nét của sao lưu / tứ hoá hạn viết theo chiều quen gặp nhất của sao đó. Khi bộ sao
- * ở cung làm chiều đổi (Lộc gặp Không Kiếp, Kình đắc địa, Kỵ gặp Thanh Long…), nối thêm
- * một vế cho câu khớp với chiều thật, để lời không mặc định tính chất theo tên (CELES-90).
+ * Câu nét của sao lưu viết theo chiều quen gặp nhất của sao đó. Khi bộ sao ở cung làm chiều
+ * đổi (Lộc gặp Không Kiếp, Kình đắc địa…), nối thêm một vế cho câu khớp với chiều thật, để
+ * lời không mặc định tính chất theo tên (CELES-90).
+ *
+ * CHỈ phép cân cũ (cờ lớp hạn tắt) dùng khối này. Phép cân theo lớp hạn lấy câu ở
+ * `net-lop-han.ts`, nơi câu nói đúng mảng, đúng năm và đúng sao đang có trên lá số.
  */
 const PHIA_QUEN: Record<string, 'do' | 'can'> = {
   'Hóa Lộc': 'do', 'Hóa Quyền': 'do', 'Hóa Khoa': 'do', 'Hóa Kỵ': 'can',
@@ -589,28 +605,20 @@ function phiaVaNet(
   return phia ? [{ huong: phia, y: netKhopChieu(ten, net, phia, kq.ly, ngonNgu) }] : [];
 }
 
-const NET_HOA_HAN: Record<'vi' | 'en', Record<TenHoa, string>> = {
-  vi: {
-    'Hóa Lộc': 'phần này có thêm cửa được hưởng, việc dễ suôn và dễ sinh lợi hơn',
-    'Hóa Quyền': 'bạn có thêm tiếng nói và sức chủ động ở phần này, việc nắm được trong tay hơn',
-    'Hóa Khoa': 'phần này dễ được ghi nhận, chuyện khó dễ tìm ra lời giải hơn',
-    'Hóa Kỵ': 'phần này dễ vướng: việc tắc giữa chừng, hiểu lầm hoặc phải gỡ rối',
-  },
-  en: {
-    'Hóa Lộc': 'this area gains an opening; things go more smoothly and pay off more easily',
-    'Hóa Quyền': 'you gain more say and initiative here; things are more in your hands',
-    'Hóa Khoa': 'this area is more easily recognised, and difficulties more readily find a way out',
-    'Hóa Kỵ': 'this area tends to snag: things stall midway, get misread, or need untangling',
-  },
-};
+/** Nhiều nhất chừng này mốc nghiêng hẳn một phía và chừng này mốc hai mặt được đưa ra */
+const TOI_DA_MOT_PHIA = 5;
+const TOI_DA_HAI_MAT = 2;
 
 /**
  * Phép cân cho câu vận hạn khi cờ lớp hạn bật.
  *
- * Chiều CHỈ lấy từ lớp hạn: luật tổ hợp, tứ hoá theo hạn (năm, đại vận), sao lưu.
+ * CHIỀU chỉ lấy từ lớp hạn: luật tổ hợp, tứ hoá theo hạn (năm, đại vận), sao lưu.
  * Sao gốc ở phần đang hỏi thành mục `nen`, không cộng. Sao gốc ở cung hạn không
  * cộng cát/hung lẻ — nó chỉ vào chiều khi làm thành một luật tổ hợp với sao lưu
  * (phản biện S2: bản cũ cho sao gốc quay lại qua cung đại vận / tiểu hạn).
+ *
+ * MỨC (rõ / nhẹ) thì cung gốc được chỉnh nhiều nhất một bậc, và "rõ" phải có dấu hiệu
+ * đóng ngay cung đang hỏi: xem `muc-lop-han.ts` (CELES-102).
  */
 function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | null {
   try {
@@ -631,13 +639,10 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     /** 1 = đúng cung đang hỏi, hệ số tam phương = chiếu tới, 0 = không liên quan */
     const heSo = (i: number) =>
       i === cung.chiIndex ? 1 : tamHop.includes(i) || i === xungChieu ? TRONG_HAN.tamPhuong : 0;
-    const noiO = (i: number) => {
-      if (i === cung.chiIndex) return ngonNgu === 'vi' ? 'ngay ở phần này' : 'right in this area';
-      const ten = vao.laSo.cungs.find((c) => c.chiIndex === i)?.tenCung;
-      const phan = ten ? (k.chuDeCung[ten] ?? ten) : '';
-      if (!phan) return ngonNgu === 'vi' ? 'ở một phần khác của lá số' : 'elsewhere in the chart';
-      return ngonNgu === 'vi' ? `nằm ở ${phan}, hướng sang phần này` : `sits in ${phan}, reaching into this area`;
-    };
+    /** Mốc đứng ở đâu: vào cửa "rõ" chỉ tính mốc đóng ngay cung đang hỏi (HS:737) */
+    const dung = (i: number) => ({ viTri: i, ...(i === cung.chiIndex ? { toaThu: true as const } : {}) });
+    const khiNam = ngonNgu === 'vi' ? `năm ${vao.namXem}` : `in ${vao.namXem}`;
+    const khiDaiVan = ngonNgu === 'vi' ? 'mười năm này' : 'over this decade';
 
     const chamDaiVan = lh.daiVan !== null && heSo(lh.daiVan) > 0;
     const chamNam = heSo(lh.tieuHan) > 0;
@@ -646,6 +651,9 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     const dauMoc: DauMoc[] = [];
     /** Tên sao lưu / hoá đã nằm trong một luật tổ hợp — không cộng lẻ lần nữa */
     const daDung = new Set<string>();
+    /** Kỵ, Kình, Đà của hạn đóng ngay cung hỏi mà không ăn vào bộ sao thuận nào */
+    let satToaThu = false;
+    const laSatNang = (ten: string) => ten.startsWith('Hóa Kỵ') || ten === 'Lưu Kình Dương' || ten === 'Lưu Đà La';
 
     // 1. Luật tổ hợp — chỉ ở cung hạn chạm phần đang hỏi.
     for (const kl of khopLuatToHop(vao.laSo, lh, cung.chiIndex)) {
@@ -656,11 +664,20 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       const ten = [...new Set(kl.viTri.map((v) => v.ten))].join(' + ');
       if (dauMoc.some((d) => d.ten === ten)) continue;
       for (const v of kl.viTri) if (!v.laGoc) daDung.add(v.ten);
-      const cacHuong: ('do' | 'can')[] =
-        kl.luat.chieu === 'hai-mat' ? ['do', 'can'] : [kl.luat.chieu === 'thuan' ? 'do' : 'can'];
-      for (const huong of cacHuong) {
-        dauMoc.push({ ten, lop, huong, trong: TRONG_HAN.luat * hs, y: kl.luat.nghia });
+      if (kl.luat.chieu !== 'thuan' && kl.viTri.some((v) => !v.laGoc && v.chiIndex === cung.chiIndex && laSatNang(v.ten))) {
+        satToaThu = true;
       }
+      // Luật hai mặt cũng chỉ là MỘT dẫn chứng: bản cũ cộng 4,5 vào cả hai phía cùng lúc
+      dauMoc.push({
+        ten,
+        lop,
+        huong: kl.luat.chieu === 'thuan' ? 'do' : 'can',
+        trong: TRONG_HAN.luat * hs,
+        y: kl.luat.nghia,
+        ...dung(kl.chiIndex),
+        boSao: true,
+        ...(kl.luat.chieu === 'hai-mat' ? { haiMat: true as const } : {}),
+      });
     }
 
     // 2. Tứ hoá theo hạn: lưu hoá (năm) ngang sao lưu, tứ hoá đại vận nhẹ hơn.
@@ -675,38 +692,34 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
             : `${h.hoa} of the decade (${h.sao})`;
       // luat-to-hop đặt tên tứ hoá là "Hóa Kỵ (Liêm Trinh)", không có tiền tố lưu/đại vận
       if (daDung.has(`${h.hoa} (${h.sao})`)) return;
-      const khi =
-        h.nguon === 'nam'
-          ? ngonNgu === 'vi' ? `năm ${vao.namXem}` : `in ${vao.namXem}`
-          : ngonNgu === 'vi' ? 'quãng đại vận này' : 'over this decade';
       // Chiều của tứ hoá hạn tuỳ sao được hoá sáng / hãm và gặp sao nào (TT2:656-667),
-      // không mặc định "Kỵ là cản" (CELES-90). Hai mặt thì đứng cả hai phía.
-      const chieuHoa = chieuTuHoaHan(vao.laSo, h.hoa, h.sao, h.chiIndex);
-      for (const p of phiaVaNet(h.hoa, NET_HOA_HAN[ngonNgu][h.hoa], chieuHoa, ngonNgu)) {
-        dauMoc.push({ ten, lop, huong: p.huong, trong: trong * hs, y: `${khi}, ${p.y} (${noiO(h.chiIndex)})`, ...(p.haiMat ? { haiMat: true as const } : {}) });
-      }
+      // không mặc định "Kỵ là cản" (CELES-90).
+      const kq = chieuTuHoaHan(vao.laSo, h.hoa, h.sao, h.chiIndex);
+      if (laSatNang(h.hoa) && h.chiIndex === cung.chiIndex && kq.chieu !== 'thuan') satToaThu = true;
+      const net = netHan({
+        laSo: vao.laSo, ten: h.hoa, sao: h.sao, chiIndex: h.chiIndex, kq, ngonNgu,
+        cungHoi: tenCung, khi: h.nguon === 'nam' ? khiNam : khiDaiVan,
+      });
+      if (!net) return;
+      dauMoc.push({
+        ten, lop, ...net, trong: trong * hs, ...dung(h.chiIndex),
+        hoaHan: { hoa: h.hoa, sao: h.sao, cung: h.tenCung, nguon: h.nguon },
+      });
     };
     if (cap !== 'giai-doan') for (const h of lh.luuTuHoa) themHoa(h, 'nam', TRONG_HAN.luu);
     if (vao.lopHan.includes('dai-van')) for (const h of lh.tuHoaDaiVan) themHoa(h, 'dai-van', TRONG_HAN.daiVan);
 
-    // 3. Sao lưu đơn lẻ, chiều xét theo cung nó đứng (hai mặt: cả hai phía; trung: không phía nào).
+    // 3. Sao lưu đơn lẻ, chiều xét theo cung nó đứng (trung, yếu: không thành mốc).
     if (cap !== 'giai-doan') {
-      const netLuu = ngonNgu === 'vi' ? NET_LUU_VI : NET_LUU_EN;
       for (const s of lh.luuTinh) {
         if (daDung.has(s.ten)) continue;
         const hs = heSo(s.chiIndex);
-        const y = netLuu[s.ten];
-        if (!hs || !y) continue;
-        for (const p of phiaVaNet(s.ten, y, chieuSaoLuu(vao.laSo, s.ten, s.chiIndex), ngonNgu)) {
-          dauMoc.push({
-            ten: s.ten,
-            lop: 'nam',
-            huong: p.huong,
-            trong: TRONG_HAN.luu * hs,
-            y: hs === 1 ? p.y : `${p.y} (${noiO(s.chiIndex)})`,
-            ...(p.haiMat ? { haiMat: true as const } : {}),
-          });
-        }
+        if (!hs) continue;
+        const kq = chieuSaoLuu(vao.laSo, s.ten, s.chiIndex);
+        const net = netHan({ laSo: vao.laSo, ten: s.ten, chiIndex: s.chiIndex, kq, ngonNgu, cungHoi: tenCung, khi: khiNam });
+        if (!net) continue;
+        if (laSatNang(s.ten) && s.chiIndex === cung.chiIndex && kq.chieu !== 'thuan') satToaThu = true;
+        dauMoc.push({ ten: s.ten, lop: 'nam', ...net, trong: TRONG_HAN.luu * hs, ...dung(s.chiIndex) });
       }
     }
 
@@ -718,16 +731,31 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
 
     const do_ = dauMoc.filter((d) => d.huong === 'do' && !d.haiMat).reduce((t, d) => t + d.trong, 0);
     const can = dauMoc.filter((d) => d.huong === 'can' && !d.haiMat).reduce((t, d) => t + d.trong, 0);
-    // Mốc hai mặt xếp sau mốc cùng trọng lượng có phía rõ: nó là dẫn chứng, không chiếm chỗ căn cứ chính
-    dauMoc.sort((a, b) => b.trong * (b.haiMat ? 0.5 : 1) - a.trong * (a.haiMat ? 0.5 : 1));
-    const huong = huongTu(do_, can);
+    const goc = nenGocCua(vao.laSo, cung.chiIndex, vao.namXem);
+    const { huong, ly: lyMuc } = chotMuc({
+      huong: huongTu(do_, can),
+      dauMoc,
+      nen: goc,
+      satToaThu,
+      saoGocTaiCung: new Set(cung.sao.map((s) => s.ten)),
+      cungTieuHan: lh.tieuHan,
+    });
 
     /*
-     * Lấy 6 mốc nặng nhất, không chèn mốc phía thiếu (đảo quyết định "luôn nói hai
-     * mặt" ngày 16/10, theo C3/Q2): năm nghiêng hẳn một phía thì danh sách phản
-     * ánh đúng thế, phía kia có căn cứ đủ nặng mới được nêu.
+     * Mốc nghiêng hẳn một phía đứng trước, nặng trước nhẹ; cùng nặng thì mốc đóng ngay cung
+     * đang hỏi rồi tới mốc cùng phía với kết luận. Mốc hai mặt đứng sau vì nó chỉ là dẫn chứng.
+     * Không chèn mốc phía thiếu (đảo quyết định "luôn nói hai mặt" ngày 16/10, theo C3/Q2):
+     * năm nghiêng hẳn một phía thì danh sách phản ánh đúng thế.
      */
-    const chon = dauMoc.slice(0, 6);
+    const phiaThang = huong.startsWith('thuan') ? 'do' : 'can';
+    const xep = (a: DauMoc, b: DauMoc) =>
+      b.trong - a.trong ||
+      Number(!!b.toaThu) - Number(!!a.toaThu) ||
+      Number(b.huong === phiaThang) - Number(a.huong === phiaThang);
+    const chon = [
+      ...dauMoc.filter((d) => !d.haiMat).sort(xep).slice(0, TOI_DA_MOT_PHIA),
+      ...dauMoc.filter((d) => d.haiMat).sort(xep).slice(0, TOI_DA_HAI_MAT),
+    ].slice(0, 6);
 
     const iTrung = lh.trung.find((t) => t.loai === 'tieu-han-trung-dai-van');
     const bai = luanHan(vao.laSo, cap, vao.namXem, vao.thangXem, ngonNgu);
@@ -751,8 +779,19 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       lopHan: {
         nen,
         nhanManh: cap !== 'giai-doan' && !!iTrung && heSo(iTrung.chiIndex) > 0,
+        goc,
+        lyMuc,
       },
     };
+  } catch {
+    return null;
+  }
+}
+
+/** Xếp cung gốc hỏng thì câu trả lời vẫn phải ra: khi đó mức chỉ còn qua cửa "rõ" */
+function nenGocCua(laSo: LaSo, chiIndex: number, namXem: number): NenGoc | null {
+  try {
+    return mucNenGoc(laSo, chiIndex, namXem);
   } catch {
     return null;
   }
@@ -934,9 +973,10 @@ function khoiTheoLopHan(n: NghiengVe, lh: NonNullable<NghiengVe['lopHan']>): str
 
   const dong = (d: DauMoc) => `- ${d.ten} (${TEN_LOP[d.lop](n)}) — ${d.y}`;
   const ben = (h: 'do' | 'can') => {
-    const ds = n.dauMoc.filter((d) => d.huong === h);
+    const ds = n.dauMoc.filter((d) => !d.haiMat && d.huong === h);
     return ds.length ? ds.map(dong).join('\n') : '- (lớp hạn không có dữ kiện nào ở phía này — phía này MỎNG)';
   };
+  const haiMat = n.dauMoc.filter((d) => d.haiMat);
   const nen = lh.nen.length ? lh.nen.map((d) => `- ${d.ten} — ${d.y}`).join('\n') : '- (không có)';
 
   return `
@@ -953,7 +993,7 @@ ${ben('do')}
 
 Điều cản trở của lớp hạn:
 ${ben('can')}
-
+${haiMat.length ? `\nCó cả mặt được lẫn mặt vướng, không nghiêng chiều nào:\n${haiMat.map(dong).join('\n')}\n` : ''}
 NỀN SẴN TRÊN LÁ SỐ GỐC ở phần này — CHỈ để dẫn chứng, KHÔNG quyết chiều:
 ${nen}
 Nền năm nào cũng như nhau, nên nó không trả lời được câu "quãng này thế nào".

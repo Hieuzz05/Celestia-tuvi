@@ -282,11 +282,12 @@ export function khoiNghiengFocused(
     const tap = tapTenTuGoi(goi.duKien, [], [], true);
     const dung = (d: DauMoc) => quetTen(d.ten).filter((t) => t.loai !== 'cung').every((t) => tap.has(khoaTen(t.ten)));
     const dong = (d: DauMoc) => `- ${d.ten}: ${d.y}`;
-    const ben = (h: 'do' | 'can') => n.dauMoc.filter((d) => d.huong === h && dung(d)).map(dong).join('\n') || '(không có dữ kiện tương ứng)';
+    const ben = (h: 'do' | 'can') => n.dauMoc.filter((d) => !d.haiMat && d.huong === h && dung(d)).map(dong).join('\n') || '(không có dữ kiện tương ứng)';
+    const haiMat = n.dauMoc.filter((d) => d.haiMat && dung(d)).map(dong).join('\n');
     const nen = n.lopHan.nen.filter(dung).map(dong).join('\n');
     return `DỮ KIỆN VẬN HẠN CỦA ${n.namXem} — ${n.phanDoi}
 Thuận lợi:\n${ben('do')}
-Điều cản trở:\n${ben('can')}
+Điều cản trở:\n${ben('can')}${haiMat ? `\nCó cả hai mặt:\n${haiMat}` : ''}
 CUNG GỐC ĐẶT TRONG VẬN:\n${nen}${hien.cachCuc.length ? `\nCách cục đọc được ở phần này: ${hien.cachCuc.join(', ')}.` : ''}
 HƯỚNG ĐÃ CHỐT: ${(hoiThang && MO_TA_HUONG_THANG[n.huong]) || MO_TA_HUONG[n.huong]}. ${cuaSo ? `Claim của cửa sổ ${cuaSo} dùng timeRefs ["${cuaSo}"] và direction "${NHAN_CHIEU[nhomCuaHuong(n.huong)]}"; không gán hướng phần này cho kết luận cả tháng.` : `"direction" của claims[0] là "${NHAN_CHIEU[nhomCuaHuong(n.huong)]}".`}
 Chỉ diễn đạt kết quả và căn cứ ở trên. Không tự cân lại cung gốc, không suy thêm mức hoá giải, không bắt buộc nêu hai mặt hay bịa phía không có dữ kiện.
