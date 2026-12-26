@@ -6,9 +6,10 @@
  *
  *  1. Công thức sách: với ~2.000 ngày sinh quét đều 1930–2035, tính lại vị trí
  *     các sao bằng công thức an sao gốc VIẾT ĐỘC LẬP ở đây (không gọi hằng số
- *     của engine), rồi so với lá số engine lập ra. Chỉ kiểm các sao mà sách Nam
- *     phái thống nhất; sao có dị bản (Khôi Việt, Hỏa Linh, Hóa Khoa năm
- *     Mậu/Canh/Nhâm...) để lớp 3 giữ.
+ *     của engine), rồi so với lá số engine lập ra. Chỉ kiểm các sao mà sách
+ *     thống nhất; sao có dị bản (Khôi Việt, Hóa Khoa năm Mậu/Canh/Nhâm...) để
+ *     lớp 3 giữ. Hỏa Linh vào lớp này từ 27/12/2026 (CELES-68): bản trước ghi là
+ *     "dị bản" rồi bỏ qua, nên lá số nữ an sai chiều mà không bài nào báo.
  *  2. Lịch: mốc Tết và tháng nhuận đã biết, ngày không tồn tại.
  *  3. Mẫu đóng băng: 60 lá số lưu ở scripts/mau-ansao.json. Engine đổi kết quả
  *     mà PHUONG_PHAP.phienBan không đổi là SAI (luật ở docs/bay/engine.md).
@@ -182,6 +183,12 @@ function kiemMotLaSo(input: ThongTinSinh) {
   // Dương Nam / Âm Nữ đi thuận, còn lại đi nghịch — đại vận và Tràng Sinh cùng chiều
   const thuan = (can % 2 === 0) === (input.gioiTinh === 'nam');
   const chieu = thuan ? 1 : -1;
+
+  // Hỏa Tinh cùng chiều đại vận, Linh Tinh ngược lại; cung khởi ở giờ Tý theo tam hợp chi năm
+  const [hoaTy, linhTy] = HOA_LINH_GIO_TY.find(([nhomChi]) => nhomChi.includes(CHI[chi]))![1];
+  dung('hoa-linh', 'Hỏa Tinh', CHI.indexOf(hoaTy) + chieu * gio);
+  dung('hoa-linh', 'Linh Tinh', CHI.indexOf(linhTy) - chieu * gio);
+
   for (let i = 0; i < 12; i++) {
     const c = ls.cungs[m12(menh + i * chieu)];
     if (c.daiVan?.tuTuoi !== cuc + i * 10) {
@@ -194,12 +201,27 @@ function kiemMotLaSo(input: ThongTinSinh) {
   if (ls.cungs[m12(tsSach + 4 * chieu)].trangSinh !== 'Đế Vượng') sai('trang-sinh', `${nhan}: Đế Vượng sai chiều`);
 }
 
-/** Bộ sinh số giả ngẫu nhiên cố định hạt giống — mỗi lần chạy quét đúng cùng một tập ngày */
+/** Khảo luận 363–365: chi năm sinh → cung khởi của [Hỏa Tinh, Linh Tinh] khi sinh giờ Tý */
+const HOA_LINH_GIO_TY: [string[], [string, string]][] = [
+  [['Dần', 'Ngọ', 'Tuất'], ['Sửu', 'Mão']],
+  [['Thân', 'Tý', 'Thìn'], ['Dần', 'Tuất']],
+  [['Tỵ', 'Dậu', 'Sửu'], ['Mão', 'Tuất']],
+  [['Hợi', 'Mão', 'Mùi'], ['Dậu', 'Tuất']],
+];
+
+/**
+ * Bộ sinh số giả ngẫu nhiên cố định hạt giống — mỗi lần chạy quét đúng cùng một tập ngày.
+ *
+ * Bản trước 27/12/2026 nhân hai số lớn vượt 2^53 nên các bit thấp thành 0: 57/60 lá mẫu là nữ,
+ * một phần ba sinh giờ Tý. Bộ quét trông rộng mà gần như không có lá số nam (CELES-68).
+ */
 function* ngaySinhQuet(so: number): Generator<ThongTinSinh> {
   let s = 20260928;
   const r = (n: number) => {
-    s = (s * 1103515245 + 12345) % 2147483648;
-    return s % n;
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) % n;
   };
   for (let i = 0; i < so; i++) {
     const nam = 1930 + r(106);
@@ -211,6 +233,15 @@ function* ngaySinhQuet(so: number): Generator<ThongTinSinh> {
 
 console.log('### Lớp 1 — công thức an sao, 2.000 lá số quét 1930–2035');
 const truoc1 = soLoi;
+{
+  // Tập quét phải đủ nam nữ và đủ 12 giờ, không thì "2.000 lá số" chỉ là con số
+  const ds = [...ngaySinhQuet(2000)];
+  const nam = ds.filter((x) => x.gioiTinh === 'nam').length;
+  const gio = new Map<number, number>();
+  for (const x of ds) gio.set(x.gio, (gio.get(x.gio) ?? 0) + 1);
+  if (nam < 800 || nam > 1200) sai('tap-quet', `${nam}/2000 lá số nam, tập quét lệch giới tính`);
+  if (gio.size !== 24 || Math.min(...gio.values()) < 40) sai('tap-quet', `chỉ phủ ${gio.size} giờ sinh, giờ ít nhất ${Math.min(...gio.values())} lá`);
+}
 for (const input of ngaySinhQuet(2000)) kiemMotLaSo(input);
 // Biên giờ: 23h là Tý của NGÀY HÔM SAU, 0h là Tý của chính ngày đó, 1h đã sang Sửu
 for (const gio of [0, 1, 11, 12, 22, 23]) kiemMotLaSo({ ngay: 12, thang: 5, nam: 1990, gio, gioiTinh: 'nam' });
@@ -221,6 +252,25 @@ for (const gio of [0, 1, 11, 12, 22, 23]) kiemMotLaSo({ ngay: 12, thang: 5, nam:
     sai('ty-muon', '23h ngày 12/5/1990 phải an theo ngày âm của 13/5/1990, giờ Tý');
   if (lapLaSo({ ngay: 12, thang: 5, nam: 1990, gio: 1, gioiTinh: 'nam' }).thongTin.chiGio !== 'Sửu')
     sai('bien-gio', '1h phải là giờ Sửu');
+}
+// Hỏa Linh bấm tay từng lá, để công thức ở trên và engine không cùng sai một kiểu.
+// Lá cuối là ví dụ của chính sách: "Người tuổi Mão, sinh giờ Dần, Dương Nam (hay Âm Nữ) thì Linh Tinh đóng ở cung Thân".
+const HOA_LINH_BAM_TAY: [ThongTinSinh, string, string][] = [
+  [{ ngay: 15, thang: 6, nam: 1984, gio: 4, gioiTinh: 'nu' }, 'Tý', 'Tý'],
+  [{ ngay: 15, thang: 6, nam: 1984, gio: 4, gioiTinh: 'nam' }, 'Thìn', 'Thân'],
+  [{ ngay: 15, thang: 6, nam: 1985, gio: 12, gioiTinh: 'nu' }, 'Dậu', 'Thìn'],
+  [{ ngay: 3, thang: 11, nam: 1985, gio: 22, gioiTinh: 'nu' }, 'Dần', 'Hợi'],
+  [{ ngay: 3, thang: 11, nam: 1985, gio: 22, gioiTinh: 'nam' }, 'Thìn', 'Dậu'],
+  [{ ngay: 15, thang: 6, nam: 1986, gio: 0, gioiTinh: 'nu' }, 'Sửu', 'Mão'],
+  [{ ngay: 15, thang: 6, nam: 1987, gio: 18, gioiTinh: 'nu' }, 'Ngọ', 'Sửu'],
+  [{ ngay: 14, thang: 9, nam: 2006, gio: 16, gioiTinh: 'nu' }, 'Tỵ', 'Hợi'],
+  [{ ngay: 15, thang: 6, nam: 1987, gio: 4, gioiTinh: 'nu' }, 'Hợi', 'Thân'],
+];
+for (const [x, hoaTinh, linhTinh] of HOA_LINH_BAM_TAY) {
+  const ls = lapLaSo(x);
+  const o = (ten: string) => CHI[ls.cungs.find((c) => c.sao.some((s) => s.ten === ten))!.chiIndex];
+  if (o('Hỏa Tinh') !== hoaTinh || o('Linh Tinh') !== linhTinh)
+    sai('hoa-linh-bam-tay', `${x.ngay}/${x.thang}/${x.nam} ${x.gio}h ${x.gioiTinh}: Hỏa ${o('Hỏa Tinh')}, Linh ${o('Linh Tinh')}; đúng: Hỏa ${hoaTinh}, Linh ${linhTinh}`);
 }
 console.log(soLoi === truoc1 ? '✓ Khớp công thức sách' : `✗ ${soLoi - truoc1} chỗ lệch`);
 
