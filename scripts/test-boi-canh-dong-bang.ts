@@ -26,6 +26,9 @@
  *    báo trên mọi lá, không sách nào gọi là cách). Đã chứng minh trên đủ 192 ca: so với ảnh chụp
  *    main, chỉ chênh trường `lop`, hai tổ hợp bị gỡ, mã F### đánh số lại, và 36 ca có một cách
  *    cục kế tiếp nhận suất trống trong trần 8; ngoài duKien khớp 192/192. Sinh lại từ nhánh.
+ *    Lần 27/12/2026 (CELES-102): Hỏi Celes in hoá gốc liền với sao nhận nó ("Vũ Khúc (V) có Hóa Quyền gốc"
+ *    thay cho "; Hóa Quyền" cuối câu). So từng ô với ảnh cũ: 186 ô `noiDung` đổi, đều ở ca focused=true, bỏ
+ *    phần hoá ra thì giống hệt; ca focused=false không đổi ô nào.
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */

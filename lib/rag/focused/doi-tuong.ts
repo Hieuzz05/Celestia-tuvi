@@ -193,7 +193,13 @@ export function nhanDangDoiTuong(cauHoi: string): DoiTuongCauHoi | null {
    */
   const conLaiNguoi = cau.replace(reTu(`${mauBo} ${CHU}|${mauBo} ${CHU_KHONG_DAU}`), ' ');
   const coNguoiHoi = khopCum(conLaiNguoi, 'tôi|mình|tớ|nhau|em', 'toi|minh|nhau|em');
-  const loai = vanRieng && (!quanHe || !coNguoiHoi) ? 'van-rieng' : 'quan-he';
+  // "Mẹ tôi hay ốm, lá số tôi có nói gì không": câu đã nói đọc lá của ai thì đọc người kia qua lá ấy, không hỏi lại.
+  const noiLaSoMinh = khopCum(
+    cau,
+    'lá số (?:của )?(?:tôi|tui|tớ|mình|em)(?! (?:trai|gái|bé|chồng|vợ|út|dâu|rể|họ|ruột))',
+    'la so (?:cua )?(?:toi|tui|minh)'
+  );
+  const loai = vanRieng && !noiLaSoMinh && (!quanHe || !coNguoiHoi) ? 'van-rieng' : 'quan-he';
   return { vai: gap.vai, cung: CUNG_CUA_VAI[gap.vai], loai, nhan: gap.co };
 }
 

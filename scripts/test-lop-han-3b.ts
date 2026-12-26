@@ -71,7 +71,7 @@ async function main() {
   const root = baseArg >= 0 ? process.argv[baseArg + 1] : process.cwd();
   const fixture = resolve('scripts/mau-lop-han-3b-off.json');
   const snap = await snapshot(root);
-  if (process.argv.includes('--ghi-mau')) { writeFileSync(fixture, JSON.stringify({ base: 'main cfa52ef (khac main: truong lop + go 2 to hop vong Thai Tue goc CEL-085 + chieu sao luu theo bo CELES-90)', sha256: snap }, null, 2) + '\n'); return; }
+  if (process.argv.includes('--ghi-mau')) { writeFileSync(fixture, JSON.stringify({ base: 'main cfa52ef (khac main: truong lop + go 2 to hop vong Thai Tue goc CEL-085 + chieu sao luu theo bo CELES-90 + chat ghi hoa goc lien voi sao CELES-102)', sha256: snap }, null, 2) + '\n'); return; }
   assert.deepEqual(snap, JSON.parse(readFileSync(fixture, 'utf8')).sha256, 'Đường tắt lệch byte so mau (main cfa52ef + truong lop)');
   const bc = chonBoiCanh({ ...vao, lopHanMoi: true });
   const bang = bangHoaChoLoi(laSo, bc.duKien, [2026]);
@@ -312,7 +312,8 @@ async function main() {
   }
   {
     // CELES-111: hai lần đều gắn hoá sai sao → 502, vết mang KHUÔN câu bị chặn (không tên sao) để phân loại.
-    const sai = bang.hoa.find((x) => x.nguon !== 'nam' && !bang.hoa.some((y) => y.nguon === 'nam' && y.hoa === h.hoa && y.sao === x.sao))!.sao;
+    // Sao phải không có hoá ấy ở lớp nào: có ở lớp khác thì chỉ là ghi nhầm lớp, mã tự ghi lại (CELES-102, 27/12)
+    const sai = bang.hoa.find((x) => !bang.hoa.some((y) => y.hoa === h.hoa && y.sao === x.sao))!.sao;
     const kq = await chayFocused({ prompt, ctx, goi: async () => ({ text: JSON.stringify({ ...draft, answer: `Lưu ${h.hoa} vào ${sai}.` }), provider: 'groq', model: 'gia', tokensIn: 1, tokensOut: 1, daThuHong: [] }) });
     assert.equal(kq.van, '');
     assert.equal(kq.vet.dangHoa?.length, 1, String(kq.vet.dangHoa));

@@ -298,9 +298,9 @@ export function quetNam(v: {
 
 const MUC: Record<HuongNghieng, string> = {
   'thuan-ro': 'thuận rõ',
-  'thuan-nhe': 'thuận vừa',
+  'thuan-nhe': 'khá thuận',
   'can-bang': 'hai bên ngang nhau',
-  'can-nhe': 'vướng vừa',
+  'can-nhe': 'hơi vướng',
   'can-ro': 'vướng rõ',
 };
 const goiNam = (n: NamQuet) => `${n.nam} (${n.tuoi} tuổi âm)`;

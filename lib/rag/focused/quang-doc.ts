@@ -56,6 +56,18 @@ interface DongViec extends ViecDoc {
  */
 const VIEC: DongViec[] = [
   {
+    // "Sức khoẻ tôi cần chú ý gì nhất": hỏi chỗ yếu bẩm sinh, không hỏi năm nay. Tật Ách và Mệnh của lá số gốc.
+    ma: 'the-trang',
+    ten: 'sức khoẻ',
+    loiGoc: 'chieu',
+    cung: ['Tật Ách', 'Mệnh'],
+    chuDe: 'suc-khoe',
+    coDau:
+      'sức kh(?:oẻ|ỏe) (?:(?:của )?(?:tôi|tui|mình|em|tớ|con) )?(?:thì )?(?:có (?:điểm )?gì )?(?:cần |phải |nên )(?:chú ý|để ý|lưu ý|giữ gìn|coi chừng|cẩn thận|đề phòng)|(?:chú ý|để ý|lưu ý|cẩn thận|coi chừng|đề phòng) (?:điều gì |điểm gì |chỗ nào |cái gì |gì )?(?:về |ở |trong )?(?:mặt )?sức kh(?:oẻ|ỏe)|(?:(?:dễ|hay) (?:bị |mắc )?|(?:chú ý|để ý|lưu ý|đề phòng|coi chừng|cẩn thận) )(?:bệnh|ốm|đau) (?:gì|ở đâu|chỗ nào)|yếu (?:ở )?(?:bộ phận|chỗ) nào',
+    khongDau:
+      'suc khoe (?:(?:cua )?(?:toi|tui|minh|em|con) )?(?:thi )?(?:co (?:diem )?gi )?(?:can |phai |nen )(?:chu y|de y|luu y|giu gin|coi chung|can than|de phong)|(?:chu y|de y|luu y|can than|coi chung|de phong) (?:dieu gi |diem gi |cho nao |cai gi |gi )?(?:ve |o |trong )?(?:mat )?suc khoe|(?:(?:de|hay) (?:bi |mac )?|(?:chu y|de y|luu y|de phong|coi chung|can than) )(?:benh|om|dau) (?:gi|o dau|cho nao)|yeu (?:o )?(?:bo phan|cho) nao',
+  },
+  {
     ma: 'nghe',
     ten: 'nghề hợp',
     loiGoc: 'chan-dung',

@@ -15,7 +15,7 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { VuotNganSachError } from '@/lib/ai/ngan-sach-thu';
 import { datMienTruTamLy } from '../an-toan';
-import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, type BangHoaLoi } from '../kiem-lop-han';
+import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, suaLopHoa, type BangHoaLoi } from '../kiem-lop-han';
 import { boMarkdown } from '../sua-chua';
 import { docBanNhap, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
 import { chonChip, type NguCanhKiem } from './kiem';
@@ -41,10 +41,12 @@ const TOI_THIEU_SUA_CAU_MS = 4_000;
  * Ghi lớp cho hoá model viết thiếu lớp ("Hóa Kỵ vào Liêm Trinh" → "lưu Hóa Kỵ vào Liêm Trinh") TRƯỚC khi
  * kiểm, như đường STANDARD đã làm (tra-loi.ts). Chỉ ghi khi hoá + sao (+ cung) khớp đúng MỘT lớp trong
  * bảng; không khớp thì để nguyên cho bộ kiểm chặn. Văn người dùng đọc là văn đã ghi lớp (CELES-111).
+ * Lớp viết ra mà nhầm thì `suaLopHoa` ghi lại theo bảng (CELES-102).
  */
 export function ghiLopBan(ban: BanNhap, bang?: BangHoaLoi): BanNhap {
   if (!bang) return ban;
-  return { ...ban, answer: ghiLopHoa(ban.answer, bang), claims: ban.claims.map((c) => ({ ...c, claim: ghiLopHoa(c.claim, bang) })) };
+  const ghi = (s: string) => suaLopHoa(ghiLopHoa(s, bang), bang);
+  return { ...ban, answer: ghi(ban.answer), claims: ban.claims.map((c) => ({ ...c, claim: ghi(c.claim) })) };
 }
 
 export interface VetFocused {
@@ -112,7 +114,7 @@ export async function chayFocused(v: {
 
   /** Gọi sửa đúng các câu sai, một lần cho cả lượt. Lỗi mạng ở đây không làm mất bài đang có. */
   const suaCau = async (ban: BanNhap, pl: PhanLoaiLoi): Promise<{ ban: BanNhap; pl: PhanLoaiLoi }> => {
-    const ghi = { ms: 0, soCau: pl.cau.size + pl.y.size, nhan: 0, bo: 0 };
+    const ghi = { ms: 0, soCau: new Set([...pl.cau.keys(), ...pl.mem.keys()]).size + pl.y.size, nhan: 0, bo: 0 };
     vet.suaCau = ghi;
     const t0 = Date.now();
     try {
@@ -165,12 +167,12 @@ export async function chayFocused(v: {
     }
 
     let nhap = tho;
-    if (nhap && pl.tatCa.length) {
+    if (nhap && (pl.tatCa.length || pl.mem.size)) {
       const sach = sachBangMa(nhap, ctx);
       sach.daSua.forEach((m) => suaMa.add(m));
       nhap = sach.ban;
       pl = phanLoaiLoi(nhap, ctx);
-      if (!pl.caBai.length && !sachRoi(pl)) {
+      if (!pl.caBai.length && (!sachRoi(pl) || pl.mem.size)) {
         if (!vet.suaCau && conLai() >= TOI_THIEU_SUA_CAU_MS) ({ ban: nhap, pl } = await suaCau(nhap, pl));
         const cat = sachRoi(pl) ? null : boPhanSai(nhap, pl);
         const sau = cat && phanLoaiLoi(cat.ban, ctx);

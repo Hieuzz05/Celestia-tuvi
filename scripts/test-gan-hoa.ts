@@ -4,7 +4,11 @@
  * Bài này dựng câu ĐÚNG theo nhiều khuôn từ một bảng hoá thật: không câu nào được bị chặn; rồi đổi cung, đổi sao: câu
  * SAI nào cũng phải bị bắt. Chạy: npx tsx scripts/test-gan-hoa.ts
  */
-import { cacLoiHoaLopHan, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { cacLoiHoaLopHan, suaLopHoa, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
+import { lapKeHoach } from '../lib/rag/planner';
+import { lapLaSo } from '../lib/tuvi/ansao';
+import { tuHoaGoc } from '../lib/tuvi/tu-hoa-han';
 
 const CHI: Record<string, number> = {
   'Huynh Đệ': 0, 'Mệnh': 1, 'Phụ Mẫu': 2, 'Phúc Đức': 3, 'Điền Trạch': 4, 'Quan Lộc': 5, 'Nô Bộc': 6, 'Thiên Di': 7,
@@ -92,6 +96,82 @@ for (const a of HOA) for (const la of LOP[a.lop]) {
 // Hai câu thật đã làm mất câu trả lời khi đo 26/12.
 kiem('Hóa Lộc của năm 2026 vào Thiên Đồng ở cung Điền Trạch và Lưu Lộc Tồn ở cung Quan Lộc giúp công việc vẫn có đường tiến.', false, 'câu thật');
 kiem('Dù Thái Âm ở cung Tật Ách có Hóa Lộc gốc, Hóa Quyền gốc vào Thiên Đồng ở cung Điền Trạch vẫn giữ được việc.', false, 'câu thật');
+
+// Đúng hoá, đúng sao, ghi nhầm lớp (đo 27/12): mã ghi lại lớp đúng; câu sai sao, sai cung thì giữ nguyên cho bộ kiểm chặn.
+for (const a of HOA) for (const [lop, ds] of Object.entries(LOP)) if (lop !== a.lop) for (const la of ds) {
+  for (const [k, f] of Object.entries(MOT_HOA)) {
+    const cu = f(a, la);
+    const moi = suaLopHoa(cu, BANG);
+    so += 1;
+    if (!cacLoiHoaLopHan(cu, BANG).length) hong.push(`BỎ LỌT câu sai lớp [${k}]: ${cu}`);
+    else if (cacLoiHoaLopHan(moi, BANG).length || !moi.includes(a.sao) || !moi.includes(a.cung) || moi.includes(la)) hong.push(`KHÔNG SỬA được lớp [${k}]: ${cu} → ${moi}`);
+    const saiCung = { ...a, cung: CUNG[(CUNG.indexOf(a.cung) + 5) % 12] };
+    if (suaLopHoa(f(saiCung, la), BANG) !== f(saiCung, la)) hong.push(`SỬA NHẦM câu sai cung [${k}]: ${f(saiCung, la)}`);
+  }
+}
+const nguyen = (cau: string, mong = cau) => { so += 1; const ra = suaLopHoa(cau, BANG); if (ra !== mong) hong.push(`SỬA LỚP ra khác mong đợi [câu lẻ]: ${ra}`); };
+nguyen('Đại vận 33–42 tuổi có Thiên Đồng hãm địa tại cung Điền Trạch và Hóa Quyền đại vận vào Thiên Đồng, nên chuyện nhà cửa dễ đổi ý.',
+  'Đại vận 33–42 tuổi có Thiên Đồng hãm địa tại cung Điền Trạch và Hóa Quyền gốc vào Thiên Đồng, nên chuyện nhà cửa dễ đổi ý.');
+nguyen('Câu này đúng. Lưu Hóa Kỵ vào Thái Dương ở cung Nô Bộc. Câu sau vẫn đúng.', 'Câu này đúng. Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc. Câu sau vẫn đúng.');
+nguyen('Hóa Kỵ gốc vào Liêm Trinh ở cung Mệnh khiến bạn cả đời hay lo.'); // nói cả đời: không hạ xuống hoá một năm
+nguyen('Hóa Quyền đại vận vào Thái Dương ở cung Nô Bộc giúp bạn có người nể.'); // Thái Dương không hề có Hóa Quyền
+nguyen('Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc, bạn bè dễ hiểu lầm.');
+
+// Lượt đọc trải qua hai đại vận, hai năm (đo 27/12: "con cái có hiếu không" mất trắng vì bài viết "Hóa Kỵ đại vận" mà
+// không ghi khoảng tuổi): bảng chỉ có một thời điểm cho cặp hoá + sao thì mã ghi vào, có hai thì để bộ kiểm chặn.
+const hoaHan = (hoa: string, sao: string, cung: string, nguon: Hoa['lop'], nam: number, tuoi?: string) =>
+  ({ hoa, sao, tenCung: cung, nguon, ma: `F${nam}`, nam, cuaSo: [], chiIndex: CHI[cung], ...(tuoi ? { tuoi } : {}) });
+const HAI_VAN = {
+  nam: [2026, 2036], cuaSo: {}, cungChi: CHI,
+  hoa: [
+    ...BANG.hoa.filter((x) => x.nguon !== 'goc'),
+    ...[2026, 2036].flatMap((n) => HOA.filter((x) => x.lop === 'goc').map((x) => hoaHan(x.hoa, x.sao, x.cung, 'goc', n))),
+    hoaHan('Hóa Kỵ', 'Thiên Cơ', 'Tật Ách', 'dai-van', 2036, '43-52'), hoaHan('Hóa Lộc', 'Tham Lang', 'Phu Thê', 'dai-van', 2036, '43-52'),
+    hoaHan('Hóa Kỵ', 'Liêm Trinh', 'Mệnh', 'nam', 2036), hoaHan('Hóa Lộc', 'Thái Dương', 'Nô Bộc', 'nam', 2036),
+  ],
+} as unknown as BangHoaLoi;
+const haiVan = (cau: string, mong: string, sach = true) => {
+  so += 1;
+  const ra = suaLopHoa(cau, HAI_VAN);
+  if (ra !== mong) hong.push(`GHI THỜI ĐIỂM ra khác mong đợi [hai vận]: ${ra}`);
+  if (!cacLoiHoaLopHan(cau, HAI_VAN).length && ra !== cau) hong.push(`SỬA câu vốn đúng [hai vận]: ${cau}`);
+  if (!!cacLoiHoaLopHan(ra, HAI_VAN).length === sach) hong.push(`Sau khi ghi thời điểm vẫn ${sach ? 'bị chặn' : 'lọt'} [hai vận]: ${ra}`);
+};
+haiVan('Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc chiếu vào chuyện con cái.', 'Hóa Kỵ đại vận 33–42 tuổi vào Thái Dương ở cung Nô Bộc chiếu vào chuyện con cái.');
+haiVan('Về sau, Tham Lang ở cung Phu Thê có Hóa Lộc của đại vận nên nhẹ hơn.', 'Về sau, Tham Lang ở cung Phu Thê có Hóa Lộc đại vận 43–52 tuổi nên nhẹ hơn.');
+haiVan('Lưu Hóa Quyền vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.', 'Lưu Hóa Quyền năm 2026 vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.');
+haiVan('Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.', 'Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.');
+haiVan('Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.', 'Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.');
+// Khoảng năm của cả đại vận (đo 27/12, câu "con cái có hiếu không" mất trắng lần hai): câu đúng nhắc "2019 đến 2028"
+// không được bị chặn, câu nhầm lớp thì mã sửa được, câu gán hoá sang đại vận khác vẫn bị bắt.
+const QUANG = 'Trong đại vận 33–42 tuổi, từ năm âm 2019 đến hết 2028, ';
+haiVan(QUANG + 'Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', QUANG + 'Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.');
+haiVan(QUANG + 'Thiên Đồng ở cung Điền Trạch có Hóa Quyền gốc nên bạn tự quyết được.', QUANG + 'Thiên Đồng ở cung Điền Trạch có Hóa Quyền gốc nên bạn tự quyết được.');
+haiVan(QUANG + 'Thiên Đồng hãm địa ở cung Điền Trạch và có Hóa Quyền đại vận vào Thiên Đồng, nên việc nhà phải lo nhiều.',
+  QUANG + 'Thiên Đồng hãm địa ở cung Điền Trạch và có Hóa Quyền gốc vào Thiên Đồng, nên việc nhà phải lo nhiều.');
+haiVan('Từ 2029 đến 2038, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', 'Từ 2029 đến 2038, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', false);
+haiVan('Trong hai năm 2026 và 2036, Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.', 'Trong hai năm 2026 và 2036, Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.');
+haiVan('Trong hai năm 2026 và 2036, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', 'Trong hai năm 2026 và 2036, Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc nên bạn bè dễ xa.', false);
+
+// Gốc của lỗi ấy: dữ kiện in rời "Đại vận 33–42 tuổi đóng tại cung Điền Trạch có Thiên Đồng (hãm địa); Hóa Quyền".
+// Hỏi Celes phải in hoá gốc liền với sao nhận nó; bài dài giữ nguyên chữ cũ.
+for (const [ngay, thang, nam, gio, gioiTinh] of [[7, 11, 1987, 18, 'nu'], [30, 1, 1999, 2, 'nam'], [19, 6, 1979, 11, 'nam'], [12, 4, 1994, 7, 'nu']] as const) {
+  const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh });
+  const keHoach = lapKeHoach({ cauHoi: 'Năm nay của tôi thế nào?', saoTheoCung: saoChinhTheoCung(laSo), namXem: 2026, thangXem: 11 });
+  keHoach.cungLienQuan = laSo.cungs.map((c) => c.tenCung);
+  const chu = (focused: boolean) => chonBoiCanh({ laSo, keHoach, namXem: 2026, thangXem: 11, focused }).duKien.map((d) => d.noiDung);
+  const chat = chu(true), dai = chu(false);
+  so += 2;
+  if (chat.some((d) => /; Hóa /.test(d))) hong.push(`CHAT in hoá rời sao: ${chat.find((d) => /; Hóa /.test(d))}`);
+  if (!dai.some((d) => /; Hóa /.test(d))) hong.push('BÀI DÀI đổi chữ dữ kiện cung');
+  for (const h of tuHoaGoc(laSo)) {
+    so += 1;
+    const cungDo = chat.filter((d) => d.startsWith(`Cung ${h.tenCung} (`));
+    if (!cungDo.length || cungDo.some((d) => !new RegExp(`${h.sao}(?: \\([^)]*\\))? có ${h.hoa} gốc`, 'u').test(d))) hong.push(`CHAT thiếu ${h.sao} có ${h.hoa} gốc: ${cungDo[0]}`);
+  }
+}
+haiVan('Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.', 'Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.'); // có ở cả hai năm: đúng, để nguyên
+haiVan('Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', 'Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', false); // sai đại vận: không đoán hộ
 
 if (hong.length) {
   console.error(`✗ ${hong.length}/${so} câu sai kết quả`);

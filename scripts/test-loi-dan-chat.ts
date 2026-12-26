@@ -374,12 +374,27 @@ async function main() {
       assert.ok(!/—/.test(chu), `khuôn ${khuon} có gạch ngang dài`);
       assert.deepEqual(quetTen(chu).filter((t) => !HOA.has(t.ten) && t.loai !== 'cung').map((t) => t.ten), [], `khuôn ${khuon} nêu tên sao`);
     }
+  // Nghỉ việc để làm việc khác là chuyện tự chọn; nghỉ mà không nói đi đâu, bị nghỉ, đang lỗ thì vẫn là chuyện lo
+  for (const c of ['Tôi có nên nghỉ việc ra mở quán riêng không?', 'Co nen nghi viec ra mo quan khong', 'Có nên bỏ học đi làm không?', 'Nghỉ việc về quê có ổn không?', 'Có nên nghỉ việc để ở nhà chăm con không?', 'Tôi định nghỉ ngân hàng ra làm riêng']) {
+    assert.notEqual(loaiSuKienCua(c), 'xau', c);
+  }
+  for (const c of ['Tôi có nên nghỉ việc không?', 'Nghỉ việc đi có sao không?', 'Nghỉ việc ra sao?', 'Tôi có nên nghỉ việc sang năm không?', 'Đang thua lỗ, có nên nghỉ việc ra mở quán không?', 'Tôi có bị mất việc rồi phải ra mở quán không?']) {
+    assert.equal(loaiSuKienCua(c), 'xau', c);
+  }
   // Chuyện không mong: không bao giờ bảo model mở câu bằng "có"
   for (const c of ['Số tôi có nghèo không?', 'Tôi có lấy chồng muộn không?', 'Số tôi có muộn vợ không?', 'Đời tôi có khổ không?', 'Tôi có ế không?']) {
     assert.equal(loaiSuKienCua(c), 'xau', c);
     const chu = khoiKhuonChat({ khuon: 'A', loaiSuKien: loaiSuKienCua(c), sau: false } as never, 'NORMAL' as never, 'phan-doi-co-khong');
     assert.ok(/không mở bằng "có"/.test(chu) && !/Câu đầu nói có/.test(chu), `dặn mở bằng "có": ${c}`);
   }
+  // Hỏi vì sao gặp chuyện khó: câu đầu chỉ chỗ vướng; chuyện với người thân vẫn giữ lời dặn của khuôn ấy
+  const viSao = (khuon: string, goc?: string, nhieuNam?: string) => khoiKhuonChat({ khuon, loaiSuKien: 'khac', sau: false, viSao: true } as never, 'NORMAL' as never, goc as never, nhieuNam);
+  const thuong = (khuon: string, goc?: string) => khoiKhuonChat({ khuon, loaiSuKien: 'khac', sau: false } as never, 'NORMAL' as never, goc as never);
+  for (const k of ['A', 'B', 'C']) assert.match(viSao(k), /^KIỂU CÂU: hỏi vì sao\. .*chỗ vướng nặng nhất/m, `khuôn ${k} hỏi vì sao`);
+  assert.ok(viSao('F1').includes(thuong('F1').split('\n')[0]) && /chỗ vướng nặng nhất/.test(viSao('F1')), 'hỏi vì sao về người thân mất lời dặn của khuôn F1');
+  for (const k of ['E', 'F2', 'G']) assert.equal(viSao(k), thuong(k), `khuôn ${k} không có chỗ vướng để chỉ`);
+  assert.equal(viSao('B', 'chan-dung'), thuong('B', 'chan-dung'), 'câu tả con người không hỏi vì sao');
+  assert.ok(/chỗ vướng ấy thuộc năm nào/.test(viSao('B', undefined, 'DÒNG NHIỀU NĂM')) && !/DÒNG NHIỀU NĂM/.test(viSao('B', undefined, 'DÒNG NHIỀU NĂM')), 'hỏi vì sao về nhiều năm phải nói chỗ vướng thuộc năm nào');
   for (const c of ['Bao giờ tôi hết nghèo?', 'Bao giờ tôi thoát ế?', 'Tôi có giàu không?', 'Tôi có hợp trong khuôn khổ công ty lớn không?']) assert.notEqual(loaiSuKienCua(c), 'xau', c);
   assert.equal(doiKyHieuSang('Thiên Lương (H), Thái Dương (M)'), 'Thiên Lương (hãm địa), Thái Dương (miếu địa)');
 

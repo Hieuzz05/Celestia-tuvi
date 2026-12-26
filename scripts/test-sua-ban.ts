@@ -15,6 +15,7 @@ import type { DauVaoPromptFocused } from '../lib/rag/focused/prompt';
 import { tapTenTuGoi } from '../lib/rag/focused/quet-ten';
 import { boCauSai, boPhanSai, dungPromptSuaCau, phanLoaiLoi, sachBangMa, sachRoi } from '../lib/rag/focused/sua-ban';
 import { kiemDuyetFocused } from '../lib/rag/focused/vet';
+import { chuLa } from '../lib/rag/focused/chu-la';
 
 let hong = 0;
 let so = 0;
@@ -123,6 +124,12 @@ async function chinh() {
     const bo = (van: string, chu: string) => boCauSai(van, [tachManh(van).findIndex((m) => m.text.includes(chu))]);
     kiem(bo(noi(DAU, DUNG, SAI, 'Nhờ vậy bạn đỡ lo.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu hệ quả của câu đã bỏ');
     kiem(bo(noi(DAU, DUNG, SAI, 'Sao này còn giúp chuyện giấy tờ.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu "Sao này" trỏ vào chỗ trống');
+    // Đo 26/12: câu sai nằm cuối đoạn trên, đoạn dưới mở bằng " Nhưng cung này…" thành trỏ vào chỗ trống.
+    kiem(bo(noi(DAU, DUNG, SAI, 'Nhưng sao này không hợp chuyện giấy tờ.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, CUOI), '(6) còn sót câu "Nhưng sao này" trỏ vào chỗ trống');
+    kiem(bo(noi(DAU, DUNG, SAI, 'Nhưng Vũ Khúc vẫn giữ được tiền.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Vũ Khúc vẫn giữ được tiền.', CUOI), '(6) chữ "Nhưng" nối vào câu đã bỏ');
+    kiem(bo(noi(DAU, DUNG, 'Nhưng Vũ Khúc vẫn giữ được tiền.', SAI, CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Nhưng Vũ Khúc vẫn giữ được tiền.', CUOI), '(6) gỡ nhầm chữ "Nhưng" của câu không đứng sau câu bị bỏ');
+    kiem(bo(noi(DAU, DUNG, SAI, 'Song Lộc gặp nhau ở Tài Bạch.', CUOI), 'Thiên Lương') === noi(DAU, DUNG, 'Song Lộc gặp nhau ở Tài Bạch.', CUOI), '(6) cắt nhầm tên bộ Song Lộc');
+    kiem(bo(`${noi(DAU, DUNG)}\n\n${noi(SAI, CUOI)}`, 'Thiên Lương') === `${noi(DAU, DUNG)}\n\n${CUOI}`, `(6) đoạn sau câu đã bỏ mở bằng dấu cách: ${JSON.stringify(bo(`${noi(DAU, DUNG)}\n\n${noi(SAI, CUOI)}`, 'Thiên Lương'))}`);
     kiem(bo(noi(DAU, SAI), 'Thiên Lương') === null, '(6) bỏ câu mà bài chỉ còn một câu');
     kiem(bo(noi(DAU, SAI, 'Bạn cứ bình tĩnh.'), 'Thiên Lương') === null, '(6) bỏ câu mà bài không còn căn cứ nào');
   }
@@ -183,6 +190,22 @@ async function chinh() {
     const b = ban(noi(DAU, DUNG, SAI));
     const p = dungPromptSuaCau({ ban: b, pl: phanLoaiLoi(b, ctx), khoi: 'x', cauHoi, ngonNgu: 'en' });
     kiem(/tiếng Anh/.test(p.system) && !/—/.test(p.system), '(11) lời nhờ sửa bản tiếng Anh');
+  }
+  // (13) Chữ nước ngoài lọt vào câu tiếng Việt: nhờ viết lại đúng một lần, không được thì giữ nguyên, không bao giờ mất câu.
+  {
+    const LA = 'Chuyện này vẫn chưa settled nên cứ giữ nhịp cũ.';
+    kiem(chuLa(LA).join() === 'settled' && chuLa(LA, 'đã settled chưa?').length === 0, `(13) dò chữ lạ: ${chuLa(LA)}`);
+    const SACH = [DAU, DUNG, SAI, CUOI, 'Khuya nguều ngoào quýnh quáng, xoong nồi loảng xoảng.', 'Bạn làm marketing online, freelance hay mở shop đều được.', 'Giữ gìn quyển vở, ghế gỗ, nghiêng nghiêng.'];
+    kiem(SACH.every((c) => chuLa(c).length === 0), `(13) báo nhầm: ${SACH.flatMap((c) => chuLa(c))}`);
+    const { kq, reqs } = await chay([ban(noi(DAU, DUNG, LA, CUOI)), sua(['C3', 'Chuyện này vẫn chưa ngã ngũ nên cứ giữ nhịp cũ.'])]);
+    kiem(viec(kq) === 'viet+sua-cau' && kq.van === noi(DAU, DUNG, 'Chuyện này vẫn chưa ngã ngũ nên cứ giữ nhịp cũ.', CUOI), `(13) sửa chữ lạ: ${viec(kq)} "${kq.van}"`);
+    kiem(/- C3: có chữ nước ngoài \("settled"\)/.test(reqs[1].user), '(13) lời nhờ sửa không nêu chữ lạ');
+    for (const lan2 of [sua(['C3', 'Chuyện này chưa settled, cứ giữ nhịp cũ.']), { cau: [] }, new Error('mang')]) {
+      const { kq: k2 } = await chay([ban(noi(DAU, DUNG, LA, CUOI)), lan2]);
+      kiem(k2.van === noi(DAU, DUNG, LA, CUOI) && k2.vet.lanGoi === 2, `(13) sửa không được mà mất câu: ${k2.vet.lanGoi} "${k2.van}"`);
+    }
+    const anh = await chay([ban('This year your work holds steady. The person above you backs you.')], { ...ctx, ngonNgu: 'en' });
+    kiem(!anh.kq.vet.lan.some((l) => l.viec === 'sua-cau'), '(13) bài tiếng Anh bị coi là chữ lạ');
   }
   // (12) Vết production của lượt: chỉ mã và số, đủ để đếm lượt đúng ngay, lượt sửa câu, lượt báo lỗi.
   {

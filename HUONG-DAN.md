@@ -674,11 +674,9 @@ mã chốt từ lá số. "Khi nào" (D) đi qua model và chỉ đọc ở mứ
 không còn câu nào dựa vào nguyệt hạn, thì viết lại một lần, vẫn hỏng thì trả 502 và hoàn lượt. Câu do mã viết theo
 ngôn ngữ người dùng (VI/EN); thân bài model vẫn tiếng Việt. Mã ở `lib/rag/focused/`; luật và quyết định ở
 `docs/chien-luoc/CEL-186-ve-B-phuong-an.md`; bộ bất biến có test ở `docs/chien-luoc/CEL-186-INVARIANTS.md`.
-Công tắc `CELES_CHAT_GON=1` (CELES-99, mặc định tắt, chỉ khi người dùng nói tiếng Việt) đổi lời dặn của
-đường này sang bản gọn dựng ở `lib/rag/focused/giong-gon.ts`; tắt thì prompt y nguyên từng byte.
-Giọng mới của ô chat (CELES-102) chọn bằng `CELES_CHAT_LOI_DAN` = `cu` | `gon` | `moi`, không đặt là `cu`; khối
-quan hệ giữa các sao bật bằng `CELES_LUAN_QUAN_HE=1`, chỉ có tác dụng với giọng `moi`. Cả hai tắt cho tới khi
-đo xong bằng model thật. Câu sai dữ kiện được sửa riêng, vẫn sai thì bỏ riêng câu đó; chi tiết ở `docs/bay/ai-rag.md`.
+Lời dặn của ô chat nằm ở `lib/rag/focused/loi-dan-chat.ts` (CELES-102, mặc định từ 27/12/2026). Lối lùi trong lúc
+theo dõi: `CELES_CHAT_LOI_DAN` = `cu` (lời dặn trước 27/12) hoặc `gon` (bản gọn CELES-99, `giong-gon.ts`). Khối
+quan hệ giữa các sao bật bằng `CELES_LUAN_QUAN_HE=1`, đo ra không hay hơn nên vẫn tắt. Câu sai dữ kiện được sửa riêng, vẫn sai thì bỏ riêng câu đó; chi tiết ở `docs/bay/ai-rag.md`.
 
 
 ### 3.5 Chỉ định tài khoản quản trị
@@ -717,8 +715,8 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 | `SUPABASE_SERVICE_ROLE_KEY` | Cho kho tri thức | Đọc/ghi kho tri thức phía server |
 | `ADMIN_EMAILS` | Nên có khi public | Giới hạn quyền vào `/admin` |
 | `CELES_FOCUSED_CHAT` | Không | `1` = chat đi đường Focused (CEL-186 vé B). Thiếu / khác `1` = đường cũ. Đọc mỗi lượt. Chỉ đặt cho Preview của nhánh khi chủ dự án cho phép |
-| `CELES_CHAT_GON` | Không | `1` = ô Hỏi Celes (đường Focused, tiếng Việt) dùng lời dặn gọn của CELES-99. Thiếu / khác `1` = lời dặn cũ, y nguyên từng byte. Đọc mỗi lượt. Chỉ bật khi phép đo A/B mù đạt đủ 5 luật (`D:\Celestia\CELES-99-phuong-an.md` mục 4.3) và chủ dự án cho phép |
-| `CELES_CHAT_LOI_DAN` | Không | Giọng của ô Hỏi Celes: `cu`, `gon` hoặc `moi` (CELES-102). Thiếu / giá trị lạ = `cu`. Đọc mỗi lượt. Đo đạt thì đổi mặc định sang `moi` |
+| `CELES_CHAT_GON` | Không | `1` = KHÔNG còn được đọc từ 27/12/2026, dùng `CELES_CHAT_LOI_DAN=gon`. Chỉ bật khi phép đo A/B mù đạt đủ 5 luật (`D:\Celestia\CELES-99-phuong-an.md` mục 4.3) và chủ dự án cho phép |
+| `CELES_CHAT_LOI_DAN` | Không | Lối lùi giọng của ô Hỏi Celes: `cu` hoặc `gon`. Thiếu / giá trị khác = `moi`, giọng đang chạy (CELES-102). Đọc mỗi lượt |
 | `CELES_LUAN_QUAN_HE` | Không | `1` = đưa quan hệ giữa các sao (phá, kìm, gỡ) làm căn cứ cho giọng `moi`. Thiếu / khác `1` = tắt. Đọc mỗi lượt |
 | `CELES_LOP_HAN` | Không | `1` = chat STANDARD và Focused nhận lớp hạn: sao lưu, lưu tứ hoá, tứ hoá đại vận (CEL-200). Focused kiểm đúng quan hệ hoá–sao–cung–lớp–thời điểm, quét chữ nội bộ và giữ meta đúng chế độ. Phép cân C1/C3 chờ 3a' máy 1; máy 2 không sửa engine. Phần mã v3 câu thời điểm cũng nhận cờ, đặt lớp hạn trước nền và thêm hoá đại vận; không tự tăng thế hệ đệm. Thiếu / khác `1` = đường cũ. Đọc mỗi lượt. Chỉ bật production khi chat, bài luận và Hành trình đều đã đổi |
 | `CELES_CONG_THU_HOI` | Không | `1` = máy chủ đọc bảng `thu_hoi_muc_thu_vien` để viết lại câu V3 dính mục thư viện đã thu hồi (X3, CELES-27). Chạy `supabase/va-thu-hoi-muc.sql` trước. Thiếu / khác `1` = tắt, 0 truy vấn. Bật Preview trước, đo độ trễ đường đệm trúng rồi mới bật Production |
@@ -1035,7 +1033,7 @@ cùng. Đừng dùng lẫn: người dùng không "hỏi Celestia", họ "hỏi 
 
 Giọng Celes định nghĩa ở một chỗ duy nhất — hằng `CHUAN_NGON_NGU_CELES` trong
 `lib/rag/chuan-ngon-ngu.ts` — và được chèn vào cả prompt hội thoại lẫn prompt bài dài. Sửa giọng
-văn thì sửa đúng chỗ đó, không rải ra từng prompt. Ngoại lệ duy nhất: khi bật `CELES_CHAT_GON=1`,
+văn thì sửa đúng chỗ đó, không rải ra từng prompt. Ngoại lệ duy nhất: khi đặt `CELES_CHAT_LOI_DAN=gon`,
 ô Hỏi Celes dùng `CHUAN_NGON_NGU_GON` (`lib/rag/focused/giong-gon.ts`), dựng từ chính các khối đó bằng
 cách GỠ khối / dòng, không chép tay; sửa giọng gốc thì bản gọn đổi theo.
 
