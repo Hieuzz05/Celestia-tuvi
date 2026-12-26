@@ -25,9 +25,30 @@ export interface ThoiDiemAm {
   ngay: number;
 }
 
+/** Giờ Việt Nam đi trước UTC bảy tiếng, không có giờ mùa hè. */
+const LECH_VIET_NAM_MS = 7 * 3_600_000;
+
+/**
+ * Ngày DƯƠNG của một thời điểm, đọc theo giờ Việt Nam.
+ *
+ * Máy chủ chạy giờ UTC: từ 0h tới 7h sáng ở Việt Nam thì `moc.getDate()` trên máy chủ vẫn là hôm
+ * qua. Rơi đúng mồng một hay mùng 1 Tết là sai cả tháng, sai cả năm. Lịch âm của lá số là lịch
+ * Việt Nam, nên "hôm nay" phải là cùng một ngày cho mọi máy, kể cả máy đang ở nước khác.
+ */
+export function ngayDuongVietNam(moc: Date = new Date()): { nam: number; thang: number; ngay: number } {
+  const vn = new Date(moc.getTime() + LECH_VIET_NAM_MS);
+  return { nam: vn.getUTCFullYear(), thang: vn.getUTCMonth() + 1, ngay: vn.getUTCDate() };
+}
+
+/** Năm dương hiện tại theo giờ Việt Nam: năm mà người hỏi gọi là "năm nay" */
+export function namDuongHienTai(moc: Date = new Date()): number {
+  return ngayDuongVietNam(moc).nam;
+}
+
 /** Năm, tháng, ngày âm lịch của hôm nay */
 export function bayGioAm(moc: Date = new Date()): ThoiDiemAm {
-  const al = solarToLunar(moc.getDate(), moc.getMonth() + 1, moc.getFullYear());
+  const d = ngayDuongVietNam(moc);
+  const al = solarToLunar(d.ngay, d.thang, d.nam);
   return { nam: al.year, thang: al.month, ngay: al.day };
 }
 

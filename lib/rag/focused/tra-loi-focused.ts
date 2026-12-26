@@ -66,6 +66,7 @@ import { docChieu, gopHuongThang, nhomCuaHuong, type HuongThang, type NhomHuong 
 import { boiCanhThoiGian, phanKhuon, type BoiCanhThoiGian, type PhanLoai } from './phan-loai';
 import { tenDuocGoiTrongLuot, type LoiDan, type MocTinhSan } from './prompt';
 import { goiCoPhucDuc } from './quet-ten';
+import { namDuongCua } from './thang-am';
 import { demAmTiet, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
 import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
 import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
@@ -204,6 +205,8 @@ export async function traLoiFocused(
   const nn: NgonNgu = vao.ngonNgu === 'en' ? 'en' : 'vi';
   const lichSu = vao.lichSu ?? [];
   const saoTheoCung = saoChinhTheoCung(vao.laSo);
+  // "Năm nay" theo lịch treo tường. Khác năm âm (`vao.namXem`) trong quãng từ 1/1 tới Tết.
+  const namNay = namDuongCua(bayGio);
 
   // Bước 0 (spec 6.3): xác thực lượt trước — ràng buộc server tự tính, không lấy từ meta.
   // Planner luật THÔ một lần trên câu người dùng vừa gõ; bước 1–2 dùng nó.
@@ -214,7 +217,7 @@ export async function traLoiFocused(
     PHIEN_BAN_FOCUSED,
     coLopHan
   );
-  const tho = lapKeHoach({ cauHoi: vao.cauHoi, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem });
+  const tho = lapKeHoach({ cauHoi: vao.cauHoi, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem, namNay });
 
   // Bước 1 (spec 6.1): câu hỏi lại F2 đang chờ → phát lại câu gốc.
   const cho: ChoHoiLai | null = luotTruoc?.choHoiLai ?? null;
@@ -255,7 +258,7 @@ export async function traLoiFocused(
     if (!phatLai || !k.doiTuong) return k;
     if (hoiLai === 'nguoi-hoi') return { ...k, doiTuong: { ...k.doiTuong, loai: 'quan-he' } };
     return {
-      keHoach: lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem }),
+      keHoach: lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay }),
       doiTuong: null,
     };
   };
@@ -267,12 +270,13 @@ export async function traLoiFocused(
     saoTheoCung,
     namXem: vao.namXem,
     thangXem: vao.thangXem,
+    namNay,
   };
 
   // Câu nối không mốc nhận trục thời gian của câu gốc — xem van-han-qua-luot.ts.
   const keThuaHan = (k: KetQuaKeThua): KetQuaKeThua => ({
     ...k,
-    keHoach: keThuaVanHan(k.keHoach, cauHoi, lichSu, (cau) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem })),
+    keHoach: keThuaVanHan(k.keHoach, cauHoi, lichSu, (cau) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem, namNay })),
   });
 
   // Lượt một: chỉ luật, đủ để phân khuôn và bắt F2 trước mọi việc tốn kém.
@@ -463,7 +467,7 @@ export async function traLoiFocused(
       const gop = gopTheoTruong({
         luat: keHoachGoc,
         model: await (pt.phanLoai ?? phanLoaiFocused)(cauHoi),
-        vao: { cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem },
+        vao: { cauHoi, saoTheoCung, tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay },
         parserRong,
       });
       keHoachGoc = gop.keHoach;

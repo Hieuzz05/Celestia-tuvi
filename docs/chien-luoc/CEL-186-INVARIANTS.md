@@ -29,6 +29,9 @@ khi thuộc một trong ba loại; danh sách cho phép nằm ở `scripts/test-
 | TIME-05 | Hỏi tháng dương rơi vào nhuận: không nói "hai tháng 6" / "tách" — người hỏi không hỏi chuyện đó | `cauNhuanChuaTach` (nhánh `m.duong`) | "câu nhuận từ tháng dương sai" |
 | TIME-06 | Hỏi MỘT tháng: bản cuối phải còn ≥ 1 câu dựa nguyệt hạn; thiếu → thử lại; vẫn thiếu → văn rỗng (502 + hoàn lượt) | `kiem.ts` `thieu-nguyet-han`, `chay.ts` | "tháng thiếu câu nguyệt hạn…", "tháng thiếu nguyệt hạn ra…" (đầu-cuối) |
 | TIME-07 | Tháng đã qua: câu có "sẽ" bị bỏ; câu mã nói rõ là nhìn lại, không dự báo | `kiem.ts` `tuong-lai`, `cauThangDuong` | "tháng đã qua nói "sẽ" không bị chặn", "câu tháng dương đã qua sai" |
+| TIME-08 | Từ 1/1 tới Tết, "năm nay" / "năm ngoái" / "sang năm" hiểu theo năm trên tờ lịch dương (10/1/2027: "năm nay" = 2027 = Đinh Mùi), lưu niên vẫn đổi từ mùng 1 Tết; câu trả lời gọi tên năm và nói một lần là năm đó tính từ mùng 1 Tết. Ngoài quãng này giữ nguyên | `planner.ts` `CUM_THEO_LICH_TREO_TUONG`, `namKhiKhongNoi`; `prompt.ts` `khoiMoc` | `test-nam-nay` |
+| TIME-09 | "Ra Tết", "sau Tết" từ tháng 9 âm trở đi là năm âm kế; "tháng Giêng" / "tháng Chạp" là tháng 1 / 12 ÂM; tháng trần không nói năm thì lấy tháng gần nhất hợp với câu (chuyện đã qua thì lùi, chuyện chưa làm thì tiến) | `planner.ts` `CUM_QUA_TET`, `goiThangTheoSo`; `phan-loai.ts` `namCuaThangTran` | `test-nam-nay` |
+| TIME-10 | Hôm nay là ngày ở Việt Nam: máy chủ chạy giờ UTC nên 0h tới 7h sáng `getDate()` vẫn là hôm qua. Cửa chat không tin năm tháng trình duyệt gửi | `bay-gio.ts` `ngayDuongVietNam`, `bayGioAm`; `app/api/hoi-dap/route.ts` | `test-nam-nay` (quét mã nguồn) |
 
 ## GROUND — căn cứ và tên
 

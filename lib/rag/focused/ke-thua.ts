@@ -29,6 +29,8 @@ export interface DauVaoKeThua {
   saoTheoCung: SaoTheoCung;
   namXem?: number;
   thangXem?: number;
+  /** Năm người hỏi gọi là "năm nay" (năm dương) — như `DauVaoPlanner.namNay` */
+  namNay?: number;
   /** Tên cách cục của cung trọng tâm — lượt lập thứ hai, như đường STANDARD */
   tenCachCuc?: string[];
 }
@@ -97,7 +99,7 @@ export function lapKeHoachChinh(vao: DauVaoLap): KeHoachTruyVan {
 }
 
 function lapKeHoachChinhVi(vao: DauVaoLap): KeHoachTruyVan {
-  const p = { cauHoi: vao.cauHoi, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem };
+  const p = { cauHoi: vao.cauHoi, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay: vao.namNay };
   const goc = lapKeHoach(p);
   const cung = goc.thucThe.filter((t) => t.loai === 'PALACE').map((t) => t.ten);
 
@@ -138,7 +140,7 @@ export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
   const datGhep = (dt: DoiTuongCauHoi) =>
     ghepKeHoach(
       goc,
-      lapKeHoach({ cauHoi: `${dt.cung} ${vao.cauHoi}`, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem }),
+      lapKeHoach({ cauHoi: `${dt.cung} ${vao.cauHoi}`, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay: vao.namNay }),
       dt
     );
 
@@ -166,6 +168,7 @@ export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
     tenCachCuc: vao.tenCachCuc,
     namXem: vao.namXem,
     thangXem: vao.thangXem,
+    namNay: vao.namNay,
   });
   const keHoach: KeHoachTruyVan = {
     ...ghep,

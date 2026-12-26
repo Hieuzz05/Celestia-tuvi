@@ -74,17 +74,23 @@ export function coDauHieuThoiGian(cauHoi: string): boolean {
 
 /**
  * Bảng tra ĐÓNG (spec §5.4): ký hiệu → trục thời gian. Không nhánh mới, không phạm vi mới.
- * `namXem` / `thangXem` là năm / tháng âm đang neo, như parser. Giá trị lạ / none / unclear /
+ * `namXem` / `thangXem` là năm / tháng âm đang neo, như parser; `namNay` là năm người hỏi gọi là
+ * "năm nay" (năm dương, chỉ khác `namXem` từ 1/1 tới Tết). Giá trị lạ / none / unclear /
  * explicit-month → null (giữ `khong-ro`: tháng nói rõ là việc của parser, model không tính).
  */
-export function giaiTimeIntent(ti: string | undefined, namXem?: number, thangXem?: number): ThoiGianKeHoach | null {
+export function giaiTimeIntent(
+  ti: string | undefined,
+  namXem?: number,
+  thangXem?: number,
+  namNay: number | undefined = namXem
+): ThoiGianKeHoach | null {
   switch (ti) {
     case 'current-year':
-      return { phamViThoiGian: 'nam', ...(namXem !== undefined ? { namMucTieu: namXem } : {}) };
+      return { phamViThoiGian: 'nam', ...(namNay !== undefined ? { namMucTieu: namNay } : {}) };
     case 'next-year':
       return { phamViThoiGian: 'nam', ...(namXem !== undefined ? { namMucTieu: namXem + 1 } : {}) };
     case 'previous-year':
-      return { phamViThoiGian: 'nam', ...(namXem !== undefined ? { namMucTieu: namXem - 1 } : {}) };
+      return { phamViThoiGian: 'nam', ...(namNay !== undefined ? { namMucTieu: namNay - 1 } : {}) };
     case 'current-month':
       return thangXem === undefined ? null : { phamViThoiGian: 'thang', thangMucTieu: thangXem };
     case 'next-month': {
@@ -219,7 +225,7 @@ export function gopTheoTruong(v: {
   const timeIntentModel = model?.timeIntent ?? null;
   const chuDeModel = !luat.chacChan && model?.chuDe ? model.chuDe : null;
   const yDinhModel = luat.yDinh === 'mo-ta' && model?.yDinh && model.yDinh !== 'mo-ta' ? model.yDinh : null;
-  const thoiGianModel = parserRong && coDauHieuThoiGian(vao.cauHoi) ? giaiTimeIntent(timeIntentModel ?? undefined, vao.namXem, vao.thangXem) : null;
+  const thoiGianModel = parserRong && coDauHieuThoiGian(vao.cauHoi) ? giaiTimeIntent(timeIntentModel ?? undefined, vao.namXem, vao.thangXem, vao.namNay) : null;
 
   const nguonTruong = {
     chuDe: (chuDeModel ? 'model' : 'luat') as NguonTruong,

@@ -29,7 +29,7 @@ import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
 import type { NgonNgu } from './ngon-ngu';
 import type { BoiCanhThoiGian, PhanLoai } from './phan-loai';
-import { ngayDuongCua, type CuaSoAm } from './thang-am';
+import { namDuongCua, ngayDuongCua, type CuaSoAm } from './thang-am';
 
 /* --------------------------------------------------------------- giọng */
 
@@ -464,6 +464,13 @@ export function khoiMoc(m: MocTinhSan, khuon?: PhanLoai['khuon']): string {
   if (namHieuLuc === m.bayGio.nam && khuon !== 'D') {
     const con = 12 - m.bayGio.thang;
     dong.push(con > 0 ? `Năm âm ${namHieuLuc} còn ${con} tháng sau tháng hiện tại.` : `Năm âm ${namHieuLuc} đang ở tháng cuối.`);
+  }
+  // Từ 1/1 tới Tết mà đọc năm mới: người hỏi cần biết năm ấy chưa bắt đầu. Dòng này không nêu số năm
+  // cũ và không nêu ngày, vì hai thứ đó nằm ngoài bộ mốc hợp lệ của câu trả lời.
+  if (!thang && khuon !== 'D' && namHieuLuc === m.bayGio.nam + 1 && namHieuLuc === namDuongCua(m.bayGio)) {
+    dong.push(
+      `Năm ${namHieuLuc} (${canChiCuaNam(namHieuLuc)}) tính từ mùng 1 Tết; từ nay tới Tết vẫn còn trong năm cũ. Nhắc điều này một lần, bằng một câu ngắn.`
+    );
   }
   if (m.thoiGian.cuoiNam && khuon !== 'D') {
     dong.push('Người hỏi nói "sắp tới" khi năm âm sắp hết: "answer" nói rõ đang đọc quãng từ giờ đến hết năm âm này; phần sau Tết thuộc năm mới, cần xem riêng.');

@@ -9,7 +9,7 @@
  * so từng tháng, nên câu "tháng nào…" đi khuôn D như "khi nào".
  */
 
-import type { KeHoachTruyVan } from '../planner';
+import { goiThangTheoSo, namKhiKhongNoi, type KeHoachTruyVan } from '../planner';
 import { boDau } from '../thuc-the';
 import type { ThoiDiemAm } from '@/lib/tuvi/bay-gio';
 import type { DoiTuongCauHoi } from './doi-tuong';
@@ -262,6 +262,30 @@ const AM = /th[aá]ng\s*(?:1[0-2]|[1-9])\s*(?:nhu[aậ]n\s*)?(?:âm|am|al)(?![\p
 
 const THANG_NAM_SO = /(?<![\p{L}\p{M}])th[aá]ng\s*(?:1[0-2]|[1-9])\s*(?:\/|-|năm|nam)\s*((?:19|20)\d{2})(?!\d)/u;
 
+const NAM_BANG_SO = /(?<!\d)(?:19|20)\d{2}(?!\d)/;
+
+/** Chữ chỉ rõ chuyện đã qua, và chữ "đã" (yếu hơn: "đã đến lúc chưa") */
+const DA_QUA_RO =
+  /(?<![\p{L}\p{M}])(?:(?:vừa|vua)\s+(?:rồi|roi|qua)|hồi\s+(?:tháng|đó|ấy|đầu|cuối|giữa)|hoi\s+(?:thang|do|dau|cuoi)|trước\s+đây|truoc\s+day|last)(?![\p{L}\p{M}])/u;
+const DA_LAM = /(?<![\p{L}\p{M}])(?:đã|did|was|were)(?![\p{L}\p{M}])/u;
+/** Hỏi về việc chưa làm: không ai hỏi "có nên" cho một tháng đã qua */
+const VIEC_CHUA_LAM =
+  /(?<![\p{L}\p{M}])(?:(?:có|co)\s+nên|(?:co)\s+nen|sẽ|sắp|sap\s+toi|dự\s+định|du\s+dinh|should|will)(?![\p{L}\p{M}])/u;
+
+/**
+ * Năm của một tháng nói trần ("tháng 1", "tháng 4"), không kèm năm.
+ *
+ * Tháng đang chạy hay chưa tới là tháng của năm nay. Tháng đã qua thì có hai khả năng: kể lại chuyện
+ * cũ, hoặc nói tháng ấy của năm sau. Cuối năm mà hỏi "tháng 1" là hỏi tháng 1 sắp tới; đáp "tháng đó
+ * đã qua" là trật câu hỏi. Nên lấy năm sau khi tháng đó còn cách không quá ba tháng, hoặc khi hỏi về
+ * một việc chưa làm. Câu kể chuyện cũ thì ngược lại: đầu năm mà nói "hồi tháng 12" là năm ngoái.
+ */
+function namCuaThangTran(s: string, thang: number, thangNay: number, namNay: number): number {
+  if (DA_QUA_RO.test(s)) return thang > thangNay ? namNay - 1 : namNay;
+  if (thang >= thangNay || DA_LAM.test(s)) return namNay;
+  return thang + 12 - thangNay <= 3 || VIEC_CHUA_LAM.test(s) ? namNay + 1 : namNay;
+}
+
 /** Tên tháng tiếng Anh (§3.1). "may" viết thường đứng riêng KHÔNG phải tháng. */
 const THANG_EN_SO: Record<string, number> = {
   january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
@@ -316,6 +340,7 @@ export function thangTiengAnh(cauHoi: string, namNay: number): { nam: number; th
  * là ngày âm hôm nay — tiêm vào được để test N2 / N4 / cửa sổ.
  */
 export function boiCanhThoiGian(vao: {
+  /** Nguyên văn người dùng gõ */
   cauHoi: string;
   keHoach: Pick<KeHoachTruyVan, 'phamViThoiGian' | 'namMucTieu' | 'thangMucTieu'>;
   namXem: number;
@@ -324,18 +349,22 @@ export function boiCanhThoiGian(vao: {
   const { cauHoi, keHoach, namXem, bayGio } = vao;
   const homNay = ngayDuongCua(bayGio);
   const namDuongNay = homNay.getUTCFullYear();
-  const s = cauHoi.normalize('NFC').toLowerCase();
+  const s = goiThangTheoSo(cauHoi).toLowerCase();
 
   let muc: ThangDangHoi['muc'] | null = null;
   let khongCoNhuan = false;
   const t = keHoach.thangMucTieu;
   const goiSo = THANG_SO.exec(s);
   const goiDichDanh = t !== undefined && !!goiSo && Number(goiSo[1]) === t;
+  const thangNay = homNay.getUTCMonth() + 1;
   const en = goiDichDanh ? null : thangTiengAnh(cauHoi.normalize('NFC'), keHoach.namMucTieu ?? namDuongNay);
+  if (en && keHoach.namMucTieu === undefined && !NAM_BANG_SO.test(s)) {
+    en.nam = namCuaThangTran(s, en.thang, thangNay, namDuongNay);
+  }
 
   if (goiDichDanh && (AM.test(s) || NHUAN.test(s))) {
     // Tháng âm nói rõ: một cửa sổ là cả tháng âm. Hỏi nhuận mà năm không có → tháng thường.
-    const namAm = keHoach.namMucTieu ?? namXem;
+    const namAm = keHoach.namMucTieu ?? namCuaThangTran(s, t, bayGio.thang, namXem);
     const hoiNhuan = NHUAN.test(s);
     const coNhuan = hoiNhuan && coThangNhuan(namAm, t);
     khongCoNhuan = hoiNhuan && !coNhuan;
@@ -343,7 +372,11 @@ export function boiCanhThoiGian(vao: {
   } else if (goiDichDanh) {
     // "Tháng 10", "tháng 10/2026" = tháng DƯƠNG (chủ dự án 04/10/2026).
     const kem = THANG_NAM_SO.exec(s);
-    muc = { loai: 'thang-duong', nam: kem ? Number(kem[1]) : keHoach.namMucTieu ?? namDuongNay, thang: t };
+    muc = {
+      loai: 'thang-duong',
+      nam: kem ? Number(kem[1]) : keHoach.namMucTieu ?? namCuaThangTran(s, t, thangNay, namDuongNay),
+      thang: t,
+    };
   } else if (en) {
     muc = { loai: 'thang-duong', nam: en.nam, thang: en.thang };
   } else if (t !== undefined) {
@@ -370,7 +403,11 @@ export function boiCanhThoiGian(vao: {
     };
   }
 
-  const namHieuLuc = thang?.cuaSo[0]?.namAm ?? keHoach.namMucTieu ?? namXem;
+  const namHieuLuc =
+    thang?.cuaSo[0]?.namAm ??
+    keHoach.namMucTieu ??
+    // Từ 1/1 tới Tết, câu không nói năm nào thì đọc năm sắp sang (`namKhiKhongNoi`).
+    (bayGio.nam === namXem ? namKhiKhongNoi(cauHoi, namXem, namDuongNay) : namXem);
   const cuoiNam =
     laCuoiNamAm(bayGio) && keHoach.phamViThoiGian === 'gan' && namHieuLuc === bayGio.nam && !thang;
 

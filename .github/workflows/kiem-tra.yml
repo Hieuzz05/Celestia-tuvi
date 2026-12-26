@@ -75,6 +75,8 @@ jobs:
         run: npx tsx scripts/test-muc-lop-han.ts
       - name: Lời dẫn đưa cho Celes ở Hỏi Celes (không chữ thiết kế, mỗi sao một câu đúng cung, chép y nguyên thì bộ kiểm cho qua)
         run: npx tsx scripts/test-loi-dan-chat.ts
+      - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)
+        run: npx tsx scripts/test-nam-nay.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung

@@ -234,7 +234,10 @@ const CUM_PHAM_VI: Record<Exclude<PhamViThoiGian, 'khong-ro'>, string[]> = {
   ],
   thang: ['thang nay', 'thang toi', 'thang sau', 'trong thang', 'nguyet han'],
   // "sang năm" là cách nói năm sau — và là chữ mở đầu chip "Sang năm <Can Chi> thì sao?"
-  nam: ['nam nay', 'nam toi', 'nam sau', 'sang nam', 'nam ngoai', 'trong nam', 'luu nien', 'tieu han'],
+  nam: [
+    'nam nay', 'nam toi', 'nam sau', 'sang nam', 'nam ngoai', 'trong nam', 'luu nien', 'tieu han',
+    'sau tet', 'ra tet', 'het tet', 'tet nay', 'dip tet',
+  ],
   'giai-doan': [
     'sau nay', 've sau', 'tuong lai', 've gia', 'cuoi doi', 'ca doi', 'suot doi',
     'doi toi', 'den gia', 'luc gia', 'mai sau', 'nhung nam toi', 'may nam toi',
@@ -246,6 +249,35 @@ const CUM_PHAM_VI: Record<Exclude<PhamViThoiGian, 'khong-ro'>, string[]> = {
 const LECH_NAM: Record<string, number> = {
   'nam nay': 0, 'nam toi': 1, 'nam sau': 1, 'sang nam': 1, 'nam ngoai': -1,
 };
+/**
+ * Hai cụm người ta nói theo tờ lịch treo tường. Từ 1/1 tới Tết, lịch đã sang 2027 mà năm âm vẫn là
+ * 2026: "năm nay" khi ấy là 2027, "năm ngoái" là 2026. Còn "năm tới", "sang năm" thì vẫn đếm từ
+ * năm âm đang chạy, cũng ra 2027: trước Tết, "sang năm" là qua Tết.
+ */
+const CUM_THEO_LICH_TREO_TUONG = new Set(['nam nay', 'nam ngoai']);
+/**
+ * Tết là chỗ giao hai năm âm. Từ tháng 9 âm trở đi, "sau Tết", "ra Tết", "Tết này" là năm âm kế
+ * tiếp; hỏi hồi đầu năm thì cái Tết ấy là Tết vừa rồi, vẫn thuộc năm đang chạy.
+ */
+const CUM_QUA_TET = new Set(['sau tet', 'ra tet', 'het tet', 'tet nay', 'dip tet']);
+const THANG_AM_DA_NGONG_TET = 9;
+
+/** Câu hỏi về chính lúc này, không phải về cả một năm sắp mở ra */
+const CHU_LUC_NAY = /\b(dao nay|gan day|hien tai|hien gio|bay gio|luc nay|truoc tet)\b/;
+
+/**
+ * Năm đọc khi câu KHÔNG nói rõ năm nào.
+ *
+ * Quanh năm thì đó là năm âm đang chạy. Từ 1/1 tới Tết, năm âm ấy chỉ còn vài tuần, luận nó là
+ * luận một năm sắp hết: đọc năm sắp sang, trừ câu hỏi về lúc này ("dạo này", "hiện tại").
+ *
+ * Không nhét vào `namMucTieu`: có `namMucTieu` nghĩa là NGƯỜI HỎI đã gọi tên một năm, và chỗ kế
+ * thừa ngữ cảnh lẫn chỗ giải thích câu trước đều dựa vào nghĩa đó.
+ */
+export function namKhiKhongNoi(cauHoi: string, namXem: number, namNay: number): number {
+  if (namNay !== namXem + 1) return namXem;
+  return CHU_LUC_NAY.test(tuCua(boDauCauHoi(cauHoi)).join(' ')) ? namXem : namNay;
+}
 
 /** Cụm → phạm vi, tra một lần */
 const PHAM_VI_THEO_CUM = new Map<string, Exclude<PhamViThoiGian, 'khong-ro'>>(
@@ -295,11 +327,14 @@ function laNamTranDuocHoi(tu: string[], i: number, namXem?: number): boolean {
 function doanPhamViThoiGian(
   tu: string[],
   namXem?: number,
-  thangXem?: number
+  thangXem?: number,
+  namNay: number | undefined = namXem
 ): { phamViThoiGian: PhamViThoiGian; namMucTieu?: number; thangMucTieu?: number } {
   const gap = new Set<Exclude<PhamViThoiGian, 'khong-ro'>>();
   let namMucTieu: number | undefined;
   let thangMucTieu: number | undefined;
+  /** Năm âm chứa "tháng này / tháng tới" */
+  let namCuaThangLoi: number | undefined;
 
   let namTran: number | undefined;
 
@@ -328,13 +363,18 @@ function doanPhamViThoiGian(
       const pv = PHAM_VI_THEO_CUM.get(cum);
       if (!pv) continue;
       gap.add(pv);
-      if (namXem !== undefined && cum in LECH_NAM) namMucTieu ??= namXem + LECH_NAM[cum];
+      const namGoc = CUM_THEO_LICH_TREO_TUONG.has(cum) ? namNay : namXem;
+      if (namGoc !== undefined && cum in LECH_NAM) namMucTieu ??= namGoc + LECH_NAM[cum];
+      if (namXem !== undefined && thangXem !== undefined && CUM_QUA_TET.has(cum)) {
+        namMucTieu ??= thangXem >= THANG_AM_DA_NGONG_TET ? namXem + 1 : namXem;
+      }
       if (thangXem !== undefined && cum in LECH_THANG && thangMucTieu === undefined) {
         const t = thangXem + LECH_THANG[cum];
         thangMucTieu = t > 12 ? t - 12 : t;
         // Tháng tới của tháng 12 là tháng 1 NĂM SAU — không đổi năm thì nguyệt
         // hạn rơi về tháng 1 của năm đang xem, tức là một tháng đã qua.
         if (t > 12 && namXem !== undefined) namMucTieu ??= namXem + 1;
+        if (namXem !== undefined) namCuaThangLoi = t > 12 ? namXem + 1 : namXem;
       }
       khop = n;
       break;
@@ -342,6 +382,8 @@ function doanPhamViThoiGian(
     i += khop || 1;
   }
   namMucTieu ??= namTran;
+  // "Tháng này trong năm nay", hỏi giữa 1/1 và Tết: tháng đang chạy vẫn thuộc năm âm cũ.
+  if (namNay !== namXem && namCuaThangLoi !== undefined && namMucTieu === namNay) namMucTieu = namCuaThangLoi;
 
   const phamViThoiGian = UU_TIEN_PHAM_VI.find((pv) => gap.has(pv)) ?? 'khong-ro';
   return {
@@ -463,7 +505,25 @@ const DUOI_KHONG_NOI_DUNG = new Set([
  * được tính là "vay" như trước.
  */
 function boDauCauHoi(cauHoi: string): string {
-  return boDau(cauHoi.normalize('NFC').replace(/(?<![\p{L}\p{M}])vậy(?![\p{L}\p{M}])/giu, ' '));
+  return boDau(
+    goiThangTheoSo(cauHoi)
+      .replace(/(?<![\p{L}\p{M}])vậy(?![\p{L}\p{M}])/giu, ' ')
+      // "qua Tết", "Tết tới" là sau Tết; bỏ dấu rồi thì lẫn với "quà Tết", "Tết tôi"
+      .replace(/(?<![\p{L}\p{M}])(?:qua\s+tết|tết\s+tới)(?![\p{L}\p{M}])/giu, 'sau tết')
+      // "Năm tôi 30 tuổi" không phải "năm tới"
+      .replace(/(?<![\p{L}\p{M}])(năm|tháng)\s+tôi(?![\p{L}\p{M}])/giu, '$1 mình')
+  );
+}
+
+/**
+ * "Tháng Giêng", "tháng Chạp" → "tháng 1 âm", "tháng 12 âm": hai tên này chỉ dùng cho lịch âm.
+ * Mọi chỗ đọc tháng trong câu hỏi phải đi qua đây, để không chỗ nào hiểu khác chỗ nào.
+ */
+export function goiThangTheoSo(cauHoi: string): string {
+  return cauHoi
+    .normalize('NFC')
+    .replace(/(?<![\p{L}\p{M}])(th[aá]ng)\s+(?:giêng|gieng)(?![\p{L}\p{M}])/giu, '$1 1 âm')
+    .replace(/(?<![\p{L}\p{M}])(th[aá]ng)\s+(?:chạp|chap)(?![\p{L}\p{M}])/giu, '$1 12 âm');
 }
 
 /** Tách câu đã bỏ dấu thành từ, sau khi chuẩn hoá viết tắt chat */
@@ -717,6 +777,11 @@ export interface DauVaoPlanner {
   namXem?: number;
   /** Tháng âm đang xem. Chỉ dùng để đổi "tháng này / tháng tới" thành một tháng cụ thể. */
   thangXem?: number;
+  /**
+   * Năm mà người hỏi gọi là "năm nay", tức năm DƯƠNG hiện tại. Chỉ khác `namXem` từ 1/1 tới Tết.
+   * Bỏ trống = `namXem`.
+   */
+  namNay?: number;
 }
 
 /**
@@ -814,12 +879,13 @@ function dungKeHoach(
   phanLoaiBangModel?: boolean,
   namXem?: number,
   thangXem?: number,
-  thoiGianGhiDe?: ThoiGianKeHoach
+  thoiGianGhiDe?: ThoiGianKeHoach,
+  namNay?: number
 ): KeHoachTruyVan {
   const cum = cumTu(boDauCauHoi(cauHoi));
   // Tính ở đây, không ở lapKeHoach: nhánh model chỉ trả chủ đề và ý định, phạm
   // vi thời gian vẫn phải có cho nó. Ghi đè chỉ đến từ lớp Focused (CEL-191).
-  const thoiGian = thoiGianGhiDe ?? doanPhamViThoiGian(tuCua(boDauCauHoi(cauHoi)), namXem, thangXem);
+  const thoiGian = thoiGianGhiDe ?? doanPhamViThoiGian(tuCua(boDauCauHoi(cauHoi)), namXem, thangXem, namNay ?? namXem);
   const thucThe = nhanDangThucThe(cauHoi);
   const cungGoiTen = thucThe.filter((t) => t.loai === 'PALACE').map((t) => t.ten);
   const cungLienQuan = [...new Set([...cungGoiTen, ...CUNG_THEO_CHU_DE[chuDe]])];
@@ -847,7 +913,7 @@ function dungKeHoach(
  * và một hàm đồng bộ thì không có cách nào lỡ tay gọi model trong vòng lặp.
  * Nhánh model nằm ở `lapKeHoachDayDu` bên dưới.
  */
-export function lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem, thangXem }: DauVaoPlanner): KeHoachTruyVan {
+export function lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem, thangXem, namNay }: DauVaoPlanner): KeHoachTruyVan {
   const cum = cumTu(boDauCauHoi(cauHoi));
   const thucThe = nhanDangThucThe(cauHoi);
 
@@ -867,7 +933,9 @@ export function lapKeHoach({ cauHoi, saoTheoCung, tenCachCuc, namXem, thangXem }
     tenCachCuc,
     undefined,
     namXem,
-    thangXem
+    thangXem,
+    undefined,
+    namNay
   );
 }
 
@@ -888,7 +956,9 @@ export function lapKeHoachVoiChuDe(vao: DauVaoPlanner, chuDe: ChuDe): KeHoachTru
     vao.tenCachCuc,
     undefined,
     vao.namXem,
-    vao.thangXem
+    vao.thangXem,
+    undefined,
+    vao.namNay
   );
 }
 
@@ -919,7 +989,8 @@ export function lapKeHoachTheoTruong(
     truong.phanLoaiBangModel,
     vao.namXem,
     vao.thangXem,
-    truong.thoiGian
+    truong.thoiGian,
+    vao.namNay
   );
 }
 
@@ -989,7 +1060,9 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code, không giải thích:
       vao.tenCachCuc,
       true,
       vao.namXem,
-      vao.thangXem
+      vao.thangXem,
+      undefined,
+      vao.namNay
     );
   } catch (e) {
     console.warn('[planner] phân loại bằng model hỏng:', e instanceof Error ? e.message : e);

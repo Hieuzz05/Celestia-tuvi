@@ -10,7 +10,7 @@ import {
 } from '@/lib/rag/bang-linh-vuc';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
 import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
-import { thangAmHienTai } from '@/lib/tuvi/bay-gio';
+import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { khoaBangLinhVuc } from '@/lib/rag/phien-ban-chu';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
 
   const namXem = soHopLe(body.namXem, 1900, 2100)
     ? (body.namXem as number)
-    : new Date().getFullYear();
+    : namDuongHienTai();
   const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
 
   const quyen = await quyenHienTai();

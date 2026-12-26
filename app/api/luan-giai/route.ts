@@ -8,7 +8,7 @@ import { luanBaiDai } from '@/lib/rag/bai-dai';
 import { ghiVetTraLoi } from '@/lib/rag/nhat-ky';
 import { lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import { nhanPhuongPhap } from '@/lib/tuvi/phuong-phap';
-import { thangAmHienTai } from '@/lib/tuvi/bay-gio';
+import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
 export const maxDuration = 60;
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ loi: 'Chủ đề luận giải không hợp lệ' }, { status: 400 });
   }
 
-  const namXem = soHopLe(body.namXem, 1900, 2100) ? body.namXem! : new Date().getFullYear();
+  const namXem = soHopLe(body.namXem, 1900, 2100) ? body.namXem! : namDuongHienTai();
   // Tháng ÂM, không phải tháng dương — xem lib/tuvi/bay-gio.ts
   const thangXem = soHopLe(body.thangXem, 1, 12) ? body.thangXem! : thangAmHienTai();
 

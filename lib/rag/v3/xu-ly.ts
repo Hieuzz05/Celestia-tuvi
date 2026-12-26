@@ -21,6 +21,7 @@ import type { MucThuVien } from '@/lib/rag/thu-vien/kieu';
 import { CAU_HOI_V3, luanNhieuCau, PHIEN_BAN_V3, type KetQuaCauV3 } from '@/lib/rag/v3';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
 import { PHIEN_BAN_CACH_CUC } from '@/lib/tuvi/cach-cuc';
+import { namDuongHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 import { khoaBoiCanh, khoiBoiCanh, lamSachBoiCanh } from '@/lib/rag/v3/boi-canh-doc';
 import { dauTVCuaNguon, dauTVTuCau, dinhThuHoi, TAP_RONG, thayThuHoiMoi, tongHopDinh } from '@/lib/rag/thu-hoi/cong';
@@ -294,7 +295,7 @@ export function khoaDemV3(body: Pick<BodyV3, 'ngay' | 'thang' | 'nam' | 'gio' | 
   const so = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
   if (!laNgayDuongCoThat(ngay, thang, nam) || !so(ngay, 1, 31) || !so(thang, 1, 12) || !so(nam, 1900, 2100) || !so(gio, 0, 23) || (gioiTinh !== 'nam' && gioiTinh !== 'nu')) return null;
   const nhom = body.nhom ?? 'tong-quan';
-  const namXem = so(body.namXem, 1900, 2100) ? (body.namXem as number) : new Date().getFullYear();
+  const namXem = so(body.namXem, 1900, 2100) ? (body.namXem as number) : namDuongHienTai();
   return {
     chartHash: bamLaSo(ngay!, thang!, nam!, veGioLaSo(gio!), gioiTinh),
     khoaKy: khoaKyTheHe(khoaGocV3(namXem, nhom, lamSachBoiCanh(body.boiCanh))),
@@ -340,7 +341,7 @@ export async function xuLyLuanGiaiV3(body: BodyV3, mt: MoiTruongV3): Promise<Ket
   const phamVi = Array.isArray(body.chi) ? ids.filter((id) => body.chi!.includes(id)) : ids;
   if (!phamVi.length) return tra({ loi: 'Không có câu nào khớp' }, 400);
 
-  const namXem = soHopLe(body.namXem, 1900, 2100) ? (body.namXem as number) : new Date().getFullYear();
+  const namXem = soHopLe(body.namXem, 1900, 2100) ? (body.namXem as number) : namDuongHienTai();
   const laSo = lapLaSo({ ngay: ngay!, thang: thang!, nam: nam!, gio: gio!, gioiTinh: gioiTinh as GioiTinh });
   /*
    * ĐỆM: MỖI LÁ SỐ + NĂM XEM + NHÓM CHỈ SINH MỘT LẦN (chủ dự án chốt 24/09/2026).
