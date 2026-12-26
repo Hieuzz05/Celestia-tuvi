@@ -13,11 +13,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { lapLaSo, tamPhuongTuChinh, type LaSo } from '../lib/tuvi/ansao';
 import { bayGioAm, type ThoiDiemAm } from '../lib/tuvi/bay-gio';
+import { CHINH_TINH } from '../lib/tuvi/constants';
 import { tuHoaGoc } from '../lib/tuvi/tu-hoa-han';
 import { mucNenGoc } from '../lib/tuvi/xep-cung-goc';
 import { traLoiFocused } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai } from '../lib/rag/tra-loi';
 import { dungPromptFocused, khoiKetLuanLuot, type DauVaoPromptFocused } from '../lib/rag/focused/prompt';
+import { loaiSuKienCua } from '../lib/rag/focused/phan-loai';
 import { doiKyHieuSang, khoiKhuonChat, SYSTEM_CHAT, tenDauHieu } from '../lib/rag/focused/loi-dan-chat';
 import { khoaTen, quetTen } from '../lib/rag/focused/quet-ten';
 import { nhomCuaHuong } from '../lib/rag/focused/chot-huong';
@@ -27,6 +29,9 @@ import { duKienQuanHe } from '../lib/rag/focused/can-cu-quan-he';
 for (const k of Object.keys(process.env)) if (/SUPABASE|_API_KEY$|^CELES_/.test(k)) delete process.env[k];
 process.env.CELES_FOCUSED_CHAT = '1';
 process.env.GROQ_API_KEY = 'khoa-gia-test';
+// Giọng mới và khối quan hệ tắt mặc định cho tới khi đo xong bằng model thật: bài này kiểm đúng hai thứ đó
+process.env.CELES_CHAT_LOI_DAN = 'moi';
+process.env.CELES_LUAN_QUAN_HE = '1';
 
 const CAU: { cau: string; quang: 'nam' | 'thang' | 'dai-van' | 'goc' }[] = [
   { cau: 'Năm nay công việc của tôi thế nào?', quang: 'nam' },
@@ -169,6 +174,9 @@ function cungSau(van: string, dau: string): string | null {
 
 /** Mọi cặp "sao … cung" mà một dòng dấu hiệu nêu ra */
 function capSaoCung(dong: string): { sao: string; cung: string }[] {
+  // Dòng cung hạn: "Hạn năm 2026 vào cung Tử Tức. Tham Lang ở đó đang hãm, …"
+  const han = /^(?:Hạn|Đại vận) .+? vào (?:đúng )?cung (.+?)\. (.+?) (?:cùng )?ở đó[ ,]/.exec(dong);
+  if (han) return han[2].split(/, | và /).map((t) => ({ sao: t.trim(), cung: han[1] }));
   // Câu nghĩa đi sau dấu chấm đầu tiên; chỉ phần trước nó nói sao đứng ở đâu
   const ten = dong.split('. ')[0];
   const cat = (van: string) => van.split(/, | và /).map((t) => t.replace(/ có Hóa .*$/, '').trim()).filter(Boolean);
@@ -302,7 +310,12 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
       if (d.startsWith('Bộ ')) dem.bo++;
       if (/ có Hóa /.test(d)) dem.hoa++;
       const cap = capSaoCung(d);
-      if (!cap.length) ghi(k, c.cau, `không đọc được sao đứng cung nào: ${d.slice(0, 120)}`);
+      // "Cung ấy không có chính tinh": không có sao để đọc, nhưng cung phải trống chính tinh thật
+      const trong = /^(?:Hạn|Đại vận) .+? vào (?:đúng )?cung (.+?)\. Cung ấy không có chính tinh/.exec(d);
+      if (trong) {
+        const o = laSo.cungs.find((x) => x.tenCung === trong[1]);
+        if (!o || o.sao.some((s) => (CHINH_TINH as readonly string[]).includes(s.ten))) ghi(k, c.cau, `nói cung trống mà cung có chính tinh: ${d.slice(0, 120)}`);
+      } else if (!cap.length) ghi(k, c.cau, `không đọc được sao đứng cung nào: ${d.slice(0, 120)}`);
       for (const { sao, cung } of cap) {
         const that = HOA.has(sao) ? null : cungCuaSao(laSo, sao);
         if (!TEN_CUNG.includes(cung)) ghi(k, c.cau, `tên cung lạ "${cung}": ${d.slice(0, 120)}`);
@@ -361,6 +374,13 @@ async function main() {
       assert.ok(!/—/.test(chu), `khuôn ${khuon} có gạch ngang dài`);
       assert.deepEqual(quetTen(chu).filter((t) => !HOA.has(t.ten) && t.loai !== 'cung').map((t) => t.ten), [], `khuôn ${khuon} nêu tên sao`);
     }
+  // Chuyện không mong: không bao giờ bảo model mở câu bằng "có"
+  for (const c of ['Số tôi có nghèo không?', 'Tôi có lấy chồng muộn không?', 'Số tôi có muộn vợ không?', 'Đời tôi có khổ không?', 'Tôi có ế không?']) {
+    assert.equal(loaiSuKienCua(c), 'xau', c);
+    const chu = khoiKhuonChat({ khuon: 'A', loaiSuKien: loaiSuKienCua(c), sau: false } as never, 'NORMAL' as never, 'phan-doi-co-khong');
+    assert.ok(/không mở bằng "có"/.test(chu) && !/Câu đầu nói có/.test(chu), `dặn mở bằng "có": ${c}`);
+  }
+  for (const c of ['Bao giờ tôi hết nghèo?', 'Bao giờ tôi thoát ế?', 'Tôi có giàu không?', 'Tôi có hợp trong khuôn khổ công ty lớn không?']) assert.notEqual(loaiSuKienCua(c), 'xau', c);
   assert.equal(doiKyHieuSang('Thiên Lương (H), Thái Dương (M)'), 'Thiên Lương (hãm địa), Thái Dương (miếu địa)');
 
   /* 2. Đường thật trên nhiều lá số */
@@ -447,6 +467,7 @@ async function main() {
 
   /* 4. Khối quan hệ: có công tắc tắt, và giọng cũ không bao giờ thấy nó */
   const coQuanHe = async (bien: Record<string, string>) => {
+    const truoc = Object.keys(bien).map((b) => [b, process.env[b]] as const);
     Object.assign(process.env, bien);
     let so = 0;
     for (const { laSo } of cacLa.slice(0, 12)) {
@@ -454,11 +475,15 @@ async function main() {
       await hoi(laSo, CAU[0].cau, HOM_NAY);
       if (goi.some((g) => / phá | kìm bớt | gỡ bớt | thì thành sức bật/.test(g.user) && /SAO GỐC PHÁ/.test(g.user))) so++;
     }
-    for (const b of Object.keys(bien)) delete process.env[b];
+    for (const [b, cu] of truoc) {
+      if (cu === undefined) delete process.env[b];
+      else process.env[b] = cu;
+    }
     return so;
   };
-  assert.ok((await coQuanHe({})) > 0, 'mặc định phải có khối quan hệ');
+  assert.ok((await coQuanHe({})) > 0, 'bật cờ thì phải có khối quan hệ');
   assert.equal(await coQuanHe({ CELES_LUAN_QUAN_HE: '0' }), 0, 'tắt cờ mà khối quan hệ vẫn in');
+  assert.equal(await coQuanHe({ CELES_LUAN_QUAN_HE: '' }), 0, 'chưa bật cờ mà khối quan hệ đã in');
   assert.equal(await coQuanHe({ CELES_CHAT_LOI_DAN: 'cu' }), 0, 'giọng cũ không được thấy khối quan hệ');
   assert.equal(await coQuanHe({ CELES_LOP_HAN: '0' }), 0, 'đường tắt lớp hạn phải giữ nguyên');
   assert.ok(!dungPromptFocused({ ...p, nghieng: null }).user.includes('KẾT LUẬN ĐÃ CHỐT'), 'không có phép cân mà vẫn in kết luận');

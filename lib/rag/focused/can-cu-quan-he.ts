@@ -18,8 +18,8 @@ import { tuHoaGoc } from '@/lib/tuvi/tu-hoa-han';
 import { xetLaSo, type KhopQuanHe } from '@/lib/tuvi/xet-cung';
 import { LOP_THEO_LOAI, type DuKienLaSo } from '../boi-canh-la-so';
 
-/** `CELES_LUAN_QUAN_HE=0` là công tắc tắt; đọc lúc gọi như các cờ khác */
-export const quanHeBat = () => process.env.CELES_LUAN_QUAN_HE !== '0';
+/** Bật bằng `CELES_LUAN_QUAN_HE=1`: để tắt cho tới khi đo xong bằng model thật. Đọc lúc gọi như các cờ khác */
+export const quanHeBat = () => process.env.CELES_LUAN_QUAN_HE === '1';
 
 export interface CauQuanHe {
   /** 'can' = phần tốt kém đi; 'nang' = phần xấu nhẹ đi hoặc dùng được */

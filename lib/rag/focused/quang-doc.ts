@@ -99,8 +99,8 @@ const VIEC: DongViec[] = [
     loiGoc: 'chieu',
     cung: ['Tài Bạch', 'Điền Trạch'],
     chuDe: 'tai-chinh',
-    coDau: 'giàu|nghèo|khá giả|dư dả',
-    khongDau: 'giau|ngheo|kha gia|du da',
+    coDau: 'giàu(?! (?:tình|cảm|lòng|nghị lực|trí))|nghèo|khá giả|dư dả',
+    khongDau: 'giau(?! (?:tinh|cam|long|nghi luc|tri))|ngheo|kha gia|du da',
   },
   {
     ma: 'hau-van',

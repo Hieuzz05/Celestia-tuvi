@@ -47,8 +47,8 @@ export const LINH_VUC: readonly LinhVuc[] = [
     ten: 'chuyện với gia đình bên chồng, bên vợ',
     chuDe: 'gia-dao',
     cung: ['Huynh Đệ', 'Phu Thê'],
-    coDau: '(?:bố|mẹ|cha|má|ba|bố mẹ|cha mẹ|ba mẹ|gia đình|nhà|bên|họ) (?:chồng|vợ)(?! chồng)|(?:con|nàng) dâu|thông gia',
-    khongDau: '(?:bo|me|cha|bo me|cha me|gia dinh|nha|ben|ho) (?:chong|vo)(?! chong)|nang dau|thong gia',
+    coDau: '(?:bố|mẹ|cha|má|ba|bố mẹ|cha mẹ|ba mẹ|gia đình|nhà|bên|họ) (?:chồng|vợ)(?! chồng)|(?:làm|phận|là) (?:con )?dâu|nàng dâu',
+    khongDau: '(?:bo|me|cha|bo me|cha me|gia dinh|nha|ben|ho) (?:chong|vo)(?! chong)|nang dau',
     sach: [{ sach: 'THP1', trich: 'Cung huynh đệ còn là cung vị phụ mẫu của người phối ngẫu' }],
   },
   {
@@ -219,9 +219,9 @@ export const LINH_VUC: readonly LinhVuc[] = [
     chuDe: 'gia-dao',
     cung: ['Tử Tức', 'Mệnh', 'Phúc Đức'],
     coDau:
-      'con cái|đường con|sinh (?:con|em bé|nở|đẻ|đôi|thêm)|đẻ|có (?:em bé|bầu|thai)|có(?: thêm)? con(?! (?:đường|số|người|mắt|gì|dao|xe|gà|chó|mèo|tim|dấu|nhỏ|riêng|chung))|mang (?:thai|bầu)|thụ thai|đậu thai|thả bầu|hiếm muộn|vô sinh|muộn con|ivf|iui',
+      'con cái|đường con|sinh (?:con|em bé|nở|đẻ|đôi|thêm)|(?<!(?:bố|mẹ|cha|má|ba|giờ|ngày|anh em|chị em) )đẻ(?<!(?:anh|chị|em) đẻ(?= (?:của )?(?:tôi|mình|em)))|(?<!(?:làm|phận|là) )con (?:dâu|rể)|thông gia|có (?:em bé|bầu|thai)|có(?: thêm)? con(?! (?:đường|số|người|mắt|gì|dao|xe|gà|chó|mèo|tim|dấu|nhỏ|riêng|chung))|mang (?:thai|bầu)|thụ thai|đậu thai|thả bầu|hiếm muộn|vô sinh|muộn con|ivf|iui',
     khongDau:
-      'con cai|duong con|sinh (?:con|em be|no|de|them)|co (?:em be|bau|thai)|co con (?:trai|gai|som|muon)|(?:bao gio|khi nao)(?: \\S+){0,3} co con(?= )|mang (?:thai|bau)|thu thai|hiem muon|vo sinh|ivf|iui',
+      'con cai|duong con|con (?:re|dau)(?= (?:toi|co|khong))|(?<!(?:me|cha|bo|ba|ma|anh em|chi em) )em de(?= duoc)|thong gia|sinh (?:con|em be|no|de|them)|co (?:em be|bau|thai)|co con (?:trai|gai|som|muon)|(?:bao gio|khi nao)(?: \\S+){0,3} co con(?= )|mang (?:thai|bau)|thu thai|hiem muon|vo sinh|ivf|iui',
     sach: [
       { sach: 'HS', trich: 'đỡ lo ngại về hiếm muộn' },
       { sach: 'HS', trich: 'Cung Tử liên hệ mật thiết đến Phúc, Mệnh, Thân' },

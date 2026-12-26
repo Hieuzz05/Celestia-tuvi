@@ -259,12 +259,21 @@ export function chonNam(kieu: KieuQuet, ds: readonly NamQuet[], xaHon: readonly 
 const mocCua = (nam: number) => ({ ten: `năm ${nam}`, tuNam: nam, denNam: nam });
 
 /** `null` khi phần đang hỏi không chấm được chiều: khi ấy lượt chạy như câu hỏi một năm */
-export function quetNam(v: { laSo: LaSo; chuDe: ChuDe; cungChinh?: string; q: QuangNam; namNay: number; thangNay: number }): ChangDoc | null {
-  const { laSo, chuDe, cungChinh, q, namNay, thangNay } = v;
+export function quetNam(v: {
+  laSo: LaSo;
+  chuDe: ChuDe;
+  cungChinh?: string;
+  /** Hỏi chung: mỗi năm đọc cung tiểu hạn của chính năm ấy */
+  hoiChung?: boolean;
+  q: QuangNam;
+  namNay: number;
+  thangNay: number;
+}): ChangDoc | null {
+  const { laSo, chuDe, cungChinh, hoiChung, q, namNay, thangNay } = v;
   if (!q.quet || q.tu === undefined) return null;
   const sinh = laSo.thongTin.amLich.nam;
   const cham = (nam: number): NamQuet | null => {
-    const n: NghiengVe | null = tinhNghiengVe({ laSo, chuDe, lopHan: LOP_QUET, namXem: nam, thangXem: thangNay, cungChinh, focused: true, lopHanMoi: true });
+    const n: NghiengVe | null = tinhNghiengVe({ laSo, chuDe, lopHan: LOP_QUET, namXem: nam, thangXem: thangNay, cungChinh, hoiChung, focused: true, lopHanMoi: true });
     return n ? { nam, tuoi: nam - sinh + 1, huong: n.huong, hon: n.canNang.do - n.canNang.can } : null;
   };
   const day = (tu: number, den: number) => Array.from({ length: Math.max(0, den - tu + 1) }, (_, i) => cham(tu + i)).filter((n) => n !== null);
@@ -326,7 +335,7 @@ export function cauDanQuet(k: KetQuaQuet): string {
       cau.push(`Câu đầu nói thẳng: ${quang} không có năm nào phần này vướng. Rồi nói vì sao, lấy năm ${chon.nam} làm chỗ dựa; đừng tìm thêm chuyện để lo.`);
     } else {
       cau.push(
-        `Câu đầu nói thẳng năm phần này vướng nhất: ${nam}. Đó là năm cần giữ kỹ, không phải năm chuyện xấu chắc chắn tới. Rồi nói vướng ở đâu, trong đời là chuyện gì.`
+        `Câu đầu nói thẳng năm phần này vướng nhất: ${nam}. Đó là năm cần để ý hơn cả, không phải năm chuyện xấu chắc chắn tới. Rồi nói vướng ở đâu, trong đời là chuyện gì.`
       );
       if (k.cungMuc) cau.push(`Năm ${kem!.nam} cũng ở mức ấy, hơn nhau không nhiều; nói rõ như vậy.`);
       else if (kem) cau.push(k.neuSan ? `Rồi một câu cho năm ${kem.nam}, nhẹ hơn.` : `Rồi một câu: tới năm ${kem.nam} thì nhẹ hơn.`);
@@ -356,7 +365,7 @@ export function cauDanQuet(k: KetQuaQuet): string {
     );
     cau.push(`Rồi nói năm ${chon.nam} còn vướng ở đâu${xa ? `, và năm ${xa.nam} khác ở chỗ nào` : ''}.`);
   }
-  if (k.sucKhoe) cau.push('Đây là chuyện sức khoẻ: nói năm người nhẹ hơn hay mệt hơn, không hứa khỏi bệnh.');
+  if (k.sucKhoe) cau.push('Đây là chuyện sức khoẻ: nói năm ấy trong người thấy nhẹ hơn hay mệt hơn, không hứa khỏi bệnh.');
   cau.push(
     'Năm thuận là năm chuyện ấy dễ thành, không phải lời hứa chắc chắn xảy ra. Chỉ nói tới năm, không nói tháng hay mùa. Câu chỉ có chữ "lúc nào", "bao giờ" mà không hỏi thời điểm thì trả lời đúng điều họ hỏi.'
   );

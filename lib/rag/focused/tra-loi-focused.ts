@@ -83,7 +83,8 @@ export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
 /**
- * Bản lời dặn của ô chat (CELES-102): `CELES_CHAT_LOI_DAN` = cu | gon | moi, không đặt thì `moi`.
+ * Bản lời dặn của ô chat (CELES-102): `CELES_CHAT_LOI_DAN` = cu | gon | moi. Không đặt thì `cu` cho tới
+ * khi giọng mới được đo bằng model thật; đo đạt thì đổi mặc định sang `moi` và xoá hai bản kia.
  * `CELES_CHAT_GON=1` (CELES-99) vẫn chạy khi cờ kia trống. Bản gọn chỉ viết cho tiếng Việt nên lượt
  * tiếng Anh rơi về bản cũ.
  *
@@ -93,7 +94,7 @@ export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 export function loiDanChat(ngonNgu?: string): LoiDan {
   const co = process.env.CELES_CHAT_LOI_DAN;
   const ban: LoiDan =
-    co === 'cu' || co === 'gon' || co === 'moi' ? co : process.env.CELES_CHAT_GON === '1' ? 'gon' : 'moi';
+    co === 'cu' || co === 'gon' || co === 'moi' ? co : process.env.CELES_CHAT_GON === '1' ? 'gon' : 'cu';
   return ban === 'gon' && ngonNgu === 'en' ? 'cu' : ban;
 }
 
@@ -545,10 +546,10 @@ export async function traLoiFocused(
       : keHoachThang;
 
   const namHieuLuc = thoiGian.namHieuLuc;
-  // Cung lấy làm kết luận. Hỏi chung ("năm nay tôi thế nào", "bao giờ tôi hết khổ") thì đọc cung Mệnh:
-  // cả cuộc sống người hỏi nằm ở Mệnh cùng Tài, Quan, Di chiếu về. Không có cung thì câu trả lời không có chiều nào.
-  const cungHoi =
-    doiTuong?.cung ?? cungViec ?? (loiDan === 'moi' && coLopHan && !docGoc && keHoachLuot.chuDe === 'tong-quan' ? 'Mệnh' : undefined);
+  // Cung lấy làm kết luận. Hỏi chung ("năm nay tôi thế nào", "bao giờ tôi hết khổ") thì đọc cung hạn của chính
+  // quãng ấy (TH:305, TH:1322), phép cân tự tìm cung. Không có cung nào thì câu trả lời không có chiều nào.
+  const cungHoi = doiTuong?.cung ?? cungViec;
+  const hoiChung = !cungHoi && loiDan === 'moi' && coLopHan && !docGoc && keHoachLuot.chuDe === 'tong-quan';
   // Câu hỏi nhiều năm: đại vận hay năm nào phủ quãng ấy (CEL-200 #18). Lượt "vì sao" đọc lại đúng quãng lượt trước
   const chiDaiVan = keHoachLuot.lopHan.includes('dai-van') && keHoachLuot.lopHan.every((l) => l === 'dai-van' || l === 'ban-menh');
   // "Bao giờ", "năm nào", "năm nay hay sang năm": chấm từng năm rồi đọc kỹ năm đã chọn (CELES-102)
@@ -562,6 +563,7 @@ export async function traLoiFocused(
           laSo: vao.laSo,
           chuDe: keHoachLuot.chuDe,
           cungChinh: cungHoi,
+          hoiChung,
           q: quangNam,
           namNay: bayGio.nam,
           thangNay: bayGio.thang,
@@ -634,6 +636,7 @@ export async function traLoiFocused(
             namXem: w?.namAm ?? namDoc,
             thangXem: w?.thangAm ?? thangHieuLuc,
             cungChinh: cungHoi,
+            hoiChung,
             focused: true,
             ...(coLopHan ? { lopHanMoi: true } : {}),
           });
@@ -649,6 +652,7 @@ export async function traLoiFocused(
           namXem: khac.tuNam,
           thangXem: thangHieuLuc,
           cungChinh: cungHoi,
+          hoiChung,
           focused: true,
           lopHanMoi: true,
         })

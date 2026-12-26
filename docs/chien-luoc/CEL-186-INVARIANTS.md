@@ -27,7 +27,7 @@ khi thuộc một trong ba loại; danh sách cho phép nằm ở `scripts/test-
 | TIME-03 | Biên tháng/năm âm tính bằng ngày dương thật (tháng nhuận có độ dài riêng) | `thang-am.ts` `ngayCuoiThangAm`, `ngayCuoiNamAm` | `TIME-03` (khối 5) |
 | TIME-04 | Tháng dương vắt hai tháng âm → chọn tất định tháng có phần dài hơn, không nói "phần lớn" khi gần đều | `thangAmChuYeu`, `cauThangDuong` | "câu tháng dương vắt hai tháng sai", `TIME-04` |
 | TIME-05 | Hỏi tháng dương rơi vào nhuận: không nói "hai tháng 6" / "tách" — người hỏi không hỏi chuyện đó | `cauNhuanChuaTach` (nhánh `m.duong`) | "câu nhuận từ tháng dương sai" |
-| TIME-06 | Hỏi MỘT tháng: bản cuối phải còn ≥ 1 câu dựa nguyệt hạn; thiếu → thử lại; vẫn thiếu → văn rỗng (502 + hoàn lượt) | `kiem.ts` `thieu-nguyet-han`, `chay.ts` | "tháng thiếu câu nguyệt hạn…", "tháng thiếu nguyệt hạn ra…" (đầu-cuối) |
+| TIME-06 | Hỏi MỘT tháng: bản cuối phải còn ≥ 1 câu dựa nguyệt hạn; thiếu → viết lại một lần; vẫn thiếu → văn rỗng (502 + hoàn lượt) | `kiem.ts` `thieu-nguyet-han`, `chay.ts` | "tháng thiếu câu nguyệt hạn…", "tháng thiếu nguyệt hạn ra…" (đầu-cuối) |
 | TIME-07 | Tháng đã qua: câu có "sẽ" bị bỏ; câu mã nói rõ là nhìn lại, không dự báo | `kiem.ts` `tuong-lai`, `cauThangDuong` | "tháng đã qua nói "sẽ" không bị chặn", "câu tháng dương đã qua sai" |
 | TIME-08 | Từ 1/1 tới Tết, "năm nay" / "năm ngoái" / "sang năm" hiểu theo năm trên tờ lịch dương (10/1/2027: "năm nay" = 2027 = Đinh Mùi), lưu niên vẫn đổi từ mùng 1 Tết; câu trả lời gọi tên năm và nói một lần là năm đó tính từ mùng 1 Tết. Ngoài quãng này giữ nguyên | `planner.ts` `CUM_THEO_LICH_TREO_TUONG`, `namKhiKhongNoi`; `prompt.ts` `khoiMoc` | `test-nam-nay` |
 | TIME-09 | "Ra Tết", "sau Tết" từ tháng 9 âm trở đi là năm âm kế; "tháng Giêng" / "tháng Chạp" là tháng 1 / 12 ÂM; tháng trần không nói năm thì lấy tháng gần nhất hợp với câu (chuyện đã qua thì lùi, chuyện chưa làm thì tiến) | `planner.ts` `CUM_QUA_TET`, `goiThangTheoSo`; `phan-loai.ts` `namCuaThangTran` | `test-nam-nay` |
@@ -90,7 +90,7 @@ và đổi STANDARD.
 | ID | Luật | Lớp | Test |
 |---|---|---|---|
 | VOICE-01 | Mọi câu mã có bản VI và EN; bản EN không còn chữ Việt | `cau-ma.ts`, `ngon-ngu.ts` | vòng `CAU_*.en`, EN của AGE/PERSON/TIME |
-| VOICE-02 | Lớp sửa tiếng lóng / giọng máy chỉ đổi lối nói, không thêm dữ kiện; câu hỏng thì bỏ, không sửa nghĩa | `kiem.ts`, `chay.ts` `suaTiengLong` | "giong-may", độ dài |
+| VOICE-02 | Lỗi chữ (tiếng lóng, giọng máy, phần trăm) do mã tự sửa, chỉ đổi lối nói, không thêm dữ kiện, không gọi thêm model, không làm mất câu trả lời | `kiem.ts`, `sua-ban.ts` `sachBangMa` | `scripts/test-sua-ban.ts`, "giong-may" |
 | VOICE-03 | Văn phong mới (A/B 04/10) **HOLD** — không có trong nhánh này | — | không áp dụng (nhánh local `viec/cel-186-van-focused-thu*`) |
 | VOICE-04 | Không lộ tên model / nhà cung cấp / quota ở mặt trước | route + `ngon-ngu.ts` | `bien-tap-vi` (người soát) |
 
@@ -98,8 +98,8 @@ và đổi STANDARD.
 
 | ID | Luật | Lớp | Test |
 |---|---|---|---|
-| RETRY-01 | Thử lại tối đa MỘT lần | `chay.ts` | "ca 10 gọi … lần, cần đúng 2" |
-| RETRY-02 | Hết câu có căn cứ sau thử lại → văn rỗng → route 502 + `hoanCauHoi` | `chay.ts`, route | ca 10 |
+| RETRY-01 | Nhiều nhất BA lần gọi model: viết, sửa riêng câu sai dữ kiện, viết lại cả bài; chốt ở giây 50 (CELES-102, 26/12/2026; trước là thử lại một lần) | `chay.ts`, `sua-ban.ts` | `scripts/test-sua-ban.ts` |
+| RETRY-02 | Câu vẫn sai sau khi sửa thì bỏ riêng câu đó khi còn từ 2 câu, không bao giờ bỏ câu cảnh báo; không bỏ được và viết lại vẫn sai → văn rỗng → route 502 + `hoanCauHoi` | `chay.ts`, `sua-ban.ts`, route | `scripts/test-sua-ban.ts`, ca 10 |
 | RETRY-03 | SENSITIVE không bị cắt độ dài; miễn trừ nối sau guard, kể cả lượt mã | `kiem.ts`, `datMienTruTheoNgonNgu` | "SENSITIVE bị cắt", "F2 SENSITIVE thiếu lời miễn trừ" |
 | RETRY-04 | CRITICAL dừng ở route trước mọi luận giải — Focused không đổi nhánh này | `app/api/hoi-dap/route.ts` | `scripts/test-an-toan.ts` |
 

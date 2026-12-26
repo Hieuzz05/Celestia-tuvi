@@ -10,7 +10,7 @@
  *      chiếu sang (đo 26/12/2026). Muốn nói "rõ" thì phía thắng phải có ít nhất một dấu hiệu
  *      đóng ngay cung đang hỏi (toạ thủ nặng hơn chiếu, HS:737) và có thêm một chỗ dựa nữa:
  *      là một bộ sao, hoặc từ hai sao khác nhau, hoặc sao lưu gặp đúng sao gốc cùng tên
- *      (TH:1102), hoặc cung gốc cùng phía.
+ *      (TH:1102), hoặc cung gốc cùng phía, hoặc cung đại vận / tiểu hạn cùng phía.
  *
  * Sao lưu động chỉ kể khi cung nó đứng hội với cung tiểu hạn năm đó (TH:1096); tứ hoá của năm
  * và của đại vận không bị điều kiện này.
@@ -58,7 +58,8 @@ export function chotMuc(v: VaoChotMuc): { huong: HuongNghieng; ly: LyMuc[] } {
   const { tamHop, xungChieu } = tamPhuongTuChinh(v.cungTieuHan);
   const hoiTieuHan = (i: number | undefined) => i !== undefined && [v.cungTieuHan, ...tamHop, xungChieu].includes(i);
   const ben = v.dauMoc.filter((d) => !d.haiMat && d.huong === phia);
-  const tinhVaoCua = ben.filter((d) => d.boSao || d.hoaHan || hoiTieuHan(d.viTri));
+  // Cung hạn tốt hay xấu là sao gốc: làm chỗ dựa được, chứ một mình nó không mở được cửa "rõ"
+  const tinhVaoCua = ben.filter((d) => !d.cungHan && (d.boSao || d.hoaHan || hoiTieuHan(d.viTri)));
 
   let ro = v.huong.endsWith('ro');
 
@@ -100,6 +101,7 @@ export function chotMuc(v: VaoChotMuc): { huong: HuongNghieng; ly: LyMuc[] } {
       const nenCungPhia = v.nen?.phia === (thuan ? 'vung' : 'yeu');
       const coChoDua =
         nenCungPhia ||
+        ben.some((d) => d.cungHan) ||
         toaThu.some((d) => d.boSao || v.saoGocTaiCung.has(tenGoc(d))) ||
         new Set(tinhVaoCua.map(khoaSao)).size >= 2;
       if (!coChoDua) {

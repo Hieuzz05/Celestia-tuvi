@@ -19,6 +19,8 @@
 import type { DoSang } from '@/lib/tuvi/dosang';
 import type { HoaHan } from '@/lib/tuvi/tu-hoa-han';
 import type { GoiBangChung } from '../bang-chung';
+import type { VaiCungHan } from '../cung-han';
+import { mangCuaCung } from '../net-lop-han';
 import type { DauMoc, NghiengVe } from '../nghieng-ve';
 import type { MucAnToan } from '../an-toan';
 import { NHAN_TIN_CAY } from '../uu-tien-nguon';
@@ -105,7 +107,9 @@ export function khoiKhuonChat(
   /** Lượt chấm từng năm (`cauDanQuet`): đã nói đủ câu đầu là năm nào nên thay cả khuôn lẫn dòng chuyện không mong */
   quet?: string
 ): string {
-  const dong = [quet ?? (goc ? KHUON_GOC[goc] : KHUON_CHAT[pl.khuon])].filter(Boolean);
+  // "Số tôi có nghèo không": khuôn có-không bắt mở bằng "có", mà "có" ở đây là báo tin xấu
+  const kieu = goc === 'phan-doi-co-khong' && pl.loaiSuKien === 'xau' ? 'phan-doi' : goc;
+  const dong = [quet ?? (kieu ? KHUON_GOC[kieu] : KHUON_CHAT[pl.khuon])].filter(Boolean);
   if (nhieuNam) dong.push(nhieuNam);
   if (pl.loaiSuKien === 'xau' && !quet) {
     dong.push(
@@ -186,6 +190,7 @@ const NEP_GOC = {
  */
 function cauKetLuan(n: NghiengVe, quang: string): string {
   if (n.huong !== 'can-bang' || n.dauMoc.some((d) => !d.haiMat)) return KET_LUAN[n.huong];
+  if (n.hoiChung && !n.dauMoc.length) return `${quang} không có dấu hiệu nào đẩy hẳn lên hay kéo hẳn xuống, mọi việc giữ nếp bình thường`;
   const buc = n.lopHan?.goc?.cungHoi.buc;
   const nep = buc ? `; phần này giữ nếp vốn có trong lá số gốc, ${NEP_GOC[buc]}` : '';
   return n.dauMoc.length
@@ -221,7 +226,7 @@ const noiVa = (ds: string[]) => (ds.length < 2 ? (ds[0] ?? '') : `${ds.slice(0, 
 /** "đại vận 25–34 tuổi"; không biết tuổi thì "đại vận này" */
 const tenDaiVan = (n: Pick<NghiengVe, 'khoangTuoi'>) => (n.khoangTuoi ? `đại vận ${n.khoangTuoi}` : 'đại vận này');
 
-type QuangDoc = Pick<NghiengVe, 'khoangTuoi' | 'namXem' | 'cung'>;
+type QuangDoc = Pick<NghiengVe, 'khoangTuoi' | 'namXem' | 'cung' | 'hoiChung'>;
 
 /** Hoá của lớp nào, bằng lời */
 const lopHoa = (nguon: HoaHan['nguon'], n: QuangDoc) =>
@@ -260,8 +265,34 @@ function tenBo({ boGom = [], cungDung = '', lop }: DauMoc, n: QuangDoc): string 
 /** Nét gốc ở chính cung đang hỏi. Hoá gốc luôn gọi kèm sao mang nó, không thì là một hoá lơ lửng. */
 const tenGoc = (d: DauMoc, n: QuangDoc) => (d.hoaHan ? tenDauHieu({ ...d, cungDung: undefined }, n) : d.ten);
 
+/** "Hạn năm 2026 vào", "Đại vận 25–34 tuổi và hạn năm 2026 cùng vào" */
+function hanVao(vai: readonly VaiCungHan[], n: QuangDoc): string {
+  const ten: Record<VaiCungHan, string> = { 'dai-van': tenDaiVan(n), 'tieu-han': `hạn năm ${n.namXem}`, 'nguyet-han': 'hạn của tháng' };
+  const cac = (['dai-van', 'tieu-han', 'nguyet-han'] as const).filter((x) => vai.includes(x)).map((x) => ten[x]);
+  return `${hoaDau(noiVa(cac))} ${cac.length > 1 ? 'cùng ' : ''}vào`;
+}
+
+/** Cả cung hạn là một dấu hiệu: nói hạn nào vào cung nào. Hỏi chung thì cung ấy không phải thứ người ta hỏi */
+const tenCungHan = (d: DauMoc, vai: readonly VaiCungHan[], n: QuangDoc) =>
+  `${hanVao(vai, n)} ${d.toaThu && !n.hoiChung ? 'đúng ' : ''}cung ${d.cungDung}`;
+
+/**
+ * Hạn vào cung nào thì chuyện của cung ấy nổi lên trong quãng ấy: tiểu hạn theo TH:1322, đại vận theo
+ * KL:3072 "Đại vận ở cung nào, các biến cố liên quan đến các cung đó". Hỏi riêng một việc thì chỉ nói
+ * khi hạn vào đúng cung của việc ấy; không thì đây là chuyện người ta không hỏi.
+ */
+function cauNoiBat(n: NghiengVe): string {
+  const vai = n.lopHan?.hanVaoDay ?? [];
+  if (!vai.length) return '';
+  const trong = n.cap === 'giai-doan' ? 'quãng mười năm' : n.cap === 'thang' ? 'tháng' : `năm ${n.namXem}`;
+  if (!n.hoiChung) return `${hanVao(vai, n)} đúng cung ${n.cung}, nên đây là chuyện nổi lên nhất trong ${trong}.`;
+  const mang = mangCuaCung(n.cung);
+  return mang ? `${hanVao(vai, n)} cung ${n.cung}, nên chuyện nổi lên nhất trong ${trong} là ${mang}.` : '';
+}
+
 /** Dấu hiệu gọi bằng lời: sao nào, có hoá của lớp nào, đứng cung nào */
 export function tenDauHieu(d: DauMoc, n: QuangDoc): string {
+  if (d.cungHan) return tenCungHan(d, d.cungHan, n);
   if (d.boGom?.length) return tenBo(d, n);
   const ten = d.hoaHan ? `${d.hoaHan.sao} có ${d.hoaHan.hoa} ${lopHoa(d.hoaHan.nguon, n)}` : d.ten;
   return d.cungDung ? `${ten}, ${choDung(d.cungDung, n)}` : ten;
@@ -278,7 +309,10 @@ export function cauLaSoGoc(n: Pick<NghiengVe, 'huong' | 'lopHan' | 'cung'>): str
   if (!goc || (!tot && !ly.includes('nen-keo'))) return '';
   const buc = tot ? 'vung' : 'yeu';
   // Cùng thứ tự `mucNenGoc`: Phúc Đức khi nó phân xử, rồi cung đang hỏi, rồi Mệnh / Thân
-  const quyet = [goc.phucQuyet ? goc.phuc : null, goc.cungHoi, goc.menh, goc.than].find((c) => c?.buc === buc);
+  // (cung đã kể ở phần vận hạn thì bỏ qua, như `mucNenGoc`)
+  const quyet = [goc.phucQuyet ? goc.phuc : null, goc.cungHoi, goc.menh, goc.than].find(
+    (c) => c?.buc === buc && !goc.boQua.includes(c.chiIndex)
+  );
   if (!quyet) return '';
   const vi = `Trong lá số gốc, cung ${quyet.tenCung} vốn ${tot ? 'tốt' : 'khó'}`;
   if (nhomCuaHuong(n.huong) === 'thuan') return `${vi}, nên điều thuận này ${tot ? 'dễ thành hơn' : 'không được trọn'}.`;
@@ -350,22 +384,26 @@ export function khoiKetLuanChat(n: NghiengVe, v: { hoiThang?: boolean; phanThang
   const quang = quangDangDoc(n, v.phanThang);
   const dong = [
     `KẾT LUẬN ĐÃ CHỐT${ma ? ` CHO ${ma}` : ''} (đã cân xong, không đảo chiều, không cân lại)`,
-    `Đang đọc: ${quang}, về ${v.tenViec ?? PHAN_DOI[n.cung] ?? n.phanDoi} (cung ${n.cung}).`,
+    `Đang đọc: ${quang}, về ${n.hoiChung ? n.phanDoi : (v.tenViec ?? PHAN_DOI[n.cung] ?? n.phanDoi)} (cung ${n.cung}).`,
     `Kết luận: ${cauKetLuan(n, quang)}.${(n.huong === 'thuan-ro' || n.huong === 'can-ro') && !v.hoiThang ? ' Nói dứt khoát.' : ''}`,
     ma
       ? `Claim về phần này dùng "timeRefs": ["${ma}"] và "direction": "${chieu}"; đây là chiều của riêng phần này, không phải của cả tháng. Mã ${ma} không viết vào answer.`
       : `"direction" của claims[0] là "${chieu}".`,
   ];
+  const noiBat = cauNoiBat(n);
+  if (noiBat) dong.push(noiBat);
   const goc = cauLaSoGoc(n);
   if (goc) dong.push(goc);
   for (const [ten, ds] of nhom) if (ds.length) dong.push(ten, ...ds.map((d) => dongDauHieu(d, n)));
   if (lh.nen.length) {
     dong.push(
-      `Sẵn trong lá số gốc ở cung ${n.cung} (cho biết phần này vốn thế nào, không đổi chiều kết luận):`,
+      n.hoiChung
+        ? `Sao gốc ở cung ${n.cung} (để giải thích, không đổi chiều kết luận):`
+        : `Sẵn trong lá số gốc ở cung ${n.cung} (cho biết phần này vốn thế nào, không đổi chiều kết luận):`,
       ...lh.nen.map((d) => `- ${tenGoc(d, n)}. ${nghia(d)}`.replace(/[.\s]*$/, '.'))
     );
   }
-  if (n.cachCuc.length) dong.push(`Cách cục ở phần này: ${n.cachCuc.join(', ')}.`);
+  if (n.cachCuc.length) dong.push(`Cách cục ở ${n.hoiChung ? `cung ${n.cung}` : 'phần này'}: ${n.cachCuc.join(', ')}.`);
   if (v.chang) dong.push(...dongChangKhac(v.chang));
   return dong.join('\n');
 }

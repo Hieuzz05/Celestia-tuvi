@@ -274,6 +274,8 @@ export interface NenGoc {
   phuc: XepCung;
   /** Hai cung trái nhau nên Phúc Đức quyết */
   phucQuyet: boolean;
+  /** Các cung đã tính ở lớp vận hạn nên không xét lại ở đây */
+  boQua: readonly number[];
 }
 
 
@@ -283,8 +285,11 @@ const phiaCuaBuc = (b: BucCung): 'vung' | 'yeu' | null => (b === 'thuong' ? null
  * Ghép ba cung theo thứ tự đã duyệt 18/10: cung hỏi → Mệnh (thêm Thân ở nửa đời sau) → Phúc Đức.
  * Cùng phía thì lấy phía đó; một bên không nghiêng thì theo bên kia; trái nhau thì Phúc Đức quyết
  * (TĐ 478, 479), Phúc Đức cũng không nghiêng thì thôi.
+ *
+ * `boQua`: cung tiểu hạn, đại vận mà lớp vận hạn đã tính sao gốc rồi. Một cung chỉ được kể một
+ * lần, nên cung ấy bỏ qua và xét cung kế tiếp (cách đọc vận hạn đã duyệt 18/10/2026).
  */
-export function mucNenGoc(laSo: LaSo, cungHoi: number, namXem?: number): NenGoc {
+export function mucNenGoc(laSo: LaSo, cungHoi: number, namXem?: number, boQua: readonly number[] = []): NenGoc {
   const kq = xetLaSo(laSo, { cungHoi, namXem });
   const tuoi = namXem === undefined ? undefined : tuoiAmTaiNam(laSo, namXem);
   const hoi = xepCungGoc(laSo, kq, cungHoi, tuoi);
@@ -292,17 +297,18 @@ export function mucNenGoc(laSo: LaSo, cungHoi: number, namXem?: number): NenGoc 
   const phuc = xepCungGoc(laSo, kq, laSo.cungs.findIndex((c) => c.tenCung === 'Phúc Đức'), tuoi);
   const sauNuaDoi = tuoi !== undefined && tuoi >= TUOI_NUA_SAU;
 
-  const pHoi = phiaCuaBuc(hoi.buc);
+  const daTinh = (i: number) => boQua.includes(i);
+  const pHoi = daTinh(cungHoi) ? null : phiaCuaBuc(hoi.buc);
   // Một cung chỉ được tính một lần, dù giữ hai vai
-  let pMenh = menh.chiIndex === cungHoi ? null : phiaCuaBuc(menh.buc);
+  let pMenh = menh.chiIndex === cungHoi || daTinh(menh.chiIndex) ? null : phiaCuaBuc(menh.buc);
   let than: XepCung | null = null;
-  if (sauNuaDoi && !pMenh && laSo.thanIndex !== cungHoi && laSo.thanIndex !== laSo.menhIndex) {
+  if (sauNuaDoi && !pMenh && laSo.thanIndex !== cungHoi && laSo.thanIndex !== laSo.menhIndex && !daTinh(laSo.thanIndex)) {
     than = xepCungGoc(laSo, kq, laSo.thanIndex, tuoi);
     pMenh = phiaCuaBuc(than.buc);
   }
 
   const traiNhau = !!pHoi && !!pMenh && pHoi !== pMenh;
-  const phucQuyet = traiNhau && phuc.chiIndex !== cungHoi && phiaCuaBuc(phuc.buc) !== null;
+  const phucQuyet = traiNhau && phuc.chiIndex !== cungHoi && !daTinh(phuc.chiIndex) && phiaCuaBuc(phuc.buc) !== null;
   const phia = traiNhau ? (phucQuyet ? phiaCuaBuc(phuc.buc) : null) : (pHoi ?? pMenh);
-  return { phia, khongLenRo: pHoi === 'vung' && pMenh === 'yeu', cungHoi: hoi, menh, than, phuc, phucQuyet };
+  return { phia, khongLenRo: pHoi === 'vung' && pMenh === 'yeu', cungHoi: hoi, menh, than, phuc, phucQuyet, boQua };
 }

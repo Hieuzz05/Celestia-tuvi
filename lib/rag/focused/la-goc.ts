@@ -131,7 +131,7 @@ function lyDo(laSo: LaSo, x: XepCung, vt: ViTri): string[] {
       case 'ham-nhe':
         return `${ten(sao)} hãm ở chỗ này nhưng không đến nỗi xấu`;
       case 'phan-cach':
-        return 'sao hãm ở đây lại hợp riêng với tuổi này, nên xấu mà thành dùng được';
+        return 'sao hãm ở đây lại hợp riêng với tuổi này, nên chỗ xấu ấy lại dùng được';
       case 'trong-nhieu-khong':
         return `cung này không có chính tinh, nhưng có ${ten(sao)} cùng về nên lại thành tốt`;
       case 'trong-nhat-nguyet':
@@ -199,7 +199,7 @@ export function docLaGoc(v: { laSo: LaSo; loi: LoiGoc; viec: ViecDoc; namXem: nu
       dauMoc: [],
       cachCuc: [],
       canNang: { do: 0, can: 0 },
-      lopHan: { nen: [], nhanManh: false, goc: nen, lyMuc: [] },
+      lopHan: { nen: [], nhanManh: false, goc: nen, lyMuc: [], hanVaoDay: [] },
     },
   };
 }

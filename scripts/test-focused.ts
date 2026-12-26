@@ -1504,12 +1504,12 @@ async function kiemNoi() {
     kiem(!focusedBat(), 'thiếu cờ vẫn bật Focused');
     process.env.CELES_FOCUSED_CHAT = '1';
     kiem(focusedBat(), 'cờ "1" không bật Focused');
-    // CELES-99 / CELES-102: bản lời dặn cũng đọc cờ mỗi lượt. Không cờ thì chạy bản mới.
+    // CELES-99 / CELES-102: bản lời dặn cũng đọc cờ mỗi lượt. Không cờ thì chạy bản cũ cho tới khi đo xong.
     const gonCu = process.env.CELES_CHAT_GON;
     const loiDanCu = process.env.CELES_CHAT_LOI_DAN;
     delete process.env.CELES_CHAT_LOI_DAN;
     process.env.CELES_CHAT_GON = 'true';
-    kiem(loiDanChat() === 'moi', 'cờ chat gọn "true" vẫn bật');
+    kiem(loiDanChat() === 'cu', 'cờ chat gọn "true" vẫn bật');
     process.env.CELES_CHAT_GON = '1';
     kiem(loiDanChat() === 'gon' && loiDanChat('en') === 'cu', 'cờ chat gọn "1" không bật, hoặc bật cả cho tiếng Anh');
     for (const ban of ['cu', 'gon', 'moi'] as const) {
@@ -1518,7 +1518,7 @@ async function kiemNoi() {
     }
     process.env.CELES_CHAT_LOI_DAN = 'khac';
     delete process.env.CELES_CHAT_GON;
-    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'cờ lạ hoặc thiếu cờ mà không chạy bản mới');
+    kiem(loiDanChat() === 'cu' && loiDanChat('en') === 'cu', 'cờ lạ hoặc thiếu cờ mà không chạy bản cũ');
     delete process.env.CELES_CHAT_LOI_DAN;
     if (gonCu !== undefined) process.env.CELES_CHAT_GON = gonCu;
     if (loiDanCu !== undefined) process.env.CELES_CHAT_LOI_DAN = loiDanCu;
@@ -1773,6 +1773,7 @@ async function kiemNoi() {
         );
       }) as typeof fetch;
       try {
+        process.env.CELES_CHAT_LOI_DAN = 'moi';
         const r = await traLoiFocused(
           { ...vaoGoc, cauHoi: `Năm nay công việc của tôi ra sao? ${DAU_HOI}`, requestId: 'req-test' },
           phienBanHienTai,
@@ -1803,7 +1804,7 @@ async function kiemNoi() {
         const DAU_MOI = 'lấy một hoặc hai căn cứ đứng đầu danh sách';
         kiem(
           r.vetPreview?.loiDan === 'moi' && thanGui.includes(DAU_MOI) && !thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_GON),
-          'không cờ mà lượt không chạy lời dặn mới'
+          'cờ "moi" mà lượt không chạy lời dặn mới'
         );
         process.env.CELES_CHAT_LOI_DAN = 'cu';
         thanGui = '';

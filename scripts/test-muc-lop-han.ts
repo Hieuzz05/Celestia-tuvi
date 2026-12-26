@@ -249,11 +249,13 @@ console.log('== C. Câu căn cứ trên lá số thật ==');
           soMoc++;
           if (d.haiMat) soHaiMat++;
           if (/phần này|chỗ này|ở đây|năm nay|năm sau|giai đoạn này/.test(d.boSao ? '' : d.y)) ghi('chu-chung', d.y);
-          if (d.viTri === undefined || !hoiCung.includes(d.viTri)) ghi('ngoai-tam-phuong', `${d.ten} ở ${d.viTri}, hỏi ${hoi}`);
+          // Cung hạn của quãng được tính dù đứng ngoài tam phương của cung hỏi (chỉ nhẹ đi)
+          if (d.viTri === undefined || (!d.cungHan && !hoiCung.includes(d.viTri))) ghi('ngoai-tam-phuong', `${d.ten} ở ${d.viTri}, hỏi ${hoi}`);
           if (!!d.toaThu !== (d.viTri === hoi)) ghi('toa-thu-sai', `${d.ten} ở ${d.viTri}, hỏi ${hoi}`);
           if (d.boSao) continue;
           const dauCau = d.lop === 'dai-van' ? 'mười năm này ' : `năm ${namXem} `;
-          if (!d.y.startsWith(dauCau)) ghi('sai-quang', `${d.lop} | ${d.y}`);
+          // Câu cung hạn nói quãng ở cuối: "nên cả năm 2026 vất vả hơn"
+          if (d.cungHan ? !/, nên cả (?:quãng mười năm|năm \d{4}|tháng)/.test(d.y) : !d.y.startsWith(dauCau)) ghi('sai-quang', `${d.lop} | ${d.y}`);
 
           const cung = laSo.cungs[d.viTri!];
           const oCung = new Set([...cung.sao.map((s) => s.ten), cung.trangSinh, cung.coTuan ? 'Tuần' : '', cung.coTriet ? 'Triệt' : '', d.hoaHan?.sao ?? '']);
@@ -262,16 +264,17 @@ console.log('== C. Câu căn cứ trên lá số thật ==');
             soLyCoTen++;
             const ten = t.ten.replace(/^Lưu (?!Hà|Niên)/, '');
             // Tử Vi, Thiên Phủ chế sát được từ tam phương; các sao khác phải đứng ngay cung ấy
-            const tuTamPhuong = ten === 'Tử Vi' || ten === 'Thiên Phủ';
+            const tuTamPhuong = ten === 'Tử Vi' || ten === 'Thiên Phủ' || (!!d.cungHan && /sáng chiếu vào|cùng về/.test(d.y));
             const { tamHop, xungChieu } = tamPhuongTuChinh(d.viTri!);
-            const co = tuTamPhuong
-              ? [d.viTri!, ...tamHop, xungChieu].some((i) => laSo.cungs[i].sao.some((s) => s.ten === ten))
-              : oCung.has(ten) || d.ten === `Lưu ${ten}`;
+            const co = oCung.has(ten) || d.ten === `Lưu ${ten}` ? true : tuTamPhuong
+              ? [d.viTri!, ...tamHop, xungChieu].some((i) => laSo.cungs[i].sao.some((s) => s.ten === ten) || (ten === 'Tuần' && laSo.cungs[i].coTuan) || (ten === 'Triệt' && laSo.cungs[i].coTriet))
+              : false;
             if (!co) ghi('sao-khong-co', `${ten} | ${cung.tenCung} | ${d.y}`);
           }
           if (/Hóa (?:Lộc|Quyền|Khoa|Kỵ) gốc/.test(d.y)) {
             soHoaGoc++;
-            if (/Hóa (?:Lộc|Quyền|Khoa|Kỵ) gốc(?! \([^)]+\))/.test(d.y)) ghi('hoa-goc-tran', d.y);
+            const coSao = d.cungHan ? /\p{Lu}\p{L}+ có Hóa (?:Lộc|Quyền|Khoa|Kỵ) gốc/u.test(d.y) : !/Hóa (?:Lộc|Quyền|Khoa|Kỵ) gốc(?! \([^)]+\))/.test(d.y);
+            if (!coSao) ghi('hoa-goc-tran', d.y);
           }
           const cau = `${d.y.charAt(0).toUpperCase()}${d.y.slice(1)}.`;
           const sai = cacLoiHoaLopHan(cau, bang)[0];

@@ -55,6 +55,12 @@ const MANG: Record<Ngon, Record<string, { chu: string; mang: string }>> = {
   },
 };
 
+/** Câu hỏi chung cả năm, cả tháng: sao nói về mọi việc, không riêng mảng của cung hạn */
+const MANG_CHUNG: Record<Ngon, { chu: string }> = { vi: { chu: 'mọi việc' }, en: { chu: 'things overall' } };
+
+/** Tên ngắn của mảng đời một cung giữ, đứng được sau "chuyện nổi nhất là" */
+export const mangCuaCung = (tenCung: string, ngon: Ngon = 'vi'): string | undefined => MANG[ngon][tenCung]?.chu;
+
 interface HaiMatChu {
   do: string;
   can: string;
@@ -99,7 +105,7 @@ const NET: Record<Ngon, Record<string, NetSao>> = {
       do: 'hợp việc cần quả quyết, dám nhận phần khó',
       can: 'dễ gặp việc gấp, va chạm hoặc tranh giành, càng vội càng dễ va',
       rieng: {
-        'Tài Bạch': { do: 'hợp khoản cần quyết nhanh và dứt khoát', can: 'dễ có khoản chi gấp hoặc tranh chấp, quyết vội là hụt' },
+        'Tài Bạch': { do: 'hợp với những khoản cần quyết nhanh và dứt khoát', can: 'dễ có khoản chi gấp hoặc tranh chấp, quyết vội là hụt' },
         'Phu Thê': { do: 'hợp nói thẳng một lần cho rõ', can: 'dễ nóng vội, lời qua tiếng lại, càng ép càng căng' },
         'Tật Ách': { do: 'chịu được việc nặng khi cần', can: 'dễ có chuyện đến gấp, va quệt lúc vội' },
         'Phúc Đức': { do: 'đủ cứng cỏi để dứt một việc dây dưa', can: 'dễ bồn chồn, nóng ruột' },
@@ -151,7 +157,7 @@ const NET: Record<Ngon, Record<string, NetSao>> = {
       rieng: {
         'Tài Bạch': { do: 'dễ nắm thế chủ động, tự quyết được nhiều hơn', can: 'muốn tự quyết mà chưa nắm trọn' },
         'Phu Thê': { can: 'dễ thành chuyện ai đúng ai sai, không ai chịu nhường' },
-        'Tật Ách': { do: 'khá lên khi bạn chủ động giữ gìn', can: 'khó nghỉ ngơi đều như bạn muốn' },
+        'Tật Ách': { do: 'khá lên khi bạn chủ động giữ gìn', can: 'muốn nghỉ ngơi cho đều mà khó giữ được' },
         'Phúc Đức': { do: 'vững hơn, bạn làm chủ được mình', can: 'dễ căng khi bạn muốn mọi thứ theo ý mà không được' },
       },
     },
@@ -164,7 +170,7 @@ const NET: Record<Ngon, Record<string, NetSao>> = {
         'Phu Thê': { do: 'dễ hiểu nhau hơn, điều khó nói tìm được cách nói', can: 'muốn hiểu nhau mà nói chưa tới' },
         'Điền Trạch': { do: 'giấy tờ rõ ràng hơn, chỗ kẹt dễ tìm ra cách gỡ', can: 'kẹt ở khâu giấy tờ, gỡ được nhưng chậm' },
         'Tật Ách': { do: 'dễ gặp đúng người, đúng cách để gỡ chỗ khó chịu', can: 'tìm được cách gỡ nhưng chậm' },
-        'Phúc Đức': { do: 'sáng ra, dễ gặp người hiểu mình', can: 'muốn thông mà còn vướng, tìm lời giải lâu hơn' },
+        'Phúc Đức': { do: 'sáng ra, dễ gặp người hiểu mình', can: 'muốn nghĩ cho thông mà còn vướng, lâu mới tìm ra lời giải' },
       },
     },
     'Hóa Kỵ': {
@@ -216,6 +222,8 @@ export interface VaoNetHan {
   kq: KetQuaChieu;
   /** Tên cung đang được hỏi */
   cungHoi: string;
+  /** Hỏi chung cả quãng: câu nét nói "mọi việc" thay vì mảng của `cungHoi` */
+  hoiChung?: boolean;
   /** 'năm 2026', 'mười năm này' */
   khi: string;
   ngonNgu: Ngon;
@@ -362,9 +370,9 @@ const lyTrong = (v: VaoNetHan, loc: (l: LyDo) => boolean, toiDa = 2): string =>
  */
 export function netHan(v: VaoNetHan): NetHan | null {
   const net = NET[v.ngonNgu][v.ten];
-  const mang = MANG[v.ngonNgu][v.cungHoi];
+  const mang = v.hoiChung ? MANG_CHUNG[v.ngonNgu] : MANG[v.ngonNgu][v.cungHoi];
   if (!net || !mang) return null;
-  const mat = (phia: 'do' | 'can') => net.rieng?.[v.cungHoi]?.[phia] ?? net[phia];
+  const mat = (phia: 'do' | 'can') => (v.hoiChung ? undefined : net.rieng?.[v.cungHoi]?.[phia]) ?? net[phia];
   const vi = v.ngonNgu === 'vi';
 
   const cungDung = v.laSo.cungs[v.chiIndex];

@@ -49,6 +49,9 @@ for (const lv of LINH_VUC) {
 
 // ── 2. Câu hỏi đời thường → việc và cung ─────────────────────────────────────
 const CAU: [cau: string, ma: string, cung: string][] = [
+  ['Năm nay em đẻ được không?', 'con-cai', 'Tử Tức'],
+  ['Tôi với con dâu có hợp không?', 'con-cai', 'Tử Tức'],
+  ['Tôi về làm dâu nhà chồng có khổ không?', 'nha-chong', 'Huynh Đệ'],
   // công việc
   ['Năm nay tôi có nên đổi việc không?', 'doi-viec', 'Quan Lộc'],
   ['Tôi có nên nghỉ việc lúc này không?', 'doi-viec', 'Quan Lộc'],
@@ -121,6 +124,10 @@ const NGUOI: [cau: string, cung: string, cuaMinh: boolean][] = [
   ['Mẹ tôi dạo này sức khoẻ thế nào?', 'Phụ Mẫu', false],
   ['Em trai tôi có nên đổi việc không?', 'Huynh Đệ', false],
   ['Bạn thân tôi thì sao?', 'Nô Bộc', false],
+  // "đẻ" đi sau người thân là nói về người ấy, không phải chuyện sinh con
+  ['Mẹ đẻ tôi thế nào?', 'Phụ Mẫu', false],
+  ['Bố ruột của tôi năm nay thế nào?', 'Phụ Mẫu', false],
+  ['Anh em đẻ của tôi thế nào?', 'Huynh Đệ', false],
 ];
 for (const [cau, cung, cuaMinh] of NGUOI) {
   const k = chay(cau);

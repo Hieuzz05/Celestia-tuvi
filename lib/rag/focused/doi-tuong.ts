@@ -85,8 +85,9 @@ export const CUNG_CUA_VAI: Record<VaiNguoi, string> = {
   'cap-tren': 'Phụ Mẫu',
 };
 
-const CHU = '(?:của )?(?:tôi|mình|em|tớ)';
-const CHU_KHONG_DAU = '(?:cua )?(?:toi|minh|em)';
+/** "mẹ đẻ tôi", "anh ruột của tôi" vẫn là người ấy */
+const CHU = '(?:(?:của )?(?:tôi|mình|em|tớ)|(?:đẻ|ruột) (?:của )?(?:tôi|mình|em(?! bé)|tớ))';
+const CHU_KHONG_DAU = '(?:ruot )?(?:cua )?(?:toi|minh|em)';
 
 /*
  * "mẹ chồng tôi", "bố vợ tôi", "em chồng tôi", "nhà chồng tôi": "chồng tôi" /

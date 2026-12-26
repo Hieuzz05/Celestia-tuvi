@@ -83,6 +83,8 @@ jobs:
         run: npx tsx scripts/test-linh-vuc.ts
       - name: Hỏi "bao giờ", "năm nào", "năm nay hay sang năm" thì trả lời bằng một năm (chấm từng năm, model giả)
         run: npx tsx scripts/test-bao-gio.ts
+      - name: Hỏi chung đọc cung hạn của quãng được hỏi (offline)
+        run: npx tsx scripts/test-cung-han.ts
       - name: Sửa đúng câu sai trong câu trả lời, không viết lại cả câu trả lời (model giả)
         run: npx tsx scripts/test-sua-ban.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)

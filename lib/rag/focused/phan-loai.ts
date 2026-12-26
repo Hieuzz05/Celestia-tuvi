@@ -158,13 +158,16 @@ export function tachHaiVe(cauHoi: string): [string, string] | null {
  * Danh sách không dấu chỉ giữ cụm không mơ hồ: "do" (đỗ / do), "on" (ổn / ôn),
  * "tot" đứng riêng thì bỏ — gõ không dấu mà rơi về `trung-tinh` vẫn an toàn.
  */
-const THOAT_XAU = 'hết nợ|trả nợ|trả hết nợ|khỏi bệnh|qua khỏi|thoát nợ|hết xui|hết hạn|vượt qua';
-const THOAT_XAU_KD = 'het no|tra no|tra het no|khoi benh|qua khoi|thoat no|het xui|vuot qua';
-const XAU = 'tai nạn|bệnh|ốm|xui|hạn';
+const THOAT_XAU = '(?:hết|thoát|đỡ|khỏi|bớt) (?:nghèo|khổ|ế|lận đận|cô đơn|cô độc|muộn)|hết nợ|trả nợ|trả hết nợ|khỏi bệnh|qua khỏi|thoát nợ|hết xui|hết hạn|vượt qua';
+const THOAT_XAU_KD = '(?:het|thoat|khoi) (?:ngheo|kho|e|lan dan|co don)|het no|tra no|tra het no|khoi benh|qua khoi|thoat no|het xui|vuot qua';
+// "Số tôi có nghèo không", "có muộn chồng không": đáp "có" là báo tin xấu, nên cũng là chuyện không mong
+const XAU =
+  'tai nạn|bệnh|ốm|xui|hạn|nghèo|(?<!khuôn )khổ|lận đận|cô đơn(?! hàng)|cô độc|ế|hiếm muộn|vô sinh|muộn (?:vợ|chồng|con|màng)|(?:lấy|cưới|kết hôn|lập gia đình|có con|sinh con)(?: \\S+){0,2} muộn';
 const XAU_KD = [
   'ly hon', 'ly di', 'chia tay', 'mat viec', 'that nghiep', 'pha san', 'bi lua', 'bi duoi', 'ngoai tinh',
   'cam sung', 'vo no', 'thua lo', 'lo von', 'mat tien', 'no nan', 'co bi', 'se bi', 'nghi viec',
-  'bo viec', 'tai nan', 'benh', 'om', 'xui',
+  'bo viec', 'tai nan', 'benh', 'om', 'xui', 'ngheo', 'lan dan', 'co doc', 'hiem muon', 'vo sinh',
+  '(?:lay|cuoi) (?:chong|vo) muon',
 ].join('|');
 const MONG_MUON = [
   'có người yêu', 'có bồ', 'có ny', 'thoát ế', 'lên lương', 'tăng lương', 'thăng chức', 'lên chức',
