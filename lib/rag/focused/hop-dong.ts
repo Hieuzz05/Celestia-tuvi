@@ -104,6 +104,31 @@ export interface LoiCung {
 }
 
 export const CLAIM_TOI_DA = 200;
+
+/**
+ * Cắt ý ngầm cho vừa trần mà không bỏ dở một cái tên: lùi về hết câu, không có thì hết vế, không có nữa thì hết từ
+ * và bỏ luôn cụm viết hoa đang dở, cả hoá chưa kịp nói tới sao. Cắt cứng theo ký tự từng để lại "Hóa Kh" và "phần được của Hóa Lộc" (mất sao đi
+ * kèm), bộ kiểm báo sai rồi bắt viết lại một câu vốn đúng.
+ */
+export function catYNgam(s: string, toiDa: number = CLAIM_TOI_DA): string {
+  if (s.length <= toiDa) return s;
+  const dau = s.slice(0, toiDa);
+  const itNhat = Math.min(40, Math.floor(toiDa / 3));
+  /** Vị trí ngay sau dấu cuối cùng thoả `mau` mà ký tự kế tiếp trong câu gốc là khoảng trắng */
+  const sauDau = (mau: RegExp): number => {
+    let viTri = -1;
+    for (const m of dau.matchAll(mau)) if (/\s/u.test(s[m.index + 1] ?? ' ')) viTri = m.index + 1;
+    return viTri;
+  };
+  const hetCau = sauDau(/[.!?…]/gu);
+  if (hetCau >= itNhat) return dau.slice(0, hetCau).trim();
+  const hetVe = sauDau(/[,;:]/gu);
+  const hetTu = dau.search(/\s\S*$/u);
+  let gon = hetVe >= itNhat ? dau.slice(0, hetVe - 1) : hetTu > 0 ? dau.slice(0, hetTu).replace(/(?:\s+\p{Lu}\p{L}*)+$/u, '').replace(/\s+Hóa\s+\p{Lu}\p{L}*(?:\s+\p{Ll}+)*$/u, '') : dau;
+  const mo = gon.lastIndexOf('(');
+  if (mo > 0 && mo > gon.lastIndexOf(')')) gon = gon.slice(0, mo);
+  return gon.trim();
+}
 const HOAN_CANH_TOI_DA = 3;
 const HOAN_CANH_TU_TOI_DA = 6;
 
@@ -127,7 +152,7 @@ export function docBanNhap(text: string): BanNhap | null {
         const timeRefs = dsChuoi(r.timeRefs);
         return [
           {
-            claim: claim.slice(0, CLAIM_TOI_DA),
+            claim: catYNgam(claim),
             evidenceIds: dsChuoi(r.evidenceIds),
             ...(direction ? { direction } : {}),
             ...(timeRefs.length ? { timeRefs } : {}),

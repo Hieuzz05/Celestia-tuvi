@@ -17,6 +17,7 @@ import { PHUONG_PHAP } from '../lib/tuvi/phuong-phap';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe, khoiNghiengVe, PHIEN_BAN_NGHIENG } from '../lib/rag/nghieng-ve';
 import { lapKeHoach, PHIEN_BAN_PLANNER } from '../lib/rag/planner';
+import { tenBiaChan } from '../lib/rag/thuc-the';
 import { DAU_VAO_PHIEN_BAN_CHU, PHIEN_BAN_CHU, XA_DEM_CO_CHU_DICH } from '../lib/rag/phien-ban-chu';
 import { PHIEN_BAN_CACH_CUC } from '../lib/tuvi/cach-cuc';
 import { PHIEN_BAN_DO_NOI_BAT } from '../lib/tuvi/do-noi-bat';
@@ -69,7 +70,7 @@ function thangAmTest(namAm: number, thangAm: number, nhuan = false): ThangDangHo
   return { muc: { loai: 'thang-am', namAm, thangAm, nhuan }, trangThai: cuaSo[0]?.trangThai ?? 'da-qua', cuaSo };
 }
 import { kiemBaTang, kiemCung, chonChip, lamMemDoChac, soAmTiet, tinhMocHopLe, MOC_NHO_HON_NAM, type NguCanhKiem } from '../lib/rag/focused/kiem';
-import { CLAIM_TOI_DA, docBanNhap, type BanNhap } from '../lib/rag/focused/hop-dong';
+import { CLAIM_TOI_DA, catYNgam, docBanNhap, type BanNhap } from '../lib/rag/focused/hop-dong';
 import { tenModelThay, tenNgoaiModelThay, tenTrongChu } from './oracle-ten-prompt';
 import { dungPromptFocused, khoiNghiengFocused, khoiMoc, lopCoTrongGoi, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
 import { CHU_GIAI_DO_SANG, DONG_BO_GON, KHOI_BO_GON, THAY_GON, XET_BO_SAO_GON } from '../lib/rag/focused/giong-gon';
@@ -942,6 +943,25 @@ for (const ca of CA_DOI_TUONG) {
   kiem(docBanNhap('{"answer":"x","claims":[],"suggestedQuestions":[],"outOfScope":true}')?.outOfScope === true, 'docBanNhap mất outOfScope');
   const dai200 = docBanNhap(`{"answer":"x","claims":[{"claim":"${'a'.repeat(300)}","evidenceIds":["F001"],"direction":"vuong"}]}`);
   kiem(dai200?.claims[0].claim.length === CLAIM_TOI_DA && dai200.claims[0].direction === 'vuong', 'claim không bị cắt ở 200 ký tự');
+  // Ý ngầm dài: cắt ở đâu cũng không được bỏ dở tên sao, tên hoá, hay hoá mất sao đi kèm (CI đỏ 27/12: "Hóa Kh")
+  {
+    const dai = [
+      'Liêm Trinh có Hóa Kỵ của đại vận 53–62 tuổi, ở cung Tài Bạch chiếu sang cung Quan Lộc. Mười năm này công việc dễ vướng: việc tắc giữa chừng, hiểu lầm hoặc phải gỡ rối, kéo theo phần được của Hóa Lộc gốc (Liêm Trinh) cũng khó giữ.',
+      'Thái Dương có Hóa Kỵ của đại vận 56–65 tuổi, đóng ngay cung Tài Bạch. Mười năm này tiền bạc dễ kẹt, vướng giấy tờ hoặc hiểu lầm quanh chuyện tiền, nhưng có Hóa Khoa gốc (Hữu Bật) cùng cung gỡ bớt nên nhẹ đi.',
+      'Mười năm này tiền bạc dễ kẹt vì Thái Dương có Hóa Kỵ đóng ngay cung Tài Bạch trong lúc Thiên Đồng và Thái Âm chiếu sang từ cung Phúc Đức với Hóa Khoa gốc ở Hữu Bật gỡ bớt phần khó',
+    ];
+    for (const s of dai)
+      for (let n = 60; n < s.length; n++) {
+        const y = catYNgam(s, n);
+        const sau = s.slice(y.length);
+        kiem(y.length <= n && y.length >= 20 && s.startsWith(y), `cắt ý ngầm sai ở ${n}: "${y}"`);
+        kiem(!/^\p{L}/u.test(sau), `cắt ngang một từ ở ${n}: "${y}"`);
+        kiem(!/Hóa(?: \p{Lu}\p{L}*(?: \p{Ll}+)*)?$/u.test(y), `hoá mất sao đi kèm ở ${n}: "${y}"`);
+        kiem(tenBiaChan(y).length === 0, `cắt ra tên lạ ở ${n}: ${tenBiaChan(y).join(', ')}`);
+      }
+    kiem(catYNgam(dai[0]) === 'Liêm Trinh có Hóa Kỵ của đại vận 53–62 tuổi, ở cung Tài Bạch chiếu sang cung Quan Lộc.', `ý ngầm không lùi về hết câu: ${catYNgam(dai[0])}`);
+    kiem(catYNgam('Năm nay thuận.') === 'Năm nay thuận.', 'câu vừa trần mà vẫn bị cắt');
+  }
   kiem(docBanNhap('{"claims":[]}')?.answer === '' && maLoi(docBanNhap('{"claims":[]}')).includes('SCHEMA'), 'thiếu answer không ra SCHEMA');
   // Chip: luật lọc giữ nguyên trên `suggestedQuestions`.
   const chip = chonChip(['Năm nay công việc tôi có thuận không?', 'Bạn nên làm gì?', 'Tháng nào tốt hơn?', 'Còn tiền bạc thì sao?', 'Tên người đó là gì?'], ctx());

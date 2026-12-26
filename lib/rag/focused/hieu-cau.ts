@@ -19,6 +19,7 @@ import { chonBoiCanh, type BoiCanhLaSo } from '../boi-canh-la-so';
 import type { ChuDe, KeHoachTruyVan, LopHan, YDinh } from '../planner';
 import { cauVanRieng, chipLaSoCuaNguoiDuocHoi, chipQuanHe } from './cau-ma';
 import { quangNamHopLe, type QuangNam } from './chang-van';
+import { catYNgam } from './hop-dong';
 import { nhanDangDoiTuong, type DoiTuongCauHoi, type VaiNguoi } from './doi-tuong';
 import { soAmTiet, TRAN_AM_TIET_CAU_NGAN } from './ke-thua';
 import { laTenCung, linhVucTheoMa } from './linh-vuc';
@@ -340,4 +341,4 @@ export function laGiaiThichLuotTruoc(
 }
 
 /** Claim đi vào prompt: một dòng, ≤200 ký tự (spec 2.3) */
-export const claimMotDong = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, TRAN_CLAIM);
+export const claimMotDong = (s: string): string => catYNgam(s.replace(/\s+/g, ' ').trim(), TRAN_CLAIM);
