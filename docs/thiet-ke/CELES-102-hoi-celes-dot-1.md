@@ -69,9 +69,10 @@ HS 4248):
 | Nhật Nguyệt đồng cung Sửu Mùi | có Tuần/Triệt → vững (HS 1749); không → thường, riêng ở Quan Lộc → yếu (HS 1684) |
 | Phu Thê có Sát, Phá, Liêm, Tham | cao nhất là thường (HS 1393); trừ Thất Sát Dần Thân (HS 1864) |
 | Phá Quân sáng ở cung khác | vững chỉ khi có cát tinh hoặc sát tinh đắc địa đi kèm (HS 1457), không thì thường |
-| Hãm nhưng sách nói không quá xấu | thường: Thái Dương ở Thân, Tuất, Tý (HS 1747); Thái Âm hãm ở cung âm và không có sát (HS 1652; "không có sát" là suy luận của chuyên gia); Cự Môn Thìn Tuất tuổi Tân (AB 1981); Đồng gặp Kình ở Ngọ (HS 2016); Đồng gặp Kỵ ở Tuất tuổi Đinh (HS 2018) |
-| Vô chính diệu | theo `xetVoChinhDieu`: thuận → vững, cản hoặc mượn sao hãm → yếu, còn lại thường (HS 763, 764); một mình Tuần hay Triệt không cứu (HS 4255) |
-| Tật Ách có Tuần/Triệt | không bị hạ vì Tuần/Triệt (HS 4254) |
+| Hãm nhưng sách nói không quá xấu | thường: Thái Dương ở Thân, Tuất, Tý (HS 1747); Thái Âm hãm ở cung âm và không có sát (HS 1652; "không có sát" là suy luận của chuyên gia); Cự Môn Sửu Mùi tuổi Ất, Bính (HS 1286); Đồng gặp Kình ở Ngọ (HS 2016) |
+| Hãm mà hợp tuổi thành đẹp | ở Mệnh → vững, ở cung khác → thường: Thiên Đồng ở Tuất tuổi Đinh (HS 2018; Hóa Kỵ của tuổi Đinh đóng ở Cự Môn bên Thìn chiếu sang, không ngồi cùng Thiên Đồng, nên điều kiện là tuổi chứ không phải "có Kỵ ngồi cùng"); Cự Môn ở Thìn, Tuất tuổi Tân, Quý (AB 1981, HS 1286) |
+| Vô chính diệu | có Nhật Nguyệt sáng chiếu, hoặc từ ba loại Không trong tam phương tứ chính → vững; còn lại theo `xetVoChinhDieu`: thuận → vững, cản hoặc mượn sao hãm → yếu, không rõ → thường (HS 763, 764, 4256); một mình Tuần hay Triệt không cứu (HS 4255). Từ 31 tuổi Triệt không còn tính là một loại Không (HS 4248, 4256) |
+| Tật Ách có Tuần/Triệt | không bị hạ vì Tuần/Triệt, và được nâng đúng một bậc vì bệnh tật được chặn bớt (HS 4254, 4265, 2057; "một bậc" là suy luận) |
 | Hóa Kỵ chiều cản, hoặc lục sát hãm, toạ thủ mà không có sao kìm | hạ đúng **một** bậc, bao nhiêu sao cũng chỉ một (KL 2608; suy rộng từ HS 2263, 1753 nên ghi là suy luận) |
 
 Ghép ba cung: cung hỏi và Mệnh (sang hậu vận thì Thân) cùng phía → lấy phía đó; một bên thường hoặc chưa rõ → theo bên

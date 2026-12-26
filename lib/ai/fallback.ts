@@ -194,13 +194,15 @@ export async function goiVoiFallback(
       continue;
     }
 
+    // Lượt có hạn cứng (`hanMs`): model kế chỉ còn phần thời gian model trước chưa ăn
+    const reqLuot = req.hanMs === undefined ? req : { ...req, hanMs: Math.max(1, req.hanMs - (Date.now() - batDau)) };
     // Ném TRƯỚC khi gọi, ngoài try: vượt trần không phải lỗi để lùi sang model khác.
     const giu = giuChoTien(req);
     try {
       kiemNganSachThu();
       const kq = coPhi
-        ? await trongCuaCoPhi(m.provider, m.model, () => goiModel(m.provider, m.model, m.apiKey, req))
-        : await goiModel(m.provider, m.model, m.apiKey, req);
+        ? await trongCuaCoPhi(m.provider, m.model, () => goiModel(m.provider, m.model, m.apiKey, reqLuot))
+        : await goiModel(m.provider, m.model, m.apiKey, reqLuot);
       chotTien(giu, req, kq);
       if (demOday) {
         daTieuThu += (kq.tokensIn ?? 0) + (kq.tokensOut ?? 0);

@@ -65,6 +65,8 @@ jobs:
         run: npx tsx scripts/test-luat-quan-he.ts
       - name: Xét cung theo thứ tự sách (Phúc Mệnh Thân, Tuần Triệt trước, ngoại lệ, bốn danh sách)
         run: npx tsx scripts/test-xet-cung.ts
+      - name: Xếp cung gốc vững / thường / yếu cho lớp hạn (mỗi ca sách phải có lá thật đi qua)
+        run: npx tsx scripts/test-xep-cung-goc.ts
       - name: Luận giải v3 không lộ pb / model ra trình duyệt (cả đường đọc đệm)
         run: npx tsx scripts/test-an-noi-bo-v3.ts
       - name: Chat cân theo lớp hạn (cờ tắt = y nguyên, cờ bật = chiều từ lớp hạn)
@@ -147,6 +149,8 @@ jobs:
         run: npx tsx scripts/test-fallback-giu-nguyen.ts
       - name: X1 — trần token thử, cấm paid fallback, đối soát qua restart (offline)
         run: npx tsx scripts/test-ngan-sach-thu.ts
+      - name: Hạn cứng mỗi lần gọi model (phần đầu, thân, model kế chỉ còn phần dư)
+        run: npx tsx scripts/test-han-goi-model.ts
       - name: Đệm AI tách theo môi trường (prod / Preview / local, cấu hình chỉ prod ghi)
         run: npx tsx scripts/test-moi-truong-dem.ts
       - name: Sửa cục bộ bài V3 — chọn câu lỗi, ghép câu sửa đúng chỗ (offline)

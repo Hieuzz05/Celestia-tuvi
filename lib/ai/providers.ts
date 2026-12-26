@@ -4,24 +4,41 @@ import { duocGoiCoPhi, goiTrongNganSachThu, laLuotThu } from './ngan-sach-thu';
 
 const TIMEOUT_MS = 55_000;
 
-async function goiApi(url: string, init: RequestInit): Promise<Response> {
+/** Hẹn cắt đang chạy của từng phản hồi. Tắt khi ĐỌC XONG THÂN, không tắt lúc mới có phần đầu (CELES-74 H4) */
+const HEN_CAT = new WeakMap<object, { hen: ReturnType<typeof setTimeout>; quaHan: () => string | null }>();
+
+/** `hanMs` là chỗ còn lại của lượt phía trên (`ChatRequest.hanMs`); không truyền thì trần cũ 55 giây */
+async function goiApi(url: string, init: RequestInit, hanMs?: number): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const han = Math.max(1, Math.min(TIMEOUT_MS, hanMs ?? TIMEOUT_MS));
+  const hen = setTimeout(() => controller.abort(), han);
+  // Nói rõ là MÌNH cắt vì quá hạn, để sổ sự cố không lẫn với nhà cung cấp chết
+  const quaHan = () => (controller.signal.aborted ? `quá ${Math.round(han / 1000)}s chưa xong, đã cắt` : null);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    const res = await fetch(url, { ...init, signal: controller.signal });
+    HEN_CAT.set(res, { hen, quaHan });
+    return res;
   } catch (e) {
-    throw new AiRetryableError(
-      e instanceof Error ? e.message : 'Lỗi mạng không xác định',
-      'network'
-    );
+    clearTimeout(hen);
+    throw new AiRetryableError(quaHan() ?? (e instanceof Error ? e.message : 'Lỗi mạng không xác định'), 'network');
+  }
+}
+
+/** Đọc thân dưới cùng một đồng hồ với phần đầu. Thân treo, đứt hay không đọc được là lỗi mạng: chuỗi dự phòng lùi được */
+async function docThan<T>(res: Response, doc: (r: Response) => Promise<T>): Promise<T> {
+  const h = HEN_CAT.get(res);
+  try {
+    return await doc(res);
+  } catch (e) {
+    throw new AiRetryableError(h?.quaHan() ?? (e instanceof Error ? e.message : 'Phản hồi đứt giữa chừng'), 'network');
   } finally {
-    clearTimeout(timer);
+    if (h) clearTimeout(h.hen);
   }
 }
 
 /** Quy lỗi HTTP về loại để orchestrator biết có nên chuyển model kế tiếp không */
 async function nemLoi(res: Response, provider: ProviderId): Promise<never> {
-  const body = await res.text().catch(() => '');
+  const body = await docThan(res, (r) => r.text()).catch(() => '');
   const ngan = body.slice(0, 300);
   // Xét nội dung lỗi trước mã 429: nhà cung cấp hay dùng chung mã 429 cho cả
   // "gọi quá nhanh" lẫn "hết tiền/hết quota", mà hai việc này khác hẳn nhau khi
@@ -61,9 +78,9 @@ async function chatGemini(
         ...(req.tatSuyNghi ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     }),
-  });
+  }, req.hanMs);
   if (!res.ok) await nemLoi(res, 'gemini');
-  const data = await res.json();
+  const data = await docThan(res, (r) => r.json());
   const candidate = data.candidates?.[0];
   const text = (candidate?.content?.parts ?? [])
     .map((p: { text?: string }) => p.text ?? '')
@@ -167,21 +184,24 @@ async function chatOpenAiCompat(
     }
   }
 
+  const batDau = Date.now();
   let res = await goiApi(`${baseUrl}/chat/completions`, {
     method: 'POST',
     headers,
     body: JSON.stringify(than),
-  });
+  }, req.hanMs);
   // Model / cổng nào không nhận prompt_cache_key thì gửi lại không có nó — khoá đệm chỉ là tối ưu giá
   if (!res.ok && res.status === 400 && than.prompt_cache_key) {
-    const loi = await res.clone().text();
+    const loi = await docThan(res, (r) => r.clone().text());
     if (/prompt_cache_key/i.test(loi)) {
       delete than.prompt_cache_key;
-      res = await goiApi(`${baseUrl}/chat/completions`, { method: 'POST', headers, body: JSON.stringify(than) });
+      // Lần gửi lại chỉ được phần thời gian lần đầu chưa ăn
+      const conLai = req.hanMs === undefined ? undefined : req.hanMs - (Date.now() - batDau);
+      res = await goiApi(`${baseUrl}/chat/completions`, { method: 'POST', headers, body: JSON.stringify(than) }, conLai);
     }
   }
   if (!res.ok) await nemLoi(res, provider);
-  const data = await res.json();
+  const data = await docThan(res, (r) => r.json());
   const lua = data.choices?.[0];
   const text: string = lua?.message?.content ?? '';
   if (!text) {
@@ -223,9 +243,9 @@ async function chatAnthropic(
       system: req.system,
       messages: [{ role: 'user', content: req.user }],
     }),
-  });
+  }, req.hanMs);
   if (!res.ok) await nemLoi(res, 'anthropic');
-  const data = await res.json();
+  const data = await docThan(res, (r) => r.json());
   const text: string = (data.content ?? [])
     .map((c: { text?: string }) => c.text ?? '')
     .join('');

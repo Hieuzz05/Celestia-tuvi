@@ -48,6 +48,13 @@ export interface ChatRequest {
    * (~1/10) thường xuyên hơn. KHÔNG đổi nội dung trả về. Đo 26/09/2026: chỉ 41% token vào được đệm.
    */
   cacheKey?: string;
+  /**
+   * Thời hạn cứng (ms) cho lời gọi này, gồm cả đọc thân phản hồi. Không truyền thì y như cũ: trần
+   * 55 giây của tầng gọi. Lượt chat truyền chỗ còn lại của mình vào, để lần gọi cuối không chạy quá
+   * 60 giây của route: bị nền tảng cắt ngang ở đó thì người dùng mất lượt mà không dòng hoàn lượt nào
+   * kịp chạy (CELES-102). Chuỗi dự phòng tự trừ phần đã dùng trước khi gọi model kế.
+   */
+  hanMs?: number;
 }
 
 export interface ChatResult {
