@@ -179,7 +179,7 @@ export function docLaGoc(v: { laSo: LaSo; loi: LoiGoc; viec: ViecDoc; namXem: nu
     // Chỗ dựa cũng phải có dữ kiện sao, không thì lý do nêu ra không có căn cứ
     cungDoc: [...new Set([...cungDoc, dua.tenCung])],
     khoi: [
-      'KẾT LUẬN ĐÃ CHỐT (đã cân xong: không đảo chiều, không cân lại)',
+      'KẾT LUẬN ĐÃ CHỐT (đã cân xong, giữ nguyên, không cân lại)',
       `Đang đọc: ${viec.ten} trong cả lá số gốc (${noiCung}).`,
       `Kết luận: ${ketLuan(nen.cungHoi, dua)}.`,
       `Vì sao, xét theo thứ tự:\n${lyDo(laSo, nen.cungHoi, vt)

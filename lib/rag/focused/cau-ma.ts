@@ -53,10 +53,10 @@ export function chipHaiVe(haiVe: [string, string], nn: NgonNgu = 'vi'): string[]
  * gốc: chip đầu là chính câu người dùng, đổi "mẹ tôi" thành "người có lá số này".
  */
 export function cauVanRieng(nn: NgonNgu = 'vi'): string {
-  // Nguyên văn chủ dự án duyệt 04/10: "luận", không "đoán"; không khẳng định lá số là của ai.
+  // Không khẳng định lá số là của ai, và nói vì sao phải hỏi.
   return nn === 'en'
-    ? 'So that Celes doesn’t read someone’s personal fortune from the wrong chart, please tell Celes: is the open chart that of the person you’re asking about, or your own?'
-    : 'Để Celes không luận vận riêng của một người bằng nhầm lá số, bạn cho Celes biết: lá số đang mở là của người bạn đang hỏi, hay là của bạn?';
+    ? 'Is the open chart yours, or does it belong to the person you’re asking about? I need to know so I don’t read the wrong chart.'
+    : 'Lá số đang mở là của bạn hay của người bạn đang hỏi? Mình cần biết để không đọc nhầm lá số.';
 }
 
 /** Lối sang nối hai lá số — cùng nhãn và đường với `loiDiTiep`. */

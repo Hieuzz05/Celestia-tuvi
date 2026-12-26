@@ -466,6 +466,16 @@ export function ghiLopHoa(van: string, bang: BangHoaLoi): string {
 
 /** Lớp viết SÁT sau tên hoá: "Hóa Quyền đại vận", "Hóa Kỵ (gốc)", "Hóa Lộc của năm 2026". */
 const LOP_SAT = /^\s*\(?\s*(?:(?:của|trong|thuộc|theo)\s+)?(?:đại vận(?:\s+(?:này|hiện tại|\d+\s*[–—-]\s*\d+(?:\s+tuổi)?))?|năm\s+(?:này|nay|sau|tới|sinh|\d{4})|lưu niên|(?:lá số\s+)?gốc)\s*\)?(?![\p{L}\p{M}\d])/u;
+/**
+ * Lượt đọc trải qua hai đại vận hay hai năm thì hoá phải nêu thời điểm. Bảng chỉ có MỘT thời điểm cho cặp hoá + sao
+ * ấy thì mã ghi vào được: "Hóa Kỵ đại vận" → "Hóa Kỵ đại vận 33–42 tuổi". Đo 27/12 thiếu chữ này làm mất cả câu.
+ */
+function thoiDiemThieu(mau: readonly HoaTrongPrompt[], lop: HoaHan['nguon'], bang: BangHoaLoi): string {
+  if (lop === 'goc' || bang.nam.every((n) => mau.some((x) => x.nam === n))) return '';
+  const moc = [...new Set(mau.map((x) => (lop === 'dai-van' ? x.tuoi : `${x.nam}`)))];
+  if (moc.length !== 1 || !moc[0]) return '';
+  return lop === 'dai-van' ? ` ${moc[0].replace(/\s*[-–—]\s*/u, '–')} tuổi` : ` năm ${moc[0]}`;
+}
 /** Hoá gốc theo cả đời, hoá đại vận theo mười năm, lưu hoá một năm. */
 const BE_RONG: Record<HoaHan['nguon'], number> = { nam: 0, 'dai-van': 1, goc: 2 };
 const NOI_LAU = /cả đời|suốt đời|bẩm sinh|trời sinh|từ nhỏ|mười năm|chục năm|(?<!\d)10 năm/u;
@@ -485,16 +495,21 @@ export function suaLopHoa(van: string, bang: BangHoaLoi): string {
     if (!loiHoaLopHan(cu, bang)) continue;
     let moi = cu;
     for (const h of docHoa(c[0]).reverse()) {
-      if (!h.sao || !h.lopViet || ganNhieuSao(h, bang)) continue;
+      if (!h.lopViet || ganNhieuSao(h, bang)) continue;
       const ten = h.m[0].replace(/^lưu\s+/u, '');
-      const lop = new Set(bang.hoa.filter((x) => chuan(x.hoa) === ten && khoaTen(x.sao) === khoaTen(h.sao!)
-        && (!h.cung.length || h.cung.every((cg) => cg === x.tenCung))).map((x) => x.nguon));
-      const [dung] = lop;
-      if (lop.size !== 1 || dung === h.lopViet) continue;
+      const sao = h.sao ?? saoTheoCung(ten, h.cung, bang, h.lopViet);
+      if (!sao) continue;
+      const mau = bang.hoa.filter((x) => chuan(x.hoa) === ten && khoaTen(x.sao) === khoaTen(sao)
+        && (!h.cung.length || h.cung.every((cg) => cg === x.tenCung)));
+      const lop = new Set(mau.map((x) => x.nguon));
+      const dung = lop.has(h.lopViet) ? h.lopViet : lop.size === 1 ? [...lop][0] : undefined;
+      if (!dung) continue;
+      const moc = h.namTrongVe.length || khoangTuoi(c[0]) ? '' : thoiDiemThieu(mau.filter((x) => x.nguon === dung), dung, bang);
+      if (dung === h.lopViet && !moc) continue;
       if (BE_RONG[dung] < BE_RONG[h.lopViet] && NOI_LAU.test(c[0])) continue;
       const boSau = LOP_SAT.exec(c[0].slice(h.den))?.[0].length ?? 0;
       const tenGoc = cu.slice(h.den - ten.length, h.den);
-      const thay = dung === 'nam' ? `${cu.slice(0, h.tu).trim() ? 'lưu' : 'Lưu'} ${tenGoc}` : `${tenGoc} ${dung === 'dai-van' ? 'đại vận' : 'gốc'}`;
+      const thay = dung === 'nam' ? `${cu.slice(0, h.tu).trim() ? 'lưu' : 'Lưu'} ${tenGoc}${moc}` : `${tenGoc} ${dung === 'dai-van' ? 'đại vận' : 'gốc'}${moc}`;
       moi = moi.slice(0, h.tu) + thay + moi.slice(h.den + boSau);
     }
     if (moi !== cu && !loiHoaLopHan(moi, bang)) ra = ra.slice(0, c.index!) + moi + ra.slice(c.index! + c[0].length);
@@ -536,7 +551,7 @@ const TU_KHUON = new Set(('hóa lộc quyền khoa kỵ kị lưu đại vận g
 const MA_LOI_HOA: [RegExp, string][] = [
   [/can tháng\/ngày/u, 'can-thang-ngay'], [/tiểu hạn/u, 'tieu-han'], [/gắn nhiều sao/u, 'nhieu-sao'],
   [/và cung .+ phải khớp/u, 'cung'], [/không suy tên sao/u, 'thieu-sao'], [/Phân biệt lưu/u, 'lop-lan'],
-  [/nhiều lớp/u, 'nhieu-lop'], [/phải đúng cung, lớp/u, 'sai-cap'], [/chỉ rõ thời điểm/u, 'hai-nam'],
+  [/cả lá số gốc lẫn hạn/u, 'nhieu-lop'], [/phải đúng cung, đúng năm/u, 'sai-cap'], [/chỉ rõ thời điểm/u, 'hai-nam'],
   [/với cung sao đứng/u, 'quan-he'],
 ];
 
@@ -595,8 +610,8 @@ function loiMotCau(
     const mau = bang.hoa.filter((x) => chuan(x.hoa) === khoa && khoaTen(x.sao) === khoaTen(sao)
       && (!nguon || x.nguon === nguon) && (!cung.length || cung.every((c) => c === x.tenCung)) && hop(x)
       && (!tuoi || !x.tuoi || x.tuoi === tuoi));
-    if (!nguon && new Set(mau.map((x) => x.nguon)).size > 1) return 'Quan hệ có ở nhiều lớp: nêu rõ hoá gốc, lưu hoá hay hoá đại vận đúng căn cứ.';
-    if (!mau.length) return `${m[0]} và ${sao} phải đúng cung, lớp và thời điểm trong căn cứ đang dẫn.`;
+    if (!nguon && new Set(mau.map((x) => x.nguon)).size > 1) return 'Hoá này có ở cả lá số gốc lẫn hạn: nói rõ là hoá gốc, hoá của năm hay hoá của đại vận, đúng như căn cứ.';
+    if (!mau.length) return `${m[0]} và ${sao} phải đúng cung, đúng năm hay đại vận như trong căn cứ đang dẫn.`;
     // Câu không chỉ năm trong tháng qua Tết phải đúng ở mọi năm đang đọc. Nêu đúng khoảng tuổi của đại vận là
     // đã chỉ rõ thời điểm: "Hóa Khoa của đại vận 45–54 tuổi" không ai đọc nhầm sang đại vận sau (CELES-102).
     if (!namTrongVe.length && !maW.length && !(tuoi && mau.every((x) => x.tuoi === tuoi))

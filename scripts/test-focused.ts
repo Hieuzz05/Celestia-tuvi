@@ -422,9 +422,28 @@ for (const ca of CA_DOI_TUONG) {
     kiem(kq.keHoach.cungLienQuan[0] === cung, `chip "${quanHe}" cung đầu ${kq.keHoach.cungLienQuan[0]}, cần ${cung}`);
     kiem(!kq.keHoach.cungLienQuan.includes('Tài Bạch'), `chip "${quanHe}" còn Tài Bạch`);
   }
-  // Câu F2 nguyên văn duyệt 04/10: "luận", không "đoán", không khẳng định lá số là của ai.
-  kiem(/luận vận riêng/u.test(cauVanRieng()) && !/đoán|là của bạn,/u.test(cauVanRieng()), `F2 câu sai: ${cauVanRieng()}`);
+  // Câu F2 (CELES-102, 27/12): hỏi thẳng lá số của ai và vì sao cần biết; không "đoán", không khẳng định là của ai.
+  kiem(
+    /^Lá số đang mở là của bạn hay của người bạn đang hỏi\?/u.test(cauVanRieng()) && !/đoán|là của bạn,|Celes/u.test(cauVanRieng()),
+    `F2 câu sai: ${cauVanRieng()}`
+  );
   kiem(!/[À-ỹ]/u.test(cauVanRieng('en').replace(/’/g, '')), 'F2 EN lẫn chữ Việt');
+  // Nói rõ "lá số tôi" thì lá đang mở là của người hỏi: đọc theo quan hệ, không hỏi lại
+  for (const [c, loai] of [
+    ['Mẹ tôi hay ốm, lá số tôi có nói gì về chuyện đó không?', 'quan-he'],
+    ['Lá số của tôi nói gì về chồng tôi?', 'quan-he'],
+  ] as const) kiem(nhanDangDoiTuong(c)?.loai === loai, `"${c}" → ${nhanDangDoiTuong(c)?.loai}`);
+  // Hỏi vì sao mình gặp chuyện khó: câu đầu chỉ thẳng chỗ vướng. "Sao" là ngôi sao, hỏi may, hỏi có/không thì không phải.
+  for (const [mong, ds] of [
+    [true, ['Sao hai năm nay tôi làm gì cũng hỏng?', 'Vì sao tôi mãi chưa lấy được chồng?', 'tai sao toi lam gi cung that bai', 'Tại sao sếp cứ ghét tôi?', 'Sao tôi không giàu?',
+      'Sao mẹ với tôi cứ cãi nhau hoài?', 'Sao tôi hay buồn vô cớ?', 'Tại sao năm nay công việc của tôi không ổn?', 'Sao lại nói tôi khổ?', 'Vì sao tôi hay bị lừa?', 'Sao đường tình duyên của tôi lận đận thế?', 'Vì sao tôi nghèo?', 'Sao cô ấy cứ ghét tôi?', 'Lý do gì khiến tôi thất bại?', 'tai sao toi hay bi lua']],
+    [false, ['Sao dạo này tôi toàn gặp may thế?', 'Sao Hoá Kỵ có làm tôi phá sản không?', 'Sao năm nay tôi lại đỏ thế?', 'Các sao xấu ở cung Mệnh hay gây mệt mỏi gì?', 'Năm nay tôi có mất việc không?',
+      'Sao gì ở cung Mệnh làm tôi hay buồn?', 'Ngôi sao nào khiến tôi hay ốm?', 'Công việc của tôi năm nay ra sao?', 'Năm nay tôi có sao không?', 'Công việc khó thế này thì năm nay ra sao?', 'Có phải do sao Hoá Kỵ mà tôi mất việc không?']],
+  ] as const)
+    for (const c of ds) {
+      const { viSao } = phanKhuon({ cauHoi: c, keHoach: lapKeHoach({ cauHoi: c, saoTheoCung: {}, namXem: 2026, thangXem: 11, namNay: 2026 }), doiTuong: null });
+      kiem(!!viSao === mong, `hỏi vì sao gặp chuyện khó: "${c}" → ${!!viSao}`);
+    }
   for (const [cau, chipCan, chuDe] of [
     ['Mẹ tôi năm nay sức khỏe thế nào?', 'Người có lá số này năm nay sức khỏe thế nào?', 'suc-khoe'],
     ['Năm nay con gái tôi học hành ra sao?', 'Năm nay người có lá số này học hành ra sao?', 'su-nghiep'],
@@ -561,7 +580,10 @@ for (const ca of CA_DOI_TUONG) {
     ['Tháng 1 năm 2026 công việc của tôi thế nào?', 'thang-duong 2026/1 | 2025/11 2025/12 | 2025'],
     ['Tháng 11 công việc của tôi thế nào?', 'thang-duong 2026/11 | 2026/9 2026/10 | 2026'],
     ['Tháng 7/2025 công việc của tôi thế nào?', 'thang-duong 2025/7 | 2025/6 2025/6n | 2025'],
-    ['Tháng này công việc của tôi thế nào?', 'thang-duong 2026/9 | 2026/7 2026/8 | 2026'],
+    // Hỏi giữa tháng thì chỉ đọc phần còn lại; hỏi cả tháng hay phần đã qua mới giữ mấy ngày đầu
+    ['Tháng này công việc của tôi thế nào?', 'thang-duong 2026/9 | 2026/8 | 2026'],
+    ['Cả tháng này công việc của tôi thế nào?', 'thang-duong 2026/9 | 2026/7 2026/8 | 2026'],
+    ['Đầu tháng này công việc của tôi sao lại rối thế?', 'thang-duong 2026/9 | 2026/7 2026/8 | 2026'],
     ['Tháng tới công việc của tôi thế nào?', 'thang-duong 2026/10 | 2026/8 2026/9 | 2026'],
   ] as const) {
     const kh = lapKeHoachFocused({ ...vao, cauHoi }).keHoach;
@@ -1275,7 +1297,7 @@ for (const ca of CA_DOI_TUONG) {
       maTheoCuaSo: { W1: ['F004', 'F002'], W2: ['F005', 'F002'] },
     });
     kiem(
-      tach.includes('KHÁC CHIỀU') && tach.includes('đến khoảng 9/10') && tach.includes('"timeRefs"') && tach.includes('chiều: vướng') &&
+      tach.includes('KHÁC CHIỀU') && tach.includes('đến khoảng 9/10') && tach.includes('"timeRefs"') && tach.includes('kết luận: vướng') &&
         tach.includes('Không cộng, không chấm điểm'),
       `khối thời gian khác chiều sai:\n${tach}`
     );
@@ -1504,30 +1526,25 @@ async function kiemNoi() {
     kiem(!focusedBat(), 'thiếu cờ vẫn bật Focused');
     process.env.CELES_FOCUSED_CHAT = '1';
     kiem(focusedBat(), 'cờ "1" không bật Focused');
-    // CELES-99 / CELES-102: bản lời dặn cũng đọc cờ mỗi lượt. Không cờ thì chạy bản cũ cho tới khi đo xong.
-    const gonCu = process.env.CELES_CHAT_GON;
+    // CELES-102: giọng mới là mặc định, kể cả khi thiếu cờ hay cờ lạ; "cu" / "gon" là lối lùi, đọc mỗi lượt.
     const loiDanCu = process.env.CELES_CHAT_LOI_DAN;
-    delete process.env.CELES_CHAT_LOI_DAN;
-    process.env.CELES_CHAT_GON = 'true';
-    kiem(loiDanChat() === 'cu', 'cờ chat gọn "true" vẫn bật');
-    process.env.CELES_CHAT_GON = '1';
-    kiem(loiDanChat() === 'gon' && loiDanChat('en') === 'cu', 'cờ chat gọn "1" không bật, hoặc bật cả cho tiếng Anh');
     for (const ban of ['cu', 'gon', 'moi'] as const) {
       process.env.CELES_CHAT_LOI_DAN = ban;
       kiem(loiDanChat() === ban, `CELES_CHAT_LOI_DAN="${ban}" mà chạy bản ${loiDanChat()}`);
     }
+    process.env.CELES_CHAT_LOI_DAN = 'gon';
+    kiem(loiDanChat('en') === 'cu', 'bản gọn chạy cả cho tiếng Anh');
     process.env.CELES_CHAT_LOI_DAN = 'khac';
-    delete process.env.CELES_CHAT_GON;
-    kiem(loiDanChat() === 'cu' && loiDanChat('en') === 'cu', 'cờ lạ hoặc thiếu cờ mà không chạy bản cũ');
+    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'cờ lạ mà không chạy giọng mới');
     delete process.env.CELES_CHAT_LOI_DAN;
-    if (gonCu !== undefined) process.env.CELES_CHAT_GON = gonCu;
+    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'thiếu cờ mà không chạy giọng mới');
     if (loiDanCu !== undefined) process.env.CELES_CHAT_LOI_DAN = loiDanCu;
 
     // F2 đi trọn đường qua traLoiCoCanCu: hỏi lại, không truy hồi, không gọi model, KHÔNG tính lượt.
     const f2 = (await traLoiCoCanCu({ ...vaoGoc, cauHoi: 'Bố tôi năm nay sức khỏe thế nào?' })) as KetQuaFocused;
     kiem(f2.provider === 'ma' && f2.model === 'focused-f2', `F2 ra ${f2.provider}/${f2.model}`);
     kiem(f2.khongTinhLuot === true, 'F2 hỏi lại mà vẫn tính lượt');
-    kiem(!!f2.van && f2.van.startsWith('Để Celes không luận vận riêng'), `F2 văn sai: ${f2.van.slice(0, 60)}`);
+    kiem(!!f2.van && f2.van.startsWith('Lá số đang mở là của bạn hay của người bạn đang hỏi?'), `F2 văn sai: ${f2.van.slice(0, 60)}`);
     kiem(!/Lá số này là của bạn/u.test(f2.van), 'F2 còn câu cũ "Lá số này là của bạn"');
     kiem((f2.coCauTruc?.goiYTiep ?? [])[0] === 'Người có lá số này năm nay sức khỏe thế nào?', `F2 chip đầu: ${f2.coCauTruc?.goiYTiep?.[0]}`);
     kiem((f2.coCauTruc?.goiYTiep ?? []).some((c) => c.includes('hợp nhau')), 'F2 thiếu chip quan hệ');
@@ -1754,8 +1771,6 @@ async function kiemNoi() {
       const DAU_TRA = 'ZZTRALOIZZ';
       const fetchCu = globalThis.fetch;
       const khoaCu = process.env.GROQ_API_KEY;
-      const gonCu = process.env.CELES_CHAT_GON;
-      delete process.env.CELES_CHAT_GON;
       process.env.GROQ_API_KEY = 'khoa-gia-test';
       let thanGui = '';
       globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -1811,7 +1826,7 @@ async function kiemNoi() {
         const r0 = await traLoiFocused({ ...vaoGoc, cauHoi: 'Năm nay công việc của tôi ra sao?' }, phienBanHienTai, async () => [], bayGio);
         kiem(!r0.vetPreview?.loiDan && thanGui.includes('HAI THÓI QUEN VIẾT') && !thanGui.includes(DAU_MOI), 'cờ "cu" mà lượt không chạy lời dặn cũ');
         delete process.env.CELES_CHAT_LOI_DAN;
-        process.env.CELES_CHAT_GON = '1';
+        process.env.CELES_CHAT_LOI_DAN = 'gon';
         thanGui = '';
         const r3 = await traLoiFocused({ ...vaoGoc, cauHoi: 'Năm nay công việc của tôi ra sao?' }, phienBanHienTai, async () => [], bayGio);
         kiem(r3.vetPreview?.loiDan === 'gon', `cờ chat gọn bật mà vết không mang loiDan: ${r3.vetPreview?.loiDan}`);
@@ -1825,8 +1840,7 @@ async function kiemNoi() {
         kiem(!r4.vetPreview?.loiDan && !thanGui.includes(DAU_GON), 'tiếng Anh chạy bản gọn');
       } finally {
         delete process.env.CELES_FOCUSED_TRACE;
-        if (gonCu === undefined) delete process.env.CELES_CHAT_GON;
-        else process.env.CELES_CHAT_GON = gonCu;
+        delete process.env.CELES_CHAT_LOI_DAN;
         globalThis.fetch = fetchCu;
         if (khoaCu === undefined) delete process.env.GROQ_API_KEY;
         else process.env.GROQ_API_KEY = khoaCu;

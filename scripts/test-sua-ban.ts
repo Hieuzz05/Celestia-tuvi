@@ -15,6 +15,7 @@ import type { DauVaoPromptFocused } from '../lib/rag/focused/prompt';
 import { tapTenTuGoi } from '../lib/rag/focused/quet-ten';
 import { boCauSai, boPhanSai, dungPromptSuaCau, phanLoaiLoi, sachBangMa, sachRoi } from '../lib/rag/focused/sua-ban';
 import { kiemDuyetFocused } from '../lib/rag/focused/vet';
+import { chuLa } from '../lib/rag/focused/chu-la';
 
 let hong = 0;
 let so = 0;
@@ -189,6 +190,22 @@ async function chinh() {
     const b = ban(noi(DAU, DUNG, SAI));
     const p = dungPromptSuaCau({ ban: b, pl: phanLoaiLoi(b, ctx), khoi: 'x', cauHoi, ngonNgu: 'en' });
     kiem(/tiếng Anh/.test(p.system) && !/—/.test(p.system), '(11) lời nhờ sửa bản tiếng Anh');
+  }
+  // (13) Chữ nước ngoài lọt vào câu tiếng Việt: nhờ viết lại đúng một lần, không được thì giữ nguyên, không bao giờ mất câu.
+  {
+    const LA = 'Chuyện này vẫn chưa settled nên cứ giữ nhịp cũ.';
+    kiem(chuLa(LA).join() === 'settled' && chuLa(LA, 'đã settled chưa?').length === 0, `(13) dò chữ lạ: ${chuLa(LA)}`);
+    const SACH = [DAU, DUNG, SAI, CUOI, 'Khuya nguều ngoào quýnh quáng, xoong nồi loảng xoảng.', 'Bạn làm marketing online, freelance hay mở shop đều được.', 'Giữ gìn quyển vở, ghế gỗ, nghiêng nghiêng.'];
+    kiem(SACH.every((c) => chuLa(c).length === 0), `(13) báo nhầm: ${SACH.flatMap((c) => chuLa(c))}`);
+    const { kq, reqs } = await chay([ban(noi(DAU, DUNG, LA, CUOI)), sua(['C3', 'Chuyện này vẫn chưa ngã ngũ nên cứ giữ nhịp cũ.'])]);
+    kiem(viec(kq) === 'viet+sua-cau' && kq.van === noi(DAU, DUNG, 'Chuyện này vẫn chưa ngã ngũ nên cứ giữ nhịp cũ.', CUOI), `(13) sửa chữ lạ: ${viec(kq)} "${kq.van}"`);
+    kiem(/- C3: có chữ nước ngoài \("settled"\)/.test(reqs[1].user), '(13) lời nhờ sửa không nêu chữ lạ');
+    for (const lan2 of [sua(['C3', 'Chuyện này chưa settled, cứ giữ nhịp cũ.']), { cau: [] }, new Error('mang')]) {
+      const { kq: k2 } = await chay([ban(noi(DAU, DUNG, LA, CUOI)), lan2]);
+      kiem(k2.van === noi(DAU, DUNG, LA, CUOI) && k2.vet.lanGoi === 2, `(13) sửa không được mà mất câu: ${k2.vet.lanGoi} "${k2.van}"`);
+    }
+    const anh = await chay([ban('This year your work holds steady. The person above you backs you.')], { ...ctx, ngonNgu: 'en' });
+    kiem(!anh.kq.vet.lan.some((l) => l.viec === 'sua-cau'), '(13) bài tiếng Anh bị coi là chữ lạ');
   }
   // (12) Vết production của lượt: chỉ mã và số, đủ để đếm lượt đúng ngay, lượt sửa câu, lượt báo lỗi.
   {

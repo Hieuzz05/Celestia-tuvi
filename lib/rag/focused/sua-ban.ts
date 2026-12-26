@@ -6,12 +6,14 @@
  * 2. `phanLoaiLoi`: lỗi còn lại nằm ở một câu, ở một ý ẩn, hay sai cả bài.
  * 3. Sai ở câu: gọi model MỘT lần sửa đúng các câu ấy (`dungPromptSuaCau`, `apDungSua`).
  * 4. Vẫn sai: bỏ riêng câu đó (`boPhanSai`), không bao giờ bỏ câu kết luận hay câu dặn cẩn thận.
- * Chỉ khi sai cả bài mới viết lại. Lỗi chữ không bao giờ làm mất câu trả lời.
+ * Chỉ khi sai cả bài mới viết lại. Lỗi chữ không bao giờ làm mất câu trả lời: chữ nước ngoài lọt vào thì nhờ
+ * viết lại câu ấy cùng lần gọi ở bước 3, không được thì giữ nguyên.
  */
 import { boMaTrongChu } from '../bo-ma-may';
 import { docObjectJson } from '../doc-json';
 import { cacLoiHoaLopHan, ghiLopHoa, laCauKho, suaLopHoa } from '../kiem-lop-han';
 import { boMarkdown, demChuRao, donVanSauKhiBo, lamSachCauMoi, rapManh, tachManh, type ManhVanBan } from '../sua-chua';
+import { chuLa } from './chu-la';
 import { CLAIM_TOI_DA, TANG_CUA, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
 import {
   KHONG_RO_CAU, cumLoNguon, kiemBaTang, laMaHopLe, lamMemDoChac, loiDuKienTheoManh, loiDuKienTheoY,
@@ -127,6 +129,8 @@ export interface PhanLoaiLoi {
   cau: Map<number, LoiCau[]>;
   /** Chỉ số trong `claims` → lỗi của ý ẩn đó */
   y: Map<number, LoiCau[]>;
+  /** Chỉ số mảnh → chữ nước ngoài lọt vào câu đó. Lỗi mềm: nhờ viết lại một lần, không được thì giữ nguyên câu */
+  mem: Map<number, string[]>;
   /** Mọi lỗi tầng A, B còn lại, cho vết và cho prompt viết lại */
   tatCa: LoiCung[];
   diemC: KetQuaKiem['do'];
@@ -142,7 +146,14 @@ export function phanLoaiLoi(ban: BanNhap | null, ctx: NguCanhKiem): PhanLoaiLoi 
   const caBai = chan.filter(
     ({ ma }) => !CHI_DEM.has(ma) && !LOI_CHU.has(ma) && (!THEO_CAU.has(ma) || !coCho.has(ma) || khongRo.has(ma))
   );
-  return { caBai, cau, y, tatCa: chan, diemC };
+  const mem = new Map<number, string[]>();
+  if (ban && ctx.ngonNgu !== 'en') {
+    tachManh(ban.answer).forEach((m, i) => {
+      const la = m.loai === 'NOI_DUNG' ? chuLa(m.text, ctx.cauHoi) : [];
+      if (la.length) mem.set(i, la);
+    });
+  }
+  return { caBai, cau, y, mem, tatCa: chan, diemC };
 }
 
 /** Không còn lỗi dữ kiện nào: bản này trả được cho người hỏi. */
@@ -183,6 +194,9 @@ export function dungPromptSuaCau({ ban, pl, khoi, cauHoi, ngonNgu }: DauVaoSuaCa
   phan.push(
     `LỖI\n${[
       ...[...pl.cau].sort((a, b) => a[0] - b[0]).map(([i, l]) => dongLoi(`C${cau.indexOf(i) + 1}`, l)),
+      ...[...pl.mem].map(
+        ([i, la]) => `- C${cau.indexOf(i) + 1}: có chữ nước ngoài (${la.map((t) => `"${t}"`).join(', ')}), viết lại câu bằng tiếng Việt.`
+      ),
       ...[...pl.y].map(([i, l]) => dongLoi(`Y${i + 1}`, l)),
     ].join('\n')}`
   );
@@ -215,7 +229,7 @@ export function apDungSua(ban: BanNhap, pl: PhanLoaiLoi, text: string, ctx: NguC
       continue;
     }
     const i = cau[Number(so) - 1];
-    if (i === undefined || !(pl.cau.has(i) || pl.y.size)) continue;
+    if (i === undefined || !(pl.cau.has(i) || pl.mem.has(i) || pl.y.size)) continue;
     const goc = manh[i].text;
     const sach = sachChu(lamSachCauMoi(boMarkdown(moi), goc), ctx);
     const chu = ctx.bangHoa ? suaLopHoa(ghiLopHoa(sach, ctx.bangHoa), ctx.bangHoa) : sach;
@@ -223,6 +237,7 @@ export function apDungSua(ban: BanNhap, pl: PhanLoaiLoi, text: string, ctx: NguC
     if (demChuRao(goc) && !demChuRao(chu)) continue;
     const thu = manh.map((m, j) => (j === i ? { ...m, text: chu } : m));
     if (loiDuKienTheoManh(thu, ctx).has(i)) continue;
+    if (!pl.cau.has(i) && pl.mem.has(i) && chuLa(chu, ctx.cauHoi).length) continue;
     manh = thu;
     nhan += 1;
   }

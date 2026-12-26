@@ -98,6 +98,10 @@ const BANG: [cau: string, ra: string][] = [
   ['Điểm mạnh điểm yếu của tôi là gì?', 'goc chan-dung'],
   ['Tôi hợp nghề gì?', 'goc chan-dung'],
   ['tinh cach cua toi the nao', 'goc chan-dung'],
+  // Thể trạng bẩm sinh: lá số gốc, cung Tật Ách và Mệnh; hỏi có mốc năm thì vẫn đọc hạn
+  ['Sức khoẻ của tôi có gì cần chú ý?', 'goc chieu'],
+  ['Tôi cần để ý bệnh gì?', 'goc chieu'],
+  ['Tôi dễ mắc bệnh gì?', 'goc chieu'],
   // Cả đời có hay không: lá số gốc, có kết luận chiều
   ['Số tôi có giữ được tiền không?', 'goc chieu'],
   // Phần đời đang thế nào mà không nói thời gian: người hỏi muốn biết bây giờ

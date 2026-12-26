@@ -38,6 +38,8 @@ export interface PhanLoai {
   sau: boolean;
   /** Khuôn E: hai phương án người dùng gõ, đã cắt gọn, dùng làm chip */
   haiVe?: [string, string];
+  /** "Sao dạo này làm gì cũng hỏng?": hỏi VÌ SAO một chuyện xấu đang xảy ra, không hỏi nó có tới không */
+  viSao?: true;
 }
 
 /* ------------------------------------------------------------- tiện ích */
@@ -193,6 +195,34 @@ export function loaiSuKienCua(cauHoi: string): LoaiSuKien {
 
 /* ---------------------------------------------------------------- khuôn */
 
+/** Câu "tháng này" mà hỏi đúng phần đã qua, hoặc hỏi trọn tháng: giữ cả mấy ngày đã qua */
+const hoiPhanDaQua = (cauHoi: string) =>
+  khop(
+    cauHoi,
+    'đầu tháng|nửa tháng đầu|nửa đầu|vừa rồi|vừa qua|tuần trước|hôm trước|cả tháng|trọn tháng',
+    'dau thang|nua thang dau|nua dau|vua roi|vua qua|tuan truoc|hom truoc|ca thang|tron thang'
+  );
+
+/**
+ * "Vì sao / tại sao / sao … cứ, toàn, mãi, không… / sao … thế": người hỏi kể chuyện đang gặp rồi hỏi nguyên do.
+ * Chữ "sao" đứng một mình còn là ngôi sao ("Sao Hoá Kỵ có làm tôi phá sản không?"), nên câu khép bằng
+ * "không / chưa" không tính, và ngay sau "sao" không được là tên sao.
+ */
+const TEN_SAO = '(?! (?:hóa|hoá|thiên|địa|kình|đà|hỏa|hoả|linh|thái|cự|liêm|lộc|tang|bạch|phá|tham|thất|vũ|văn|tả|hữu|đào|hồng|cô thần|quả tú|gì|nào)(?![\\p{L}]))';
+const TEN_SAO_KD = '(?! (?:hoa|thien|dia|kinh|da|linh|thai|cu|liem|loc|tang|bach|pha|tham|that|vu|van|ta|huu|dao|hong|co than|qua tu|gi|nao)(?![a-z]))';
+export const laHoiViSao = (cauHoi: string) =>
+  khop(
+    cauHoi,
+    `(?:vì|tại|cớ) sao${TEN_SAO}|(?:vì|do|tại) đâu|(?:nguyên nhân|lý do|lí do) (?:gì|nào|khiến|làm)|(?<!(?:ngôi|các|những|chòm|mấy|bộ|tên) )sao${TEN_SAO}(?:(?: [\\p{L}\\d,]+){0,8} (?:cứ|toàn|mãi|hoài|cũng|hay|lại|(?:không|chẳng|chưa|chả)(?= [\\p{L}]))|(?: [\\p{L}\\d,]+){2,9} (?:thế|vậy|quá|nhỉ|dữ))`,
+    `(?:vi|tai) sao${TEN_SAO_KD}|(?:vi|do|tai) dau|(?:nguyen nhan|ly do|li do) (?:gi|nao|khien|lam)|(?<!(?:ngoi|cac|nhung|chom|may|bo|ten) )sao${TEN_SAO_KD}(?:(?: [a-z\\d]+){0,8} (?:cu|toan|mai|hoai|cung|hay|lai|(?:khong|chang|chua|cha)(?= [a-z]))|(?: [a-z\\d]+){2,9} (?:the|vay|qua|nhi|du))`
+  );
+
+/** Chuyện đang gặp là chuyện khó, để "sao dạo này tôi hay gặp may thế" không bị đọc thành than thở */
+const GAP_KHO =
+  'hỏng|thất bại|trục trặc|bế tắc|khó|vất vả|xấu|đen đủi|đen|tệ|mệt|buồn|chán|kém|lỡ|hụt|chật vật|long đong|trắc trở|đổ vỡ|rối|thiệt|mất|cãi|trượt|rớt|áp lực|lận đận|sa sút|chậm|thua|nợ|khổ|cô đơn|cô độc|lẻ loi|ghét|chê|bị|phản bội|lừa|chèn ép|(?:không|chưa|chẳng|chả)(?= [\\p{L}])';
+const GAP_KHO_KD =
+  'hong|that bai|truc trac|be tac|kho khan|vat va|den dui|met|chat vat|long dong|trac tro|do vo|thiet|truot|rot|ap luc|lan dan|sa sut|no nan|co don|co doc|le loi|ghet|bi|phan boi|lua dao|chen ep|(?:khong|chua|chang|cha)(?= [a-z])';
+
 export function phanKhuon(vao: {
   cauHoi: string;
   keHoach: Pick<KeHoachTruyVan, 'yDinh' | 'phamViThoiGian'>;
@@ -201,7 +231,8 @@ export function phanKhuon(vao: {
   const { cauHoi, keHoach, doiTuong } = vao;
   const sau = laXinSau(cauHoi);
   const loaiSuKien = loaiSuKienCua(cauHoi);
-  const ra = (khuon: Khuon, them: Partial<PhanLoai> = {}): PhanLoai => ({ khuon, loaiSuKien, sau, ...them });
+  const viSao = laHoiViSao(cauHoi) && (loaiSuKien === 'xau' || khop(cauHoi, GAP_KHO, GAP_KHO_KD)) ? { viSao: true as const } : {};
+  const ra = (khuon: Khuon, them: Partial<PhanLoai> = {}): PhanLoai => ({ khuon, loaiSuKien, sau, ...viSao, ...them });
 
   if (doiTuong?.loai === 'van-rieng') return ra('F2');
   if (doiTuong) return ra('F1');
@@ -405,6 +436,15 @@ export function boiCanhThoiGian(vao: {
       cuaSo: cuaSoCuaThangAm(muc.namAm, muc.thangAm, muc.nhuan, homNay),
       ...(khongCoNhuan ? { khongCoNhuan: true as const } : {}),
     };
+  }
+
+  /*
+   * "Tháng này" hỏi giữa tháng là hỏi phần còn lại. Cửa sổ âm đã qua mà vẫn đưa vào thì Celes kể mười mấy
+   * ngày đầu tháng cho người đang hỏi chuyện sắp ký (đo 27/12, câu mua đất). Giữ mã W2 cũ, không đánh số lại.
+   */
+  if (thang?.trangThai === 'dang' && !hoiPhanDaQua(cauHoi)) {
+    const conLai = thang.cuaSo.filter((w) => w.trangThai !== 'da-qua');
+    if (conLai.length) thang = { ...thang, cuaSo: conLai };
   }
 
   const namHieuLuc =

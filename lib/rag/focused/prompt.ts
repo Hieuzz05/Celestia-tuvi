@@ -384,7 +384,7 @@ export interface MocTinhSan {
 }
 
 const TRANG_THAI: Record<CuaSoAm['trangThai'], string> = { 'da-qua': 'đã qua', dang: 'đang diễn ra', toi: 'sắp tới' };
-const TEN_CHIEU: Record<NhomHuong, string> = { thuan: 'thuận', ngang: 'ngang', vuong: 'vướng' };
+const TEN_CHIEU: Record<NhomHuong, string> = { thuan: 'thuận', ngang: 'không nghiêng hẳn bên nào', vuong: 'vướng' };
 const SO_CHU = ['', 'một', 'hai', 'ba'];
 const dmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const ngayHom = (d: Date) =>
@@ -404,15 +404,19 @@ function chieuCuaSo(h: HuongThang | null | undefined, w: string): NhomHuong | un
 function khoiThoiGian(m: MocTinhSan): string[] {
   const t = m.thoiGian.thang!;
   const homNay = ngayHom(ngayDuongCua(m.bayGio));
+  /** Cửa sổ đầu tháng đã qua và đã bỏ khỏi lượt (`phan-loai.ts`): chỉ nói phần còn lại */
+  const tuNay = !!t.cuaSo.length && t.cuaSo[0].ma !== 'W1';
   const dong: string[] = [];
   if (t.muc.loai === 'thang-duong') {
     dong.push(
       `THỜI GIAN NGƯỜI HỎI ĐANG HỎI: tháng ${t.muc.thang}/${t.muc.nam} dương lịch — ${TRANG_THAI[t.trangThai]} (hôm nay ${homNay}).`
     );
     dong.push(
-      t.cuaSo.length > 1
-        ? `Vận tháng tính theo âm lịch. Tháng này phủ ${SO_CHU[t.cuaSo.length]} tháng âm:`
-        : 'Vận tháng tính theo âm lịch. Tháng này nằm trọn trong một tháng âm:'
+      tuNay
+        ? 'Vận tháng tính theo âm lịch. Phần đầu tháng thuộc tháng âm trước và đã qua, lượt này chỉ đọc phần còn lại:'
+        : t.cuaSo.length > 1
+          ? `Vận tháng tính theo âm lịch. Tháng này phủ ${SO_CHU[t.cuaSo.length]} tháng âm:`
+          : 'Vận tháng tính theo âm lịch. Tháng này nằm trọn trong một tháng âm:'
     );
   } else {
     const w = t.cuaSo[0];
@@ -428,14 +432,14 @@ function khoiThoiGian(m: MocTinhSan): string[] {
     const ma = m.maTheoCuaSo?.[w.ma] ?? [];
     dong.push(
       `  ${w.ma}: ${dmy(w.tuNgay)}–${dmy(w.denNgay)}, thuộc tháng ${w.thangAm}${w.nhuan ? ' nhuận' : ''} âm — ${TRANG_THAI[w.trangThai]}` +
-        `${chieu ? ` — chiều: ${TEN_CHIEU[chieu]}` : ''}${ma.length ? ` — căn cứ ${ma.join(', ')}` : ''}`
+        `${chieu ? ` — kết luận: ${TEN_CHIEU[chieu]}` : ''}${ma.length ? ` — căn cứ ${ma.join(', ')}` : ''}`
     );
   }
   const h = m.huongThang;
   if (h?.kieu === 'hai-nua') {
     const dau = t.cuaSo[0];
     dong.push(
-      `KẾT LUẬN THỜI GIAN: các phần KHÁC CHIỀU → tả đầu tháng (đến khoảng ${Number(dau.denNgay.slice(8, 10))}/${Number(dau.denNgay.slice(5, 7))}) và phần còn lại của tháng một cách tự nhiên; có thể nói một câu ngắn vì sao (vận tháng theo âm lịch). Không gọi tên ${t.cuaSo.map((w) => w.ma).join('/')}.`
+      `KẾT LUẬN THỜI GIAN: các phần KHÁC CHIỀU → tả ${tuNay ? 'quãng từ nay' : 'đầu tháng'} (đến khoảng ${Number(dau.denNgay.slice(8, 10))}/${Number(dau.denNgay.slice(5, 7))}) và phần còn lại của tháng một cách tự nhiên; có thể nói một câu ngắn vì sao (vận tháng theo âm lịch). Không gọi tên ${t.cuaSo.map((w) => w.ma).join('/')}.`
     );
     dong.push(
       `Claim nói về một phần tháng thì "timeRefs" là đúng mã phần đó (${h.theoCuaSo
@@ -446,10 +450,10 @@ function khoiThoiGian(m: MocTinhSan): string[] {
     );
   } else if (t.cuaSo.length > 1) {
     dong.push(
-      `KẾT LUẬN THỜI GIAN: ${t.cuaSo.length > 2 ? 'các' : 'hai'} phần CÙNG CHIỀU → nói gộp cả tháng ${t.muc.loai === 'thang-duong' ? t.muc.thang : t.muc.thangAm}, KHÔNG giải thích âm/dương lịch.`
+      `KẾT LUẬN THỜI GIAN: ${t.cuaSo.length > 2 ? 'các' : 'hai'} phần CÙNG CHIỀU → nói gộp ${tuNay ? 'từ nay tới hết' : 'cả'} tháng ${t.muc.loai === 'thang-duong' ? t.muc.thang : t.muc.thangAm}, KHÔNG giải thích âm/dương lịch.`
     );
   } else {
-    dong.push('KẾT LUẬN THỜI GIAN: nói về cả tháng, KHÔNG giải thích âm/dương lịch.');
+    dong.push(`KẾT LUẬN THỜI GIAN: nói về ${tuNay ? 'quãng từ nay tới hết tháng' : 'cả tháng'}, KHÔNG giải thích âm/dương lịch.`);
   }
   dong.push('Không cộng, không chấm điểm, không gọi phần nào "nặng hơn" theo số ngày.');
   dong.push(

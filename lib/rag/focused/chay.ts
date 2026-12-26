@@ -114,7 +114,7 @@ export async function chayFocused(v: {
 
   /** Gọi sửa đúng các câu sai, một lần cho cả lượt. Lỗi mạng ở đây không làm mất bài đang có. */
   const suaCau = async (ban: BanNhap, pl: PhanLoaiLoi): Promise<{ ban: BanNhap; pl: PhanLoaiLoi }> => {
-    const ghi = { ms: 0, soCau: pl.cau.size + pl.y.size, nhan: 0, bo: 0 };
+    const ghi = { ms: 0, soCau: new Set([...pl.cau.keys(), ...pl.mem.keys()]).size + pl.y.size, nhan: 0, bo: 0 };
     vet.suaCau = ghi;
     const t0 = Date.now();
     try {
@@ -167,12 +167,12 @@ export async function chayFocused(v: {
     }
 
     let nhap = tho;
-    if (nhap && pl.tatCa.length) {
+    if (nhap && (pl.tatCa.length || pl.mem.size)) {
       const sach = sachBangMa(nhap, ctx);
       sach.daSua.forEach((m) => suaMa.add(m));
       nhap = sach.ban;
       pl = phanLoaiLoi(nhap, ctx);
-      if (!pl.caBai.length && !sachRoi(pl)) {
+      if (!pl.caBai.length && (!sachRoi(pl) || pl.mem.size)) {
         if (!vet.suaCau && conLai() >= TOI_THIEU_SUA_CAU_MS) ({ ban: nhap, pl } = await suaCau(nhap, pl));
         const cat = sachRoi(pl) ? null : boPhanSai(nhap, pl);
         const sau = cat && phanLoaiLoi(cat.ban, ctx);

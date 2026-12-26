@@ -83,18 +83,16 @@ export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
 /**
- * Bản lời dặn của ô chat (CELES-102): `CELES_CHAT_LOI_DAN` = cu | gon | moi. Không đặt thì `cu` cho tới
- * khi giọng mới được đo bằng model thật; đo đạt thì đổi mặc định sang `moi` và xoá hai bản kia.
- * `CELES_CHAT_GON=1` (CELES-99) vẫn chạy khi cờ kia trống. Bản gọn chỉ viết cho tiếng Việt nên lượt
- * tiếng Anh rơi về bản cũ.
+ * Bản lời dặn của ô chat (CELES-102). Mặc định `moi`: đo 20 câu bằng model thật ngày 27/12/2026, câu hỏi
+ * được đọc đúng phần đời, trả lời nhanh và gọn hơn bản cũ. `CELES_CHAT_LOI_DAN` = cu | gon là lối lùi trong
+ * lúc hai bản kia chưa xoá. Bản gọn chỉ viết cho tiếng Việt nên lượt tiếng Anh rơi về bản cũ.
  *
  * Không đổi `PHIEN_BAN_FOCUSED`: số đó còn dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao"
  * của mọi cuộc trò chuyện đang dở. Vết tách các bản bằng `loiDan`.
  */
 export function loiDanChat(ngonNgu?: string): LoiDan {
   const co = process.env.CELES_CHAT_LOI_DAN;
-  const ban: LoiDan =
-    co === 'cu' || co === 'gon' || co === 'moi' ? co : process.env.CELES_CHAT_GON === '1' ? 'gon' : 'cu';
+  const ban: LoiDan = co === 'cu' || co === 'gon' ? co : 'moi';
   return ban === 'gon' && ngonNgu === 'en' ? 'cu' : ban;
 }
 

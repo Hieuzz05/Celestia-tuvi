@@ -113,6 +113,34 @@ nguyen('Hóa Kỵ gốc vào Liêm Trinh ở cung Mệnh khiến bạn cả đ�
 nguyen('Hóa Quyền đại vận vào Thái Dương ở cung Nô Bộc giúp bạn có người nể.'); // Thái Dương không hề có Hóa Quyền
 nguyen('Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc, bạn bè dễ hiểu lầm.');
 
+// Lượt đọc trải qua hai đại vận, hai năm (đo 27/12: "con cái có hiếu không" mất trắng vì bài viết "Hóa Kỵ đại vận" mà
+// không ghi khoảng tuổi): bảng chỉ có một thời điểm cho cặp hoá + sao thì mã ghi vào, có hai thì để bộ kiểm chặn.
+const hoaHan = (hoa: string, sao: string, cung: string, nguon: Hoa['lop'], nam: number, tuoi?: string) =>
+  ({ hoa, sao, tenCung: cung, nguon, ma: `F${nam}`, nam, cuaSo: [], chiIndex: CHI[cung], ...(tuoi ? { tuoi } : {}) });
+const HAI_VAN = {
+  nam: [2026, 2036], cuaSo: {}, cungChi: CHI,
+  hoa: [
+    ...BANG.hoa.filter((x) => x.nguon !== 'goc'),
+    ...[2026, 2036].flatMap((n) => HOA.filter((x) => x.lop === 'goc').map((x) => hoaHan(x.hoa, x.sao, x.cung, 'goc', n))),
+    hoaHan('Hóa Kỵ', 'Thiên Cơ', 'Tật Ách', 'dai-van', 2036, '43-52'), hoaHan('Hóa Lộc', 'Tham Lang', 'Phu Thê', 'dai-van', 2036, '43-52'),
+    hoaHan('Hóa Kỵ', 'Liêm Trinh', 'Mệnh', 'nam', 2036), hoaHan('Hóa Lộc', 'Thái Dương', 'Nô Bộc', 'nam', 2036),
+  ],
+} as unknown as BangHoaLoi;
+const haiVan = (cau: string, mong: string, sach = true) => {
+  so += 1;
+  const ra = suaLopHoa(cau, HAI_VAN);
+  if (ra !== mong) hong.push(`GHI THỜI ĐIỂM ra khác mong đợi [hai vận]: ${ra}`);
+  if (!cacLoiHoaLopHan(cau, HAI_VAN).length && ra !== cau) hong.push(`SỬA câu vốn đúng [hai vận]: ${cau}`);
+  if (!!cacLoiHoaLopHan(ra, HAI_VAN).length === sach) hong.push(`Sau khi ghi thời điểm vẫn ${sach ? 'bị chặn' : 'lọt'} [hai vận]: ${ra}`);
+};
+haiVan('Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc chiếu vào chuyện con cái.', 'Hóa Kỵ đại vận 33–42 tuổi vào Thái Dương ở cung Nô Bộc chiếu vào chuyện con cái.');
+haiVan('Về sau, Tham Lang ở cung Phu Thê có Hóa Lộc của đại vận nên nhẹ hơn.', 'Về sau, Tham Lang ở cung Phu Thê có Hóa Lộc đại vận 43–52 tuổi nên nhẹ hơn.');
+haiVan('Lưu Hóa Quyền vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.', 'Lưu Hóa Quyền năm 2026 vào Thiên Cơ ở cung Tật Ách giúp bạn đỡ mệt.');
+haiVan('Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.', 'Đại vận 33–42 tuổi có Hóa Kỵ đại vận vào Thái Dương ở cung Nô Bộc.');
+haiVan('Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.', 'Cự Môn ở cung Tử Tức có Hóa Kỵ gốc nên con cái hay cãi lời.');
+haiVan('Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.', 'Lưu Hóa Kỵ vào Liêm Trinh ở cung Mệnh khiến bạn hay lo.'); // có ở cả hai năm: đúng, để nguyên
+haiVan('Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', 'Hóa Kỵ đại vận 43–52 tuổi vào Thái Dương ở cung Nô Bộc.', false); // sai đại vận: không đoán hộ
+
 if (hong.length) {
   console.error(`✗ ${hong.length}/${so} câu sai kết quả`);
   const theoKhuon = new Map<string, string[]>();
