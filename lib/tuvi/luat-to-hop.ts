@@ -71,6 +71,8 @@ export interface ViTriThanhPhan {
   chiIndex: number;
   /** Thuộc lá số gốc (sao gốc, hoá gốc) — khác sao lưu / hoá theo hạn */
   laGoc: boolean;
+  /** Chỉ có ở hoá: hoá của lớp nào. `ten` không mang lớp nên nơi in ra lời phải đọc ở đây */
+  nguonHoa?: NguonHoa;
 }
 
 export interface KhopLuat {
@@ -169,7 +171,13 @@ function timThanhPhan(laSo: LaSo, lh: LopHan, tp: ThanhPhan): ViTriThanhPhan[] {
     tp.nguon === 'bat-ky' ? ['goc', 'nam', 'dai-van'] : tp.nguon === 'han' ? ['nam', 'dai-van'] : [tp.nguon];
   return [...lh.tuHoaGoc, ...lh.luuTuHoa, ...lh.tuHoaDaiVan]
     .filter((h) => h.hoa === tp.hoa && nguon.includes(h.nguon) && h.chiIndex >= 0)
-    .map((h) => ({ thanhPhan: tp, ten: `${h.hoa} (${h.sao})`, chiIndex: h.chiIndex, laGoc: h.nguon === 'goc' }));
+    .map((h) => ({
+      thanhPhan: tp,
+      ten: `${h.hoa} (${h.sao})`,
+      chiIndex: h.chiIndex,
+      laGoc: h.nguon === 'goc',
+      nguonHoa: h.nguon,
+    }));
 }
 
 /** Cung của từng loại cung xét; null khi lớp đó không có (ngoài đại vận, không truyền tháng) */

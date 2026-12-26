@@ -19,6 +19,7 @@ import type { TinNhan } from '@/lib/ai/prompt';
 import { lapKeHoach, lapKeHoachVoiChuDe, type KeHoachTruyVan } from '../planner';
 import { ghepKeHoach, nhanDangDoiTuong, type DoiTuongCauHoi } from './doi-tuong';
 import { khopCum } from './khop';
+import { cungCanXem, cungNguoiDungGoi, timLinhVuc, viecCuaNguoiHoi, type LinhVuc } from './linh-vuc';
 
 type SaoTheoCung = Parameters<typeof lapKeHoach>[0]['saoTheoCung'];
 
@@ -29,8 +30,12 @@ export interface DauVaoKeThua {
   saoTheoCung: SaoTheoCung;
   namXem?: number;
   thangXem?: number;
+  /** Năm người hỏi gọi là "năm nay" (năm dương) — như `DauVaoPlanner.namNay` */
+  namNay?: number;
   /** Tên cách cục của cung trọng tâm — lượt lập thứ hai, như đường STANDARD */
   tenCachCuc?: string[];
+  /** Chọn cung theo bảng lĩnh vực (`linh-vuc.ts`). Tắt thì mọi thứ như cũ, từng chữ */
+  theoLinhVuc?: boolean;
 }
 
 export interface KetQuaKeThua {
@@ -38,6 +43,10 @@ export interface KetQuaKeThua {
   doiTuong: DoiTuongCauHoi | null;
   /** Có kế thừa thì ghi câu nguồn — để vết, không vào prompt */
   keThuaTu?: string;
+  /** Việc đang hỏi, theo bảng lĩnh vực */
+  linhVuc?: LinhVuc;
+  /** Cung phải đọc: người dùng gọi tên, hoặc cung của việc đang hỏi */
+  cungChinh?: string;
 }
 
 /** Câu ngắn tới mức này mà không có chủ đề thì coi là câu nối tiếp. */
@@ -97,7 +106,7 @@ export function lapKeHoachChinh(vao: DauVaoLap): KeHoachTruyVan {
 }
 
 function lapKeHoachChinhVi(vao: DauVaoLap): KeHoachTruyVan {
-  const p = { cauHoi: vao.cauHoi, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem };
+  const p = { cauHoi: vao.cauHoi, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay: vao.namNay };
   const goc = lapKeHoach(p);
   const cung = goc.thucThe.filter((t) => t.loai === 'PALACE').map((t) => t.ten);
 
@@ -119,39 +128,77 @@ function lapKeHoachChinhVi(vao: DauVaoLap): KeHoachTruyVan {
   return goc;
 }
 
-function timNguon(vao: DauVaoKeThua): { cau: string; keHoach: KeHoachTruyVan; doiTuong: DoiTuongCauHoi | null } | null {
+type ViecCuaCau = Omit<KetQuaKeThua, 'keThuaTu'>;
+
+/**
+ * Cung phải đọc cho câu này. Sáu chủ đề của planner quá thô cho việc đó (hùn vốn, mua xe,
+ * vay nợ đều ra Tài Bạch), nên người dùng gọi tên cung thì đọc đúng cung ấy, không thì theo
+ * bảng lĩnh vực. Mốc thời gian, ý định và thực thể vẫn của câu gốc; chỉ chủ đề, cung và câu
+ * tìm sách đổi theo việc.
+ */
+export function docViec(vao: DauVaoLap, goc: KeHoachTruyVan, doiTuong: DoiTuongCauHoi | null): ViecCuaCau {
+  const giu: ViecCuaCau = { keHoach: goc, doiTuong };
+  if (!vao.theoLinhVuc || (doiTuong && !viecCuaNguoiHoi(vao.cauHoi))) return giu;
+  const goi = cungNguoiDungGoi(vao.cauHoi);
+  if (goi) return doiTuong ? giu : { ...giu, cungChinh: goi };
+  const lv = timLinhVuc(vao.cauHoi, goc.chuDe);
+  if (!lv) return giu;
+  const cung = cungCanXem(lv);
+  const { saoTheoCung, tenCachCuc, namXem, thangXem, namNay } = vao;
+  const tim = lapKeHoachVoiChuDe({ cauHoi: `${cung[0]} ${vao.cauHoi}`, saoTheoCung, tenCachCuc, namXem, thangXem, namNay }, lv.chinh.chuDe);
+  return {
+    keHoach: {
+      ...goc,
+      chuDe: lv.chinh.chuDe,
+      chacChan: true,
+      cungLienQuan: cung,
+      truyVan: tim.truyVan,
+      truyVanTuKhoa: tim.truyVanTuKhoa,
+      cumTuKhoa: tim.cumTuKhoa,
+    },
+    doiTuong: null,
+    linhVuc: lv.chinh,
+    cungChinh: cung[0],
+  };
+}
+
+/** Câu chỉ nói tâm trạng ("Mệt quá, bao giờ đỡ?") thì còn phải xem nó nối câu nào. */
+const tuCoViec = (goc: KeHoachTruyVan, v: ViecCuaCau) =>
+  coChuDeRieng(goc, v.doiTuong) || (!!v.cungChinh && !v.linhVuc?.moHo);
+
+function timNguon(vao: DauVaoKeThua): (ViecCuaCau & { cau: string }) | null {
   const cuaNguoiDung = (vao.lichSu ?? []).filter((t) => t.vaiTro === 'nguoi-dung').map((t) => t.noiDung.trim());
   // Route có thể đã nhét câu đang hỏi vào cuối lịch sử — bỏ nó, đừng tự kế thừa chính mình.
   if (cuaNguoiDung.length && cuaNguoiDung[cuaNguoiDung.length - 1] === vao.cauHoi.trim()) cuaNguoiDung.pop();
   for (const cau of cuaNguoiDung.slice(-SO_LUOT_LUI).reverse()) {
-    const keHoach = lapKeHoachChinh({ ...vao, cauHoi: cau });
-    const doiTuong = nhanDangDoiTuong(cau);
-    if (coChuDeRieng(keHoach, doiTuong)) return { cau, keHoach, doiTuong };
+    const vaoCau = { ...vao, cauHoi: cau };
+    const goc = lapKeHoachChinh(vaoCau);
+    const viec = docViec(vaoCau, goc, nhanDangDoiTuong(cau));
+    if (tuCoViec(goc, viec)) return { ...viec, cau };
   }
   return null;
 }
 
 export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
-  const goc = lapKeHoachChinh(vao);
-  const doiTuong = nhanDangDoiTuong(vao.cauHoi);
+  const gocTho = lapKeHoachChinh(vao);
+  const viec = docViec(vao, gocTho, nhanDangDoiTuong(vao.cauHoi));
+  const { keHoach: goc, doiTuong } = viec;
 
   const datGhep = (dt: DoiTuongCauHoi) =>
     ghepKeHoach(
       goc,
-      lapKeHoach({ cauHoi: `${dt.cung} ${vao.cauHoi}`, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem }),
+      lapKeHoach({ cauHoi: `${dt.cung} ${vao.cauHoi}`, saoTheoCung: vao.saoTheoCung, tenCachCuc: vao.tenCachCuc, namXem: vao.namXem, thangXem: vao.thangXem, namNay: vao.namNay }),
       dt
     );
 
   // Luật 1: câu mới tự có chủ đề thì tin câu mới.
-  if (coChuDeRieng(goc, doiTuong)) {
-    return { keHoach: doiTuong ? datGhep(doiTuong) : goc, doiTuong };
-  }
+  if (tuCoViec(gocTho, viec)) return doiTuong ? { keHoach: datGhep(doiTuong), doiTuong } : viec;
 
   const laCauNoi = vao.laTiepTuChip === true || soAmTiet(vao.cauHoi) <= TRAN_AM_TIET_CAU_NGAN;
-  if (!laCauNoi) return { keHoach: goc, doiTuong: null };
+  if (!laCauNoi) return viec;
 
   const nguon = timNguon(vao);
-  if (!nguon) return { keHoach: goc, doiTuong: null };
+  if (!nguon) return viec;
 
   // Luật 2: dựng lại cả kế hoạch. Người được hỏi đi theo nguồn: "Sang năm thì
   // sao?" sau câu về con vẫn là câu về con.
@@ -159,13 +206,15 @@ export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
     const keHoach = { ...datGhep(nguon.doiTuong), chuDe: nguon.keHoach.chuDe, chacChan: true };
     return { keHoach, doiTuong: nguon.doiTuong, keThuaTu: nguon.cau };
   }
-  const cungNguon = nguon.keHoach.cungLienQuan[0];
+  const { linhVuc, cungChinh } = nguon;
+  const cungNguon = cungChinh ?? nguon.keHoach.cungLienQuan[0];
   const ghep = lapKeHoach({
     cauHoi: cungNguon ? `${cungNguon} ${vao.cauHoi}` : vao.cauHoi,
     saoTheoCung: vao.saoTheoCung,
     tenCachCuc: vao.tenCachCuc,
     namXem: vao.namXem,
     thangXem: vao.thangXem,
+    namNay: vao.namNay,
   });
   const keHoach: KeHoachTruyVan = {
     ...ghep,
@@ -177,6 +226,7 @@ export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
     phamViThoiGian: goc.phamViThoiGian,
     namMucTieu: goc.namMucTieu,
     thangMucTieu: goc.thangMucTieu,
+    ...(linhVuc ? { cungLienQuan: nguon.keHoach.cungLienQuan } : {}),
   };
-  return { keHoach, doiTuong: null, keThuaTu: nguon.cau };
+  return { keHoach, doiTuong: null, keThuaTu: nguon.cau, linhVuc, cungChinh };
 }

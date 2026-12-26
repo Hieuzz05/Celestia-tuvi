@@ -19,11 +19,11 @@ import type { KetQuaFocused } from '@/lib/rag/focused/tra-loi-focused';
 import { ghiVetPreview } from '@/lib/rag/focused/vet';
 import { bam16, docMetaLuot } from '@/lib/rag/focused/hieu-cau';
 import { lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
-import { namAmHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
+import { bayGioAm, namDuongHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
 /** Phần vết Focused được ghi ra log (chỉ mã lỗi / cụm chữ cố định, không có câu chữ người dùng) */
-type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaCau?: { ms: number; nhan: boolean; conChu: boolean }; lamMem?: boolean };
+type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaMa?: string[]; suaCau?: { ms: number; soCau: number; nhan: number; bo: number } };
 
 export const maxDuration = 60;
 
@@ -37,6 +37,7 @@ interface Body {
   gio?: number;
   gioiTinh?: string;
   hoTen?: string;
+  /** App bản cũ còn gửi hai ô này; máy chủ bỏ qua, xem chỗ tính `namXem` bên dưới */
   namXem?: number;
   thangXem?: number;
   cauHoi?: string;
@@ -175,12 +176,11 @@ export async function POST(req: Request) {
     });
   }
 
-  // Năm ÂM, cùng luật với tháng bên dưới. Năm dương thì từ 01/01 đến Tết web
-  // đọc sang lưu niên năm sau, còn app (vốn gửi năm âm) vẫn đọc năm cũ — cùng
-  // một lá số, hai câu trả lời.
-  const namXem = soHopLe(body.namXem, 1900, 2100) ? body.namXem! : namAmHienTai();
-  // Tháng ÂM, không phải tháng dương — xem lib/tuvi/bay-gio.ts
-  const thangXem = soHopLe(body.thangXem, 1, 12) ? body.thangXem! : thangAmHienTai();
+  // Năm và tháng ÂM của hôm nay, LUÔN theo đồng hồ máy chủ (giờ Việt Nam). App gửi kèm năm, tháng
+  // lấy từ đồng hồ điện thoại: máy chỉnh sai giờ hay đang ở múi giờ khác là cùng một lá số ra hai
+  // câu trả lời. "Hôm nay" chỉ có một, nên hai ô đó được nhận mà không dùng. Người hỏi muốn năm
+  // khác thì nói trong câu hỏi.
+  const { nam: namXem, thang: thangXem } = bayGioAm();
 
   const laSo = lapLaSo({
     ngay: body.ngay!,
@@ -218,6 +218,7 @@ export async function POST(req: Request) {
       nguoiDung: bam16(cong.userId ?? ''),
       namXem,
       thangXem,
+      namNay: namDuongHienTai(),
       lichSu,
       laTiepTuChip: body.tuChip === true,
       ngonNgu: chonNgonNgu(body.ngonNgu, docCookie(req, COOKIE_NGON_NGU)),
@@ -299,7 +300,7 @@ export async function POST(req: Request) {
     // cấm cố định, không ghi câu hỏi hay nội dung trả lời.
     const vetTra = (kq as { vetFocused?: VetLog }).vetFocused;
     if (vetTra?.traKemLoiChu) {
-      console.warn('[hoi-dap] tra kem loi chu', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai, conLai: vetTra.traKemLoiChu, chu: vetTra.chuBat, suaCau: vetTra.suaCau, lamMem: vetTra.lamMem }));
+      console.warn('[hoi-dap] tra kem loi chu', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai, conLai: vetTra.traKemLoiChu, chu: vetTra.chuBat, suaMa: vetTra.suaMa, suaCau: vetTra.suaCau }));
     }
 
     // Lá số không có gì để đọc (Focused: trước ngày sinh, chưa hợp tuổi, lệch giới tính) — không tính lượt.

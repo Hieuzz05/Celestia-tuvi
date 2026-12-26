@@ -65,10 +65,28 @@ jobs:
         run: npx tsx scripts/test-luat-quan-he.ts
       - name: Xét cung theo thứ tự sách (Phúc Mệnh Thân, Tuần Triệt trước, ngoại lệ, bốn danh sách)
         run: npx tsx scripts/test-xet-cung.ts
+      - name: Xếp cung gốc vững / thường / yếu cho lớp hạn (mỗi ca sách phải có lá thật đi qua)
+        run: npx tsx scripts/test-xep-cung-goc.ts
       - name: Luận giải v3 không lộ pb / model ra trình duyệt (cả đường đọc đệm)
         run: npx tsx scripts/test-an-noi-bo-v3.ts
       - name: Chat cân theo lớp hạn (cờ tắt = y nguyên, cờ bật = chiều từ lớp hạn)
         run: npx tsx scripts/test-lop-han-chat.ts
+      - name: Mức rõ / nhẹ và câu căn cứ của lớp hạn (rõ phải có dấu hiệu đóng tại cung, mỗi sao một câu có mốc và mảng đời)
+        run: npx tsx scripts/test-muc-lop-han.ts
+      - name: Lời dẫn đưa cho Celes ở Hỏi Celes (không chữ thiết kế, mỗi sao một câu đúng cung, chép y nguyên thì bộ kiểm cho qua)
+        run: npx tsx scripts/test-loi-dan-chat.ts
+      - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)
+        run: npx tsx scripts/test-nam-nay.ts
+      - name: Câu hỏi đọc đúng phần của lá số (tính cách đọc lá số gốc, nhiều năm đọc đại vận, hai năm đọc từng năm)
+        run: npx tsx scripts/test-quang-doc.ts
+      - name: Việc đời thường mở đúng cung cần đọc (bảng lĩnh vực và cung, có dấu và không dấu)
+        run: npx tsx scripts/test-linh-vuc.ts
+      - name: Hỏi "bao giờ", "năm nào", "năm nay hay sang năm" thì trả lời bằng một năm (chấm từng năm, model giả)
+        run: npx tsx scripts/test-bao-gio.ts
+      - name: Hỏi chung đọc cung hạn của quãng được hỏi (offline)
+        run: npx tsx scripts/test-cung-han.ts
+      - name: Sửa đúng câu sai trong câu trả lời, không viết lại cả câu trả lời (model giả)
+        run: npx tsx scripts/test-sua-ban.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
       - name: Bài luận 12 cung
@@ -147,6 +165,8 @@ jobs:
         run: npx tsx scripts/test-fallback-giu-nguyen.ts
       - name: X1 — trần token thử, cấm paid fallback, đối soát qua restart (offline)
         run: npx tsx scripts/test-ngan-sach-thu.ts
+      - name: Hạn cứng mỗi lần gọi model (phần đầu, thân, model kế chỉ còn phần dư)
+        run: npx tsx scripts/test-han-goi-model.ts
       - name: Đệm AI tách theo môi trường (prod / Preview / local, cấu hình chỉ prod ghi)
         run: npx tsx scripts/test-moi-truong-dem.ts
       - name: Sửa cục bộ bài V3 — chọn câu lỗi, ghép câu sửa đúng chỗ (offline)

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { laAdmin, supabaseDaCauHinh } from '@/lib/supabase/config';
 import { nguoiDungHienTai } from '@/lib/supabase/server';
+import { namDuongHienTai } from '@/lib/tuvi/bay-gio';
 import { taoExcel, taoPdf, type GoiXuat } from '@/lib/xuat/luan-giai';
 
 /**
@@ -37,7 +38,7 @@ function lamSach(g: unknown): GoiXuat | null {
   return {
     ten: chuoi(o.ten, 120),
     thongTinSinh: chuoi(o.thongTinSinh, 200),
-    namXem: Number(o.namXem) || new Date().getFullYear(),
+    namXem: Number(o.namXem) || namDuongHienTai(),
     bucTranh: chuoi(o.bucTranh) || null,
     chuDe: o.chuDe.map((c: Record<string, unknown>) => ({
       id: chuoi(c?.id, 40),

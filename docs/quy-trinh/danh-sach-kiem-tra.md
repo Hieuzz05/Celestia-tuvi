@@ -18,8 +18,17 @@ npx tsx scripts/test-luat-to-hop.ts   # luật tổ hợp lớp hạn: bảng h�
 npx tsx scripts/test-ho-so-cung.ts    # hồ sơ cung (CEL-200, 3a' bản 7 bước C-A): địa lợi theo Tử Vi hàm số chỉ cho Phúc/Mệnh/Thân, chặn đầu / theo gót không phân nam nữ, giáp, nhị hợp, vô chính diệu mượn xung chiếu, tháo gỡ Tuần Triệt ở đại vận; quét lá mỗi nhánh phải gặp — offline
 npx tsx scripts/test-luat-quan-he.ts  # luật quan hệ sao + Tuần Triệt (CEL-200, 3a' bản 7 bước C-B): một nhóm tác giả chỉ được mức giảm (Q1, tacGia gộp nguồn dẫn lại), ngoaiLeCua trỏ đúng, luật ngược chiều cùng khớp phải phân uuTien, tên sao có thật, độ sáng hiệu dụng sau Tuần Triệt có trần; đối chiếu nguyên văn khoảng dòng khi máy có kho (CI in cảnh báo) — offline
 npx tsx scripts/test-xet-cung.ts  # xét cung (CEL-200, 3a' bản 7 bước C-C): chạy bảng luật quan hệ trên lá số thật theo thứ tự Phúc → Mệnh → Thân → cung hỏi; ca chuyên gia (Thiên Lương hãm gặp Tuần/Triệt, Nhật Nguyệt Sửu Mùi gặp Kỵ thành / hỏng cách, Lộc Tồn không bị báo giáp hung, Phá Quân ở Thân dụng Không Kiếp, Thiên Phủ gặp 1–4 sát); mỗi ca phải gặp trong mẫu quét — offline
+npx tsx scripts/test-xep-cung-goc.ts  # xếp cung gốc vững / thường / yếu để chỉnh mức của lớp hạn tối đa một bậc (CELES-102, C1 bản 4): 1.080 lá × 5 cung, mỗi dòng của bảng phải có lá thật đi qua, ghép cung hỏi với Mệnh / Thân rồi Phúc quyết, tuổi đổi xếp hạng chỉ khi có Triệt — offline
 npx tsx scripts/test-an-noi-bo-v3.ts  # luận giải v3: pb / model chỉ ở đệm, không ra trình duyệt — gọi xuLyLuanGiaiV3 với môi trường giả, đường "đủ câu trong đệm" (lỗi lọt 18/10/2026) — offline
-npx tsx scripts/test-lop-han-chat.ts  # chat cân theo lớp hạn (CEL-200, cờ CELES_LOP_HAN): cờ tắt = y nguyên từng byte; cờ bật: sao gốc chỉ ở mục nền, lưu hoá đúng sao, luôn hai mặt, sao lưu trong luật không cộng lại; in bảng phân bố hướng — offline
+npx tsx scripts/test-lop-han-chat.ts  # chat cân theo lớp hạn (CEL-200, cờ CELES_LOP_HAN): cờ tắt = y nguyên từng byte; cờ bật: sao gốc chỉ ở mục nền, lưu hoá đúng sao, không ép đủ hai mặt, sao lưu trong luật không cộng lại; in bảng phân bố hướng — offline
+npx tsx scripts/test-muc-lop-han.ts   # mức rõ / nhẹ và câu căn cứ của lớp hạn (CELES-102): không đảo chiều, "rõ" phải có dấu hiệu đóng ngay cung đang hỏi, sát toạ thủ chặn "thuận rõ"; 10 sao và hoá × 12 cung × 2 thứ tiếng; 48 lá thật: câu nêu đúng mốc, mảng đời, sao thật có trong cung, hoá gốc kèm sao, không bị bộ soát của Celes báo nhầm — offline
+npx tsx scripts/test-loi-dan-chat.ts  # lời dẫn đưa cho Celes ở Hỏi Celes (CELES-102): 40 lá số × 8 câu + tháng vắt qua Tết qua đường thật với model giả chép đúng chữ máy đưa: phải qua bộ kiểm ngay lần đầu, không chữ thiết kế, mỗi sao một câu đúng cung, tên nào nêu cũng có dữ kiện để dẫn — offline
+npx tsx scripts/test-nam-nay.ts       # "năm nay", "ra Tết", "tháng Giêng" trong quãng 1/1 tới Tết (CELES-102): năm nay = năm trên tờ lịch, câu trả lời nói rõ năm nào; ngày máy chủ lấy theo giờ Việt Nam; cửa chat không tin năm tháng trình duyệt gửi — offline
+npx tsx scripts/test-quang-doc.ts     # câu hỏi đọc đúng phần của lá số (CELES-102): tính cách / nghề hợp / "số tôi có" chỉ đọc lá số gốc, nhiều năm đọc đại vận phủ quãng ấy, hai năm đọc từng năm; quét 40 lá × mọi tuổi; "vì sao" ngay sau đó đọc lại đúng chỗ; câu dẫn sách của 14 chính tinh đúng nguyên văn (không có kho sách thì bỏ qua phần này)
+npx tsx scripts/test-linh-vuc.ts      # việc đời thường mở đúng cung cần đọc (CELES-102): 35 lĩnh vực, 32 câu có dấu và không dấu, câu nhiều việc, việc của mình hay của người được nhắc, câu nối giữ việc; câu sách soát nguyên văn khi máy có kho sách
+npx tsx scripts/test-bao-gio.ts      # hỏi "bao giờ", "năm nào", "năm nay hay sang năm" thì trả lời bằng một năm (CELES-102): 29 câu phải chấm từng năm và 14 câu không được chấm, ở ba thời điểm quanh Tết; luật chọn năm; quét 40 lá; lượt thật với model giả, "vì sao" đọc lại đúng năm ấy, nói năm ngoài bảng hay "sau Tết" thì bị trả về — offline
+npx tsx scripts/test-cung-han.ts     # hỏi chung một quãng ("năm nay tôi thế nào") thì đọc cung hạn của quãng đó, sao lưu năm nào cũng gặp cung hạn thì không tính (CELES-102)
+npx tsx scripts/test-sua-ban.ts       # sửa đúng câu sai (CELES-102, CELES-93), model giả: câu dữ kiện sai thì chỉ sửa câu đó (một lần), vẫn sai thì bỏ riêng câu khi còn từ 2 câu; không bao giờ bỏ câu cảnh báo; lỗi chữ không tốn lần gọi model nào; hết giờ / hết tiền / mất mạng vẫn trả được bản dùng được
 npx tsx scripts/test-chieu-sao.ts     # chiều sao theo bộ sao đi cùng (CELES-72): không sao nào mặc định tốt xấu, cung đối không mặc định cản, cấm đọc tinhChat để luận, cấm câu khuôn "luôn có lực ngược" — offline
 npx tsx scripts/test-12-cung.ts       # bài luận 12 cung: bao phủ, ngân sách mở đầu — offline
 npx tsx scripts/test-phu-du-kien.ts   # độ phủ dữ kiện: mọi sao cung chính có nghĩa theo cung, xung chiếu có nghĩa — offline
@@ -38,7 +47,7 @@ npx tsx scripts/test-lop-han-v3.ts   # CEL-200 Commit 4 mã: 248 snapshot off ba
 npx tsx scripts/test-lop-han-env.ts  # CEL-200 env thật 0/thiếu/1/0 (thiếu = bật từ 31/10/2026) qua bài dài, bảng hai nửa và epModel; model giả, cấm mạng/DB — offline
 npx tsx scripts/test-nguon-tu-hoa.ts  # sách tứ hoá chỉ vào câu vận hạn / câu nhắc tứ hoá (31/10/2026): nhận sách theo tiêu đề, nhận câu nhắc tứ hoá, quyền theo kế hoạch planner thật, hai tập Tứ Hóa Phái một nhóm nguồn — offline
 npx tsx scripts/test-lop-han-3b.ts   # CEL-200 máy 2: snapshot base độc lập, quan hệ hoá/cửa sổ, chữ cấm, vòng viết lại và meta đổi chế độ — offline
-npx tsx scripts/test-focused.ts        # đường Focused: cờ tắt giữ STANDARD, guard, câu mã, hết câu có căn cứ → thử lại → 502 — offline
+npx tsx scripts/test-focused.ts        # đường Focused: cờ tắt giữ STANDARD, guard, câu mã, hết câu có căn cứ → thử lại → 502; lời dặn gọn CELES-99 + đo A/B (model giả) — offline
 npx tsx scripts/test-hieu-cau-truong.ts # CEL-191 hiểu câu theo trường trên đường Focused: bảng timeIntent, cổng gọi model, luật thắng khi đã chắc — offline
 npx tsx scripts/test-loi-chi-ma.ts      # lối trả lượt bằng mã: chỉ dữ kiện / hỏi lại (không tính lượt) / đúng 1 ngoại lệ tạm AGE-02 — offline
 npx tsx scripts/test-bo-ma-may.ts       # bóc mã E###/F###/W1–3 khỏi lời chat thường: hai câu thật 15/11, ngoặc, câu sạch giữ nguyên — offline
@@ -48,6 +57,7 @@ npx tsx scripts/test-hop-dong-focused.ts # CEL-186 v2: 30 flow người / ý / t
 npx tsx scripts/test-hieu-cau.ts        # hiểu câu qua lượt: meta ký HMAC + ràng buộc, F### dựng lại đúng y, hỏi lại "lá số của ai", giải thích lượt trước — offline
 npx tsx scripts/test-fallback-giu-nguyen.ts # fallback.ts (vùng Chung): không đặt biến eval thì chọn model y như bản trước CEL-186 — offline
 npx tsx scripts/test-ngan-sach-thu.ts # X1: trần token/ngày, cấm trả phí, ghi lỗi và restart vẫn chặn; T-04 ngoại lệ có phí hẹp (đủ biến + ghim + trần) — HTTP/DB giả
+npx tsx scripts/test-han-goi-model.ts # Hạn cứng mỗi lần gọi model (`hanMs`): phần đầu không về, thân treo, thân đứt đều thành lỗi mạng đúng hạn; model kế chỉ còn phần dư; không truyền thì y như cũ — HTTP giả
 npx tsx scripts/test-moi-truong-dem.ts  # đệm AI tách theo môi trường: production giữ khoá cũ, Preview/local có tiền tố, cấu hình chỉ production ghi — offline
 npx tsx scripts/test-kiem-id-cel.ts     # hàm so ID CEL giữa nhánh / main / nhánh khác — offline
 npx tsx scripts/do-chat-luong-luan.ts   # bộ đo chất lượng luận T1–T11 (CEL-197): CI tự kiểm bộ chấm; --tep <a.json> đo văn đã lưu, --ca-tai-hien in gói câu "đổi việc" — offline
@@ -69,6 +79,7 @@ npx tsx scripts/test-mau.ts            # tương phản màu theo WCAG trên tok
 npx tsx scripts/test-mau-vang.ts       # chọn mẫu vàng theo bề mặt / loại / số lượng — offline
 npx tsx scripts/test-hoi-thoai.ts     # trí nhớ hội thoại: chạm DB thật, KHÔNG gọi model
 npx tsx scripts/eval-chat-quyet-dinh.ts # model thật; chạy khi đổi prompt / schema đầu ra / cách cục
+npx tsx scripts/eval-mu-focused.ts --ab # model thật: A/B mù CELES-99; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD + giá (xem đầu tệp); chấm xong chạy scripts/dem-phieu-ab.ts
 npx tsx scripts/eval-focused.ts        # model thật: 30+ ca Focused + Barnum 6×6; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD (≤ $2) + giá — xem đầu tệp
 npx tsx scripts/eval-phu-du-kien.ts --sinh|--cham  # model thật: A/B mã cũ–mới trên dữ kiện cung chính/xung chiếu (xem đầu tệp)
 npx tsx scripts/test-rag-toan-tuyen.ts  # chạm DB thật + model thật; chạy khi đổi schema/SQL

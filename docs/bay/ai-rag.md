@@ -26,9 +26,20 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   trên hai đường: 31/10 đường cũ 23/24 lượt rỗng vì "nhịp"; 20/11 đường Focused báo "Celes chưa trả
   lời được" vì một chữ "nền". Test nào khẳng định "lỗi chữ lặp → văn rỗng" là test KHOÁ hành vi sai,
   sửa test chứ đừng giữ. Máy canh: khối CELES-95 trong `scripts/test-focused.ts`.
+- **Ô Hỏi Celes sửa đúng câu sai, không viết lại cả bài** (CELES-102, 26/12/2026). Câu sai dữ kiện được gửi
+  lại một lần để sửa; vẫn sai thì bỏ riêng câu đó khi còn từ 2 câu, không bỏ câu cảnh báo. Mã ở
+  `lib/rag/focused/sua-ban.ts`, máy canh `scripts/test-sua-ban.ts`.
+- **Căn cứ in cho model phải nói lại được nguyên chữ mà không bị bộ kiểm chặn.** "Lại có Hóa Kỵ đóng ngay đó"
+  thiếu tên sao mang Kỵ nên nhắc lại là mất cả lượt. Tứ hoá luôn in kèm sao. Máy canh: `scripts/test-loi-dan-chat.ts`
+  cho model giả đọc lại từng dòng.
+- **Hỏi chung một quãng thì đọc cung hạn của quãng đó**, và sao lưu năm nào cũng gặp cung tiểu hạn (Lưu Thiên Mã,
+  Lưu Thiên Hư với nam, Lưu Thiên Khốc với đa số nữ) không được tính là dấu hiệu riêng của năm. Bỏ luật này là
+  hơn nửa số người bị báo "vướng" mỗi năm. Máy canh: `scripts/test-cung-han.ts`.
 - **Chuẩn ngôn ngữ chỉ có MỘT bản: `lib/rag/chuan-ngon-ngu.ts`.** Cả prompt chat lẫn prompt bài
   dài đều nhúng nó. Chép sang màn khác là hai màn cùng sản phẩm nói bằng hai giọng, và người dùng
-  cảm nhận được ngay cả khi không gọi tên được vấn đề.
+  cảm nhận được ngay cả khi không gọi tên được vấn đề. Bản gọn của chat (CELES-99, sau
+  `CELES_CHAT_GON=1`) ở `lib/rag/focused/giong-gon.ts` không phải bản thứ hai: nó gỡ khối / dòng khỏi
+  chính nguồn này. Chỉ được GỠ ở đó, đừng thêm luật.
 - **Bài đọc sâu 8 lĩnh vực là TEMPLATE TẤT ĐỊNH, không có AI.** Nó vẫn phải theo chuẩn ngôn ngữ —
   người dùng cảm nhận nó như luận giải. Các khuôn câu hay lặp đã thành mảng biến thể trong
   `quick-read-noi-dung.ts`, và `chonBienThe` chọn theo lĩnh vực + chi cung Mệnh: khác khối thì khác
@@ -38,6 +49,18 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   miễn trừ "không phải một sự việc chắc chắn sẽ xảy ra" chứa đúng cụm bị cấm nhưng đang nói ngược lại.
 - **`npx tsx scripts/test-chuan-ngon-ngu.ts` chạy offline** và phải luôn xanh: 8 lá số qua cổng, tỉ
   lệ lặp khuôn mở đầu dưới 50%, và sáu ca kiểm cổng không bắt nhầm / không bỏ sót.
+- **Đừng lấy ngày bằng `new Date().getFullYear()` / `getMonth()` ở phía máy chủ.** Vercel chạy giờ UTC, 0h tới
+  7h sáng ở Việt Nam vẫn là hôm qua: sáng mùng 1 Tết mà Celes còn nói năm cũ. Dùng `ngayDuongVietNam()`,
+  `namDuongHienTai()`, `bayGioAm()` trong `lib/tuvi/bay-gio.ts`. Máy canh: `scripts/test-nam-nay.ts`.
+- **Bỏ dấu rồi mới so cụm từ là bắt nhầm.** "Tết tôi" và "Tết tới", "năm tôi" và "năm tới" bỏ dấu xong giống
+  hệt nhau: "Trước Tết tôi có nên đổi việc" bị đọc thành hỏi năm sau (26/12/2026). Cụm nào chỉ khác dấu thì đổi
+  chữ có dấu TRƯỚC khi bỏ dấu (`boDauCauHoi` trong `planner.ts`).
+- **"Hai bên ngang nhau" chỉ được nói khi có dấu hiệu ở CẢ HAI bên.** Đo 3.360 lượt: 1.080 lượt cân thì 885 lượt
+  không có dấu hiệu nào nghiêng hẳn, mà lời dặn vẫn bảo nói mỗi bên do đâu, tức là ép model bịa hai phía. Không
+  có dấu hiệu riêng thì nói thẳng là không có và phần ấy giữ nếp của lá số gốc (`cauKetLuan` trong `loi-dan-chat.ts`).
+- **Bộ sao khớp ở CUNG HẠN, không phải ở cung đang hỏi.** Sao xung chiếu cung hạn có khi không chiếu tới cung hỏi;
+  viết "cùng hội về" cung hỏi là sai thế đứng, người biết Tử Vi nhìn ra ngay. `test-loi-dan-chat.ts` soát mọi chữ
+  "chiếu sang", "cùng hội về" bằng vị trí thật.
 - **Không có nguồn gốc RAG nào được ra tới trình duyệt.** Không tên tài liệu, không hệ phái theo
   đoạn, không điểm liên quan, không mã chunk. `components/CanCu.tsx` chỉ hiện dữ kiện lá số, mạch
   suy luận và điểm kéo ngược. Toàn bộ provenance nằm ở `retrieval_runs`/`ai_requests` cho quản trị.

@@ -1,0 +1,306 @@
+/**
+ * CELES-102 (CEL-200 #21): hỏi "bao giờ", "năm nào", "năm nay hay sang năm" thì câu trả lời phải là một năm.
+ *
+ * Lỗi mà bài này canh: hỏi "bao giờ tôi lấy chồng" mà Celes chỉ nói về năm nay; hỏi "bao giờ hết khổ"
+ * mà nhận "sẽ sớm thôi"; hỏi "mấy năm nay thua lỗ, bao giờ khá lên" mà máy đi tìm năm lỗ nhất.
+ * Offline, model là đồ giả.
+ *
+ * Bốn phần:
+ *   A. Câu nào phải chấm từng năm, chấm kiểu gì, từ năm nào.
+ *   B. Chọn năm.
+ *   C. Quét 40 lá số: năm được chọn đúng luật, chữ đưa cho model đúng năm ấy.
+ *   D. Lượt thật với model giả, câu "vì sao" ngay sau đó, và lối dặn cũ không đổi.
+ */
+process.env.CELES_FOCUSED_CHAT = '1';
+process.env.GROQ_API_KEY = 'khoa-gia-test';
+process.env.CELES_META_KHOA = 'khoa-meta-test';
+
+import { lapLaSo, type LaSo } from '../lib/tuvi/ansao';
+import { bayGioAm } from '../lib/tuvi/bay-gio';
+import type { ChuDe } from '../lib/rag/planner';
+import type { HuongNghieng } from '../lib/rag/nghieng-ve';
+import type { MetaLuot } from '../lib/rag/focused/hieu-cau';
+import { quangNamHopLe } from '../lib/rag/focused/chang-van';
+import { laHoiKhiNao } from '../lib/rag/focused/phan-loai';
+import { cauDanQuet, chonNam, docQuet, khoiMocQuet, quetNam, type KieuQuet, type LichNay, type NamQuet } from '../lib/rag/focused/quet-nam';
+import { traLoiFocused } from '../lib/rag/focused/tra-loi-focused';
+import { phienBanHienTai } from '../lib/rag/tra-loi';
+
+// Giọng mới và khối quan hệ tắt mặc định cho tới khi đo xong bằng model thật (CELES-102): bài này kiểm đúng giọng mới
+process.env.CELES_CHAT_LOI_DAN = 'moi';
+
+let dat = 0;
+const loi: string[] = [];
+function kiem(dung: boolean, moTa: string) {
+  if (dung) dat++;
+  else loi.push(moTa);
+}
+
+/* ------------------------------------------------ A. câu nào phải chấm từng năm */
+
+const CUOI_2026: LichNay = { namAm: 2026, thangAm: 11, namLich: 2026 };
+/** 10/1/2027: tờ lịch đã sang 2027, năm âm vẫn là 2026 */
+const TRUOC_TET: LichNay = { namAm: 2026, thangAm: 12, namLich: 2027 };
+const DAU_2027: LichNay = { namAm: 2027, thangAm: 2, namLich: 2027 };
+
+const doc = (cauHoi: string, lich: LichNay) => docQuet({ cauHoi, phanLoai: { khuon: laHoiKhiNao(cauHoi) ? 'D' : 'A' }, lich });
+
+const QUET: [string, LichNay, KieuQuet, number, (number | number[])?][] = [
+  ['Bao giờ tôi lấy chồng?', CUOI_2026, 'mo', 2027, 6],
+  ['Bao giờ tôi lấy chồng?', TRUOC_TET, 'mo', 2027, 6],
+  ['Bao giờ tôi lấy chồng?', DAU_2027, 'mo', 2027, 6],
+  ['Bao gio toi lay duoc chong?', CUOI_2026, 'mo', 2027, 6],
+  ['Khi nào em mua được nhà ạ?', CUOI_2026, 'mo', 2027],
+  ['Mấy tuổi thì tôi lấy chồng?', CUOI_2026, 'mo', 2027],
+  ['Bao lâu nữa tôi mới khá lên?', CUOI_2026, 'mo', 2027],
+  ['Chừng nào thì con đường của tôi sáng?', CUOI_2026, 'mo', 2027],
+  ['Năm nay em 30 tuổi, bao giờ em cưới được?', CUOI_2026, 'mo', 2027],
+  ['Trong 3 năm tới năm nào tốt cho công việc?', CUOI_2026, 'mo', 2027, 3],
+  ['Năm nào đẹp nhất để tôi cưới?', CUOI_2026, 'nhat', 2027],
+  ['Năm nào hợp với tôi nhất để mở quán?', DAU_2027, 'nhat', 2027],
+  // Chuyện xấu nằm ở phần kể, không nằm ở phần hỏi
+  ['Mấy năm nay tôi thua lỗ, bao giờ mới khá lên?', CUOI_2026, 'mo', 2027, 6],
+  ['Tôi đang thất nghiệp bao giờ mới có việc?', CUOI_2026, 'mo', 2027],
+  ['Bao giờ tôi hết khổ?', CUOI_2026, 'mo', 2027],
+  ['Khi nào tôi nên nghỉ việc?', CUOI_2026, 'mo', 2027],
+  ['Tôi nên nghỉ việc khi nào?', CUOI_2026, 'mo', 2027],
+  ['Bao giờ tôi bị mất việc?', CUOI_2026, 'xau', 2027],
+  ['Tôi mất việc khi nào vậy?', CUOI_2026, 'xau', 2027],
+  ['Năm nào tôi vất vả nhất?', CUOI_2026, 'xau', 2027],
+  ['Tôi muốn biết năm nào tôi gặp hạn', CUOI_2026, 'xau', 2027],
+  // Người hỏi tự đặt mấy năm cạnh nhau
+  ['Nên cưới năm nay hay sang năm?', CUOI_2026, 'nhat', 2026, [2026, 2027]],
+  ['Nên cưới năm nay hay sang năm?', TRUOC_TET, 'nhat', 2027, [2027, 2028]],
+  ['Nên cưới năm nay hay sang năm?', DAU_2027, 'nhat', 2027, [2027, 2028]],
+  ['Cưới bây giờ hay để sang năm?', TRUOC_TET, 'nhat', 2026, [2026, 2027]],
+  ['nam nay hay sang nam mua nha thi hop?', CUOI_2026, 'nhat', 2026, [2026, 2027]],
+  ['2027 hay 2028 tôi nên mở quán?', CUOI_2026, 'nhat', 2027, [2027, 2028]],
+  ['Sang năm hay năm sau nữa thì hợp để sinh con?', CUOI_2026, 'nhat', 2027, [2027, 2028]],
+  ['Năm 2027 hay 2028 tôi dễ mất việc hơn?', CUOI_2026, 'xau', 2027, [2027, 2028]],
+];
+for (const [cau, lich, quet, tu, so] of QUET) {
+  const q = doc(cau, lich);
+  const khop = !!q && q.quet === quet && q.tu === tu && (so === undefined || (Array.isArray(so) ? q.nam?.join() === so.join() : q.so === so && !q.nam));
+  kiem(khop, `«${cau}» (${lich.namLich}, tháng ${lich.thangAm} âm): đọc ra ${JSON.stringify(q)}, phải là ${quet} từ ${tu} ${so ?? ''}`);
+  if (q) kiem(!!quangNamHopLe(JSON.parse(JSON.stringify(q))), `«${cau}»: ghi vào dấu ký rồi đọc lại không được`);
+}
+
+const KHONG_QUET = [
+  'Tôi chưa bao giờ giàu, vì sao?',
+  'Lúc nào tôi cũng thấy mệt là sao?',
+  'Khi nào trong năm nay tôi có việc?',
+  'Năm 2028 khi nào tôi cưới được?',
+  'Tháng nào năm sau tôi nên cưới?',
+  'Ngày nào tốt để khai trương?',
+  'Từ khi nào vận tôi xuống?',
+  'Năm 2020 hay 2021 tôi lận đận hơn?',
+  'Chồng tôi hơn tôi mấy tuổi?',
+  'Tôi thọ bao nhiêu tuổi?',
+  'Năm nay tôi hay ốm, sang năm có đỡ không?',
+  'Năm nay công việc của tôi thế nào?',
+  'Công việc 3 năm tới của tôi ra sao?',
+  'Tôi hay lo nghĩ, năm nay có đỡ không?',
+];
+for (const cau of KHONG_QUET) for (const lich of [CUOI_2026, TRUOC_TET, DAU_2027]) kiem(doc(cau, lich) === null, `«${cau}»: không được chấm từng năm mà lại chấm`);
+
+for (const xau of [{ so: 6, quet: 'la' }, { so: 6, quet: 'mo' }, { so: 6, quet: 'mo', tu: 1500 }, { so: 2, quet: 'nhat', tu: 2027, nam: [2027, 'x'] }])
+  kiem(!quangNamHopLe(xau), `dấu ký hỏng ${JSON.stringify(xau)} vẫn được nhận`);
+
+/* ------------------------------------------------ B. chọn năm */
+
+const n = (nam: number, huong: HuongNghieng, hon = 0): NamQuet => ({ nam, tuoi: nam - 1995, huong, hon });
+{
+  const a = chonNam('mo', [n(2027, 'can-bang'), n(2028, 'thuan-nhe'), n(2029, 'thuan-ro')], [], false);
+  kiem(a.chon.nam === 2028 && a.kem?.nam === 2027 && a.honNua?.nam === 2029, 'hỏi bao giờ: phải là năm thuận sớm nhất, nhắc năm thuận hơn sau đó');
+  const b = chonNam('mo', [n(2027, 'thuan-nhe'), n(2028, 'thuan-nhe')], [], false);
+  kiem(b.chon.nam === 2027 && !b.kem && !b.honNua, 'hỏi bao giờ: năm đầu đã thuận thì nói năm đầu');
+  const c = chonNam('mo', [n(2027, 'can-nhe'), n(2028, 'can-bang')], [n(2029, 'can-ro'), n(2030, 'thuan-nhe'), n(2031, 'thuan-ro')], false);
+  kiem(c.chon.nam === 2028 && c.xa?.nam === 2030, 'hỏi bao giờ mà quãng gần chưa thuận: năm đỡ nhất, và năm thuận đầu tiên sau đó');
+  const d = chonNam('mo', [n(2027, 'can-nhe'), n(2028, 'can-ro')], [n(2029, 'can-bang')], false);
+  kiem(d.chon.nam === 2027 && !d.xa, 'không có năm thuận nào thì không được bịa ra một năm');
+  const e = chonNam('nhat', [n(2027, 'thuan-nhe'), n(2028, 'thuan-ro')], [], false);
+  kiem(e.chon.nam === 2028 && e.kem?.nam === 2027 && !e.cungMuc, 'hỏi năm hợp nhất: năm thuận rõ hơn');
+  const f = chonNam('nhat', [n(2027, 'can-nhe', 1), n(2028, 'can-nhe', 3)], [], true);
+  kiem(f.chon.nam === 2028 && f.kem?.nam === 2027 && !!f.cungMuc, 'hai năm cùng mức: chọn năm hơn chút và nói rõ là hơn không nhiều');
+  const g = chonNam('xau', [n(2027, 'can-nhe'), n(2028, 'can-ro'), n(2029, 'thuan-nhe')], [], false);
+  kiem(g.chon.nam === 2028 && g.kem?.nam === 2029, 'hỏi năm phải lo: năm vướng nhất, và năm nhẹ đi sau đó');
+  const h = chonNam('xau', [n(2027, 'can-nhe'), n(2028, 'can-nhe')], [], false);
+  kiem(h.chon.nam === 2027, 'hai năm nặng như nhau: nói năm gần hơn');
+  const i = chonNam('xau', [n(2027, 'thuan-nhe'), n(2028, 'thuan-ro')], [], false);
+  kiem(/không có năm nào phần này vướng/.test(cauDanQuet(i)), 'cả quãng không vướng thì phải nói thẳng là không có năm nào');
+}
+
+/* ------------------------------------------------ C. quét 40 lá số */
+
+const BAC: Record<HuongNghieng, number> = { 'thuan-ro': 2, 'thuan-nhe': 1, 'can-bang': 0, 'can-nhe': -1, 'can-ro': -2 };
+const CAC_LA: LaSo[] = [];
+for (let i = 0; i < 40; i++)
+  CAC_LA.push(lapLaSo({ ngay: 1 + ((i * 7) % 28), thang: 1 + ((i * 5) % 12), nam: 1950 + ((i * 11) % 56), gio: (i * 5) % 24, gioiTinh: i % 2 ? 'nam' : 'nu' }));
+/** Chữ không được lọt vào phần dặn: mốc nhỏ hơn năm, và chữ chỉ dùng khi thiết kế */
+const CHU_CAM = /Tết|cuối năm|đầu năm|tháng \d|lực cản|đường đi|nền tảng|can-|thuan-|undefined|NaN/u;
+const PHAN: [ChuDe, string | undefined][] = [
+  ['su-nghiep', undefined], ['tai-chinh', undefined], ['tinh-cam', undefined], ['gia-dao', undefined], ['suc-khoe', undefined], ['tong-quan', 'Mệnh'], ['tinh-cam', 'Tử Tức'],
+];
+let coThuan = 0;
+let tong = 0;
+CAC_LA.forEach((laSo, i) => {
+  const [chuDe, cungChinh] = PHAN[i % PHAN.length];
+  for (const quet of ['mo', 'nhat', 'xau'] as const) {
+    const c = quetNam({ laSo, chuDe, cungChinh, q: { so: 6, quet, tu: 2027 }, namNay: 2026, thangNay: 11 });
+    const ten = `lá ${i} ${chuDe} ${quet}`;
+    if (!c?.quet) {
+      kiem(false, `${ten}: không chấm được năm nào`);
+      continue;
+    }
+    const k = c.quet;
+    const bac = k.ds.map((x) => BAC[x.huong]);
+    const chon = BAC[k.chon.huong];
+    kiem(k.ds.map((x) => x.nam).join() === '2027,2028,2029,2030,2031,2032', `${ten}: thiếu năm`);
+    kiem(k.ds.every((x) => x.tuoi === x.nam - laSo.thongTin.amLich.nam + 1), `${ten}: tuổi âm sai`);
+    kiem(c.namDoc === k.chon.nam && c.chinh.tuNam === k.chon.nam, `${ten}: năm đọc kỹ không phải năm đã chọn`);
+    if (quet === 'mo') {
+      const dau = k.ds.find((x) => BAC[x.huong] > 0);
+      tong++;
+      if (dau) coThuan++;
+      kiem(dau ? k.chon === dau : chon === Math.max(...bac), `${ten}: chọn ${k.chon.nam} sai luật`);
+    } else kiem(chon === (quet === 'nhat' ? Math.max(...bac) : Math.min(...bac)), `${ten}: chọn ${k.chon.nam} sai luật`);
+    kiem(!k.xa || (BAC[k.xa.huong] > 0 && k.xa.nam > 2032 && k.xa.nam < 2039 && Math.max(...bac) <= 0), `${ten}: năm xa hơn sai`);
+    const dan = cauDanQuet(k);
+    const moc = khoiMocQuet(k, 2026);
+    kiem(dan.includes(String(k.chon.nam)), `${ten}: câu dặn không có năm ${k.chon.nam}`);
+    kiem(!CHU_CAM.test(dan) && !CHU_CAM.test(moc), `${ten}: chữ cấm "${CHU_CAM.exec(dan + moc)?.[0]}"`);
+    if (quet !== 'xau') kiem(chon > 0 ? !/chưa có năm nào/.test(dan) : /chưa có năm nào thật thuận/.test(dan), `${ten}: câu dặn không khớp mức ${k.chon.huong}`);
+    kiem(k.ds.every((x) => moc.includes(`- ${x.nam} (${x.tuoi} tuổi âm)`)), `${ten}: khối mốc thiếu năm`);
+  }
+});
+kiem(quetNam({ laSo: CAC_LA[0], chuDe: 'tong-quan', q: { so: 6, quet: 'mo', tu: 2027 }, namNay: 2026, thangNay: 11 }) === null, 'không có cung để đọc thì không được chấm bừa');
+{
+  const het = quetNam({ laSo: CAC_LA[0], chuDe: 'tinh-cam', q: { so: 2, quet: 'nhat', tu: 2026, nam: [2026, 2027] }, namNay: 2026, thangNay: 11 })?.quet;
+  kiem(!!het && (het.chon.nam === 2026) === !!het.sapHet, 'năm đang chạy chỉ còn vài tuần mà không báo');
+  const con = quetNam({ laSo: CAC_LA[0], chuDe: 'tinh-cam', q: { so: 2, quet: 'nhat', tu: 2026, nam: [2026, 2027] }, namNay: 2026, thangNay: 3 })?.quet;
+  kiem(!!con && !con.sapHet, 'giữa năm mà báo năm sắp hết');
+}
+console.log(`  quét 40 lá: ${coThuan}/${tong} lượt "bao giờ" có năm thuận trong 6 năm tới`);
+
+/* ------------------------------------------------ D. lượt thật với model giả */
+
+let loiNhac: string[] = [];
+let traLoiGia: (user: string) => string = () => '';
+globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+  const u = String(url instanceof Request ? url.url : url);
+  if (!u.includes('api.groq.com')) return new Response('khong co mang trong test', { status: 500 });
+  const msgs = (JSON.parse(String(init?.body ?? '{}')).messages ?? []) as { role: string; content: string }[];
+  const user = msgs.filter((m) => m.role === 'user').pop()?.content ?? '';
+  loiNhac.push(user);
+  const noiDung = JSON.stringify({
+    answer: traLoiGia(user),
+    claims: [
+      {
+        claim: 'Phần này có chỗ dựa và có chỗ vướng',
+        evidenceIds: [/^(F\d{3})\./m.exec(user)?.[1] ?? 'F001'],
+        direction: /"direction" của claims\[0\] là "([a-z]+)"/.exec(user)?.[1] ?? 'thuan',
+      },
+    ],
+    suggestedQuestions: [],
+  });
+  return new Response(
+    JSON.stringify({ choices: [{ message: { content: noiDung }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } }
+  );
+}) as typeof fetch;
+
+type Vao = Parameters<typeof traLoiFocused>[0];
+const HOM_NAY = bayGioAm(new Date('2026-12-26T05:00:00Z'));
+async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}) {
+  loiNhac = [];
+  const r = await traLoiFocused(
+    { laSo, namXem: 2026, thangXem: 11, ghiNhatKy: false, dungModelPhanLoai: false, cauHoi, chartHashLaSo: 'la-thu', userId: 'nguoi-thu', ...them } as Vao,
+    phienBanHienTai,
+    async () => [],
+    HOM_NAY,
+    { truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
+  );
+  return { r: r as { van?: string; loi?: string; meta?: MetaLuot }, nhac: loiNhac };
+}
+/** Bảng năm và năm đọc kỹ, lấy lại từ chính lời nhắc gửi đi */
+function docLoiNhac(user: string) {
+  const ds = [...user.matchAll(/^- (\d{4}) \((\d+) tuổi âm\): (.+)$/gmu)].map((m) => ({ nam: Number(m[1]), tuoi: Number(m[2]), muc: m[3] }));
+  const chon = Number(/^Đang đọc kỹ: năm (\d{4})/mu.exec(user)?.[1]);
+  const kem = Number(/^Đang đọc kỹ: năm \d{4}, kèm năm (\d{4})/mu.exec(user)?.[1]) || null;
+  return { ds, chon, kem };
+}
+const duKien = (user: string) => user.split('\n').filter((d) => /^F\d{3}\. /.test(d));
+
+async function luotThat() {
+  const LA_THU = lapLaSo({ ngay: 12, thang: 7, nam: 1996, gio: 9, gioiTinh: 'nu' });
+  for (const laSo of [LA_THU, CAC_LA[3], CAC_LA[8], CAC_LA[17]]) {
+    const sinh = laSo.thongTin.amLich.nam;
+    for (const cau of ['Bao giờ tôi có tình yêu ổn định?', 'Bao giờ tôi hết khổ?', 'Năm nào tôi vất vả nhất?', 'Nên mua nhà năm nay hay sang năm?', 'Bao giờ sức khỏe tôi đỡ hơn?']) {
+      const ten = `sinh ${sinh} «${cau}»`;
+      traLoiGia = (user) => {
+        const { ds, chon, kem } = docLoiNhac(user);
+        const tuoi = ds.find((x) => x.nam === chon)?.tuoi;
+        return `Bạn để ý năm ${chon}, khi bạn ${tuoi} tuổi âm. Năm ấy phần này khác những năm quanh đó.${kem ? ` Năm ${kem} thì chưa bằng.` : ''}`;
+      };
+      const a = await luot(laSo, cau);
+      const nhac = a.nhac[0] ?? '';
+      const { ds, chon, kem } = docLoiNhac(nhac);
+      kiem(a.nhac.length === 1 && !a.r.loi, `${ten}: câu nói đúng năm bị trả về (${a.nhac.length} lượt gọi, ${a.r.loi ?? ''})`);
+      kiem(!!a.r.meta?.quangNam?.quet, `${ten}: dấu ký không ghi là đã chấm từng năm`);
+      kiem(ds.length >= 2 && ds.some((x) => x.nam === chon), `${ten}: khối mốc không có bảng năm`);
+      kiem(duKien(nhac).some((d) => d.includes(`Năm ${chon}`)), `${ten}: không có dữ kiện của năm ${chon}`);
+      if (kem) kiem(duKien(nhac).some((d) => d.includes(`Năm ${kem}`)), `${ten}: không có dữ kiện của năm ${kem}`);
+      kiem(/KẾT LUẬN/u.test(nhac) && nhac.includes('"direction" của claims[0]'), `${ten}: không có kết luận cho năm đã chọn`);
+      if (cau.startsWith('Bao giờ')) {
+        const dau = ds.find((x) => x.muc.startsWith('thuận'));
+        if (dau) kiem(dau.nam === chon, `${ten}: đọc năm ${chon}, năm thuận sớm nhất là ${dau.nam}`);
+      }
+
+      // "Vì sao" đọc lại đúng những năm ấy
+      if (a.r.meta && a.r.van) {
+        traLoiGia = () => 'Vì phần này có chỗ dựa rõ. Chỗ dựa ấy theo bạn lâu dài.';
+        const b = await luot(laSo, 'Vì sao lại vậy?', {
+          luotTruoc: a.r.meta,
+          lichSu: [
+            { vaiTro: 'nguoi-dung', noiDung: cau },
+            { vaiTro: 'tro-ly', noiDung: a.r.van },
+          ],
+        } as Partial<Vao>);
+        const lai = docLoiNhac(b.nhac[0] ?? '');
+        kiem(lai.chon === chon && lai.ds.length === ds.length, `${ten} rồi "vì sao": đọc năm ${lai.chon}, lượt trước đọc năm ${chon}`);
+      }
+
+      traLoiGia = () => `Bạn để ý năm ${chon + 40}. Năm ấy phần này khác hẳn những năm quanh đó.`;
+      kiem((await luot(laSo, cau)).nhac.length > 1, `${ten}: nói năm ${chon + 40} mà vẫn cho qua`);
+      traLoiGia = () => `Bạn để ý năm ${chon}. Sau Tết năm ấy là lúc phần này khác hẳn.`;
+      kiem((await luot(laSo, cau)).nhac.length > 1, `${ten}: nói "sau Tết" trong khi chỉ đọc tới năm mà vẫn cho qua`);
+    }
+
+    // Hỏi chung thì vẫn phải có một kết luận, đọc ở cung Mệnh
+    traLoiGia = () => 'Năm nay của bạn có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách sống của bạn.';
+    const chung = await luot(laSo, 'Năm nay của tôi thế nào?');
+    kiem(/"direction" của claims\[0\] là "/.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
+
+    // Lối dặn cũ (để so khi đo) không được đổi theo
+    for (const kieu of ['cu', 'gon']) {
+      process.env.CELES_CHAT_LOI_DAN = kieu;
+      const cu = await luot(laSo, 'Bao giờ tôi lấy chồng?');
+      process.env.CELES_CHAT_LOI_DAN = 'moi';
+      kiem(!!cu.nhac[0] && !/^Đang đọc kỹ:|đã được xét riêng/mu.test(cu.nhac[0]), `lối dặn ${kieu}: cũng chấm từng năm, phép đo so sánh bị lệch`);
+    }
+  }
+}
+
+luotThat()
+  .then(() => {
+    if (loi.length) {
+      console.log(`TRƯỢT ${loi.length}:`);
+      for (const x of loi.slice(0, 40)) console.log(` - ${x}`);
+      process.exit(1);
+    }
+    console.log(`Tất cả đạt (${dat} phép kiểm).`);
+  })
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

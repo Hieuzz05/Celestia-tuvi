@@ -10,6 +10,7 @@
  */
 
 import { laProductionThat } from '@/lib/moi-truong-dem';
+import type { KetQuaKiemDuyet } from '../kiem-duyet';
 
 type Env = Record<string, string | undefined>;
 
@@ -20,11 +21,45 @@ export type ThoiGianVet =
   | { loai: 'thang-am'; namAm: number; thangAm: number; nhuan: boolean };
 
 export interface LanGoiVet {
-  stt: 1 | 2;
+  /** Thứ tự trong lượt: nhiều nhất 3 (viết, sửa câu, viết lại) */
+  stt: number;
+  viec: 'viet' | 'sua-cau' | 'viet-lai';
   ms: number;
   tokVao?: number;
   tokRa?: number;
   loi: { ma: string }[];
+}
+
+/**
+ * Tóm tắt một lượt cho cột `ai_requests.ket_qua_kiem_duyet` (CELES-102). Trước đây đường này ghi
+ * null nên không đo được trên production bao nhiêu lượt phải sửa câu, viết lại hay báo lỗi.
+ * Chỉ mã và số, `moTa` để trống: không chữ nào của câu trả lời đi vào nhật ký.
+ */
+export function kiemDuyetFocused(v: {
+  van: string;
+  claims: readonly { evidenceIds: readonly string[] }[];
+  vet: {
+    lanGoi: number;
+    loi: readonly { ma: string }[];
+    lan: readonly LanGoiVet[];
+    suaMa?: readonly string[];
+    suaCau?: { nhan: number; bo: number };
+  };
+  phienBan: string;
+}): KetQuaKiemDuyet {
+  const con = [...new Set(v.vet.loi.map((l) => l.ma))];
+  const daSua = new Set([...v.vet.lan.flatMap((l) => l.loi.map((x) => x.ma)), ...(v.vet.suaMa ?? [])]);
+  con.forEach((m) => daSua.delete(m));
+  return {
+    dat: Boolean(v.van) && con.length === 0,
+    // Còn lỗi mà vẫn có văn = lỗi dùng chữ được trả kèm; không có văn = lượt báo lỗi, đã hoàn lượt
+    loi: con.map((ma) => ({ ma, mucDo: v.van ? 'canh-bao' : 'chan', moTa: '' })),
+    phuSong: v.claims.length ? v.claims.filter((c) => c.evidenceIds.length > 0).length / v.claims.length : 0,
+    phienBan: v.phienBan,
+    soLanGoi: v.vet.lanGoi,
+    ...(daSua.size ? { daSua: [...daSua].sort() } : {}),
+    ...(v.vet.suaCau ? { soCauSua: v.vet.suaCau.nhan, soCauBo: v.vet.suaCau.bo } : {}),
+  };
 }
 
 export interface VetPreview {
@@ -72,6 +107,14 @@ export interface VetPreview {
     biGo: string[];
     muc: { t: string; id: string; v: number; cheDo: string }[];
   };
+  /** Lượt chạy bản lời dặn nào (`loiDanChat`); không có = bản cũ */
+  loiDan?: 'gon' | 'moi';
+  /** Lượt đọc lá số gốc: mã việc trong `quang-doc.ts`, không phải chữ của câu hỏi */
+  goc?: string;
+  /** Việc đang hỏi: mã trong `linh-vuc.ts`, không phải chữ của câu hỏi */
+  linhVuc?: string;
+  /** Câu "bao giờ": chấm kiểu gì, từ năm nào tới năm nào, đọc kỹ năm nào ("mo:2027-2032>2030") */
+  quet?: string;
 }
 
 export const vetBat = (env: Env = process.env) => env.CELES_FOCUSED_TRACE === '1' && !laProductionThat(env);

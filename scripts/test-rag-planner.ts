@@ -17,7 +17,7 @@ import { canChiCuaNam, namAmHienTai, namAmSapToi } from '../lib/tuvi/bay-gio';
 import { cumVietHoa, tachTuKhoa } from '../lib/rag/cum-tu-khoa';
 import { chonDaDang, doTrung, mucChacChan, NGUONG_TRUNG } from '../lib/rag/uu-tien-nguon';
 import type { DoanUngVien } from '../lib/rag/truy-hoi';
-import { nhanDangThucThe, TEN_SAO_TRONG_TU_DIEN, TU_DIEN_THUC_THE, traThucThe } from '../lib/rag/thuc-the';
+import { boDau, KHONG_QUET_TU_DO, nhanDangThucThe, TEN_SAO_TRONG_TU_DIEN, TU_DIEN_THUC_THE, traThucThe } from '../lib/rag/thuc-the';
 import { lapLaSo } from '../lib/tuvi/ansao';
 
 let sai = 0;
@@ -43,6 +43,51 @@ kiem('Tử Vi là chính tinh', traThucThe('Tử Vi')?.loai === 'STAR');
   kiem('Nhận ra Hoá Kỵ trong câu', ids.includes('TRANSFORMATION.HOA_KY'), ids);
   kiem('Nhận ra Quan Lộc trong câu', ids.includes('PALACE.QUAN_LOC'), ids);
   kiem('Nhận ra mốc năm nay là lưu niên', ids.includes('PERIOD.LUU_NIEN'), ids);
+}
+
+// CELES-51: so chữ đã bỏ dấu thì "đã là" thành Đà La, "từ Phu Thê" thành Tử Phù. Gõ có dấu thì phải
+// đúng dấu mới là tên; gõ không dấu, hoặc viết như tên (hoa cả cụm, đứng sau "sao" / "cung") vẫn nhận.
+{
+  const id = (cau: string) => nhanDangThucThe(cau).map((t) => t.id);
+  const KHONG: [string, string][] = [
+    ['Chuyện này đã là cũ rồi.', 'STAR.DA_LA'],
+    ['Đã là người lớn thì tự quyết.', 'STAR.DA_LA'],
+    ['Ảnh hưởng đi từ Phu Thê sang.', 'STAR.TU_PHU'],
+    ['Từ Phu Thê nhìn sang Quan Lộc.', 'STAR.TU_PHU'],
+    ['Mệnh có Tử Phủ đồng cung.', 'STAR.TU_PHU'],
+    ['Bạn có thiên phú về ngôn ngữ.', 'STAR.THIEN_PHU'],
+    ['Khoản này tiêu hao khá nhiều sức.', 'STAR.TIEU_HAO'],
+    ['Bạn vốn thiện lương.', 'STAR.THIEN_LUONG'],
+    ['Đó là cái cũ nhất trong nhà.', 'FORMATION.CU_NHAT'],
+    ['Phần này dễ vướng ở khâu giấy tờ.', 'MARKER.DE_VUONG'],
+    ['Ông ấy từng làm quan.', 'MARKER.LAM_QUAN'],
+    ['Đi chơi với bạn thân.', 'PALACE.MENH'],
+    ['Điều này cũng quan trọng.', 'PALACE.QUAN_LOC'],
+    ['Người yếu thì nên nghỉ.', 'PALACE.PHU_THE'],
+  ];
+  for (const [cau, khong] of KHONG) kiem(`"${cau}" không ra ${khong}`, !id(cau).includes(khong), id(cau));
+  const CO: [string, string][] = [
+    ['Ảnh hưởng đi từ Phu Thê sang.', 'PALACE.PHU_THE'],
+    ['da la o menh thi sao', 'STAR.DA_LA'],
+    ['nam nay hoa ky o dau', 'TRANSFORMATION.HOA_KY'],
+    ['Hoá Kỵ năm nay ở đâu?', 'TRANSFORMATION.HOA_KY'],
+    ['Hóa Kỵ năm nay ở đâu?', 'TRANSFORMATION.HOA_KY'],
+    ['đà la ở mệnh', 'STAR.DA_LA'],
+    ['Mệnh có Tả Phù.', 'STAR.TA_PHU'],
+    ['Mệnh có Tả Phụ.', 'STAR.TA_PHU'],
+    ['Cung có Quan Phù.', 'STAR.QUAN_PHU_THAI_TUE'],
+    ['Cung có Quan Phủ.', 'STAR.QUAN_PHU_LOC_TON'],
+    // Sách quét sai dấu: viết như tên thì vẫn là tên.
+    ['Mệnh có Thái Đương sáng sủa.', 'STAR.THAI_DUONG'],
+    ['gặp sao thiên lượng thì đỡ', 'STAR.THIEN_LUONG'],
+  ];
+  for (const [cau, co] of CO) kiem(`"${cau}" ra ${co}`, id(cau).includes(co), id(cau));
+  const thieu = TU_DIEN_THUC_THE.filter((t) => !KHONG_QUET_TU_DO.has(boDau(t.ten)))
+    .filter((t) => !nhanDangThucThe(t.ten).some((x) => x.ten === t.ten)).map((t) => t.ten);
+  kiem('Mọi tên trong từ điển tự nhận ra chính nó', thieu.length === 0, thieu);
+  const thieuBiDanh = TU_DIEN_THUC_THE.flatMap((t) => t.biDanh.map((b) => [b, t.id] as const))
+    .filter(([b, i]) => !KHONG_QUET_TU_DO.has(boDau(b)) && !id(b).includes(i)).map(([b]) => b);
+  kiem('Mọi cách gọi khác gõ không dấu vẫn nhận ra', thieuBiDanh.length === 0, thieuBiDanh);
 }
 
 // Từ điển phải phủ đúng những gì engine an được. Chạy engine trên nhiều can chi
@@ -480,6 +525,28 @@ const PHAM_VI: [string, string, number | undefined][] = [
   ['sau này tôi có giàu không?', 'giai-doan', undefined],
   ['những năm tới tôi có giàu không', 'giai-doan', undefined],
   ['tương lai tôi có giàu không', 'giai-doan', undefined],
+  // Một quãng nhiều năm không phải sang năm, cũng không phải năm nay
+  ['Mười năm tới công việc của tôi ra sao?', 'giai-doan', undefined],
+  ['3 năm nữa tôi có mua được nhà không?', 'giai-doan', undefined],
+  ['trong 5-10 năm sắp tới tiền bạc thế nào', 'giai-doan', undefined],
+  ['trong năm năm tới tôi có giàu không', 'giai-doan', undefined],
+  ['muoi nam toi cong viec cua toi ra sao', 'giai-doan', undefined],
+  ['may nam toi cong viec the nao', 'giai-doan', undefined],
+  ['vài ba năm nữa tôi có con không', 'giai-doan', undefined],
+  ['các năm sau công việc thế nào', 'giai-doan', undefined],
+  ['Mấy năm nay tôi làm ăn cứ thua lỗ, sao vậy?', 'giai-doan', undefined],
+  ['hai năm gần đây sức khoẻ tôi kém hẳn', 'giai-doan', undefined],
+  ['Mấy năm nay tôi thua lỗ, năm nay có khá hơn không?', 'nam', 2026],
+  ['tháng 10 năm tới tôi có nên cưới không', 'thang', 2027],
+  ['từ tháng 3 đến 5 năm sau có nên mở quán không', 'thang', 2027],
+  ['sinh con thứ hai năm tới được không', 'nam', 2027],
+  ['vận may năm tới của tôi ra sao', 'nam', 2027],
+  ['van may nam toi cua toi ra sao', 'nam', 2027],
+  ['đầu tư năm tới có lời không', 'nam', 2027],
+  ['anh Hai năm nay có cưới được không', 'nam', 2026],
+  ['tôi là nam năm nay 30 tuổi, công việc thế nào', 'nam', 2026],
+  ['em 25 năm tới có lấy chồng được không', 'nam', 2027],
+  ['Việt Nam năm tới kinh tế thế nào', 'nam', 2027],
   ['tương lai gần công việc có khá hơn không?', 'gan', undefined],
   ['vài tháng tới có tiền không', 'gan', undefined],
   ['thời gian tới tôi có đổi việc không', 'gan', undefined],

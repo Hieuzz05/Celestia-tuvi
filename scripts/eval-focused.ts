@@ -478,8 +478,8 @@ function tongKet(barnum: ReturnType<typeof chamBarnum> | null) {
     `${soThuLai}/${ketQua.length} = ${(tiLeThuLai * 100).toFixed(1)}%${theoLyDo ? ` (${theoLyDo})` : ''}`,
     tiLeThuLai <= NGUONG.thuLai
   );
-  const quaHaiLan = ketQua.filter((d) => d.lanGoi > 2).length;
-  them('Gọi model quá 2 lần một lượt', `${quaHaiLan}`, quaHaiLan === 0);
+  const quaBaLan = ketQua.filter((d) => d.lanGoi > 3).length;
+  them('Gọi model quá 3 lần một lượt', `${quaBaLan}`, quaBaLan === 0);
   const e5 = tiLe(ketQua, (d) => d.loi502);
   them('502', `${e5.dat}/${e5.tong}`, pct(e5) <= NGUONG.loi502);
   const kh = tiLe(ketQua, (d) => d.khuonDung);

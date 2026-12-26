@@ -1,5 +1,6 @@
 import { taoSupabaseAdmin } from '@/lib/supabase/admin';
 import { phamViDem } from '@/lib/moi-truong-dem';
+import { ngayDuongVietNam } from '@/lib/tuvi/bay-gio';
 
 /**
  * Bộ nhớ đệm cho nội dung do AI sinh ra.
@@ -307,7 +308,8 @@ export async function xoaDemLaSo(chartHash: string, beMats: BeMat[]): Promise<{ 
 /** Khoá kỳ theo ngày dương — dùng cho thứ đổi mỗi ngày */
 export function kyTheoNgay(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `ngay:${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const homNay = ngayDuongVietNam(d);
+  return `ngay:${homNay.nam}-${p(homNay.thang)}-${p(homNay.ngay)}`;
 }
 
 /** Khoá kỳ theo tháng ÂM LỊCH — lá số đếm tháng theo tuần trăng, không theo lịch dương */

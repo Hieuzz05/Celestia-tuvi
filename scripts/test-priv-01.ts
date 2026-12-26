@@ -61,6 +61,14 @@ const chuoi = (o: unknown) => JSON.stringify(o);
   kiem('ai_requests: kiểm duyệt chỉ mã/số/phiên bản', chuoi(d.ket_qua_kiem_duyet) === chuoi({ dat: false, phuSong: 0.5, phienBan: 'v', loi: [{ ma: 'LO_NGUON', mucDo: 'chan' }] }), d.ket_qua_kiem_duyet);
   kiem('ai_requests: giữ id, model, độ trễ, đạt', d.request_id === 'r1' && d.user_id === 'u1' && d.model === 'm' && d.do_tre_ms === 9 && d.dat === false);
   kiem('rút gọn kiểm duyệt rỗng', rutGonKiemDuyet(undefined) === null);
+
+  // Đường Focused (CELES-102): số lần gọi và mã đã sửa được ghi, chuỗi không phải mã thì bị loại
+  const f = rutGonKiemDuyet({ ...kd, soLanGoi: 2, daSua: ['HOA_SAI', 'chồng bạn sẽ bỏ đi', 'Sao Thái Dương'], soCauSua: 1, soCauBo: 0 });
+  kiem(
+    'ai_requests: vết Focused chỉ mã và số',
+    chuoi(f) === chuoi({ dat: false, phuSong: 0.5, phienBan: 'v', loi: [{ ma: 'LO_NGUON', mucDo: 'chan' }], soLanGoi: 2, daSua: ['HOA_SAI'], soCauSua: 1, soCauBo: 0 }),
+    f
+  );
 }
 
 {

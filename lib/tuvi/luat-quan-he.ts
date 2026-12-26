@@ -91,6 +91,11 @@ export interface LuatQuanHe {
   /** `tru`: danh sách âm — sao KHÔNG chịu tác động dù thuộc nhóm (Phủ không chế được Không Kiếp) */
   biTacDong: (TapSao & { tru: string[] }) | KhongApDung;
   viTri: ViTriQuanHe;
+  /**
+   * Câu sách nói các sao chủ động "đồng cung": chúng phải ngồi chung MỘT cung, dù cung đó tọa thủ hay
+   * chiếu về bên bị tác động. Không ghi = hội đủ trong tam phương là khớp (CELES-89).
+   */
+  chuDongDongCung?: true;
   /** Cung (chiIndex) được nhận cho từng bên, tách khỏi độ sáng; theo từng sao khi mỗi sao một danh sách */
   dieuKienCung: { chuDong: number[] | KhongApDung; biTacDong: Record<string, number[]> | number[] | KhongApDung };
   doSang: { chuDong: DieuKienDoSang; biTacDong: DieuKienDoSang };
@@ -795,6 +800,8 @@ export const LUAT_QUAN_HE: readonly LuatQuanHe[] = [
     chuDong: du('Thiên Tướng', 'Vũ Khúc'),
     biTacDong: bi(mot(...LUC_SAT)),
     viTri: 'tam-phuong',
+    // TH 4058: "khi Vũ khúc ĐỒNG CUNG với Thiên Tướng" — chỉ có ở Dần, Thân
+    chuDongDongCung: true,
     dieuKienCung: KHONG_DIEU_KIEN_CUNG,
     doSang: BAT_KY,
     canKem: KAD,
@@ -1816,6 +1823,12 @@ export function kiemBangQuanHe(bang: readonly LuatQuanHe[]): string[] {
       loi.push(`${m}: một nhóm tác giả, bậc ngưỡng vượt mức giảm`);
     // Luật ngoại lệ vẫn được phán chiều riêng (Thất Sát đủ tứ sát: tắt luật dụng VÀ lật hung)
     if ((l.muc === 'thu-hep' || l.muc === 'giam-luat') && l.ngoaiLeCua === KAD) loi.push(`${m}: mức ${l.muc} phải có ngoaiLeCua`);
+    // Câu sách nói "đồng cung" mà luật cho khớp cả khi hai sao ở hai cung khác nhau là rộng hơn sách
+    const nhieuSao = l.chuDong.kieu === 'tat-ca' && l.chuDong.sao.length >= 2;
+    if (l.chuDongDongCung && (!nhieuSao || l.viTri === 'dong-cung'))
+      loi.push(`${m}: chuDongDongCung chỉ dùng cho luật đòi đủ nhiều sao ở tam phương`);
+    if (nhieuSao && l.viTri === 'tam-phuong' && !l.chuDongDongCung && l.nguon.some((x) => /đồng cung|đồng độ|cùng cung/i.test(x.trich)))
+      loi.push(`${m}: trích nói "đồng cung" mà luật khớp cả khi sao chủ động ở hai cung (thiếu chuDongDongCung)`);
     if (l.ngoaiLeCua === l.ma) loi.push(`${m}: ngoaiLeCua trỏ vào chính nó`);
     if (l.ngoaiLeCua !== KAD && !bang.some((x) => x.ma === l.ngoaiLeCua)) loi.push(`${m}: ngoaiLeCua trỏ tới luật không có (${l.ngoaiLeCua})`);
     for (const x of [...l.nguon, ...l.nguonNguoc]) if (x.den !== undefined && x.den < x.dong) loi.push(`${m}: khoảng dòng ngược ${x.dong}–${x.den}`);

@@ -16,6 +16,7 @@ import type { TinNhan } from '@/lib/ai/prompt';
 import { canChiCuaNam } from '@/lib/tuvi/bay-gio';
 import type { ThoiDiemAm } from '@/lib/tuvi/bay-gio';
 import { dungKhoiChoPrompt, type GoiBangChung } from '../bang-chung';
+import { khoiDuKienChat, khoiKetLuanChat, khoiKhuonChat, SYSTEM_CHAT, type PhanThang } from './loi-dan-chat';
 import { khoiNghiemLy, type NghiemLyTrongGoi } from './nghiem-ly-luot';
 import { dungChuanNgonNgu } from '../chuan-ngon-ngu';
 import type { DauMoc, LopDauMoc, NghiengVe } from '../nghieng-ve';
@@ -23,11 +24,15 @@ import type { MucAnToan } from '../an-toan';
 import { chonBoiCanhHoiThoai } from '../tiep-noi';
 import { VAN_PHONG_CELES_CHAT } from '../van-phong';
 import { nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
+import { CHUAN_NGON_NGU_GON, chenChuGiai, thayMotLan } from './giong-gon';
+import { cauDanNhieuNam, khoiMocNhieuNam, type ChangDoc, type KetLuanChangKhac } from './chang-van';
+import { cauDanQuet } from './quet-nam';
+import type { KieuGoc } from './la-goc';
 import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
 import type { NgonNgu } from './ngon-ngu';
 import type { BoiCanhThoiGian, PhanLoai } from './phan-loai';
-import { ngayDuongCua, type CuaSoAm } from './thang-am';
+import { namDuongCua, ngayDuongCua, type CuaSoAm } from './thang-am';
 
 /* --------------------------------------------------------------- giọng */
 
@@ -108,6 +113,25 @@ LUẬT CHO "claims" — người đọc KHÔNG thấy, dùng để kiểm căn c
 - "timeRefs" chỉ khi claim nói về một mốc ("nam" = năm đang đọc; "W1" / "W2" = một phần của tháng, theo khối THỜI GIAN).
 
 LUẬT CHO "suggestedQuestions": lời người dùng bấm, không phải lời bạn dặn. Mỗi chip đi sâu thêm MỘT lớp so với câu vừa hỏi, không lặp lại câu ấy hay chip lượt trước. Không chip hỏi tên, họ của người khác; không chip hỏi vận riêng của người khác; không chip "Tháng nào…", "Khi nào…"; không chip khuyên ("Có nên…"), hỏi tính cách người khác, hỏi kéo dài bao lâu, hay nhắc "Đại vận".`;
+
+/**
+ * CELES-99 — lời dặn GỌN (cờ `CELES_CHAT_GON`, chỉ tiếng Việt). Dựng từ CHÍNH `SYSTEM_FOCUSED` bằng
+ * ba phép thay; mọi phần khác giữ nguyên chữ. Phép thay nào không khớp đúng một lần thì không thay
+ * (không ném lỗi); bài kiểm trong scripts/test-focused.ts canh để không lệch lặng lẽ.
+ *   1. Giọng: bỏ khối văn phong chat, chuẩn ngôn ngữ dùng bản gọn (lib/rag/focused/giong-gon.ts).
+ *   2. Tên sao: bỏ "ý nghĩa đời thường trước, tên sau"; giữ "tên phải có trong DỮ KIỆN".
+ *   3. Bỏ hai chữ "liền mạch": câu trả lời được chia đoạn.
+ */
+const SYSTEM_FOCUSED_GON = (
+  [
+    [GIONG_CHAT, CHUAN_NGON_NGU_GON],
+    [
+      'Không bắt buộc nêu tên sao. Nếu nêu, nói ý nghĩa đời thường trước, tên sau, và tên phải có trong DỮ KIỆN.',
+      'Không bắt buộc nêu tên sao; tên nào nêu ra phải có trong DỮ KIỆN.',
+    ],
+    ['- Văn xuôi liền mạch:', '- Văn xuôi:'],
+  ] as const
+).reduce<string>((s, [cu, moi]) => thayMotLan(s, cu, moi), SYSTEM_FOCUSED);
 
 /* --------------------------------------------------------- theo khuôn */
 
@@ -226,6 +250,46 @@ export function nghiengHienThi(
 }
 
 /**
+ * Ba bản lời dặn chat đang được so (CELES-102): `cu` = bản chạy từ trước, `gon` = CELES-99,
+ * `moi` = lib/rag/focused/loi-dan-chat.ts. Đo xong thì xoá hai bản thua cùng cờ chọn bản.
+ */
+export type LoiDan = 'cu' | 'gon' | 'moi';
+
+/**
+ * Khối kết luận của một quãng đọc, đúng bản lời dặn đang chạy. MỘT chỗ cho cả prompt lẫn bộ tên
+ * được gọi: hai nơi dựng khối khác nhau là tên model vừa đọc trong prompt bị chặn thành "ngoài gói".
+ */
+export function khoiKetLuanLuot(
+  n: NghiengVe | null,
+  v: {
+    goi: Pick<GoiBangChung, 'duKien'>;
+    khuon: PhanLoai['khuon'];
+    hoiThang?: boolean;
+    /** Phần của tháng đang hỏi, khi các phần được đọc riêng */
+    phanThang?: PhanThang;
+    loiDan?: LoiDan;
+    /** Khối của lượt đọc lá số gốc: thay hẳn khối kết luận của lớp hạn */
+    goc?: string;
+    /** Quãng còn lại của câu hỏi nhiều năm */
+    chang?: KetLuanChangKhac;
+    /** Tên việc đang hỏi, theo bảng lĩnh vực */
+    tenViec?: string;
+  }
+): string {
+  if (v.goc !== undefined) return v.goc;
+  if (v.loiDan !== 'moi' || !n?.lopHan || v.khuon === 'G') return khoiNghiengFocused(n, v.goi, v.khuon, v.hoiThang, v.phanThang?.ma);
+  // Sao gốc vắng ở phần dữ kiện thì không nêu: model không có mã F nào để dẫn cho nó
+  const nen = n.lopHan.nen.filter(tenCoTrongDuKien(v.goi));
+  return khoiKetLuanChat({ ...n, lopHan: { ...n.lopHan, nen } }, { hoiThang: v.hoiThang, phanThang: v.phanThang, chang: v.chang, tenViec: v.tenViec });
+}
+
+/** Dấu hiệu chỉ gọi những tên sao đã in ở phần dữ kiện của lượt */
+function tenCoTrongDuKien(goi: Pick<GoiBangChung, 'duKien'>): (d: DauMoc) => boolean {
+  const tap = tapTenTuGoi(goi.duKien, [], [], true);
+  return (d) => quetTen(d.ten).filter((t) => t.loai !== 'cung').every((t) => tap.has(khoaTen(t.ten)));
+}
+
+/**
  * Tập tên guard cho phép trong một lượt, dựng từ đúng các mặt chữ prompt in ra:
  * `noiDung` của dữ kiện, khối nghiêng (đầu mốc có tên, cách cục) và câu hỏi khi
  * tra cứu đích danh. `tenHien` là đầu mốc + cách cục đã in, dùng cho lớp sửa tên.
@@ -237,10 +301,16 @@ export function tenDuocGoiTrongLuot(v: {
   cauTraCuu?: string;
   /** Hỏi một tháng — để guard đọc đúng chữ khối nghiêng model thấy (K3) */
   hoiThang?: boolean;
+  /** Bản lời dặn của lượt: phải trùng bản đưa cho `dungPromptFocused` */
+  loiDan?: LoiDan;
+  /** Khối của lượt đọc lá số gốc, đúng chuỗi đưa vào prompt */
+  goc?: string;
+  /** Quãng còn lại của câu hỏi nhiều năm, đúng bản đưa vào prompt */
+  chang?: KetLuanChangKhac;
 }): { tapTen: Set<string>; tenHien: string[] } {
   const hien = nghiengHienThi(v.nghieng, v.goi, v.khuon);
   const tenHien = hien ? [...hien.dauMoc.map((d) => d.ten), ...hien.cachCuc] : [];
-  const chu = [khoiNghiengFocused(v.nghieng, v.goi, v.khuon, v.hoiThang), ...(v.cauTraCuu ? [v.cauTraCuu] : [])];
+  const chu = [khoiKetLuanLuot(v.nghieng, v), ...(v.cauTraCuu ? [v.cauTraCuu] : [])];
   return { tapTen: tapTenTuGoi(v.goi.duKien, chu, tenHien, !!v.nghieng?.lopHan), tenHien };
 }
 
@@ -259,14 +329,14 @@ export function khoiNghiengFocused(
   const hien = nghiengHienThi(n, goi, khuon);
   if (!n || !hien) return '';
   if (n.lopHan) {
-    const tap = tapTenTuGoi(goi.duKien, [], [], true);
-    const dung = (d: DauMoc) => quetTen(d.ten).filter((t) => t.loai !== 'cung').every((t) => tap.has(khoaTen(t.ten)));
+    const dung = tenCoTrongDuKien(goi);
     const dong = (d: DauMoc) => `- ${d.ten}: ${d.y}`;
-    const ben = (h: 'do' | 'can') => n.dauMoc.filter((d) => d.huong === h && dung(d)).map(dong).join('\n') || '(không có dữ kiện tương ứng)';
+    const ben = (h: 'do' | 'can') => n.dauMoc.filter((d) => !d.haiMat && d.huong === h && dung(d)).map(dong).join('\n') || '(không có dữ kiện tương ứng)';
+    const haiMat = n.dauMoc.filter((d) => d.haiMat && dung(d)).map(dong).join('\n');
     const nen = n.lopHan.nen.filter(dung).map(dong).join('\n');
     return `DỮ KIỆN VẬN HẠN CỦA ${n.namXem} — ${n.phanDoi}
 Thuận lợi:\n${ben('do')}
-Điều cản trở:\n${ben('can')}
+Điều cản trở:\n${ben('can')}${haiMat ? `\nCó cả hai mặt:\n${haiMat}` : ''}
 CUNG GỐC ĐẶT TRONG VẬN:\n${nen}${hien.cachCuc.length ? `\nCách cục đọc được ở phần này: ${hien.cachCuc.join(', ')}.` : ''}
 HƯỚNG ĐÃ CHỐT: ${(hoiThang && MO_TA_HUONG_THANG[n.huong]) || MO_TA_HUONG[n.huong]}. ${cuaSo ? `Claim của cửa sổ ${cuaSo} dùng timeRefs ["${cuaSo}"] và direction "${NHAN_CHIEU[nhomCuaHuong(n.huong)]}"; không gán hướng phần này cho kết luận cả tháng.` : `"direction" của claims[0] là "${NHAN_CHIEU[nhomCuaHuong(n.huong)]}".`}
 Chỉ diễn đạt kết quả và căn cứ ở trên. Không tự cân lại cung gốc, không suy thêm mức hoá giải, không bắt buộc nêu hai mặt hay bịa phía không có dữ kiện.
@@ -409,6 +479,13 @@ export function khoiMoc(m: MocTinhSan, khuon?: PhanLoai['khuon']): string {
     const con = 12 - m.bayGio.thang;
     dong.push(con > 0 ? `Năm âm ${namHieuLuc} còn ${con} tháng sau tháng hiện tại.` : `Năm âm ${namHieuLuc} đang ở tháng cuối.`);
   }
+  // Từ 1/1 tới Tết mà đọc năm mới: người hỏi cần biết năm ấy chưa bắt đầu. Dòng này không nêu số năm
+  // cũ và không nêu ngày, vì hai thứ đó nằm ngoài bộ mốc hợp lệ của câu trả lời.
+  if (!thang && khuon !== 'D' && namHieuLuc === m.bayGio.nam + 1 && namHieuLuc === namDuongCua(m.bayGio)) {
+    dong.push(
+      `Năm ${namHieuLuc} (${canChiCuaNam(namHieuLuc)}) tính từ mùng 1 Tết; từ nay tới Tết vẫn còn trong năm cũ. Nhắc điều này một lần, bằng một câu ngắn.`
+    );
+  }
   if (m.thoiGian.cuoiNam && khuon !== 'D') {
     dong.push('Người hỏi nói "sắp tới" khi năm âm sắp hết: "answer" nói rõ đang đọc quãng từ giờ đến hết năm âm này; phần sau Tết thuộc năm mới, cần xem riêng.');
   }
@@ -453,6 +530,15 @@ export interface DauVaoPromptFocused {
   hoanCanhTruoc?: string[];
   /** Nghiệm lý T### (CEL-196) — chỉ có khi cờ bật và có mục khớp; rỗng = prompt y như cờ tắt */
   nghiemLy?: NghiemLyTrongGoi[];
+  /** Bản lời dặn của lượt; không có = bản `cu` */
+  loiDan?: LoiDan;
+  /** Lượt đọc lá số gốc: khối kết luận riêng và kiểu câu riêng */
+  goc?: { khoi: string; kieu: KieuGoc };
+  /** Câu hỏi nhiều năm: mốc của quãng đang đọc thay cho khối mốc theo năm */
+  nhieuNam?: ChangDoc;
+  chang?: KetLuanChangKhac;
+  /** Tên việc đang hỏi, theo bảng lĩnh vực */
+  tenViec?: string;
 }
 
 /** Dòng "lá số của ai" sau khi người dùng trả lời câu hỏi lại (spec 6.1) */
@@ -485,19 +571,53 @@ export function khoiVietLai(v: NonNullable<DauVaoPromptFocused['vietLai']>): str
   return `Viết lại TOÀN BỘ câu trả lời. Lỗi:\n${loi}${cu}`;
 }
 
+/** Khối dữ kiện của lượt, đúng chữ model viết bài thấy. Lượt sửa câu (`sua-ban.ts`) in lại y nguyên. */
+export function khoiDuKienLuot(v: DauVaoPromptFocused): string {
+  if (v.loiDan === 'moi') return khoiDuKienChat(v.goi);
+  const khoi = dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc });
+  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
+  return v.loiDan === 'gon' && v.ngonNgu !== 'en' ? chenChuGiai(khoi) : khoi;
+}
+
+/** Khối mốc thời gian của lượt; null khi câu hỏi chỉ đọc lá gốc. */
+export function khoiMocLuot(v: DauVaoPromptFocused): string | null {
+  if (v.goc) return null;
+  return v.nhieuNam ? khoiMocNhieuNam(v.nhieuNam) : khoiMoc(v.moc, v.phanLoai.khuon);
+}
+
+/** Dữ kiện + mốc của lượt cho lần sửa câu: đúng chữ model viết bài đã thấy, không kèm lời dặn viết bài. */
+export const khoiChoSuaCau = (v: DauVaoPromptFocused): string =>
+  chuNguonLopHan([khoiDuKienLuot(v), khoiMocLuot(v)].filter(Boolean).join('\n\n'), v.lopHanMoi);
+
 export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; user: string } {
   const bc = chonBoiCanhHoiThoai(v.cauHoiGoc, v.lichSu, v.laTiepTuChip);
-  const phan: string[] = [dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc })];
+  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
+  const gon = v.loiDan === 'gon' && v.ngonNgu !== 'en';
+  const moi = v.loiDan === 'moi';
+  const phan: string[] = [khoiDuKienLuot(v)];
   // T### đứng ngay sau dữ kiện + nguồn, trước mọi khối dẫn khác: cách đọc ưu tiên của lượt.
   const t = khoiNghiemLy(v.nghiemLy ?? []);
   if (t) phan.push(t);
 
   const hoiThang = !!v.moc.thoiGian.thang;
+  const khoi = (n: NghiengVe | null, cuaSo?: string) =>
+    khoiKetLuanLuot(n, {
+      goi: v.goi,
+      khuon: v.phanLoai.khuon,
+      hoiThang,
+      phanThang: cuaSo ? { ...v.moc.thoiGian.thang?.cuaSo.find((w) => w.ma === cuaSo), ma: cuaSo } : undefined,
+      loiDan: v.loiDan,
+      goc: v.goc?.khoi,
+      chang: v.chang,
+      tenViec: v.tenViec,
+    });
   const nghieng = v.lopHanMoi && v.nghiengTheoCuaSo?.length
-    ? v.nghiengTheoCuaSo.map((x) => `Cửa sổ ${x.cuaSo}:\n${khoiNghiengFocused(x.n, v.goi, v.phanLoai.khuon, hoiThang, x.cuaSo)}`).join('\n\n')
-    : khoiNghiengFocused(v.nghieng, v.goi, v.phanLoai.khuon, hoiThang);
+    ? v.nghiengTheoCuaSo.map((x) => (moi ? khoi(x.n, x.cuaSo) : `Cửa sổ ${x.cuaSo}:\n${khoi(x.n, x.cuaSo)}`)).join('\n\n')
+    : khoi(v.nghieng);
   if (nghieng) phan.push(nghieng);
-  phan.push(khoiMoc(v.moc, v.phanLoai.khuon));
+  // Chuyện của cả đời thì không đưa mốc thời gian: thấy "năm nay" là model kéo câu trả lời về năm nay
+  const moc = khoiMocLuot(v);
+  if (moc) phan.push(moc);
   // N1: hỏi một tháng thì phải có câu dựa trên lớp tháng (eval 03/10: một ca chỉ dẫn sao gốc).
   const maThang = v.goi.duKien.filter((d) => d.loai === 'nguyet-han').map((d) => d.id);
   if (v.moc.thoiGian.thang && maThang.length && v.moc.huongThang?.kieu !== 'hai-nua') {
@@ -528,12 +648,22 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
         .join('\n')}`
     );
   }
-  if (!v.goi.bangChung.length) {
+  if (!v.goi.bangChung.length && !moi) {
     phan.push('LƯU Ý: không có nguồn tham chiếu nào cho câu này. Chỉ mô tả điều dữ kiện lá số nói, không tự thêm quy tắc Tử Vi.');
   }
 
   const cu = moDauCu(v.lichSu);
-  const dan: string[] = [khoiKhuon(v.phanLoai, v.mucAnToan)];
+  const dan: string[] = [
+    moi
+      ? khoiKhuonChat(
+          v.phanLoai,
+          v.mucAnToan,
+          v.goc?.kieu,
+          v.nhieuNam && !v.nhieuNam.quet ? cauDanNhieuNam(v.nhieuNam, !!v.chang) : undefined,
+          v.nhieuNam?.quet && cauDanQuet(v.nhieuNam.quet)
+        )
+      : khoiKhuon(v.phanLoai, v.mucAnToan),
+  ];
   if (v.cauMa.length) {
     dan.push(`Câu mở của lượt đã có sẵn, người đọc sẽ thấy nó trước phần của bạn:\n"${v.cauMa.join(' ')}"\nĐừng viết lại ý đó.`);
   }
@@ -541,8 +671,9 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
   if (v.vietLai) dan.push(khoiVietLai(v.vietLai));
   phan.push(dan.filter(Boolean).join('\n'));
 
+  const loiDanChung = moi ? SYSTEM_CHAT : gon ? SYSTEM_FOCUSED_GON : SYSTEM_FOCUSED;
   return {
-    system: chuNguonLopHan(v.ngonNgu === 'en' ? `${GHIM_EN}\n\n${SYSTEM_FOCUSED}` : SYSTEM_FOCUSED, v.lopHanMoi),
+    system: chuNguonLopHan(v.ngonNgu === 'en' ? `${GHIM_EN}\n\n${loiDanChung}` : loiDanChung, v.lopHanMoi),
     user: chuNguonLopHan(`${phan.join('\n\n')}\n\nCÂU HỎI HIỆN TẠI\n${v.cauHoiGoc}`, v.lopHanMoi),
   };
 }

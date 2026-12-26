@@ -25,6 +25,24 @@ export function chuKhongDau(cau: string): string {
   return ` ${tuDon.join(' ')} `;
 }
 
+const CO_DAU = /[^\u0000-\u007f]/;
+
+/**
+ * Chỗ cụm đầu tiên xuất hiện, tính theo phần của câu (0 là đầu câu), -1 là không có.
+ * `chuTron` là chữ đúng chính tả vốn không dấu ("vay", "thi"): câu gõ không dấu thì
+ * nó có thể là "vậy", "thì", nên chỉ tính khi câu có dấu.
+ */
+export function viTriCum(cau: string, coDau: string, khongDau = '', chuTron = ''): number {
+  const c = cau.normalize('NFC').toLowerCase();
+  const cho = [coDau, CO_DAU.test(c) ? chuTron : ''].flatMap((mau) => (mau ? (tu(mau).exec(c)?.index ?? []) : [])).map((i) => i / c.length);
+  if (khongDau) {
+    const k = chuKhongDau(cau);
+    const m = new RegExp(`(?<= )(?:${khongDau})(?= )`).exec(k);
+    if (m) cho.push((m.index - 1) / k.length);
+  }
+  return cho.length ? Math.min(...cho) : -1;
+}
+
 /** Có cụm nào trong hai danh sách (chuỗi `a|b|c`) xuất hiện không. Rỗng thì bỏ lượt đó. */
 export function khopCum(cau: string, coDau: string, khongDau = ''): boolean {
   if (coDau && tu(coDau).test(cau.normalize('NFC').toLowerCase())) return true;

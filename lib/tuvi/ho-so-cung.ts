@@ -3,8 +3,9 @@
  * đọc, thay vì mỗi nơi tự dò lá số.
  *
  * Phương án `D:\Celestia\PHUONG-AN-3a-ban7-ma.md` (bản 2, bước C-A; chủ dự án duyệt 18/10/2026).
- * Tệp này CHỈ thu dữ kiện: không chấm điểm, không gắn nhãn tốt / xấu, không đổi hành vi nào đang
- * chạy. Chiều của lớp hạn vẫn do engine tính ở chỗ cũ (C1 bản 4).
+ * Tệp này CHỈ thu dữ kiện: không chấm điểm, không gán sẵn tốt / xấu theo tên sao. Chiều của từng sao
+ * đọc qua `chieu-sao.ts` (theo độ sáng và bộ sao đi cùng, CELES-72 / CELES-89); chiều của cả lớp hạn
+ * vẫn do engine tính ở chỗ cũ (C1 bản 4).
  *
  * Căn cứ sách cho từng phần:
  *  - Địa lợi (sinh / vượng / bại / tuyệt) của cung an Mệnh theo hành Bản Mệnh: Tử Vi hàm số
@@ -19,6 +20,7 @@
  */
 
 import { cungDaiVan, cungTieuHan, luuTinhTheoNam, tamPhuongTuChinh, type Cung, type LaSo } from './ansao';
+import { chieuSao, chieuSaoLuu, type KetQuaChieu } from './chieu-sao';
 import type { NguHanh, Sao } from './constants';
 import { tuoiAmTaiNam } from './hanh-trinh';
 import { luuTuHoaTheoNam, tuHoaDaiVan, type HoaHan } from './tu-hoa-han';
@@ -28,10 +30,14 @@ const mod12 = (n: number) => ((n % 12) + 12) % 12;
 /** Vị trí của một cung so với cung đang xét */
 export type ViTri = 'toa-thu' | 'xung-chieu' | 'tam-hop' | 'nhi-hop' | 'giap';
 
-export interface SaoTrongHoSo {
+/**
+ * `chieu` + `ly`: chiều tại cung sao đóng và lý do, đọc theo độ sáng và bộ sao đi cùng (`chieuSao`),
+ * không theo tên. Giữ cả lý do vì "hai mặt" của một sát tinh hãm gặp Tuần Triệt (dữ được bớt đi)
+ * khác hẳn "hai mặt" của một sao đắc địa.
+ */
+export interface SaoTrongHoSo extends KetQuaChieu {
   ten: string;
   loai: Sao['loai'];
-  tinhChat?: Sao['tinhChat'];
   doSang?: Sao['doSang'];
   /** Cung sao đóng (0 = Tý) */
   cungGoc: number;
@@ -94,7 +100,8 @@ export interface HoSoCung {
     tuoiAm: number;
     laCungDaiVan: boolean;
     laCungTieuHan: boolean;
-    saoLuu: { ten: string; chiIndex: number; tinhChat: Sao['tinhChat']; viTri: ViTri }[];
+    /** `chieu`, `ly` đọc tại cung sao lưu đóng (`chieuSaoLuu`) */
+    saoLuu: (KetQuaChieu & { ten: string; chiIndex: number; viTri: ViTri })[];
     tuHoa: (HoaHan & { viTri: ViTri })[];
   };
 }
@@ -176,12 +183,12 @@ function viTriCua(chiIndex: number, cungXet: number): ViTri | null {
   return null;
 }
 
-function saoCuaCung(cung: Cung, viTri: ViTri): SaoTrongHoSo[] {
+function saoCuaCung(laSo: LaSo, cung: Cung, viTri: ViTri): SaoTrongHoSo[] {
   const ky = cung.sao.some((s) => s.loai === 'tu-hoa' && s.ten === 'Hóa Kỵ');
   return cung.sao.map((s) => ({
     ten: s.ten,
     loai: s.loai,
-    tinhChat: s.tinhChat,
+    ...chieuSao(laSo, cung, s),
     doSang: s.doSang,
     cungGoc: cung.chiIndex,
     viTri,
@@ -194,7 +201,7 @@ function saoCuaCung(cung: Cung, viTri: ViTri): SaoTrongHoSo[] {
 export function hoSoCung(laSo: LaSo, chiIndex: number, namXem?: number): HoSoCung {
   const cung = laSo.cungs[chiIndex];
   const quanh = viTriQuanh(chiIndex);
-  const sao = quanh.flatMap(([i, v]) => saoCuaCung(laSo.cungs[i], v));
+  const sao = quanh.flatMap(([i, v]) => saoCuaCung(laSo, laSo.cungs[i], v));
   const [truoc, sau] = cungGiap(chiIndex);
   const tenSao = (i: number) => laSo.cungs[i].sao.map((s) => s.ten);
 
@@ -222,7 +229,7 @@ export function hoSoCung(laSo: LaSo, chiIndex: number, namXem?: number): HoSoCun
     const dv = cungDaiVan(laSo, tuoiAm);
     const saoLuu = luuTinhTheoNam(namXem).flatMap((s) => {
       const v = viTriCua(chiIndex, s.chiIndex);
-      return v ? [{ ...s, viTri: v }] : [];
+      return v ? [{ ten: s.ten, chiIndex: s.chiIndex, ...chieuSaoLuu(laSo, s.ten, s.chiIndex), viTri: v }] : [];
     });
     const tuHoa = [...luuTuHoaTheoNam(laSo, namXem), ...tuHoaDaiVan(laSo, tuoiAm)].flatMap((h) => {
       const v = h.chiIndex >= 0 ? viTriCua(chiIndex, h.chiIndex) : null;

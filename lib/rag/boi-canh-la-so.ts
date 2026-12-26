@@ -11,7 +11,8 @@ import { canChiCuaNam } from '@/lib/tuvi/bay-gio';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
 import { PHU_TINH_TRONG_YEU } from '@/lib/tuvi/phu-tinh-trong-yeu';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
-import { luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
+import { khopLuatToHop } from '@/lib/tuvi/luat-to-hop';
+import { lopHan as bangLopHan, luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
 import type { KeHoachTruyVan } from './planner';
 
 /**
@@ -45,7 +46,11 @@ export interface DuKienLaSo {
     | 'luu-tu-hoa'
     /** Tứ hoá theo can cung đại vận — CHỈ khi cờ lớp hạn bật (CEL-200), nối cuối danh sách */
     | 'tu-hoa-dai-van'
-    | 'tu-hoa-goc';
+    | 'tu-hoa-goc'
+    /** Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi — CHỈ Hỏi Celes (`focused/can-cu-quan-he.ts`), nối cuối */
+    | 'quan-he'
+    /** Nét của sao theo sáng hãm, cho câu hỏi về con người và nghề hợp — CHỈ Hỏi Celes (`focused/la-goc.ts`) */
+    | 'net-goc';
   /**
    * Lớp nguồn THỜI GIAN của dữ kiện: nó đúng cho cả đời, hay chỉ cho một quãng.
    * Không vào prompt (prompt chỉ in `id. noiDung`); dùng cho trace và cho bài
@@ -70,7 +75,7 @@ export type LopDuKien = 'ban-menh' | 'dai-han' | 'tieu-han' | 'luu-nien' | 'nguy
  * dựng từ sao gốc, nên chúng thuộc `ban-menh`, kể cả cách cục `loai: 'han'`.
  * `luu-nien` (loại) là dữ kiện TIỂU HẠN, còn `luu-tinh` mới là sao lưu NIÊN.
  */
-const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
+export const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   cuc: 'ban-menh',
   menh: 'ban-menh',
   than: 'ban-menh',
@@ -83,6 +88,8 @@ const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   // Hai hệ tên lớp (L9, phương án CEL-200): ở đây theo `LopDuKien` — `luu-nien` là
   // sao lưu / lưu hoá của năm, `dai-han` là lớp đại vận. Không phải `LopHan` của planner.
   'tu-hoa-goc': 'ban-menh',
+  'quan-he': 'ban-menh',
+  'net-goc': 'ban-menh',
   'luu-tu-hoa': 'luu-nien',
   'tu-hoa-dai-van': 'dai-han',
   'nguyet-han': 'nguyet-han',
@@ -333,8 +340,9 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
    * Khối hướng nghiêng nêu lưu tinh làm căn cứ, nhưng gói cũ không có mục nào
    * chứa chúng — câu nêu "Lưu Thiên Mã" không trỏ được về F### nào. Chỉ 9 lưu
    * tinh engine có. Lưu tứ hoá đi riêng ở mục `luu-tu-hoa` cuối hàm, sau cờ lớp hạn.
+   * Lớp hạn bật thì mục này nhường cho khối bên dưới, nơi kể cả sao lưu chiếu tới.
    */
-  if (focused && cungChinh && keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
+  if (focused && cungChinh && !(lopHanMoi && xetHan) && keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
     const luu = luuTinhTheoNam(namXem).filter((s) => s.chiIndex === cungChinh.chiIndex);
     if (luu.length) {
       them({
@@ -358,10 +366,34 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         for (const w of cuaSo ?? []) if (w.namAm === nam) maTheoCuaSo?.[w.ma]?.push(duKien[duKien.length - 1].id);
       };
       if (keHoach.lopHan.some((l) => l === 'luu-nien' || l === 'nguyet-han')) {
-        if (focused && cuaSo?.length) {
-          const tinh = luuTinhTheoNam(nam);
-          them({ loai: 'luu-tinh', noiDung: `Năm ${nam} lưu tinh: ${tinh.map((x) => `${x.ten} tại cung ${laSo.cungs[x.chiIndex].tenCung}`).join('; ')}.`, sao: tinh.map((x) => x.ten) });
-          ganCuaSo();
+        if (focused) {
+          /*
+           * Sao lưu đóng ở cung đang hỏi và ở các cung chiếu tới nó: đúng tập mà lớp hạn đem
+           * cân (`heSo`, nghieng-ve.ts). Chỉ kể sao đóng tại chỗ thì cứ sáu căn cứ có một cái
+           * mang tên sao không nằm ở mục F nào, model không trích được mã (đo 26/12/2026).
+           *
+           * Thêm sao lưu nằm trong bộ sao hội ở cung hạn (tiểu hạn, nguyệt hạn, đại vận): cung hạn
+           * chiếu tới cung hỏi, còn sao của bộ thì có khi không.
+           */
+          const chieuToi = (i: number) => {
+            if (!cungChinh || i === cungChinh.chiIndex) return true;
+            const t = tamPhuongTuChinh(cungChinh.chiIndex);
+            return t.tamHop.includes(i) || i === t.xungChieu;
+          };
+          const thangs = keHoach.lopHan.includes('nguyet-han')
+            ? cuaSo?.length ? cuaSo.filter((w) => w.namAm === nam).map((w) => w.thangAm) : [thangXem]
+            : [undefined];
+          const trongBo = new Set(
+            thangs
+              .flatMap((t) => khopLuatToHop(laSo, bangLopHan(laSo, nam, t), cungChinh?.chiIndex ?? null))
+              .filter((kl) => chieuToi(kl.chiIndex))
+              .flatMap((kl) => kl.viTri.filter((v) => !v.laGoc).map((v) => v.ten))
+          );
+          const tinh = luuTinhTheoNam(nam).filter((x) => chieuToi(x.chiIndex) || trongBo.has(x.ten));
+          if (tinh.length) {
+            them({ loai: 'luu-tinh', noiDung: `Năm ${nam} lưu tinh: ${tinh.map((x) => `${x.ten} tại cung ${laSo.cungs[x.chiIndex].tenCung}`).join('; ')}.`, sao: tinh.map((x) => x.ten) });
+            ganCuaSo();
+          }
         }
         const luu = luuTuHoaTheoNam(laSo, nam);
         if (luu.length) {

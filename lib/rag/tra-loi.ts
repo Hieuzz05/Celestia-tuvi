@@ -28,7 +28,14 @@ import { boMaMay } from './bo-ma-may';
 import { PHIEN_BAN_UU_TIEN } from './uu-tien-nguon';
 import { ghiLanTruyHoi } from './nhat-ky';
 import { keThuaVanHan } from './van-han-qua-luot';
-import { lapKeHoach, lapKeHoachDayDu, PHIEN_BAN_PLANNER, type KeHoachTruyVan, type YDinh } from './planner';
+import {
+  lapKeHoach,
+  lapKeHoachDayDu,
+  namKhiKhongNoi,
+  PHIEN_BAN_PLANNER,
+  type KeHoachTruyVan,
+  type YDinh,
+} from './planner';
 import { dungPromptCoCanCu } from './prompt-co-can-cu';
 import { boDanDat, tinhHopDong, type HopDongTraLoi } from './hop-dong-tra-loi';
 import { truyHoi, PHIEN_BAN_TRUY_HOI, type CauHinhTruyHoi } from './truy-hoi';
@@ -48,6 +55,11 @@ export interface DauVaoTraLoi {
   laSo: LaSo;
   cauHoi: string;
   namXem: number;
+  /**
+   * Năm dương lịch hôm nay, chỉ cửa chat đưa vào: từ 1/1 tới Tết, "năm nay" của người hỏi là năm
+   * dương vừa sang chứ không phải năm âm đang chạy. Bỏ trống thì mọi thứ đọc theo `namXem`.
+   */
+  namNay?: number;
   thangXem: number;
   lichSu?: TinNhan[];
   /** Câu hỏi này đến từ chip gợi ý (goiYTiep) do chính Celes vừa đề xuất — xem tiep-noi.ts */
@@ -436,6 +448,7 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
     tenCachCuc: tenCachCucCho(vao.laSo, so.cungLienQuan[0]),
     namXem: vao.namXem,
     thangXem: vao.thangXem,
+    namNay: vao.namNay,
   };
   /*
    * "Vậy còn tình cảm?" sau câu về năm 2027: nhận trục thời gian của câu gốc — xem
@@ -447,7 +460,8 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
       : await lapKeHoachDayDu(dauVaoPlanner),
     vao.cauHoi,
     vao.lichSu ?? [],
-    (cau) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem })
+    (cau) =>
+      lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem, namNay: vao.namNay })
   );
 
   /*
@@ -456,7 +470,9 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
    * trước". Thiếu dòng này thì câu hỏi về 2028 được trả lời bằng lưu niên năm
    * nay, và sổ kết luận của năm nay bị dán vào một năm khác.
    */
-  const namHieuLuc = keHoach.namMucTieu ?? vao.namXem;
+  const namHieuLuc =
+    keHoach.namMucTieu ??
+    (vao.namNay === undefined ? vao.namXem : namKhiKhongNoi(vao.cauHoi, vao.namXem, vao.namNay));
   // Cùng luật cho tháng: "tháng 3" thì dữ kiện nguyệt hạn và hướng nghiêng đọc
   // tháng 3, không đọc tháng đang xem.
   const thangHieuLuc = keHoach.thangMucTieu ?? vao.thangXem;

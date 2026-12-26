@@ -35,6 +35,15 @@ export interface KetQuaKiemDuyet {
   /** Tỉ lệ ý chính có ít nhất một mã nguồn — chỉ số evidence coverage của spec */
   phuSong: number;
   phienBan: string;
+  /*
+   * Đường Focused của Hỏi Celes (CELES-102): số lần gọi model trong lượt, mã lỗi đã sửa xong
+   * trước khi trả, số câu sửa được và số câu phải bỏ. Đủ để đo trên production bao nhiêu lượt
+   * trả lời đúng ngay lần đầu mà không cần giữ chữ nào của câu trả lời.
+   */
+  soLanGoi?: number;
+  daSua?: string[];
+  soCauSua?: number;
+  soCauBo?: number;
 }
 
 /**

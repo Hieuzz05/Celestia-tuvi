@@ -1,59 +1,41 @@
 /**
- * CHẠY MỘT LƯỢT MODEL — đường Focused (CEL-186 Answer Contract v2, spec 5.3).
+ * CHẠY MỘT LƯỢT MODEL — đường Focused (CEL-186 Answer Contract v2, spec 5.3; CELES-102 bước f, CELES-93).
  *
- * gọi model → đọc `BanNhap` → validator cứng → trượt thì viết lại TOÀN bài một
- * lần (kèm lỗi) → vẫn trượt / hết giờ thì `van: ''` (route coi là hỏng: 502 +
- * hoàn lượt, như đường STANDARD). Không văn dự phòng của mã, không trả bản lần một
- * "tốt nhất có thể".
+ * gọi model → đọc `BanNhap` → mã tự sửa lỗi chữ → còn câu sai dữ kiện thì gọi sửa RIÊNG các câu ấy, một lần →
+ * vẫn sai thì bỏ riêng câu đó. Chỉ khi sai cả bài (thiếu căn cứ, ngược hướng, thiếu tháng được hỏi) mới viết
+ * lại toàn bài, đúng một lần. Vẫn hỏng thì `van: ''`: route trả 502 và hoàn lượt. Không văn dự phòng của mã.
  *
- * NGOẠI LỆ — lỗi TỪ NGỮ (tầng B: chữ cấm, nói quá chắc, chọn hộ, phần trăm, lộ nguồn) KHÔNG BAO GIỜ
- * làm mất câu trả lời (chủ dự án quyết 21/11/2026, CELES-95): người dùng thấy "chưa trả lời được" vì
- * một chữ "nhịp" là tưởng app hỏng. Bản cuối chỉ còn lỗi tầng B thì sửa riêng câu còn chữ cấm (nếu
- * còn giờ), rồi vẫn trả bài và ghi vết. Chỉ lỗi tầng A (sai dữ kiện / hợp đồng) mới còn ra 502.
+ * Lỗi TỪ NGỮ (chữ cấm, nói quá chắc, lộ nguồn) KHÔNG BAO GIỜ làm mất câu trả lời (chủ dự án quyết 21/11/2026,
+ * CELES-95) và không tốn thêm lần gọi nào: mã tự sửa, sót thì trả bài và ghi vết.
  *
  * Không nuốt `VuotNganSachError`: script eval cần nó nổi lên để dừng cả bộ (15 S3).
- * Cả lượt có MỘT hạn chót; lần viết lại không bắt đầu khi còn quá ít thời gian.
+ * Cả lượt có MỘT hạn chót, nhiều nhất ba lần gọi (viết, sửa câu, viết lại); thường chỉ một.
  */
 
 import { goiVoiFallback } from '@/lib/ai/fallback';
+import { VuotNganSachError } from '@/lib/ai/ngan-sach-thu';
 import { datMienTruTamLy } from '../an-toan';
-import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, loiChuLopHan, type BangHoaLoi } from '../kiem-lop-han';
-import { boMarkdown, demChuRao, suaCauTiengLong } from '../sua-chua';
-import { quetTen } from './quet-ten';
-import { datMienTruTheoNgonNgu } from './ngon-ngu';
+import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, type BangHoaLoi } from '../kiem-lop-han';
+import { boMarkdown } from '../sua-chua';
 import { docBanNhap, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
-import { chonChip, kiemBaTang, lamMemDoChac, type NguCanhKiem } from './kiem';
-import { dungPromptFocused, type DauVaoPromptFocused } from './prompt';
+import { chonChip, type NguCanhKiem } from './kiem';
+import { datMienTruTheoNgonNgu } from './ngon-ngu';
+import { dungPromptFocused, khoiChoSuaCau, type DauVaoPromptFocused } from './prompt';
+import {
+  CHI_DEM, apDungSua, banDuPhong, boPhanSai, dungPromptSuaCau, phanLoaiLoi, sachBangMa, sachRoi, type PhanLoaiLoi,
+} from './sua-ban';
 import type { LanGoiVet } from './vet';
 
 /** Cùng ngân sách token với đường STANDARD — token suy nghĩ trừ vào đây (tra-loi.ts) */
 const MAX_TOKENS = 6000;
+/** Lượt sửa câu chỉ trả vài câu ngắn; phần còn lại là token suy nghĩ. */
+const MAX_TOKENS_SUA_CAU = 2500;
 /** Trần của route là 60 giây; chừa 10 giây cho phần còn lại, như `goiVoiFallback` mặc định */
 export const HAN_CHOT_LUOT_MS = 50_000;
-/** Còn ít hơn chừng này thì không viết lại — một lượt gọi không kịp xong tệ hơn không gọi */
-const TOI_THIEU_THU_LAI_MS = 16_000;
-/** Lượt sửa riêng câu chữ cấm ngắn (≤900 token ra); còn ít hơn chừng này thì trả luôn bản đang có. */
-const TOI_THIEU_SUA_CAU_MS = 6_000;
-
-const HOA = /H(?:óa|oá)\s+(Lộc|Quyền|Khoa|Kỵ)/gu;
-const demHoa = (s: string) => {
-  const dem = new Map<string, number>();
-  for (const m of s.normalize('NFC').matchAll(HOA)) dem.set(m[1], (dem.get(m[1]) ?? 0) + 1);
-  return dem;
-};
-/**
- * Bản sửa câu (model viết lại vài câu chữ cấm) có giữ nghĩa bài không (celes-domain 21/11): không
- * mất / thêm tứ hoá nào, không thêm tên sao–cung mới, không bớt chữ rào (điều kiện, cảnh báo, Kỵ).
- * Không giữ được thì dùng bản cũ — trả bài còn chữ cấm vẫn hơn trả bài sai nghĩa.
- */
-export function giuNghia(goc: string, moi: string): boolean {
-  const a = demHoa(goc);
-  const b = demHoa(moi);
-  if (a.size !== b.size || [...a].some(([k, n]) => b.get(k) !== n)) return false;
-  const tenGoc = new Set(quetTen(goc).map((t) => t.ten));
-  if (quetTen(moi).some((t) => !tenGoc.has(t.ten))) return false;
-  return demChuRao(moi) >= demChuRao(goc);
-}
+/** Còn ít hơn chừng này thì không viết lại: chắc chắn không kịp xong. */
+const TOI_THIEU_VIET_LAI_MS = 8_000;
+/** Còn ít hơn chừng này thì không gọi sửa câu, bỏ luôn câu sai nếu bỏ được. */
+const TOI_THIEU_SUA_CAU_MS = 4_000;
 
 /**
  * Ghi lớp cho hoá model viết thiếu lớp ("Hóa Kỵ vào Liêm Trinh" → "lưu Hóa Kỵ vào Liêm Trinh") TRƯỚC khi
@@ -66,20 +48,21 @@ export function ghiLopBan(ban: BanNhap, bang?: BangHoaLoi): BanNhap {
 }
 
 export interface VetFocused {
+  /** Số lần gọi model: 1 là bình thường, nhiều nhất 3 (viết, sửa câu, viết lại) */
   lanGoi: number;
-  /** Mã lỗi lần một (nối bằng dấu phẩy), nếu có viết lại */
+  /** Mã lỗi khiến phải viết lại cả bài (nối bằng dấu phẩy); null = không viết lại */
   thuLai: string | null;
   /** Lỗi tầng A ∪ B của bản cuối (rỗng = sạch). Văn khác rỗng mà còn lỗi = chỉ lỗi từ ngữ (CELES-95). */
   loi: LoiCung[];
+  /** Mã lỗi đã được mã tự sửa, không gọi model (lỗi chữ, mã căn cứ lạ) */
+  suaMa?: MaLoiCung[];
+  /** Sửa riêng câu sai: số câu và ý ẩn sai, số được nhận bản sửa, số phải bỏ */
+  suaCau?: { ms: number; soCau: number; nhan: number; bo: number };
   /** CELES-95: bài vẫn trả dù còn lỗi từ ngữ — mã lỗi còn lại, để đo tỉ lệ lọt */
   traKemLoiChu?: MaLoiCung[];
-  /** CELES-95: lượt sửa riêng câu chữ cấm (thời gian, bản sửa có được nhận không, sau đó còn chữ không) */
-  suaCau?: { ms: number; nhan: boolean; conChu: boolean };
-  /** CELES-95: đã thử làm mềm cụm nói quá chắc / phần trăm — true = bản làm mềm được nhận */
-  lamMem?: boolean;
   /** Cụm chữ cấm còn trong bản cuối (chữ của danh sách cố định, không phải câu người dùng) */
   chuBat?: string[];
-  /** CELES-111: khuôn câu hoá bị chặn ở bản gần nhất có lỗi hoá (sao/cung/năm thành chỗ trống, chữ ngoài bộ từ cố định thành "…") */
+  /** CELES-111: khuôn câu hoá sai ở bản gần nhất có lỗi hoá (sao/cung/năm thành chỗ trống, chữ ngoài bộ từ cố định thành "…") */
   dangHoa?: string[];
   /** Điểm tầng C của bản cuối — chỉ đo, không viết lại (CEL-191 §7) */
   diemC: { ma: MaLoiCung; dem: number }[];
@@ -101,97 +84,132 @@ export interface KetQuaChayFocused {
   vet: VetFocused;
 }
 
+const chiMa = (loi: readonly LoiCung[]) => loi.map(({ ma }) => ({ ma }));
+
 export async function chayFocused(v: {
   prompt: DauVaoPromptFocused;
   ctx: NguCanhKiem;
   batDau?: number;
-  /** Chỉ test tiêm vào (ca "trượt → viết lại → 502"); sản phẩm dùng mặc định. */
+  /** Chỉ test tiêm vào (ca "sai câu → sửa → bỏ", "viết lại → 502"); sản phẩm dùng mặc định. */
   goi?: typeof goiVoiFallback;
 }): Promise<KetQuaChayFocused> {
+  const { ctx } = v;
   const goi = v.goi ?? goiVoiFallback;
   const batDau = v.batDau ?? Date.now();
-  const hanChot = batDau + HAN_CHOT_LUOT_MS;
+  const conLai = () => batDau + HAN_CHOT_LUOT_MS - Date.now();
   const vet: VetFocused = { lanGoi: 0, thuLai: null, loi: [], diemC: [], lan: [], dauVaoPrompt: v.prompt };
+  const suaMa = new Set<MaLoiCung>();
+
+  const goiModel = async (viec: LanGoiVet['viec'], req: { system: string; user: string; maxTokens: number }) => {
+    const hanMs = Math.max(conLai(), 1);
+    vet.lanGoi += 1;
+    const t0 = Date.now();
+    const kq = await goi({ ...req, hanMs }, undefined, hanMs);
+    const lan: LanGoiVet = { stt: vet.lan.length + 1, viec, ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
+    vet.lan.push(lan);
+    return { kq, lan };
+  };
+
+  /** Gọi sửa đúng các câu sai, một lần cho cả lượt. Lỗi mạng ở đây không làm mất bài đang có. */
+  const suaCau = async (ban: BanNhap, pl: PhanLoaiLoi): Promise<{ ban: BanNhap; pl: PhanLoaiLoi }> => {
+    const ghi = { ms: 0, soCau: pl.cau.size + pl.y.size, nhan: 0, bo: 0 };
+    vet.suaCau = ghi;
+    const t0 = Date.now();
+    try {
+      const prompt = dungPromptSuaCau({ ban, pl, khoi: khoiChoSuaCau(v.prompt), cauHoi: v.prompt.cauHoiGoc, ngonNgu: ctx.ngonNgu });
+      const { kq, lan } = await goiModel('sua-cau', { ...prompt, maxTokens: MAX_TOKENS_SUA_CAU });
+      const sua = apDungSua(ban, pl, kq.text, ctx);
+      const sau = phanLoaiLoi(sua.ban, ctx);
+      lan.loi = chiMa(sau.tatCa);
+      // Câu sửa làm hỏng cả bài (mất câu duy nhất nói về tháng được hỏi…): bỏ bản sửa.
+      if (sau.caBai.length) return { ban, pl };
+      ghi.nhan = sua.nhan;
+      return { ban: sua.ban, pl: sau };
+    } catch (e) {
+      if (e instanceof VuotNganSachError) throw e;
+      return { ban, pl };
+    } finally {
+      ghi.ms = Date.now() - t0;
+    }
+  };
+
   let provider = '';
   let model = '';
   let ban: BanNhap | null = null;
+  let duPhong: BanNhap | null = null;
   let truoc: { answer: string; loi: LoiCung[] } | undefined;
-  let chiLoiChu: BanNhap | null = null;
 
   for (let lan = 0; lan < 2; lan++) {
-    const conLai = hanChot - Date.now();
-    if (lan > 0 && conLai < TOI_THIEU_THU_LAI_MS) break;
-
-    const { system, user } = dungPromptFocused({ ...v.prompt, vietLai: truoc });
-    vet.lanGoi += 1;
-    const t0 = Date.now();
-    const kq = await goi({ system, user, maxTokens: MAX_TOKENS }, undefined, Math.max(conLai, 1));
-    provider = kq.provider;
-    model = kq.model;
-
-    const doc = docBanNhap(kq.text);
-    const banDoc = doc ? ghiLopBan({ ...doc, answer: boMarkdown(doc.answer) }, v.ctx.bangHoa) : null;
-    const { chan: loi, do: diemC } = kiemBaTang(banDoc, v.ctx);
-    vet.lan.push({ stt: lan === 0 ? 1 : 2, ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: loi.map((l) => ({ ma: l.ma })) });
-    vet.loi = loi;
-    vet.diemC = diemC;
-    const bangHoa = v.ctx.bangHoa;
-    if (bangHoa && banDoc && loi.some((l) => l.ma === 'HOA_SAI_QUAN_HE')) {
-      vet.dangHoa = khuonLoiHoa([...cacLoiHoaLopHan(banDoc.answer, bangHoa),
-        ...banDoc.claims.flatMap((c) => cacLoiHoaLopHan(c.claim, bangHoa, c.evidenceIds, c.timeRefs))]);
+    if (truoc) {
+      if (conLai() < TOI_THIEU_VIET_LAI_MS) break;
+      vet.thuLai = truoc.loi.map((l) => l.ma).join(',');
     }
-    if (!loi.length) {
-      ban = banDoc;
+    let viet: Awaited<ReturnType<typeof goiModel>>;
+    try {
+      viet = await goiModel(truoc ? 'viet-lai' : 'viet', { ...dungPromptFocused({ ...v.prompt, vietLai: truoc }), maxTokens: MAX_TOKENS });
+    } catch (e) {
+      if (!duPhong || e instanceof VuotNganSachError) throw e;
       break;
     }
-    // Giữ bản MỚI NHẤT chỉ vướng lỗi từ ngữ; lần hai mà sinh lỗi dữ kiện thì bản lần một vẫn dùng được.
-    if (banDoc && loi.every((l) => l.tang === 'B')) chiLoiChu = banDoc;
-    if (lan === 0) vet.thuLai = loi.map((l) => l.ma).join(',');
-    truoc = { answer: banDoc?.answer ?? '', loi };
+    provider = viet.kq.provider;
+    model = viet.kq.model;
+
+    const doc = docBanNhap(viet.kq.text);
+    const tho = doc ? ghiLopBan({ ...doc, answer: boMarkdown(doc.answer) }, ctx.bangHoa) : null;
+    let pl = phanLoaiLoi(tho, ctx);
+    viet.lan.loi = chiMa(pl.tatCa);
+    const bang = ctx.bangHoa;
+    if (bang && tho && pl.tatCa.some((l) => l.ma === 'HOA_SAI_QUAN_HE')) {
+      vet.dangHoa = khuonLoiHoa([...cacLoiHoaLopHan(tho.answer, bang),
+        ...tho.claims.flatMap((c) => cacLoiHoaLopHan(c.claim, bang, c.evidenceIds, c.timeRefs))]);
+    }
+
+    let nhap = tho;
+    if (nhap && pl.tatCa.length) {
+      const sach = sachBangMa(nhap, ctx);
+      sach.daSua.forEach((m) => suaMa.add(m));
+      nhap = sach.ban;
+      pl = phanLoaiLoi(nhap, ctx);
+      if (!pl.caBai.length && !sachRoi(pl)) {
+        if (!vet.suaCau && conLai() >= TOI_THIEU_SUA_CAU_MS) ({ ban: nhap, pl } = await suaCau(nhap, pl));
+        const cat = sachRoi(pl) ? null : boPhanSai(nhap, pl);
+        const sau = cat && phanLoaiLoi(cat.ban, ctx);
+        if (cat && sau && sachRoi(sau)) {
+          vet.suaCau = { ...(vet.suaCau ?? { ms: 0, soCau: cat.bo, nhan: 0 }), bo: cat.bo };
+          nhap = cat.ban;
+          pl = sau;
+        }
+      }
+    }
+    vet.loi = pl.tatCa;
+    vet.diemC = pl.diemC;
+    if (nhap && sachRoi(pl)) {
+      ban = nhap;
+      break;
+    }
+    const tam = nhap && banDuPhong(nhap, pl);
+    if (tam && sachRoi(phanLoaiLoi(tam, ctx))) duPhong = tam;
+    truoc = { answer: nhap?.answer ?? '', loi: pl.tatCa.filter((l) => !CHI_DEM.has(l.ma)) };
   }
 
-  // CELES-95: không có bản sạch nhưng có bản chỉ vướng lỗi từ ngữ → không bao giờ 502 vì chữ.
-  if (!ban && chiLoiChu) {
-    let chon = chiLoiChu;
-    let { chan, do: diemC } = kiemBaTang(chon, v.ctx);
-    // Nhận một bản sửa chỉ khi nó KHÔNG sinh lỗi dữ kiện mới và không đổi nghĩa bài.
-    const thu = (sua: string): boolean => {
-      const moi = v.ctx.bangHoa ? ghiLopHoa(sua, v.ctx.bangHoa) : sua;
-      if (moi === chon.answer || !giuNghia(chon.answer, moi)) return false;
-      const kt = kiemBaTang({ ...chon, answer: moi }, v.ctx);
-      if (!kt.chan.every((l) => l.tang === 'B')) return false;
-      chon = { ...chon, answer: moi };
-      chan = kt.chan;
-      diemC = kt.do;
-      return true;
-    };
-    const conLai = hanChot - Date.now();
-    if (chan.some((l) => l.ma === 'CHU_LOP_HAN') && conLai >= TOI_THIEU_SUA_CAU_MS) {
-      const tenTrongBai = [...new Set(quetTen(chon.answer).map((t) => t.ten))];
-      const t0 = Date.now();
-      const moi = await suaCauTiengLong(chon.answer, tenTrongBai, (c) => !!loiChuLopHan(c), { goi, nganSachMs: conLai });
-      const nhan = thu(moi);
-      vet.suaCau = { ms: Date.now() - t0, nhan, conChu: chan.some((l) => l.ma === 'CHU_LOP_HAN') };
-    }
-    // Nói quá chắc / phần trăm: làm mềm bằng mã (không gọi model), chỉ đúng cụm bộ kiểm báo.
-    if (chan.some((l) => l.ma === 'CHAC_CHAN_GIA' || l.ma === 'THANG_CHAC_CAO' || l.ma === 'PHAN_TRAM')) {
-      vet.lamMem = thu(lamMemDoChac(chon.answer, !!v.ctx.thoiGian.thang));
-    }
-    ban = chon;
-    vet.loi = chan;
-    vet.diemC = diemC;
-    vet.traKemLoiChu = chan.map((l) => l.ma);
+  if (!ban && duPhong) {
+    ban = duPhong;
+    const pl = phanLoaiLoi(ban, ctx);
+    vet.loi = pl.tatCa;
+    vet.diemC = pl.diemC;
   }
-  if (v.ctx.bangHoa) vet.chuBat = cacChuLopHan(ban?.answer ?? truoc?.answer ?? '');
+  if (ban && vet.loi.length) vet.traKemLoiChu = vet.loi.map((l) => l.ma);
+  if (suaMa.size) vet.suaMa = [...suaMa];
+  if (ctx.bangHoa) vet.chuBat = cacChuLopHan(ban?.answer ?? truoc?.answer ?? '');
 
   const doTreMs = Date.now() - batDau;
   if (!ban) return { van: '', chip: [], banNhap: null, provider, model, doTreMs, vet };
 
   // Câu mã đứng đầu (E, tháng dương, cuối năm, danh tính bạn đời) — commit E/G gỡ dần.
-  const vanTho = [v.ctx.cauMa.join(' '), ban.answer].filter(Boolean).join('\n\n');
+  const vanTho = [ctx.cauMa.join(' '), ban.answer].filter(Boolean).join('\n\n');
   const van =
-    v.ctx.mucAnToan === 'SENSITIVE'
-      ? datMienTruTheoNgonNgu(vanTho, v.ctx.ngonNgu ?? 'vi', datMienTruTamLy)
+    ctx.mucAnToan === 'SENSITIVE'
+      ? datMienTruTheoNgonNgu(vanTho, ctx.ngonNgu ?? 'vi', datMienTruTamLy)
       : vanTho;
-  return { van, chip: chonChip(ban.suggestedQuestions, v.ctx), banNhap: ban, provider, model, doTreMs, vet };
+  return { van, chip: chonChip(ban.suggestedQuestions, ctx), banNhap: ban, provider, model, doTreMs, vet };
 }

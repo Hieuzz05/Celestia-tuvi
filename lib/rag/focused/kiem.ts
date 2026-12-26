@@ -3,8 +3,9 @@ import { cacChuLopHan, cacLoiHoaLopHan, loiChuLopHan, type BangHoaLoi } from '..
  * GUARD — đường Focused (CEL-186 vé B, mục 6).
  *
  * Hàm thuần, không gọi model, KHÔNG sửa văn model (Answer Contract v2, spec 5).
- * `kiemCung` trả danh sách lỗi cứng theo bảng 5.1; có lỗi thì `chay.ts` viết lại
- * TOÀN bài một lần, vẫn lỗi thì 502 + hoàn lượt. Không cắt câu, không thay câu.
+ * `kiemCung` trả danh sách lỗi cứng theo bảng 5.1; `loiDuKienTheoManh` / `loiDuKienTheoY`
+ * chỉ ra lỗi ấy nằm ở câu nào. Sửa thế nào (mã sửa, sửa riêng câu, bỏ câu, viết lại) là
+ * việc của `sua-ban.ts` và `chay.ts` (CELES-102, CELES-93).
  * Luật văn phong (tên cung, giọng máy, khuyên chung, "sẽ" ở tháng đã qua…) là
  * EVAL: đo ở bộ chấm, không chặn ở đây.
  *
@@ -12,7 +13,7 @@ import { cacChuLopHan, cacLoiHoaLopHan, loiChuLopHan, type BangHoaLoi } from '..
  */
 
 import { RO_RI_RAG } from '../ngon-ngu';
-import { tachManh } from '../sua-chua';
+import { rapManh, tachManh, type ManhVanBan } from '../sua-chua';
 import { boDau, tenBiaChan } from '../thuc-the';
 import type { NghiengVe } from '../nghieng-ve';
 import type { MucAnToan } from '../an-toan';
@@ -168,7 +169,8 @@ export function chacThang(s: string): RegExpExecArray | null {
   }
   return null;
 }
-export const PHAN_TRAM = /100\s*%/u;
+/** "100%", và con số xác suất gắn vào khả năng / cơ hội ("70% khả năng"). "Đặt cọc 30%" không phải lỗi. */
+export const PHAN_TRAM = /100\s*%|\d\s*%\s+(?:khả năng|cơ hội|xác suất)(?![\p{L}\p{M}])|(?:khả năng|cơ hội|xác suất)\s+(?:là |khoảng |chừng |tới |đến |lên |hơn )*\d{1,3}\s*%/iu;
 
 /** Cụm khẳng định → cụm theo độ tin. Giữ chiều và mức nặng nhẹ, chỉ hạ độ chắc. */
 function cumMem(goc: string): string {
@@ -312,10 +314,86 @@ function chonMotVe(s: string, haiVe: [string, string]): boolean {
   });
 }
 
+/* ------------------------------------------------------------- theo câu (CELES-102) */
+
+/** Mã F### / E### / T### có trong gói của lượt. */
+export const laMaHopLe = (m: string, ctx: NguCanhKiem): boolean =>
+  ctx.maHopLe.has(m) || ctx.maNguonHopLe.has(m) || !!ctx.maNghiemLyHopLe?.has(m);
+
+/** Mã máy lộ ra văn, chỗ đầu tiên. */
+export const cumLoMa = (van: string, ctx: NguCanhKiem): RegExpExecArray | null =>
+  MA_MAY.exec(van) ?? (ctx.maNghiemLyHopLe ? MA_NGHIEM_LY_MAY.exec(van) : null);
+
+/** Cụm nhắc nguồn trong một câu ("theo tài liệu"), viết không dấu. */
+export function cumLoNguon(s: string): string | undefined {
+  const cum = cumTu(s);
+  return RO_RI_RAG.find((c) => cum.has(c) && (HE_PHAI_CO_DAU[c]?.test(s) ?? true));
+}
+
+/** Một lỗi dữ kiện của đúng một câu, hoặc của một ý ẩn. */
+export interface LoiCau {
+  ma: MaLoiCung;
+  chiTiet: string;
+}
+
+/** Lỗi tên của một câu: dùng chung cho cả bài và từng câu, để hai nơi không bao giờ nói khác nhau. */
+function loiTen(s: string, ctx: NguCanhKiem): LoiCau[] {
+  const ra: LoiCau[] = [];
+  const ngoai = tenNgoaiTap(s, ctx.tapTen, ctx.phucDucLaSao, !!ctx.bangHoa);
+  const luu = ngoai.filter((t) => t.startsWith('Lưu Hóa'));
+  const khac = ngoai.filter((t) => !t.startsWith('Lưu Hóa'));
+  if (luu.length) ra.push({ ma: 'LUU_HOA', chiTiet: `"${luu[0]}" không có trong DỮ KIỆN — lá số không an lưu tứ hoá` });
+  if (khac.length) ra.push({ ma: 'TEN_NGOAI_GOI', chiTiet: `tên ${khac.map((t) => `"${t}"`).join(', ')} không có trong DỮ KIỆN` });
+  const bia = tenBiaChan(s);
+  if (bia.length) ra.push({ ma: 'TEN_BIA', chiTiet: `tên ${bia.map((t) => `"${t}"`).join(', ')} không phải sao có thật` });
+  return ra;
+}
+
+/** Khoá của lỗi không gán được vào câu nào: người gọi phải coi là sai cả bài. */
+export const KHONG_RO_CAU = -1;
+
+/** Lỗi dữ kiện theo từng mảnh của `answer` (chỉ số trong `tachManh`), để sửa đúng câu sai thay vì viết lại cả bài. */
+export function loiDuKienTheoManh(manh: readonly ManhVanBan[], ctx: NguCanhKiem): Map<number, LoiCau[]> {
+  const ra = new Map<number, LoiCau[]>();
+  const them = (i: number, l: LoiCau) => ra.set(i, [...(ra.get(i) ?? []), l]);
+  const laCau = (i: number) => manh[i].loai === 'NOI_DUNG';
+  manh.forEach((m, i) => {
+    if (!laCau(i)) return;
+    for (const l of loiTen(m.text, ctx)) them(i, l);
+    const moc = mocNgoaiTap(m.text, ctx.mocHopLeAnswer, ctx.tuoiHopLe);
+    if (moc) them(i, { ma: 'MOC_BIA', chiTiet: `mốc "${moc[0]}" không có trong khối MỐC THỜI GIAN hay dữ kiện` });
+    const nho = ctx.phanLoai.khuon === 'D' ? MOC_NHO_HON_NAM.exec(m.text) : null;
+    if (nho) them(i, { ma: 'MOC_NHO_HON_NAM', chiTiet: `"${nho[0]}" nhỏ hơn một năm, lượt này chỉ đọc mức năm` });
+    if (PHAN_TRAM.test(m.text)) them(i, { ma: 'PHAN_TRAM', chiTiet: 'câu nêu phần trăm, lá số không cho con số xác suất' });
+  });
+  if (!ctx.bangHoa) return ra;
+  // Bộ kiểm hoá nhớ sao đã gắn qua nhiều câu, nên phải đọc cả bài một lượt rồi mới trả lỗi về từng câu.
+  let tu = 0;
+  for (const h of cacLoiHoaLopHan(rapManh(manh), ctx.bangHoa)) {
+    const chua = (_: unknown, i: number) => laCau(i) && manh[i].text.normalize('NFC').includes(h.cau);
+    const sau = manh.findIndex((m, i) => i >= tu && chua(m, i));
+    const i = sau >= 0 ? sau : manh.findIndex(chua);
+    if (i >= 0) tu = i;
+    them(i >= 0 ? i : KHONG_RO_CAU, { ma: 'HOA_SAI_QUAN_HE', chiTiet: h.loi });
+  }
+  return ra;
+}
+
+/** Lỗi dữ kiện của từng ý ẩn (`claims`), theo thứ tự. */
+export function loiDuKienTheoY(claims: BanNhap['claims'], ctx: NguCanhKiem): Map<number, LoiCau[]> {
+  const ra = new Map<number, LoiCau[]>();
+  claims.forEach((c, i) => {
+    const hoa = ctx.bangHoa ? cacLoiHoaLopHan(c.claim, ctx.bangHoa, c.evidenceIds, c.timeRefs) : [];
+    const loi = [...loiTen(c.claim, ctx), ...hoa.map((h): LoiCau => ({ ma: 'HOA_SAI_QUAN_HE', chiTiet: h.loi }))];
+    if (loi.length) ra.set(i, loi);
+  });
+  return ra;
+}
+
 /* ------------------------------------------------------------- cả lượt */
 
 export interface KetQuaKiem {
-  /** Tầng A ∪ B — vào vòng viết lại, vẫn còn thì 502. */
+  /** Tầng A ∪ B. Loại nào sửa ra sao: `phanLoaiLoi` ở `sua-ban.ts`. */
   chan: LoiCung[];
   /** Tầng C — chỉ điểm (mã + số lần), ghi vào vết. */
   do: { ma: MaLoiCung; dem: number }[];
@@ -355,7 +433,7 @@ export function kiemBaTang(ban: BanNhap | null, ctx: NguCanhKiem): KetQuaKiem {
   }
 
   // Căn cứ
-  const hopLe = (m: string) => ctx.maHopLe.has(m) || ctx.maNguonHopLe.has(m) || !!ctx.maNghiemLyHopLe?.has(m);
+  const hopLe = (m: string) => laMaHopLe(m, ctx);
   const sai = [...new Set(ban.claims.flatMap((c) => c.evidenceIds.filter((m) => !hopLe(m))))];
   if (sai.length) bao({ ma: 'MA_KHONG_HOP_LE', chiTiet: `mã ${sai.join(', ')} không có trong DỮ KIỆN hay NGUỒN THAM CHIẾU` });
   // T### là cách đọc, không phải căn cứ: claim dẫn T phải dẫn kèm F của gói (CEL-196).
@@ -368,15 +446,7 @@ export function kiemBaTang(ban: BanNhap | null, ctx: NguCanhKiem): KetQuaKiem {
   }
 
   // Tên: từng câu answer, từng claim
-  for (const s of [...cau, ...ban.claims.map((c) => c.claim)]) {
-    const ngoai = tenNgoaiTap(s, ctx.tapTen, ctx.phucDucLaSao, !!ctx.bangHoa);
-    const luu = ngoai.filter((t) => t.startsWith('Lưu Hóa'));
-    const khac = ngoai.filter((t) => !t.startsWith('Lưu Hóa'));
-    if (luu.length) bao({ ma: 'LUU_HOA', chiTiet: `"${luu[0]}" không có trong DỮ KIỆN — lá số không an lưu tứ hoá` });
-    if (khac.length) bao({ ma: 'TEN_NGOAI_GOI', chiTiet: `tên ${khac.map((t) => `"${t}"`).join(', ')} không có trong DỮ KIỆN` });
-    const bia = tenBiaChan(s);
-    if (bia.length) bao({ ma: 'TEN_BIA', chiTiet: `tên ${bia.map((t) => `"${t}"`).join(', ')} không phải sao có thật` });
-  }
+  for (const s of [...cau, ...ban.claims.map((c) => c.claim)]) for (const l of loiTen(s, ctx)) bao(l);
 
   if (ctx.bangHoa) {
     // Báo ĐỦ mọi cụm / mọi câu phạm, kèm nguyên văn câu (CELES-92, 20/11): chỉ báo cái đầu tiên thì lượt
@@ -429,12 +499,12 @@ export function kiemBaTang(ban: BanNhap | null, ctx: NguCanhKiem): KetQuaKiem {
       if (chon) bao({ ma: 'CHON_HO', chiTiet: 'văn chọn hộ hoặc khuyên người hỏi nên làm gì — chỉ đọc bối cảnh, người hỏi tự quyết', doan: s.slice(0, 60) });
     }
     const cum = cumTu(s);
-    const nguon = RO_RI_RAG.find((c) => cum.has(c) && (HE_PHAI_CO_DAU[c]?.test(s) ?? true));
+    const nguon = cumLoNguon(s);
     if (nguon) bao({ ma: 'LO_NGUON', chiTiet: `văn nhắc nguồn (cụm "${nguon}", viết không dấu)`, doan: s.slice(0, 60) });
     const bc = GIONG_BAO_CAO.find((c) => cum.has(c));
     if (bc) bao({ ma: 'GIONG_BAO_CAO', chiTiet: `văn có giọng báo cáo (cụm "${bc}", viết không dấu)` });
   }
-  const m = MA_MAY.exec(ban.answer) ?? (ctx.maNghiemLyHopLe ? MA_NGHIEM_LY_MAY.exec(ban.answer) : null);
+  const m = cumLoMa(ban.answer, ctx);
   if (m) bao({ ma: 'LO_MA', chiTiet: `văn có mã nội bộ "${m[0]}"`, doan: doanQuanh(ban.answer, m.index) });
 
   // Hướng và tháng — chỉ khi có kết luận

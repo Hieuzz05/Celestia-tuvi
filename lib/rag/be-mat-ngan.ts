@@ -1,5 +1,6 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { LaSo } from '@/lib/tuvi/ansao';
+import { ngayDuongVietNam } from '@/lib/tuvi/bay-gio';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
 import { dungGoiBangChung, dungKhoiChoPrompt } from './bang-chung';
 import { chonBoiCanh, saoChinhTheoCung, tenCachCucCho } from './boi-canh-la-so';
@@ -192,7 +193,8 @@ export const GOC_THEO_NGAY: { chuDe: ChuDe; cauHoi: string; nhan: string }[] = [
 
 /** Góc của một ngày — đếm theo ngày lịch, nên cùng một ngày luôn ra cùng một góc */
 export function gocCuaNgay(d = new Date()) {
-  const ngayThu = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+  const homNay = ngayDuongVietNam(d);
+  const ngayThu = Math.floor(Date.UTC(homNay.nam, homNay.thang - 1, homNay.ngay) / 86_400_000);
   return GOC_THEO_NGAY[ngayThu % GOC_THEO_NGAY.length];
 }
 

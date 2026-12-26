@@ -53,6 +53,15 @@ async function main() {
     return;
   }
   assert.deepEqual(snap, JSON.parse(readFileSync(fixture,'utf8')).sha256, 'Đường tắt v3 lệch baseline B4 độc lập');
+  /*
+   * CELES-51: bảng câu hỏi ghi "Thai, Dưỡng", "đi qua Tử Tức", "Tử Phủ Vũ Tướng"; máy đọc tên bỏ dấu từng đọc ra
+   * Thái Dương, Quả Tú và sao Tử Phù, rồi đưa vị trí ba sao ấy vào bài về con cái và nghề. Mẫu đóng băng khoá luôn
+   * lỗi đó, nên phải có phép thử nói thẳng tên sao, không chỉ so mã băm.
+   */
+  for (const l of la) for (const q of CAU_HOI_V3.filter((q) => ['CC01','CC02','CC03','SN02'].includes(q.id))) {
+    const quet = dungDuKien(l,q,2026).filter((d) => d.vaiTro === 'sao cần quét trên cả lá').flatMap((d) => d.sao);
+    for (const ten of ['Thái Dương','Quả Tú','Tử Phù']) assert.ok(!quet.includes(ten), `${q.id} lại nhận nhầm ${ten} từ bảng câu hỏi`);
+  }
   assert.equal(systemLopHanV3(SYSTEM_V3), SYSTEM_V3);
   assert.equal(systemLopHanV3(SYSTEM_V3,false), SYSTEM_V3);
   assert.ok(!systemLopHanV3(SYSTEM_V3,true).includes('6. Cân cả hai mặt'));

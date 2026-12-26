@@ -24,7 +24,7 @@ export function tenTrongChu(chu: string, phucDuc: boolean, lopHanMoi = false): S
   const ra = new Set<string>();
   for (const t of quetTen(chu, phucDuc)) if (t.loai !== 'cung' && (t.loai !== 'luu-hoa' || lopHanMoi)) ra.add(khoaTen(t.ten));
   // Cách cục chưa chắc có trong từ điển quét: đọc thẳng hai lối prompt in nó ra.
-  for (const m of chu.matchAll(/Cách cục đọc được ở phần này: ([^.\n]+)\./gu)) for (const c of m[1].split(', ')) ra.add(khoaTen(c));
+  for (const m of chu.matchAll(/Cách cục (?:đọc được )?ở phần này: ([^.\n]+)\./gu)) for (const c of m[1].split(', ')) ra.add(khoaTen(c));
   for (const m of chu.matchAll(/Cách cục (.+?) tại /gu)) ra.add(khoaTen(m[1]));
   return ra;
 }

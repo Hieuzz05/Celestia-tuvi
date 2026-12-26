@@ -7,7 +7,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lapLaSo } from '../lib/tuvi/ansao';
 import { lapKeHoach } from '../lib/rag/planner';
-import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan } from '../lib/rag/kiem-lop-han';
+import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan, CHU_CAM_LOP_HAN, ghiLopHoa, khuonLoiHoa, laCauKho, loiChuLopHan, loiHoaLopHan, chuNguonLopHan, type BangHoaLoi } from '../lib/rag/kiem-lop-han';
+import { tuoiTrongGoi } from '../lib/rag/focused/tra-loi-focused';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe } from '../lib/rag/nghieng-ve';
 import { khoiNghiengFocused, dungPromptFocused, tenDuocGoiTrongLuot } from '../lib/rag/focused/prompt';
@@ -273,6 +274,18 @@ async function main() {
     const khac = cuaSo.find((x) => x.namAm !== w.namAm)!;
     assert.ok(loiHoaLopHan(van, wb, [row.ma], [khac.ma]), 'Không gán đúng cặp sang sai cửa sổ');
   }
+  // Qua Tết mà sang luôn đại vận mới: nêu đúng khoảng tuổi là đã chỉ rõ thời điểm, sai khoảng tuổi thì chặn (CELES-102).
+  const haiVan: BangHoaLoi = {
+    nam: [2026, 2027], cuaSo: {}, hoa: [
+      { hoa: 'Hóa Khoa', sao: 'Thái Âm', chiIndex: 0, tenCung: 'Quan Lộc', nguon: 'dai-van', nam: 2026, ma: 'F018', cuaSo: ['W1'], tuoi: '45-54' },
+      { hoa: 'Hóa Kỵ', sao: 'Cự Môn', chiIndex: 3, tenCung: 'Tài Bạch', nguon: 'dai-van', nam: 2027, ma: 'F019', cuaSo: ['W2'], tuoi: '55-64' },
+    ],
+  };
+  assert.equal(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận 45–54 tuổi, đóng ngay cung Quan Lộc.', haiVan), null);
+  assert.equal(loiHoaLopHan('Trong đại vận 45-54 tuổi, Hóa Khoa đại vận vào Thái Âm.', haiVan), null);
+  assert.ok(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận 55–64 tuổi.', haiVan), 'gán hoá sang sai đại vận mà vẫn lọt');
+  assert.ok(loiHoaLopHan('Thái Âm có Hóa Khoa của đại vận.', haiVan), 'không nêu tuổi thì chưa rõ đại vận nào');
+  assert.deepEqual(tuoiTrongGoi({ duKien: [{ id: 'F019', loai: 'tu-hoa-dai-van', noiDung: 'Đại vận 55–64 tuổi (can Ất), tại năm 2027: Hóa Kỵ vào Cự Môn (cung Tài Bạch)' }] as never }), [[55, 64]]);
   const ctx: NguCanhKiem = { cauHoi, phanLoai: pl, mucAnToan: 'NORMAL', chuDe: kh.chuDe, doiTuong: null, tapTen: tap, phucDucLaSao: false, maHopLe: new Set(bc.duKien.map((d) => d.id)), maNguonHopLe: new Set(), nghieng: null, thoiGian: tg, tuoiHopLe: [], mocHopLeAnswer: { nam: new Set([2026]), thang: new Set() }, mocHopLeChip: { nam: new Set([2026]), thang: new Set() }, cauMa: [], chipTruoc: [], bangHoa: bang };
   const draft = { answer: cau + '.', claims: [{ claim: cau, evidenceIds: [h.ma] }], suggestedQuestions: [] };
   assert.ok(!kiemCung(draft, ctx).some((x) => ['LUU_HOA','HOA_SAI_QUAN_HE'].includes(x.ma)));
@@ -284,20 +297,18 @@ async function main() {
   assert.ok(!kiemCung({ ...draft, claims: [{ claim: cau + ', giữ nhịp', evidenceIds: [h.ma] }] }, ctx).some((x) => x.ma === 'CHU_LOP_HAN'));
   const { bangHoa: _, ...offCtx } = ctx;
   assert.ok(kiemCung(draft, offCtx).some((x) => x.ma === 'LUU_HOA'));
-  // Vòng viết lại thật, model tiêm hàm giả: lỗi lần đầu được sửa. Lỗi chữ LẶP thì KHÔNG trả rỗng nữa
-  // (chủ dự án quyết 21/11/2026, CELES-95): lượt thứ ba sửa riêng câu phạm, bài vẫn tới người dùng.
-  for (const hetLoi of [true, false]) {
+  // Lỗi chữ không làm mất câu trả lời (chủ dự án quyết 21/11/2026, CELES-95) và không tốn lần gọi nào
+  // nữa: chữ ẩn dụ chỉ đếm vào vết (22/11/2026, CELES-102 bước f).
+  {
     let soGoi = 0;
     const kq = await chayFocused({ prompt, ctx, goi: async () => {
       soGoi++;
-      const d = soGoi === 3
-        ? { cau: [{ id: 'C1', moi: 'Có điều kiện tốt.' }] }
-        : soGoi === 2 && hetLoi ? draft : { ...draft, answer: cau + '. Có tín hiệu tốt.' };
-      return { text: JSON.stringify(d), provider: 'groq', model: 'gia', tokensIn: 1, tokensOut: 1, daThuHong: [] };
+      return { text: JSON.stringify({ ...draft, answer: cau + '. Có tín hiệu tốt.' }), provider: 'groq', model: 'gia', tokensIn: 1, tokensOut: 1, daThuHong: [] };
     }});
-    assert.equal(soGoi, hetLoi ? 2 : 3);
-    assert.ok(kq.van && kq.banNhap, 'Lỗi chữ lặp không được làm mất câu trả lời');
-    assert.equal(loiChuLopHan(kq.van), null);
+    assert.equal(soGoi, 1);
+    assert.ok(kq.van && kq.banNhap, 'Lỗi chữ không được làm mất câu trả lời');
+    assert.deepEqual(kq.vet.traKemLoiChu, ['CHU_LOP_HAN']);
+    assert.ok(loiChuLopHan(kq.van) && kq.vet.chuBat?.length, 'Vết phải ghi cụm chữ còn lại');
   }
   {
     // CELES-111: hai lần đều gắn hoá sai sao → 502, vết mang KHUÔN câu bị chặn (không tên sao) để phân loại.

@@ -18,8 +18,12 @@
  *  - `tam-phuong`: cả hai bên nằm trong tam phương tứ chính (tọa thủ, xung chiếu, tam hợp) của
  *    cung đang xét. Giáp và nhị hợp KHÔNG tính (Kình Đà giáp Lộc Tồn không phải "gặp sát").
  *  - `cung-han`: sao chủ động trong tam phương cung hạn; bên bị tác động là cách ở tam phương Mệnh.
- *  - Độ sáng so theo độ sáng HIỆU DỤNG sau Tuần Triệt tại cung gốc của sao (`doSangHieuDung`),
+ *  - Độ sáng so theo độ sáng HIỆU DỤNG sau Tuần Triệt tại cung gốc của sao (`sangSauTuanTriet`),
  *    trừ khi luật ghi Tuần Triệt `khong-doi` cho sao chủ động.
+ *  - Chiều của sao đọc qua `chieu-sao.ts` (độ sáng + bộ sao đi cùng), KHÔNG có nhãn tốt / xấu gán
+ *    sẵn theo tên (CELES-72, CELES-89): "sao hung" ở đây là sao đang đứng phía cản tại cung nó đóng.
+ *  - Luật ghi `chuDongDongCung` thì các sao chủ động phải ngồi chung một cung (câu sách nói "đồng
+ *    cung"), dù cung đó là tọa thủ hay chiếu về.
  *  - Điều kiện gắn với Mệnh (`menh-vo-chinh-dieu`, `sat-hop-hanh-menh`) chỉ áp khi đang xét Mệnh;
  *    `menh-than` chỉ khi đang xét Mệnh hoặc Thân.
  *  - "Sát hợp hành Mệnh" (NLTT 460): sát cùng hành Bản Mệnh. Kình Đà hành Kim; Hỏa Linh, Không
@@ -33,10 +37,20 @@
 import type { LaSo } from './ansao';
 import { cungDaiVan, cungTieuHan } from './ansao';
 import { nhanDangCachCuc } from './cach-cuc';
+import { chieuTuHoaHan, phiaCuaChieu, type KetQuaChieu } from './chieu-sao';
 import type { NguHanh } from './constants';
 import { doSangCuaSao, type DoSang } from './dosang';
 import { tuoiAmTaiNam } from './hanh-trinh';
-import { hoSoCung, hoSoLa, type DiaLoi, type HoSoCung, type HoSoLa, type KhongApDung, type ViTri } from './ho-so-cung';
+import {
+  hoSoCung,
+  hoSoLa,
+  type DiaLoi,
+  type HoSoCung,
+  type HoSoLa,
+  type KhongApDung,
+  type SaoTrongHoSo,
+  type ViTri,
+} from './ho-so-cung';
 import {
   LUAT_QUAN_HE,
   TUAN_TRIET,
@@ -62,13 +76,12 @@ const HANH_SAT: Record<string, NguHanh> = {
 };
 
 /** Một sao đưa vào xét: sao gốc của hồ sơ, hoặc sao lưu / tứ hoá theo hạn (`lop: 'han'`) */
-export interface SaoXet {
+export interface SaoXet extends KetQuaChieu {
   ten: string;
   cungGoc: number;
   viTri: ViTri;
-  tinhChat?: 'cat' | 'hung' | 'trung';
   doSangGoc: DoSang | null;
-  /** Sau Tuần Triệt tại cung gốc. Sao hung KHÔNG lên bậc (chỉ giảm hung — TH 4095 nói về chính tinh cứu giải) */
+  /** Sau Tuần Triệt tại cung gốc, xem `sangSauTuanTriet` */
   doSang: DoSang | null;
   tuan: boolean;
   triet: boolean;
@@ -138,7 +151,8 @@ export interface KetQuaCung {
   cachCuc: { ma: string; ten: string; sao: string[] }[];
   /** (d) PHÁ, rồi (e) DỤNG / CHẾ / GIẢI */
   khop: KhopQuanHe[];
-  soSaoToaThu: { cat: number; hung: number };
+  /** Số phụ để soi, KHÔNG dùng để kết luận: bao nhiêu sao tọa thủ đang đứng phía đỡ / phía cản */
+  soSaoToaThu: { do: number; can: number };
 }
 
 export interface MucCach {
@@ -212,34 +226,62 @@ function trietConManh(laSo: LaSo, namXem?: number): boolean {
 }
 
 /**
+ * Sao còn phải lo: đang đứng phía cản, hoặc chỉ nhờ Tuần Triệt mà bớt dữ. `chieu-sao.ts` xếp trường
+ * hợp sau là "hai mặt", nhưng sách chỉ nói Tuần Triệt làm NHẸ đi, không nói hết xấu, nên nó vẫn nằm
+ * trong danh sách phải lo, ghi `giam`. Phải đòi đúng "hai mặt": lý do này cũng có ở vài ca đã thành
+ * tốt (Hóa Kỵ gặp Nhật Nguyệt ở Sửu Mùi có Tuần Triệt).
+ */
+function conLo(s: KetQuaChieu): boolean {
+  return phiaCuaChieu(s.chieu) === 'can' || (s.chieu === 'hai-mat' && s.ly.includes('tuan-triet-giai'));
+}
+
+/**
  * Tuần Triệt ở cung đang xét với sao chiếu vào (TUAN_TRIET.phamVi `chieuVao: 'chan-bot'`, X5):
  * cung vô chính diệu có Triệt chắn hẳn cả cát lẫn hung, có Tuần chắn bớt sao hung (bình phong che
  * sao xấu, Chìa khóa 1238); cung có chính tinh thì Tuần hay Triệt đều chắn bớt.
  */
-function mucChan(hoSo: HoSoCung, viTri: ViTri, tinhChat: SaoXet['tinhChat']): SaoXet['chan'] {
+function mucChan(hoSo: HoSoCung, viTri: ViTri, chieu: KetQuaChieu): SaoXet['chan'] {
   if (viTri !== 'xung-chieu' && viTri !== 'tam-hop') return null;
   const { coTuan, coTriet } = hoSo.tuanTriet;
   if (!coTuan && !coTriet) return null;
   if (hoSo.voChinhDieu) {
     if (coTriet) return 'ca';
-    return tinhChat === 'hung' ? 'bot' : null;
+    return conLo(chieu) ? 'bot' : null;
   }
   return 'bot';
 }
 
+/** Lục sát: Tuần Triệt chỉ làm bớt dữ, không đổi bậc sáng (câu Tổng hợp 4095–4096 nói về chính tinh) */
+const LUC_SAT = new Set(['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp']);
+
+/**
+ * Độ sáng sau Tuần Triệt tại cung sao đóng.
+ *  - Chính tinh: theo `doSangHieuDung` cả hai chiều (hãm được gỡ lên, sáng bị bớt). Câu "dù hãm địa
+ *    mà bị Tuần, Triệt thì … chỉ tương đương với sao đắc địa" nói về chính tinh cứu giải (TH 4095–4096).
+ *  - Phụ tinh khác: chỉ có thể bị bớt, không được gỡ lên — không câu sách nào cho phụ tinh hãm lên bậc.
+ *  - Lục sát và sao đang đứng phía cản: giữ nguyên (Tuần Triệt ghi ở `tuan` / `triet`, chỉ là nhẹ đi).
+ */
+function sangSauTuanTriet(s: SaoTrongHoSo, manh: boolean): DoSang | null {
+  const goc = s.doSang ?? null;
+  const sau = doSangHieuDung(goc, s.cungGocCoTuan, s.cungGocCoTriet, manh);
+  if (s.loai === 'chinh-tinh') return sau;
+  if (goc === 'H' || LUC_SAT.has(s.ten) || phiaCuaChieu(s.chieu) === 'can') return goc;
+  return sau;
+}
+
 function saoGoc(hoSo: HoSoCung, manh: boolean): SaoXet[] {
   return hoSo.sao.map((s) => {
-    const doSangGoc = s.doSang ?? null;
     return {
       ten: s.ten,
       cungGoc: s.cungGoc,
       viTri: s.viTri,
-      tinhChat: s.tinhChat,
-      doSangGoc,
-      doSang: s.tinhChat === 'hung' ? doSangGoc : doSangHieuDung(s.doSang, s.cungGocCoTuan, s.cungGocCoTriet, manh),
+      chieu: s.chieu,
+      ly: s.ly,
+      doSangGoc: s.doSang ?? null,
+      doSang: sangSauTuanTriet(s, manh),
       tuan: s.cungGocCoTuan,
       triet: s.cungGocCoTriet,
-      chan: mucChan(hoSo, s.viTri, s.tinhChat),
+      chan: mucChan(hoSo, s.viTri, s),
       lop: 'goc' as const,
     };
   });
@@ -257,25 +299,26 @@ function saoHan(laSo: LaSo, hoSo: HoSoCung): SaoXet[] {
         ten,
         cungGoc: s.chiIndex,
         viTri: s.viTri,
-        tinhChat: s.tinhChat,
+        chieu: s.chieu,
+        ly: s.ly,
         doSangGoc: d,
         doSang: d,
         ...tt(s.chiIndex),
-        chan: mucChan(hoSo, s.viTri, s.tinhChat),
+        chan: mucChan(hoSo, s.viTri, s),
         lop: 'han' as const,
       };
     }),
     ...hoSo.lopHan.tuHoa.map((h) => {
-      const tinhChat = (h.hoa === 'Hóa Kỵ' ? 'hung' : 'cat') as SaoXet['tinhChat'];
+      const chieu = chieuTuHoaHan(laSo, h.hoa, h.sao, h.chiIndex);
       return {
         ten: h.hoa as string,
         cungGoc: h.chiIndex,
         viTri: h.viTri,
-        tinhChat,
+        ...chieu,
         doSangGoc: null,
         doSang: null,
         ...tt(h.chiIndex),
-        chan: mucChan(hoSo, h.viTri, tinhChat),
+        chan: mucChan(hoSo, h.viTri, chieu),
         lop: 'han' as const,
       };
     }),
@@ -312,6 +355,12 @@ function chonBen(
   if (!hop.length) return null;
   if (tap.kieu === 'tat-ca' && !tap.sao.every((t) => hop.some((s) => s.ten === t))) return null;
   return hop;
+}
+
+/** Câu sách nói các sao chủ động "đồng cung": chỉ giữ cung có đủ mặt mọi tên. null = không cung nào đủ */
+function ngoiChungCung(tap: TapSao, hop: SaoXet[]): SaoXet[] | null {
+  const du = hop.filter((s) => tap.sao.every((t) => hop.some((x) => x.ten === t && x.cungGoc === s.cungGoc)));
+  return du.length ? du : null;
 }
 
 /**
@@ -367,7 +416,8 @@ export function khopLuat(l: LuatQuanHe, bc: BoiCanh): KhopQuanHe | null {
   // Luật DỤNG mở cửa theo độ sáng GỐC: Tuần Triệt làm sao hãm bớt xấu, không biến nó thành sao dùng được
   const sangGoc = l.loai === 'DUNG';
   const sangGocChu = sangGoc || (l.bienDoi.tuan === 'khong-doi' && l.bienDoi.triet === 'khong-doi');
-  const chuDong = chonBen(l.chuDong, [], bc.sao, pv, l.dieuKienCung.chuDong, l.doSang.chuDong, l, sangGocChu);
+  const chuDongMoi = chonBen(l.chuDong, [], bc.sao, pv, l.dieuKienCung.chuDong, l.doSang.chuDong, l, sangGocChu);
+  const chuDong = chuDongMoi && l.chuDongDongCung ? ngoiChungCung(l.chuDong, chuDongMoi) : chuDongMoi;
   if (!chuDong) return null;
 
   let biTacDong: SaoXet[] = [];
@@ -547,8 +597,8 @@ function xetMotCung(
       .map((c) => ({ ma: c.ma, ten: c.ten, sao: c.sao })),
     khop,
     soSaoToaThu: {
-      cat: toaThu.filter((s) => s.tinhChat === 'cat').length,
-      hung: toaThu.filter((s) => s.tinhChat === 'hung').length,
+      do: toaThu.filter((s) => phiaCuaChieu(s.chieu) === 'do').length,
+      can: toaThu.filter((s) => phiaCuaChieu(s.chieu) === 'can').length,
     },
   };
 }
@@ -629,7 +679,8 @@ export function xetLaSo(laSo: LaSo, tc: TuyChonXet = {}): KetQuaXet {
       if (s.viTri === 'toa-thu' && s.doSangGoc === 'H' && s.doSang === 'D')
         tranMuc.push({ chiIndex: i, ma: s.ten, ly: 'tran-do-sang', ghiChu: 'hãm gặp Triệt lên ngang đắc, không cao hơn' });
 
-    // (ii) sao hung hãm trong tam phương, không luật cứu nào đang áp lên nó
+    // (ii) sao hãm còn phải lo (`conLo`, đọc qua chieu-sao, không theo tên) trong tam phương, không
+    // luật cứu nào đang áp lên nó
     const daCuu = new Set(
       kc.khop
         .filter((k) => k.trangThai === 'ap' && k.loai !== 'PHA')
@@ -639,7 +690,7 @@ export function xetLaSo(laSo: LaSo, tc: TuyChonXet = {}): KetQuaXet {
     for (const s of saoCung) {
       // Hóa Kỵ không có độ sáng nhưng là sao nặng nhất — vẫn phải lọt vào (ii)
       const nang = s.doSang === 'H' || s.ten === 'Hóa Kỵ';
-      if (s.tinhChat !== 'hung' || !nang || !TAM_PHUONG.includes(s.viTri) || daCuu.has(s.ten) || s.chan === 'ca') continue;
+      if (!conLo(s) || !nang || !TAM_PHUONG.includes(s.viTri) || daCuu.has(s.ten) || s.chan === 'ca') continue;
       const key = `${s.ten}|${s.cungGoc}`;
       if (daBao.has(key)) continue;
       daBao.add(key);

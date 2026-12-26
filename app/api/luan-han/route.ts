@@ -4,7 +4,7 @@ import { moDuoc, quyenHienTai } from '@/lib/support/entitlements';
 import { cungDaiVan, lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import { luanHan, type CapLuanHan } from '@/lib/tuvi/luan-han';
 import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
-import { thangAmHienTai } from '@/lib/tuvi/bay-gio';
+import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/be-mat-ngan';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
 import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     body.cap === 'giai-doan' || body.cap === 'thang' ? body.cap : 'nam';
   const namXem = soHopLe(body.namXem, 1900, 2100)
     ? (body.namXem as number)
-    : new Date().getFullYear();
+    : namDuongHienTai();
   // Mặc định là tháng ÂM hiện tại, không phải tháng 1
   const thangXem = soHopLe(body.thangXem, 1, 12) ? (body.thangXem as number) : thangAmHienTai();
   const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
