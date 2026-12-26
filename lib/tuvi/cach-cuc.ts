@@ -94,12 +94,15 @@ function nhan(pv: PhamVi): string {
 // ---------------------------------------------------------------- bộ chính tinh
 
 /**
- * Bốn bộ chính tinh — cách chia kinh điển của Nam phái.
+ * Ba bộ chính tinh đọc theo tam phương tứ chính.
  *
  * Mười bốn chính tinh được an theo một trật tự cố định, nên tam phương tứ chính
- * của bất kỳ cung nào cũng chỉ gặp được một vài tổ hợp nhất định. Bốn bộ dưới
- * đây chia trọn 14 sao (5 + 3 + 4 + 2) và là đơn vị mà sách luận, chứ không ai
- * luận từng sao một.
+ * của bất kỳ cung nào cũng chỉ gặp được một vài tổ hợp nhất định. Ba bộ dưới
+ * đây cộng với cặp Cự Môn, Thái Dương chia trọn 14 sao (5 + 3 + 4 + 2) và là đơn
+ * vị mà sách luận, chứ không ai luận từng sao một.
+ *
+ * Cặp Cự Nhật KHÔNG nằm ở đây: nó là cách theo VỊ TRÍ (`cuNhat` bên dưới), hai sao
+ * chỉ gặp nhau trong tam phương thì chưa thành cách (CELES-86).
  */
 const BO_CHINH_TINH: { ma: string; ten: string; sao: string[]; net: string }[] = [
   {
@@ -120,12 +123,6 @@ const BO_CHINH_TINH: { ma: string; ten: string; sao: string[]; net: string }[] =
     sao: ['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương'],
     net: 'bộ sao của tham mưu và chăm lo — mạnh ở việc cần tinh tế, yếu ở việc cần tranh giành',
   },
-  {
-    ma: 'CU_NHAT',
-    ten: 'Cự Nhật',
-    sao: ['Cự Môn', 'Thái Dương'],
-    net: 'bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói',
-  },
 ];
 
 function boChinhTinh(pv: PhamVi): CachCuc[] {
@@ -142,6 +139,75 @@ function boChinhTinh(pv: PhamVi): CachCuc[] {
     });
   }
   return ra;
+}
+
+// ---------------------------------------------------------------- Cự Nhật
+
+/** Sao đứng cùng cung làm thế Cự Nhật mất phần đẹp: Kiếp, Không và tứ sát (Ảo bí 5193) */
+const PHA_CU_NHAT = ['Địa Kiếp', 'Địa Không', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+
+/**
+ * Cự Nhật là cách theo VỊ TRÍ, không phải "hai sao cùng có mặt trong tam phương".
+ *
+ * Trước 27/12/2026 nó nằm chung bảng với ba bộ chính tinh, nên lá số có Thái Dương ở
+ * Tài Bạch, Cự Môn ở cung xung chiếu vẫn được báo "Cự Nhật tại Tài Bạch" (lỗi DC1, DT2
+ * lần chấm 18/11). Hai sao này chỉ thành cách ở các thế sau, còn gặp nhau ở tam hợp thì
+ * không phát:
+ *  - Đồng cung ở Dần: thế đẹp nhất. Khảo luận 762 "Cự Nhật ở Dần tốt hơn Thân", Ảo bí 5193.
+ *  - Đồng cung ở Thân: kém một bậc. Khảo luận 762, Ảo bí 5197 "chỉ là thứ cách".
+ *  - Cung trống, cặp sao ở cung đối chiếu sang: "có công danh trước, tiền bạc mới có sau"
+ *    (Khảo luận 762), "cũng được tốt đẹp như Cự, Nhật tọa thủ" (Hàm số 1303).
+ *  - Thái Dương toạ ở Tỵ, Cự Môn ở Hợi: đẹp. Khảo luận 685, Toàn thư 518, Ảo bí 5197.
+ *  - Thái Dương toạ ở Hợi, Cự Môn ở Tỵ: không đẹp. Khảo luận 686, Toàn thư 518, Ảo bí 5446.
+ * Lộc Tồn cùng cung làm Thái Dương tối đi vì kéo Kình, Đà giáp hai bên (Khảo luận 763,
+ * Hàm số 1302). Có Quyền hoặc Phượng Các thì đẹp thêm (Khảo luận 763, 1438, Hàm số 1302).
+ *
+ * "Gặp" ở đây là CÙNG CUNG. Tính cả tam phương thì gần như lá số nào cũng có sát tinh hội
+ * về, thế đẹp không bao giờ còn.
+ */
+function cuNhat(pv: PhamVi): CachCuc[] {
+  const cungCua = (ten: string) => pv.laSo.cungs.find((c) => c.sao.some((s) => s.ten === ten));
+  const nhat = cungCua('Thái Dương');
+  const cu = cungCua('Cự Môn');
+  if (!nhat || !cu) return [];
+
+  const goc = pv.goc;
+  const doi = (goc.chiIndex + 6) % 12;
+  const dongCung = nhat.chiIndex === cu.chiIndex;
+  let cau: string;
+  let dep = true;
+
+  if (dongCung && nhat.chiIndex === goc.chiIndex) {
+    cau =
+      goc.chi === 'Dần'
+        ? `Cự Môn và Thái Dương cùng đóng tại ${nhan(pv)}, đúng cung đẹp nhất của cặp sao này: nói ra có người nghe, dễ có danh tiếng và chỗ đứng.`
+        : `Cự Môn và Thái Dương cùng đóng tại ${nhan(pv)}: nói ra có người nghe, dễ có danh tiếng, nhưng kém một bậc so với khi hai sao ở cung Dần.`;
+  } else if (dongCung && nhat.chiIndex === doi) {
+    cau =
+      `${nhan(pv)} không có chính tinh, Cự Môn và Thái Dương cùng đóng ở cung đối là ${nhat.tenCung} (${nhat.chi}) chiếu sang: ` +
+      `vẫn hưởng nét đẹp của cặp sao này, có tiếng trước rồi tiền bạc mới theo sau` +
+      (nhat.chi === 'Dần' ? '.' : ', tuy kém một bậc so với khi hai sao ở cung Dần.');
+  } else if (nhat.chiIndex === goc.chiIndex && cu.chiIndex === doi && goc.chi === 'Tỵ') {
+    cau = `Thái Dương đóng tại ${nhan(pv)} đang sáng, Cự Môn ở cung đối là ${cu.tenCung} (${cu.chi}) chiếu sang: một thế đẹp của cặp sao này, có danh tiếng và bổng lộc bền.`;
+  } else if (nhat.chiIndex === goc.chiIndex && cu.chiIndex === doi && goc.chi === 'Hợi') {
+    dep = false;
+    cau = `Thái Dương đóng tại ${nhan(pv)} đã lặn, Cự Môn ở cung đối là ${cu.tenCung} (${cu.chi}) chiếu sang: ngược với thế đẹp của cặp sao này, đường công danh dễ trắc trở, dễ vướng thị phi.`;
+  } else {
+    return [];
+  }
+
+  if (dep) {
+    const cung = nhat.sao.map((s) => s.ten);
+    const pha = PHA_CU_NHAT.filter((t) => cung.includes(t));
+    const them = ['Hóa Quyền', 'Phượng Các'].filter((t) => cung.includes(t));
+    if (cung.includes('Lộc Tồn'))
+      cau += ' Nhưng Lộc Tồn đứng cùng cung làm Thái Dương tối đi, nên nét đẹp này khó phát ra, dễ thấy mình chưa gặp thời.';
+    else if (pha.length) cau += ` Nhưng ${pha.join(', ')} đứng cùng cung nên thế này mất phần đẹp nhất.`;
+    else if (them.length) cau += ` Có thêm ${them.join(', ')} cùng cung nên càng rõ.`;
+  }
+  if (goc.tenCung !== 'Mệnh') cau += ` Nét này nặng nhất khi ở cung Mệnh, ở ${goc.tenCung} thì đọc nhẹ hơn.`;
+
+  return [{ ma: 'CU_NHAT', ten: 'Cự Nhật', cung: goc.tenCung, dieuKien: cau, sao: ['Cự Môn', 'Thái Dương'], loai: 'chinh' }];
 }
 
 // ---------------------------------------------------------------- Nhật Nguyệt
@@ -515,6 +581,7 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
     const pv = dungPhamVi(laSo, g);
     const tim = [
       ...boChinhTinh(pv),
+      ...cuNhat(pv),
       ...voChinhDieu(pv),
       ...nhatNguyet(pv),
       ...boPhuTinh(pv),
@@ -560,6 +627,7 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
 /** Mọi tên cách cục engine có thể phát ra — validator dùng để bắt tên bịa */
 export const TEN_CACH_CUC: string[] = [
   ...BO_CHINH_TINH.map((b) => b.ten),
+  'Cự Nhật',
   'Vô chính diệu',
   'Nhật Nguyệt tịnh minh',
   'Nhật Nguyệt hãm',

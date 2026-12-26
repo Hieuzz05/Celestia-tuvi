@@ -76,6 +76,15 @@ const DUNG_SACH: Record<string, (laSo: LaSo, g: Cung) => boolean> = {
     const s = theoChi(laSo, g.chiIndex + 1);
     return (coSao(t, 'Kình Dương') && coSao(s, 'Liêm Trinh')) || (coSao(t, 'Liêm Trinh') && coSao(s, 'Kình Dương'));
   },
+  // KL 685-686, 762, AB 5193-5198, HS 1302-1303, VTL 518: đồng cung (chỉ có ở Dần, Thân), cung trống được cặp
+  // sao ở cung đối chiếu sang, hoặc Thái Dương toạ ở Tỵ / Hợi với Cự Môn ở cung đối. Gặp nhau ở tam hợp thì không.
+  CU_NHAT: (laSo, g) => {
+    const d = chiCua(laSo, 'Thái Dương');
+    const c = chiCua(laSo, 'Cự Môn');
+    const doi = theoChi(laSo, g.chiIndex + 6)?.chi;
+    if (d === c) return ['Dần', 'Thân'].includes(g.chi) && (g.chi === d || doi === d);
+    return g.chi === d && doi === c && ['Tỵ', 'Hợi'].includes(g.chi);
+  },
   // HS 815: cung ở Ngọ, Kình tọa thủ, Thiên Hình và Thiên Mã hợp chiếu
   MA_DAU_DOI_KIEM: (laSo, g) => {
     if (g.chi !== 'Ngọ' || !coSao(g, 'Kình Dương')) return false;
@@ -87,6 +96,30 @@ const saiSach: string[] = [];
 const thieuSach: string[] = [];
 const demSach = new Map<string, number>();
 const tenDaPhat = new Set<string>();
+
+/** Lời của cách Cự Nhật phải đúng thế: chỗ đẹp không nói xấu, chỗ xấu không nói đẹp, có sao phá thì nêu ra */
+const theCuNhat = new Map<string, number>();
+const saiChuCuNhat: string[] = [];
+function soatCuNhat(laSo: LaSo, tenCung: string, chu: string) {
+  const g = laSo.cungs.find((c) => c.tenCung === tenCung)!;
+  const noi = laSo.cungs.find((c) => coSao(c, 'Thái Dương'))!;
+  const dong = coSao(noi, 'Cự Môn');
+  const the = !dong ? `nhat-${g.chi}` : g === noi ? `dong-${g.chi}` : `chieu-${noi.chi}`;
+  theCuNhat.set(the, (theCuNhat.get(the) ?? 0) + 1);
+  const xau = the === 'nhat-Hợi';
+  const phai: [boolean, string][] = [
+    [/trắc trở/.test(chu) === xau, 'trắc trở'],
+    [/danh tiếng|có tiếng/.test(chu) === !xau, 'danh tiếng'],
+    [/kém một bậc/.test(chu) === (dong && noi.chi === 'Thân'), 'kém một bậc'],
+    [/không có chính tinh/.test(chu) === the.startsWith('chieu'), 'cung trống'],
+    [/Lộc Tồn/.test(chu) === (!xau && coSao(noi, 'Lộc Tồn')), 'Lộc Tồn'],
+    [/đọc nhẹ hơn/.test(chu) === (tenCung !== 'Mệnh'), 'đọc nhẹ hơn'],
+    [!chu.includes('—'), 'gạch dài'],
+  ];
+  for (const s of ['Địa Kiếp', 'Địa Không', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'])
+    phai.push([chu.includes(s) === (!xau && coSao(noi, s) && !coSao(noi, 'Lộc Tồn')), s]);
+  for (const [dung, ten] of phai) if (!dung) saiChuCuNhat.push(`${the} ${tenCung}: ${ten} | ${chu}`);
+}
 
 console.log('\n== TỪNG LUẬT CÓ PHÁT RA ĐƯỢC KHÔNG ==\n');
 
@@ -118,6 +151,7 @@ for (let nam = 1970; nam <= 2005; nam++) {
         tap.add(cc.map((c) => c.ma).sort().join(','));
         for (const c of cc) dem.set(c.ma, (dem.get(c.ma) ?? 0) + 1);
         for (const c of cc) tenDaPhat.add(c.ten);
+        for (const c of cc) if (c.ma === 'CU_NHAT') soatCuNhat(laSo, c.cung, c.dieuKien);
 
         const nhanLa = `${ngay}/${thang}/${nam} ${gio}h`;
         const gocs = [laSo.cungs[laSo.menhIndex], laSo.cungs.find((c) => c.tenCung === 'Quan Lộc')!];
@@ -145,6 +179,9 @@ kiem(
   soTen >= 16,
   { soTen }
 );
+
+kiem('Cự Nhật có đủ sáu thế trong mẫu', theCuNhat.size === 6, [...theCuNhat]);
+kiem('Lời của Cự Nhật đúng từng thế', saiChuCuNhat.length === 0, saiChuCuNhat.slice(0, 3));
 
 /*
  * Đối chiếu theo TÊN với TEN_CACH_CUC. Bản trước lọc `dem` tìm mục bằng 0,

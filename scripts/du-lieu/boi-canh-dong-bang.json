@@ -1714,18 +1714,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Mùi): Cự Môn tại Điền Trạch (Mão), Thái Dương tại Phụ Mẫu (Sửu). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Sửu) — nơi có Thái Dương, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tật Ách",
     "sao": [
@@ -1735,7 +1723,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hình Tướng Ấn tại Mệnh. Thiên Hình và Thiên Tướng và Quốc Ấn cùng hội về Mệnh (Tý): Thiên Hình tại Mệnh (Tý), Thiên Tướng tại Quan Lộc (Thìn), Quốc Ấn tại Quan Lộc (Thìn). Đây là bộ của kỷ luật và thẩm quyền. Ở lá số này, có sao trong bộ đang ở thế khó, nên quyền dễ đi kèm va chạm và phải giữ đúng quy tắc mới dùng được.",
@@ -1748,7 +1736,7 @@
     "tenCachCuc": "Hình Tướng Ấn"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Tý): Thiên Khốc tại Mệnh (Tý), Thiên Hư tại Mệnh (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -1760,7 +1748,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tý): Địa Không tại Thiên Di (Ngọ), Địa Kiếp tại Quan Lộc (Thìn). Đây là bộ của nghĩ khác và làm lại từ đầu. Ở lá số này, có sao trong bộ đang ở thế khó, nên thứ dựng lên dễ tan, chịu được thì lần sau dựng nhanh hơn.",
@@ -1772,7 +1760,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Tật Ách. Tả Phù và Hữu Bật cùng hội về Tật Ách (Mùi): Tả Phù tại Tật Ách (Mùi), Hữu Bật tại Tật Ách (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -1784,7 +1772,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tật Ách. Triệt đóng ngay tại Tật Ách (Mùi). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -1795,14 +1783,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -1819,7 +1807,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Dần) có Tham Lang (D); phụ tinh Thiên Việt.",
@@ -1834,21 +1822,21 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thái Âm; Huynh Đệ: Thiên Đồng; Điền Trạch: Thiên Cơ, Cự Môn.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 36–45 tuổi đóng tại cung Điền Trạch (Mão) có Thiên Cơ (M), Cự Môn (M).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Quan Lộc (Thìn) có Tử Vi (V), Thiên Tướng (V); phụ tinh Địa Kiếp.",
@@ -1943,18 +1931,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Mùi): Cự Môn tại Điền Trạch (Mão), Thái Dương tại Phụ Mẫu (Sửu). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Sửu) — nơi có Thái Dương, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tật Ách",
     "sao": [
@@ -1964,7 +1940,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hình Tướng Ấn tại Mệnh. Thiên Hình và Thiên Tướng và Quốc Ấn cùng hội về Mệnh (Tý): Thiên Hình tại Mệnh (Tý), Thiên Tướng tại Quan Lộc (Thìn), Quốc Ấn tại Quan Lộc (Thìn). Đây là bộ của kỷ luật và thẩm quyền. Ở lá số này, có sao trong bộ đang ở thế khó, nên quyền dễ đi kèm va chạm và phải giữ đúng quy tắc mới dùng được.",
@@ -1977,7 +1953,7 @@
     "tenCachCuc": "Hình Tướng Ấn"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Tý): Thiên Khốc tại Mệnh (Tý), Thiên Hư tại Mệnh (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -1989,7 +1965,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tý): Địa Không tại Thiên Di (Ngọ), Địa Kiếp tại Quan Lộc (Thìn). Đây là bộ của nghĩ khác và làm lại từ đầu. Ở lá số này, có sao trong bộ đang ở thế khó, nên thứ dựng lên dễ tan, chịu được thì lần sau dựng nhanh hơn.",
@@ -2001,7 +1977,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Tật Ách. Tả Phù và Hữu Bật cùng hội về Tật Ách (Mùi): Tả Phù tại Tật Ách (Mùi), Hữu Bật tại Tật Ách (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -2013,7 +1989,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tật Ách. Triệt đóng ngay tại Tật Ách (Mùi). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -2024,14 +2000,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -2048,7 +2024,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Dần) có Tham Lang (D); phụ tinh Thiên Việt.",
@@ -2063,21 +2039,21 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thái Âm; Huynh Đệ: Thiên Đồng; Điền Trạch: Thiên Cơ, Cự Môn.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 36–45 tuổi đóng tại cung Điền Trạch (Mão) có Thiên Cơ (M), Cự Môn (M).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Quan Lộc (Thìn) có Tử Vi (V), Thiên Tướng (V); phụ tinh Địa Kiếp.",
@@ -2172,18 +2148,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Mùi): Cự Môn tại Điền Trạch (Mão), Thái Dương tại Phụ Mẫu (Sửu). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Sửu) — nơi có Thái Dương, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tật Ách",
     "sao": [
@@ -2193,7 +2157,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hình Tướng Ấn tại Mệnh. Thiên Hình và Thiên Tướng và Quốc Ấn cùng hội về Mệnh (Tý): Thiên Hình tại Mệnh (Tý), Thiên Tướng tại Quan Lộc (Thìn), Quốc Ấn tại Quan Lộc (Thìn). Đây là bộ của kỷ luật và thẩm quyền. Ở lá số này, có sao trong bộ đang ở thế khó, nên quyền dễ đi kèm va chạm và phải giữ đúng quy tắc mới dùng được.",
@@ -2206,7 +2170,7 @@
     "tenCachCuc": "Hình Tướng Ấn"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Tý): Thiên Khốc tại Mệnh (Tý), Thiên Hư tại Mệnh (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -2218,7 +2182,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tý): Địa Không tại Thiên Di (Ngọ), Địa Kiếp tại Quan Lộc (Thìn). Đây là bộ của nghĩ khác và làm lại từ đầu. Ở lá số này, có sao trong bộ đang ở thế khó, nên thứ dựng lên dễ tan, chịu được thì lần sau dựng nhanh hơn.",
@@ -2230,7 +2194,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Tật Ách. Tả Phù và Hữu Bật cùng hội về Tật Ách (Mùi): Tả Phù tại Tật Ách (Mùi), Hữu Bật tại Tật Ách (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -2242,7 +2206,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tật Ách. Triệt đóng ngay tại Tật Ách (Mùi). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -2253,14 +2217,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -2277,7 +2241,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Dần) có Tham Lang (D); phụ tinh Thiên Việt.",
@@ -2292,21 +2256,21 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thái Âm; Huynh Đệ: Thiên Đồng; Điền Trạch: Thiên Cơ, Cự Môn.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 36–45 tuổi đóng tại cung Điền Trạch (Mão) có Thiên Cơ (M), Cự Môn (M).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Quan Lộc (Thìn) có Tử Vi (V), Thiên Tướng (V); phụ tinh Địa Kiếp.",
@@ -2401,18 +2365,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Mùi): Cự Môn tại Điền Trạch (Mão), Thái Dương tại Phụ Mẫu (Sửu). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Sửu) — nơi có Thái Dương, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tật Ách",
     "sao": [
@@ -2422,7 +2374,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hình Tướng Ấn tại Mệnh. Thiên Hình và Thiên Tướng và Quốc Ấn cùng hội về Mệnh (Tý): Thiên Hình tại Mệnh (Tý), Thiên Tướng tại Quan Lộc (Thìn), Quốc Ấn tại Quan Lộc (Thìn). Đây là bộ của kỷ luật và thẩm quyền. Ở lá số này, có sao trong bộ đang ở thế khó, nên quyền dễ đi kèm va chạm và phải giữ đúng quy tắc mới dùng được.",
@@ -2435,7 +2387,7 @@
     "tenCachCuc": "Hình Tướng Ấn"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Tý): Thiên Khốc tại Mệnh (Tý), Thiên Hư tại Mệnh (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -2447,7 +2399,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tý): Địa Không tại Thiên Di (Ngọ), Địa Kiếp tại Quan Lộc (Thìn). Đây là bộ của nghĩ khác và làm lại từ đầu. Ở lá số này, có sao trong bộ đang ở thế khó, nên thứ dựng lên dễ tan, chịu được thì lần sau dựng nhanh hơn.",
@@ -2459,7 +2411,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Tật Ách. Tả Phù và Hữu Bật cùng hội về Tật Ách (Mùi): Tả Phù tại Tật Ách (Mùi), Hữu Bật tại Tật Ách (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -2471,7 +2423,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tật Ách. Triệt đóng ngay tại Tật Ách (Mùi). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -2482,14 +2434,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -2506,7 +2458,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Dần) có Tham Lang (D); phụ tinh Thiên Việt.",
@@ -2521,21 +2473,21 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thái Âm; Huynh Đệ: Thiên Đồng; Điền Trạch: Thiên Cơ, Cự Môn.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 36–45 tuổi đóng tại cung Điền Trạch (Mão) có Thiên Cơ (M), Cự Môn (M).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Quan Lộc (Thìn) có Tử Vi (V), Thiên Tướng (V); phụ tinh Địa Kiếp.",
@@ -7057,18 +7009,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -7078,7 +7018,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -7090,7 +7030,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -7102,7 +7042,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -7114,7 +7054,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -7125,14 +7065,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -7149,7 +7089,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -7166,7 +7106,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -7181,21 +7121,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -7273,18 +7213,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -7294,7 +7222,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -7306,7 +7234,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -7318,7 +7246,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -7330,7 +7258,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -7341,14 +7269,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -7365,7 +7293,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -7382,7 +7310,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -7397,21 +7325,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -7489,18 +7417,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -7510,7 +7426,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -7522,7 +7438,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -7534,7 +7450,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -7546,7 +7462,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -7557,14 +7473,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -7581,7 +7497,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -7598,7 +7514,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -7613,21 +7529,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -7705,18 +7621,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -7726,7 +7630,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -7738,7 +7642,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -7750,7 +7654,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -7762,7 +7666,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -7773,14 +7677,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -7797,7 +7701,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -7814,7 +7718,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -7829,21 +7733,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -10257,18 +10161,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -10278,7 +10170,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -10290,7 +10182,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -10302,7 +10194,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -10314,7 +10206,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -10325,14 +10217,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -10349,7 +10241,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -10366,7 +10258,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -10381,21 +10273,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
     "cung": "Tử Tức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 10/2026 nguyệt hạn tại cung Nô Bộc (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -10473,18 +10365,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -10494,7 +10374,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -10506,7 +10386,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -10518,7 +10398,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -10530,7 +10410,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -10541,14 +10421,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -10565,7 +10445,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -10582,7 +10462,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -10597,21 +10477,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
     "cung": "Tử Tức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 10/2026 nguyệt hạn tại cung Nô Bộc (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -10689,18 +10569,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -10710,7 +10578,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -10722,7 +10590,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -10734,7 +10602,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -10746,7 +10614,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -10757,14 +10625,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -10781,7 +10649,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -10798,7 +10666,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -10813,21 +10681,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
     "cung": "Tử Tức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 10/2026 nguyệt hạn tại cung Nô Bộc (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -10905,18 +10773,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -10926,7 +10782,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -10938,7 +10794,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -10950,7 +10806,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -10962,7 +10818,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -10973,14 +10829,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -10997,7 +10853,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -11014,7 +10870,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -11029,21 +10885,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
     "cung": "Tử Tức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 10/2026 nguyệt hạn tại cung Nô Bộc (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -11121,18 +10977,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -11142,7 +10986,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -11154,7 +10998,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -11166,7 +11010,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -11178,7 +11022,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -11189,14 +11033,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -11213,7 +11057,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -11230,7 +11074,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -11245,21 +11089,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -11337,18 +11181,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -11358,7 +11190,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -11370,7 +11202,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -11382,7 +11214,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -11394,7 +11226,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -11405,14 +11237,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -11429,7 +11261,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -11446,7 +11278,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -11461,21 +11293,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -11553,18 +11385,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -11574,7 +11394,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -11586,7 +11406,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -11598,7 +11418,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -11610,7 +11430,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -11621,14 +11441,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -11645,7 +11465,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M); Hóa Khoa.",
@@ -11662,7 +11482,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -11677,21 +11497,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -11769,18 +11589,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Quan Lộc. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Quan Lộc (Mùi): Cự Môn tại Phu Thê (Sửu), Thái Dương tại Mệnh (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Quan Lộc",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Quan Lộc. Quan Lộc (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phu Thê (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Quan Lộc",
     "sao": [
@@ -11790,7 +11598,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Quan Lộc. Quan Lộc (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Mệnh (Mão), Thái Âm tại Tài Bạch (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -11802,7 +11610,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Mão): Kình Dương tại Thiên Di (Dậu), Đà La tại Quan Lộc (Mùi). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -11814,7 +11622,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Đào Hồng tại Mệnh. Đào Hoa và Hồng Loan cùng hội về Mệnh (Mão): Đào Hoa tại Thiên Di (Dậu), Hồng Loan tại Tài Bạch (Hợi). Đây là bộ của duyên và sức hút: dễ được để ý.",
@@ -11826,7 +11634,7 @@
     "tenCachCuc": "Đào Hồng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Quan Lộc. Triệt đóng ngay tại Quan Lộc (Mùi). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -11837,14 +11645,14 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mùi) vô chính diệu; phụ tinh Đà La, Hỏa Tinh; gặp Triệt.",
@@ -11861,7 +11669,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
@@ -11878,7 +11686,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Thiên Di (Dậu) vô chính diệu; phụ tinh Kình Dương, Văn Khúc; gặp Tuần.",
@@ -11893,21 +11701,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Quan Lộc — Phu Thê: Thiên Đồng, Cự Môn; Tài Bạch: Thái Âm; Mệnh: Thái Dương, Thiên Lương.",
     "cung": "Quan Lộc"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phúc Đức (Tỵ) có Thiên Cơ (V); phụ tinh Văn Xương, Linh Tinh.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Tử Tức (Tý) có Tham Lang (H).",
@@ -18482,18 +18290,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Ngọ): Cự Môn tại Tử Tức (Dần), Thái Dương tại Tử Tức (Dần). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Ngọ) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Tý) — nơi có Thiên Đồng, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -18503,7 +18299,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tỵ): Địa Không tại Thiên Di (Hợi), Địa Kiếp tại Thiên Di (Hợi). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -18515,7 +18311,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Phụ Mẫu. Thiên Khôi và Thiên Việt cùng hội về Phụ Mẫu (Ngọ): Thiên Khôi tại Phụ Mẫu (Ngọ), Thiên Việt tại Tử Tức (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -18527,7 +18323,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Phụ Mẫu. Thiên Khốc và Thiên Hư cùng hội về Phụ Mẫu (Ngọ): Thiên Khốc tại Tật Ách (Tý), Thiên Hư tại Tật Ách (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -18539,7 +18335,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Phụ Mẫu. Triệt đóng ngay tại Phụ Mẫu (Ngọ). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -18550,7 +18346,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -18564,7 +18360,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
@@ -18586,7 +18382,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thân) vô chính diệu; phụ tinh Lộc Tồn, Thiên Mã.",
@@ -18600,7 +18396,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -18615,28 +18411,28 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thái Âm; Nô Bộc: vô chính diệu; Tử Tức: Thái Dương, Cự Môn.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 34–43 tuổi đóng tại cung Tử Tức (Dần) có Thái Dương (V), Cự Môn (V); Hóa Lộc; phụ tinh Thiên Việt.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
     "cung": "Huynh Đệ"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -18723,18 +18519,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Ngọ): Cự Môn tại Tử Tức (Dần), Thái Dương tại Tử Tức (Dần). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Ngọ) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Tý) — nơi có Thiên Đồng, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -18744,7 +18528,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tỵ): Địa Không tại Thiên Di (Hợi), Địa Kiếp tại Thiên Di (Hợi). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -18756,7 +18540,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Phụ Mẫu. Thiên Khôi và Thiên Việt cùng hội về Phụ Mẫu (Ngọ): Thiên Khôi tại Phụ Mẫu (Ngọ), Thiên Việt tại Tử Tức (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -18768,7 +18552,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Phụ Mẫu. Thiên Khốc và Thiên Hư cùng hội về Phụ Mẫu (Ngọ): Thiên Khốc tại Tật Ách (Tý), Thiên Hư tại Tật Ách (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -18780,7 +18564,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Phụ Mẫu. Triệt đóng ngay tại Phụ Mẫu (Ngọ). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -18791,7 +18575,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -18805,7 +18589,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
@@ -18827,7 +18611,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thân) vô chính diệu; phụ tinh Lộc Tồn, Thiên Mã.",
@@ -18841,7 +18625,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -18856,35 +18640,35 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thái Âm; Nô Bộc: vô chính diệu; Tử Tức: Thái Dương, Cự Môn.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 34–43 tuổi đóng tại cung Tử Tức (Dần) có Thái Dương (V) có Hóa Lộc gốc, Cự Môn (V); phụ tinh Thiên Việt.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
     "cung": "Huynh Đệ"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F018",
+    "id": "F017",
     "lop": "luu-nien",
     "loai": "luu-tinh",
     "noiDung": "Năm 2026 lưu tinh rơi vào cung Phụ Mẫu: Lưu Thái Tuế, Lưu Kình Dương.",
@@ -18975,18 +18759,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Ngọ): Cự Môn tại Tử Tức (Dần), Thái Dương tại Tử Tức (Dần). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Ngọ) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Tý) — nơi có Thiên Đồng, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -18996,7 +18768,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tỵ): Địa Không tại Thiên Di (Hợi), Địa Kiếp tại Thiên Di (Hợi). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -19008,7 +18780,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Phụ Mẫu. Thiên Khôi và Thiên Việt cùng hội về Phụ Mẫu (Ngọ): Thiên Khôi tại Phụ Mẫu (Ngọ), Thiên Việt tại Tử Tức (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -19020,7 +18792,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Phụ Mẫu. Thiên Khốc và Thiên Hư cùng hội về Phụ Mẫu (Ngọ): Thiên Khốc tại Tật Ách (Tý), Thiên Hư tại Tật Ách (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -19032,7 +18804,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Phụ Mẫu. Triệt đóng ngay tại Phụ Mẫu (Ngọ). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -19043,7 +18815,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -19057,7 +18829,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
@@ -19079,7 +18851,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thân) vô chính diệu; phụ tinh Lộc Tồn, Thiên Mã.",
@@ -19093,7 +18865,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -19108,28 +18880,28 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thái Âm; Nô Bộc: vô chính diệu; Tử Tức: Thái Dương, Cự Môn.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 34–43 tuổi đóng tại cung Tử Tức (Dần) có Thái Dương (V), Cự Môn (V); Hóa Lộc; phụ tinh Thiên Việt.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
     "cung": "Huynh Đệ"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -19216,18 +18988,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Ngọ): Cự Môn tại Tử Tức (Dần), Thái Dương tại Tử Tức (Dần). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Ngọ) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Tý) — nơi có Thiên Đồng, Thái Âm. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -19237,7 +18997,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Tỵ): Địa Không tại Thiên Di (Hợi), Địa Kiếp tại Thiên Di (Hợi). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -19249,7 +19009,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Phụ Mẫu. Thiên Khôi và Thiên Việt cùng hội về Phụ Mẫu (Ngọ): Thiên Khôi tại Phụ Mẫu (Ngọ), Thiên Việt tại Tử Tức (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -19261,7 +19021,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Phụ Mẫu. Thiên Khốc và Thiên Hư cùng hội về Phụ Mẫu (Ngọ): Thiên Khốc tại Tật Ách (Tý), Thiên Hư tại Tật Ách (Tý). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ.",
@@ -19273,7 +19033,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Phụ Mẫu. Triệt đóng ngay tại Phụ Mẫu (Ngọ). Ở đây nó vừa làm dịu phần khó vừa bẻ bớt phần tốt, nên cung này đi chậm mà ít va.",
@@ -19284,7 +19044,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
@@ -19298,7 +19058,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
@@ -19320,7 +19080,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thân) vô chính diệu; phụ tinh Lộc Tồn, Thiên Mã.",
@@ -19334,7 +19094,7 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -19349,35 +19109,35 @@
     ]
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thái Âm; Nô Bộc: vô chính diệu; Tử Tức: Thái Dương, Cự Môn.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 34–43 tuổi đóng tại cung Tử Tức (Dần) có Thái Dương (V) có Hóa Lộc gốc, Cự Môn (V); phụ tinh Thiên Việt.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (37 tuổi âm) tiểu hạn tại cung Huynh Đệ (Thìn) có Thiên Cơ (M), Thiên Lương (M); phụ tinh Văn Khúc.",
     "cung": "Huynh Đệ"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Phụ Mẫu (Ngọ) vô chính diệu; phụ tinh Thiên Khôi; gặp Triệt.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F018",
+    "id": "F017",
     "lop": "luu-nien",
     "loai": "luu-tinh",
     "noiDung": "Năm 2026 lưu tinh rơi vào cung Phụ Mẫu: Lưu Thái Tuế, Lưu Kình Dương.",
@@ -21190,18 +20950,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Dậu): Cự Môn tại Huynh Đệ (Sửu), Thái Dương tại Phụ Mẫu (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Dậu) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Mão) — nơi có Thái Dương, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Tật Ách",
     "sao": [
@@ -21211,7 +20959,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Mệnh. Thiên Khôi và Thiên Việt cùng hội về Mệnh (Dần): Thiên Khôi tại Quan Lộc (Ngọ), Thiên Việt tại Mệnh (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -21223,7 +20971,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Dần): Thiên Khốc tại Mệnh (Dần), Thiên Hư tại Tài Bạch (Tuất). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ. Ở lá số này, có sao trong bộ đang ở thế khó, nên nỗi trống ấy dễ thành gánh nặng trong lòng.",
@@ -21235,7 +20983,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hoả Linh tại Mệnh. Hỏa Tinh và Linh Tinh cùng hội về Mệnh (Dần): Hỏa Tinh tại Mệnh (Dần), Linh Tinh tại Tài Bạch (Tuất). Đây là bộ của nóng và gấp: phản ứng nhanh hơn người.",
@@ -21247,7 +20995,7 @@
     "tenCachCuc": "Hoả Linh"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Dần): Long Trì tại Thiên Di (Thân), Phượng Các tại Quan Lộc (Ngọ). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -21259,7 +21007,7 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tuần án ngữ tại Tật Ách. Tuần đóng ngay tại Tật Ách (Dậu). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -21270,7 +21018,7 @@
     "tenCachCuc": "Tuần án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Dậu) vô chính diệu; phụ tinh Kình Dương; gặp Tuần.",
@@ -21287,7 +21035,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Thìn) có Thất Sát (H); phụ tinh Tả Phù, Văn Khúc.",
@@ -21307,21 +21055,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thiên Lương; Huynh Đệ: Thiên Đồng, Cự Môn; Điền Trạch: Thiên Cơ.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phu Thê (Tý) có Tham Lang (H).",
     "cung": "Phu Thê"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Thiên Di (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -21418,18 +21166,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Dậu): Cự Môn tại Huynh Đệ (Sửu), Thái Dương tại Phụ Mẫu (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Dậu) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Mão) — nơi có Thái Dương, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Tật Ách",
     "sao": [
@@ -21439,7 +21175,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Mệnh. Thiên Khôi và Thiên Việt cùng hội về Mệnh (Dần): Thiên Khôi tại Quan Lộc (Ngọ), Thiên Việt tại Mệnh (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -21451,7 +21187,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Dần): Thiên Khốc tại Mệnh (Dần), Thiên Hư tại Tài Bạch (Tuất). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ. Ở lá số này, có sao trong bộ đang ở thế khó, nên nỗi trống ấy dễ thành gánh nặng trong lòng.",
@@ -21463,7 +21199,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hoả Linh tại Mệnh. Hỏa Tinh và Linh Tinh cùng hội về Mệnh (Dần): Hỏa Tinh tại Mệnh (Dần), Linh Tinh tại Tài Bạch (Tuất). Đây là bộ của nóng và gấp: phản ứng nhanh hơn người.",
@@ -21475,7 +21211,7 @@
     "tenCachCuc": "Hoả Linh"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Dần): Long Trì tại Thiên Di (Thân), Phượng Các tại Quan Lộc (Ngọ). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -21487,7 +21223,7 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tuần án ngữ tại Tật Ách. Tuần đóng ngay tại Tật Ách (Dậu). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -21498,7 +21234,7 @@
     "tenCachCuc": "Tuần án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Dậu) vô chính diệu; phụ tinh Kình Dương; gặp Tuần.",
@@ -21515,7 +21251,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Thìn) có Thất Sát (H); phụ tinh Tả Phù, Văn Khúc.",
@@ -21535,21 +21271,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thiên Lương; Huynh Đệ: Thiên Đồng, Cự Môn; Điền Trạch: Thiên Cơ.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phu Thê (Tý) có Tham Lang (H).",
     "cung": "Phu Thê"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Thiên Di (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -21646,18 +21382,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Dậu): Cự Môn tại Huynh Đệ (Sửu), Thái Dương tại Phụ Mẫu (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Dậu) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Mão) — nơi có Thái Dương, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Tật Ách",
     "sao": [
@@ -21667,7 +21391,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Mệnh. Thiên Khôi và Thiên Việt cùng hội về Mệnh (Dần): Thiên Khôi tại Quan Lộc (Ngọ), Thiên Việt tại Mệnh (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -21679,7 +21403,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Dần): Thiên Khốc tại Mệnh (Dần), Thiên Hư tại Tài Bạch (Tuất). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ. Ở lá số này, có sao trong bộ đang ở thế khó, nên nỗi trống ấy dễ thành gánh nặng trong lòng.",
@@ -21691,7 +21415,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hoả Linh tại Mệnh. Hỏa Tinh và Linh Tinh cùng hội về Mệnh (Dần): Hỏa Tinh tại Mệnh (Dần), Linh Tinh tại Tài Bạch (Tuất). Đây là bộ của nóng và gấp: phản ứng nhanh hơn người.",
@@ -21703,7 +21427,7 @@
     "tenCachCuc": "Hoả Linh"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Dần): Long Trì tại Thiên Di (Thân), Phượng Các tại Quan Lộc (Ngọ). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -21715,7 +21439,7 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tuần án ngữ tại Tật Ách. Tuần đóng ngay tại Tật Ách (Dậu). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -21726,7 +21450,7 @@
     "tenCachCuc": "Tuần án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Dậu) vô chính diệu; phụ tinh Kình Dương; gặp Tuần.",
@@ -21743,7 +21467,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Thìn) có Thất Sát (H); phụ tinh Tả Phù, Văn Khúc.",
@@ -21763,21 +21487,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thiên Lương; Huynh Đệ: Thiên Đồng, Cự Môn; Điền Trạch: Thiên Cơ.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phu Thê (Tý) có Tham Lang (H).",
     "cung": "Phu Thê"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Thiên Di (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -21874,18 +21598,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tật Ách. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tật Ách (Dậu): Cự Môn tại Huynh Đệ (Sửu), Thái Dương tại Phụ Mẫu (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tật Ách",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tật Ách. Tật Ách (Dậu) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phụ Mẫu (Mão) — nơi có Thái Dương, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Tật Ách",
     "sao": [
@@ -21895,7 +21607,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khôi Việt tại Mệnh. Thiên Khôi và Thiên Việt cùng hội về Mệnh (Dần): Thiên Khôi tại Quan Lộc (Ngọ), Thiên Việt tại Mệnh (Dần). Đây là bộ của người đỡ đầu: cơ hội hay đến qua một người đứng cao hơn, không đến từ việc tự xoay.",
@@ -21907,7 +21619,7 @@
     "tenCachCuc": "Khôi Việt"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Khốc Hư tại Mệnh. Thiên Khốc và Thiên Hư cùng hội về Mệnh (Dần): Thiên Khốc tại Mệnh (Dần), Thiên Hư tại Tài Bạch (Tuất). Đây là bộ của nỗi trống: hay thấy thiếu ngay cả lúc đủ. Ở lá số này, có sao trong bộ đang ở thế khó, nên nỗi trống ấy dễ thành gánh nặng trong lòng.",
@@ -21919,7 +21631,7 @@
     "tenCachCuc": "Khốc Hư"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Hoả Linh tại Mệnh. Hỏa Tinh và Linh Tinh cùng hội về Mệnh (Dần): Hỏa Tinh tại Mệnh (Dần), Linh Tinh tại Tài Bạch (Tuất). Đây là bộ của nóng và gấp: phản ứng nhanh hơn người.",
@@ -21931,7 +21643,7 @@
     "tenCachCuc": "Hoả Linh"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Dần): Long Trì tại Thiên Di (Thân), Phượng Các tại Quan Lộc (Ngọ). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -21943,7 +21655,7 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tuần án ngữ tại Tật Ách. Tuần đóng ngay tại Tật Ách (Dậu). Ở đây nó giải bớt phần khó của các sao đang ở thế khó, nên chuyện của cung này nhẹ hơn mức các sao ấy báo.",
@@ -21954,7 +21666,7 @@
     "tenCachCuc": "Tuần án ngữ"
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tật Ách (Dậu) vô chính diệu; phụ tinh Kình Dương; gặp Tuần.",
@@ -21971,7 +21683,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Thìn) có Thất Sát (H); phụ tinh Tả Phù, Văn Khúc.",
@@ -21991,21 +21703,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tật Ách — Phụ Mẫu: Thái Dương, Thiên Lương; Huynh Đệ: Thiên Đồng, Cự Môn; Điền Trạch: Thiên Cơ.",
     "cung": "Tật Ách"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 25–34 tuổi đóng tại cung Phu Thê (Tý) có Tham Lang (H).",
     "cung": "Phu Thê"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (27 tuổi âm) tiểu hạn tại cung Thiên Di (Thân) có Phá Quân (H); phụ tinh Lộc Tồn; gặp Tuần.",
@@ -28948,18 +28660,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tài Bạch. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tài Bạch (Mùi): Cự Môn tại Phúc Đức (Sửu), Thái Dương tại Quan Lộc (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tài Bạch",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tài Bạch. Tài Bạch (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phúc Đức (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tài Bạch",
     "sao": [
@@ -28969,7 +28669,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Tài Bạch. Tài Bạch (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Quan Lộc (Mão), Thái Âm tại Mệnh (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -28981,7 +28681,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Mệnh. Tả Phù và Hữu Bật cùng hội về Mệnh (Hợi): Tả Phù tại Tài Bạch (Mùi), Hữu Bật tại Tài Bạch (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -28993,7 +28693,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Hợi): Địa Không tại Thiên Di (Tỵ), Địa Kiếp tại Thiên Di (Tỵ). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -29005,7 +28705,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tài Bạch. Triệt đóng ngay tại Tài Bạch (Mùi). Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.",
@@ -29016,7 +28716,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -29032,7 +28732,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mão) có Thái Dương (V), Thiên Lương (V); Hóa Lộc.",
@@ -29049,7 +28749,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Dần) có Vũ Khúc (V), Thiên Tướng (M); Hóa Quyền; phụ tinh Thiên Việt, Thiên Mã.",
@@ -29067,7 +28767,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Sửu) có Thiên Đồng (H), Cự Môn (H); Hóa Kỵ.",
@@ -29083,21 +28783,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tài Bạch — Phúc Đức: Thiên Đồng, Cự Môn; Mệnh: Thái Âm; Quan Lộc: Thái Dương, Thiên Lương.",
     "cung": "Tài Bạch"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 5–14 tuổi đóng tại cung Mệnh (Hợi) có Thái Âm (M); Hóa Khoa.",
     "cung": "Mệnh"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (7 tuổi âm) tiểu hạn tại cung Nô Bộc (Thìn) có Thất Sát (H); phụ tinh Văn Xương, Linh Tinh; gặp Tuần.",
@@ -29178,18 +28878,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tài Bạch. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tài Bạch (Mùi): Cự Môn tại Phúc Đức (Sửu), Thái Dương tại Quan Lộc (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tài Bạch",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tài Bạch. Tài Bạch (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phúc Đức (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tài Bạch",
     "sao": [
@@ -29199,7 +28887,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Tài Bạch. Tài Bạch (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Quan Lộc (Mão), Thái Âm tại Mệnh (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -29211,7 +28899,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Mệnh. Tả Phù và Hữu Bật cùng hội về Mệnh (Hợi): Tả Phù tại Tài Bạch (Mùi), Hữu Bật tại Tài Bạch (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -29223,7 +28911,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Hợi): Địa Không tại Thiên Di (Tỵ), Địa Kiếp tại Thiên Di (Tỵ). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -29235,7 +28923,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tài Bạch. Triệt đóng ngay tại Tài Bạch (Mùi). Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.",
@@ -29246,7 +28934,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -29262,7 +28950,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mão) có Thái Dương (V) có Hóa Lộc gốc, Thiên Lương (V).",
@@ -29279,7 +28967,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Dần) có Vũ Khúc (V) có Hóa Quyền gốc, Thiên Tướng (M); phụ tinh Thiên Việt, Thiên Mã.",
@@ -29297,7 +28985,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Sửu) có Thiên Đồng (H) có Hóa Kỵ gốc, Cự Môn (H).",
@@ -29313,21 +29001,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tài Bạch — Phúc Đức: Thiên Đồng, Cự Môn; Mệnh: Thái Âm; Quan Lộc: Thái Dương, Thiên Lương.",
     "cung": "Tài Bạch"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 5–14 tuổi đóng tại cung Mệnh (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
     "cung": "Mệnh"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (7 tuổi âm) tiểu hạn tại cung Nô Bộc (Thìn) có Thất Sát (H); phụ tinh Văn Xương, Linh Tinh; gặp Tuần.",
@@ -29408,18 +29096,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tài Bạch. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tài Bạch (Mùi): Cự Môn tại Phúc Đức (Sửu), Thái Dương tại Quan Lộc (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tài Bạch",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tài Bạch. Tài Bạch (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phúc Đức (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tài Bạch",
     "sao": [
@@ -29429,7 +29105,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Tài Bạch. Tài Bạch (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Quan Lộc (Mão), Thái Âm tại Mệnh (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -29441,7 +29117,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Mệnh. Tả Phù và Hữu Bật cùng hội về Mệnh (Hợi): Tả Phù tại Tài Bạch (Mùi), Hữu Bật tại Tài Bạch (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -29453,7 +29129,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Hợi): Địa Không tại Thiên Di (Tỵ), Địa Kiếp tại Thiên Di (Tỵ). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -29465,7 +29141,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tài Bạch. Triệt đóng ngay tại Tài Bạch (Mùi). Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.",
@@ -29476,7 +29152,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -29492,7 +29168,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mão) có Thái Dương (V), Thiên Lương (V); Hóa Lộc.",
@@ -29509,7 +29185,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Dần) có Vũ Khúc (V), Thiên Tướng (M); Hóa Quyền; phụ tinh Thiên Việt, Thiên Mã.",
@@ -29527,7 +29203,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Sửu) có Thiên Đồng (H), Cự Môn (H); Hóa Kỵ.",
@@ -29543,21 +29219,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tài Bạch — Phúc Đức: Thiên Đồng, Cự Môn; Mệnh: Thái Âm; Quan Lộc: Thái Dương, Thiên Lương.",
     "cung": "Tài Bạch"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 5–14 tuổi đóng tại cung Mệnh (Hợi) có Thái Âm (M); Hóa Khoa.",
     "cung": "Mệnh"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (7 tuổi âm) tiểu hạn tại cung Nô Bộc (Thìn) có Thất Sát (H); phụ tinh Văn Xương, Linh Tinh; gặp Tuần.",
@@ -29638,18 +29314,6 @@
     "id": "F003",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Tài Bạch. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Tài Bạch (Mùi): Cự Môn tại Phúc Đức (Sửu), Thái Dương tại Quan Lộc (Mão). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Tài Bạch",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F004",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Tài Bạch. Tài Bạch (Mùi) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Phúc Đức (Sửu) — nơi có Thiên Đồng, Cự Môn. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở. Thái Dương và Thái Âm cùng sáng chiếu về, nên cung trống mà vẫn được soi rõ: dễ mở lòng, dễ học từ người khác.",
     "cung": "Tài Bạch",
     "sao": [
@@ -29659,7 +29323,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F005",
+    "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Nhật Nguyệt tịnh minh tại Tài Bạch. Tài Bạch (Mùi) có Thái Dương ở Mão và Thái Âm ở Hợi cùng chiếu về, đúng vị trí của cách Nhật Nguyệt tịnh minh (Thái Dương tại Quan Lộc (Mão), Thái Âm tại Mệnh (Hợi)). Hai nguồn sáng cùng chiếu một cung cho cả mặt bộc lộ ra ngoài lẫn mặt thu vào bên trong đều dùng được; gặp Tuần, Triệt hay Không Kiếp thì ánh sáng ấy bị che bớt.",
@@ -29671,7 +29335,7 @@
     "tenCachCuc": "Nhật Nguyệt tịnh minh"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Tả Hữu tại Mệnh. Tả Phù và Hữu Bật cùng hội về Mệnh (Hợi): Tả Phù tại Tài Bạch (Mùi), Hữu Bật tại Tài Bạch (Mùi). Đây là bộ của người phụ tá: việc chạy được nhờ có người bên cạnh.",
@@ -29683,7 +29347,7 @@
     "tenCachCuc": "Tả Hữu"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Không Kiếp tại Mệnh. Địa Không và Địa Kiếp cùng hội về Mệnh (Hợi): Địa Không tại Thiên Di (Tỵ), Địa Kiếp tại Thiên Di (Tỵ). Đây là bộ của nghĩ khác và làm lại từ đầu.",
@@ -29695,7 +29359,7 @@
     "tenCachCuc": "Không Kiếp"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Triệt án ngữ tại Tài Bạch. Triệt đóng ngay tại Tài Bạch (Mùi). Ở đây nó bẻ bớt phần tốt của các sao đang thuận, nên nét của cung này khó hiện ra đúng lúc cần, thường phải qua một quãng mới lộ.",
@@ -29706,7 +29370,7 @@
     "tenCachCuc": "Triệt án ngữ"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Tài Bạch (Mùi) vô chính diệu; phụ tinh Đà La, Tả Phù, Hữu Bật; gặp Triệt.",
@@ -29722,7 +29386,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Quan Lộc (Mão) có Thái Dương (V) có Hóa Lộc gốc, Thiên Lương (V).",
@@ -29739,7 +29403,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Dần) có Vũ Khúc (V) có Hóa Quyền gốc, Thiên Tướng (M); phụ tinh Thiên Việt, Thiên Mã.",
@@ -29757,7 +29421,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Sửu) có Thiên Đồng (H) có Hóa Kỵ gốc, Cự Môn (H).",
@@ -29773,21 +29437,21 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Tài Bạch — Phúc Đức: Thiên Đồng, Cự Môn; Mệnh: Thái Âm; Quan Lộc: Thái Dương, Thiên Lương.",
     "cung": "Tài Bạch"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 5–14 tuổi đóng tại cung Mệnh (Hợi) có Thái Âm (M) có Hóa Khoa gốc.",
     "cung": "Mệnh"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (7 tuổi âm) tiểu hạn tại cung Nô Bộc (Thìn) có Thất Sát (H); phụ tinh Văn Xương, Linh Tinh; gặp Tuần.",
@@ -38443,18 +38107,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Dần): Cự Môn tại Nô Bộc (Ngọ), Thái Dương tại Tử Tức (Tuất). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Dần) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Thân) — nơi có Thiên Đồng, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -38464,7 +38116,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Sửu): Kình Dương tại Thiên Di (Mùi), Đà La tại Quan Lộc (Tỵ). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -38476,7 +38128,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Sửu): Long Trì tại Thiên Di (Mùi), Phượng Các tại Thiên Di (Mùi). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -38488,14 +38140,14 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Dần) vô chính diệu; phụ tinh Tả Phù.",
@@ -38510,7 +38162,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Tý) có Thiên Cơ (D); phụ tinh Thiên Khôi, Hữu Bật, Địa Không.",
@@ -38528,7 +38180,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -38544,7 +38196,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mão) có Thiên Phủ (B); Hóa Kỵ; phụ tinh Văn Khúc.",
@@ -38559,28 +38211,28 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thiên Lương; Nô Bộc: Cự Môn; Tử Tức: Thái Dương.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 22–31 tuổi đóng tại cung Phúc Đức (Mão) có Thiên Phủ (B); Hóa Kỵ; phụ tinh Văn Khúc.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (28 tuổi âm) tiểu hạn tại cung Tử Tức (Tuất) có Thái Dương (H); phụ tinh Địa Kiếp.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -38672,18 +38324,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Dần): Cự Môn tại Nô Bộc (Ngọ), Thái Dương tại Tử Tức (Tuất). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Dần) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Thân) — nơi có Thiên Đồng, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -38693,7 +38333,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Sửu): Kình Dương tại Thiên Di (Mùi), Đà La tại Quan Lộc (Tỵ). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -38705,7 +38345,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Sửu): Long Trì tại Thiên Di (Mùi), Phượng Các tại Thiên Di (Mùi). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -38717,14 +38357,14 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Dần) vô chính diệu; phụ tinh Tả Phù.",
@@ -38739,7 +38379,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Tý) có Thiên Cơ (D); phụ tinh Thiên Khôi, Hữu Bật, Địa Không.",
@@ -38757,7 +38397,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -38773,7 +38413,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mão) có Thiên Phủ (B); phụ tinh Văn Khúc có Hóa Kỵ gốc.",
@@ -38788,35 +38428,35 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thiên Lương; Nô Bộc: Cự Môn; Tử Tức: Thái Dương.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 22–31 tuổi đóng tại cung Phúc Đức (Mão) có Thiên Phủ (B); phụ tinh Văn Khúc có Hóa Kỵ gốc.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (28 tuổi âm) tiểu hạn tại cung Tử Tức (Tuất) có Thái Dương (H); phụ tinh Địa Kiếp.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Điền Trạch (Thìn) có Thái Âm (H).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "luu-nien",
     "loai": "luu-tinh",
     "noiDung": "Năm 2026 lưu tinh rơi vào cung Phụ Mẫu: Lưu Bạch Hổ.",
@@ -38911,18 +38551,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Dần): Cự Môn tại Nô Bộc (Ngọ), Thái Dương tại Tử Tức (Tuất). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Dần) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Thân) — nơi có Thiên Đồng, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -38932,7 +38560,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Sửu): Kình Dương tại Thiên Di (Mùi), Đà La tại Quan Lộc (Tỵ). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -38944,7 +38572,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Sửu): Long Trì tại Thiên Di (Mùi), Phượng Các tại Thiên Di (Mùi). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -38956,14 +38584,14 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Dần) vô chính diệu; phụ tinh Tả Phù.",
@@ -38978,7 +38606,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Tý) có Thiên Cơ (D); phụ tinh Thiên Khôi, Hữu Bật, Địa Không.",
@@ -38996,7 +38624,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -39012,7 +38640,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mão) có Thiên Phủ (B); Hóa Kỵ; phụ tinh Văn Khúc.",
@@ -39027,28 +38655,28 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thiên Lương; Nô Bộc: Cự Môn; Tử Tức: Thái Dương.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 22–31 tuổi đóng tại cung Phúc Đức (Mão) có Thiên Phủ (B); Hóa Kỵ; phụ tinh Văn Khúc.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (28 tuổi âm) tiểu hạn tại cung Tử Tức (Tuất) có Thái Dương (H); phụ tinh Địa Kiếp.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -39140,18 +38768,6 @@
     "id": "F004",
     "lop": "ban-menh",
     "loai": "cach-cuc",
-    "noiDung": "Cách cục Cự Nhật tại Phụ Mẫu. Cự Môn, Thái Dương cùng nằm trên tam phương tứ chính của Phụ Mẫu (Dần): Cự Môn tại Nô Bộc (Ngọ), Thái Dương tại Tử Tức (Tuất). Đây là bộ sao của lời nói và sự minh bạch — sống bằng tiếng nói, cũng vướng vì tiếng nói.",
-    "cung": "Phụ Mẫu",
-    "sao": [
-     "Cự Môn",
-     "Thái Dương"
-    ],
-    "tenCachCuc": "Cự Nhật"
-   },
-   {
-    "id": "F005",
-    "lop": "ban-menh",
-    "loai": "cach-cuc",
     "noiDung": "Cách cục Vô chính diệu tại Phụ Mẫu. Phụ Mẫu (Dần) không có chính tinh nào đóng, nên nét của nó mượn từ cung xung chiếu Tật Ách (Thân) — nơi có Thiên Đồng, Thiên Lương. Kiểu này thường cho sự linh hoạt, và dễ thấy mình khác đi tuỳ môi trường đang ở.",
     "cung": "Phụ Mẫu",
     "sao": [
@@ -39161,7 +38777,7 @@
     "tenCachCuc": "Vô chính diệu"
    },
    {
-    "id": "F006",
+    "id": "F005",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Kình Đà tại Mệnh. Kình Dương và Đà La cùng hội về Mệnh (Sửu): Kình Dương tại Thiên Di (Mùi), Đà La tại Quan Lộc (Tỵ). Đây là hai sát tinh cùng hội: dám va chạm và chịu được va chạm.",
@@ -39173,7 +38789,7 @@
     "tenCachCuc": "Kình Đà"
    },
    {
-    "id": "F007",
+    "id": "F006",
     "lop": "ban-menh",
     "loai": "cach-cuc",
     "noiDung": "Cách cục Long Phượng tại Mệnh. Long Trì và Phượng Các cùng hội về Mệnh (Sửu): Long Trì tại Thiên Di (Mùi), Phượng Các tại Thiên Di (Mùi). Đây là bộ của tài khéo và thẩm mỹ: việc có hình có nét thì làm tốt.",
@@ -39185,14 +38801,14 @@
     "tenCachCuc": "Long Phượng"
    },
    {
-    "id": "F008",
+    "id": "F007",
     "lop": "ban-menh",
     "loai": "than",
     "noiDung": "Thân cư Phu Thê.",
     "cung": "Phu Thê"
    },
    {
-    "id": "F009",
+    "id": "F008",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phụ Mẫu (Dần) vô chính diệu; phụ tinh Tả Phù.",
@@ -39207,7 +38823,7 @@
     ]
    },
    {
-    "id": "F010",
+    "id": "F009",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Huynh Đệ (Tý) có Thiên Cơ (D); phụ tinh Thiên Khôi, Hữu Bật, Địa Không.",
@@ -39225,7 +38841,7 @@
     ]
    },
    {
-    "id": "F011",
+    "id": "F010",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Điền Trạch (Thìn) có Thái Âm (H).",
@@ -39241,7 +38857,7 @@
     ]
    },
    {
-    "id": "F012",
+    "id": "F011",
     "lop": "ban-menh",
     "loai": "cung",
     "noiDung": "Cung Phúc Đức (Mão) có Thiên Phủ (B); phụ tinh Văn Khúc có Hóa Kỵ gốc.",
@@ -39256,35 +38872,35 @@
     ]
    },
    {
-    "id": "F013",
+    "id": "F012",
     "lop": "ban-menh",
     "loai": "tam-hop",
     "noiDung": "Tam phương tứ chính của Phụ Mẫu — Tật Ách: Thiên Đồng, Thiên Lương; Nô Bộc: Cự Môn; Tử Tức: Thái Dương.",
     "cung": "Phụ Mẫu"
    },
    {
-    "id": "F014",
+    "id": "F013",
     "lop": "dai-han",
     "loai": "dai-van",
     "noiDung": "Đại vận 22–31 tuổi đóng tại cung Phúc Đức (Mão) có Thiên Phủ (B); phụ tinh Văn Khúc có Hóa Kỵ gốc.",
     "cung": "Phúc Đức"
    },
    {
-    "id": "F015",
+    "id": "F014",
     "lop": "tieu-han",
     "loai": "luu-nien",
     "noiDung": "Năm 2026 (28 tuổi âm) tiểu hạn tại cung Tử Tức (Tuất) có Thái Dương (H); phụ tinh Địa Kiếp.",
     "cung": "Tử Tức"
    },
    {
-    "id": "F016",
+    "id": "F015",
     "lop": "nguyet-han",
     "loai": "nguyet-han",
     "noiDung": "Tháng 6/2026 nguyệt hạn tại cung Điền Trạch (Thìn) có Thái Âm (H).",
     "cung": "Điền Trạch"
    },
    {
-    "id": "F017",
+    "id": "F016",
     "lop": "luu-nien",
     "loai": "luu-tinh",
     "noiDung": "Năm 2026 lưu tinh rơi vào cung Phụ Mẫu: Lưu Bạch Hổ.",
