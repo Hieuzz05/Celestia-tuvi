@@ -264,8 +264,7 @@ function saoCoHoa(truoc: string): { ten: string; cung: string | null } | null {
   const cung = cungNgaySau(s, v.het);
   let giua = s.slice(v.het);
   if (cung) giua = giua.replace(chuan(cung), ' ').replace(/^\s*,/u, ' ');
-  RANH_VE.lastIndex = 0;
-  if (RANH_VE.test(giua)) return null;
+  if (giua.search(RANH_VE) >= 0) return null; // search không đụng lastIndex của biểu thức có cờ g
   // Nhiều sao nối nhau cùng ngồi một cung ("Thái Âm và Thiên Cơ ở cung Tật Ách có Hóa Lộc"): câu nói về cả cung,
   // để saoTheoCung chọn đúng sao nhận hoá.
   const kia = viTriSao(s).at(-2);
@@ -275,9 +274,13 @@ function saoCoHoa(truoc: string): { ten: string; cung: string | null } | null {
 
 /** Tên lớp viết ngay sau hoá: "gốc", "của năm 2026", "(đại vận 25–34 tuổi)". */
 const LOP_SAU = /^\s*\(?\s*(?:(?:của|trong)\s+)?(?:đại vận|lưu niên|năm sinh|năm(?:\s+(?:nay|sau|tới|\d{4}))?|(?:lá số\s+)?gốc)\s*\)?(?:\s*\(?\s*(?:từ\s+)?(?:tuổi\s+)?\d{1,3}\s*(?:[–—-]|đến)\s*\d{1,3}(?:\s*tuổi)?\s*\)?)?/u;
-/** Cung viết ngay trước sao hay hoá: "cung Tật Ách có [Thái Âm]", "ở cung Tật Ách, [Thái Âm]". */
-function cungNgayTruoc(s: string): string | null {
-  const c = TEN_CUNG.find((t) => new RegExp(`(?<![\\p{L}\\p{M}])${chuan(t)}(?:\\s*[,:])?\\s*(?:(?:thì|cũng|lại|vẫn|đang)\\s+)?(?:(?:có|gồm|nhận|mang|được|chứa)\\s+)?(?:thêm\\s+)?(?:sao\\s+)?$`, 'u').test(s));
+/**
+ * Cung viết ngay trước sao hay hoá: "cung Tật Ách có [Thái Âm]", "ở cung Tật Ách, [Thái Âm]". `quaPhay` = false: chỉ
+ * nhận cung nối liền. "Ở Quan Lộc, lưu Hóa Kỵ vào Liêm Trinh (cung Điền Trạch)" đã ghi chỗ đứng ngay sau sao, nên
+ * Quan Lộc đầu câu là chuyện đang bàn.
+ */
+function cungNgayTruoc(s: string, quaPhay: boolean): string | null {
+  const c = TEN_CUNG.find((t) => new RegExp(`(?<![\\p{L}\\p{M}])${chuan(t)}${quaPhay ? '(?:\\s*[,:])?' : ''}\\s*(?:(?:thì|cũng|lại|vẫn|đang)\\s+)?(?:(?:có|gồm|nhận|mang|được|chứa)\\s+)?(?:thêm\\s+)?(?:sao\\s+)?$`, 'u').test(s));
   return c && tachQuanHe(s).loc.includes(c) ? c : null;
 }
 
@@ -381,11 +384,12 @@ function docHoa(cau: string) {
     // hai đều phải đúng.
     const ketLop = LOP_SAU.exec(sau)?.[0].length ?? 0;
     const viSao = tenSau ? null : viTriSao(truoc).findLast((t) => !!sao && t.ten === khoaTen(sao)) ?? null;
-    const cungSat = [...new Set([
+    const satSau = [
       tenSau ? cungNgaySau(sau, sauRo + khoaTen(tenSau).length) : tenTruoc ? coHoa?.cung ?? null : null,
       tenSau ? null : cungNgaySau(sau, ketLop),
-      cungNgayTruoc(viSao ? truoc.slice(0, viSao.dau) : truoc),
-    ].filter((c) => c !== null))];
+    ].filter((c) => c !== null);
+    const satTruoc = cungNgayTruoc(viSao ? truoc.slice(0, viSao.dau) : truoc, !satSau.length);
+    const cungSat = [...new Set(satTruoc ? [...satSau, satTruoc] : satSau)];
     const biDong = !!S.treo && T.loc.length > 0 && BI_DONG.test(i ? dan : dauCau);
     const { cung, dich } = biDong ? { cung: S.loc, dich: [...T.loc.map((c) => ({ cung: c, qh: S.treo! })), ...T.dich, ...S.dich] }
       : cungSat.length ? { cung: cungSat, dich: i ? R.dich : [...D.dich, ...R.dich] }
