@@ -14,7 +14,7 @@ import type { Sao } from '@/lib/tuvi/constants';
 import { CHINH_TINH as DS_CHINH_TINH, TU_HOA } from '@/lib/tuvi/constants';
 import { KHUON, netNguoi, netSaoTheoChieu, taDuocNguoi } from '@/lib/tuvi/quick-read-noi-dung';
 import { nhanDangThucThe } from '../thuc-the';
-import { CHU_DE_V3, type CauHoiV3, type ChuDeV3 } from './khung';
+import { CHU_DE_V3, khongTheoNam, type CauHoiV3, type ChuDeV3 } from './khung';
 import { dongTrangThaiDuyen } from './trang-thai-duyen';
 
 /**
@@ -48,6 +48,13 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 export function tuoiAm(laSo: LaSo, namXem: number): number {
   return namXem - laSo.thongTin.amLich.nam + 1;
 }
+
+/** Lứa tuổi đủ để chọn cách nói (đi học, đi làm, nghỉ ngơi) mà không đổi theo từng năm xem */
+export function luaTuoi(laSo: LaSo, namXem: number): 'di-hoc' | 'truong-thanh' | 'cao-tuoi' {
+  const t = namXem - laSo.thongTin.nam;
+  return t < 18 ? 'di-hoc' : t < 60 ? 'truong-thanh' : 'cao-tuoi';
+}
+const CHU_LUA_TUOI = { 'di-hoc': ', còn ở tuổi đi học', 'truong-thanh': '', 'cao-tuoi': ', đã ngoài sáu mươi' } as const;
 
 export function chuDeCua(q: CauHoiV3): ChuDeV3 | undefined {
   return CHU_DE_V3.find((c) => c.id === q.chuDe);
@@ -610,7 +617,10 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
 
   them(
     'nền',
-    `${laSo.thongTin.gioiTinh === 'nam' ? 'Nam' : 'Nữ'}, năm xem ${namXem}: ${namDuong} tuổi (${ta} tuổi âm). ${laSo.cuc.ten}, bản mệnh ${laSo.banMenh.ten}, ${laSo.menhCucQuanHe}, ${laSo.amDuongThuanLy}. Thân cư ${laSo.thanCuCung}. Mệnh chủ ${laSo.menhChu}, Thân chủ ${laSo.thanChu}.`
+    `${laSo.thongTin.gioiTinh === 'nam' ? 'Nam' : 'Nữ'}, ${
+      // CELES-69: câu bản chất không mang tuổi theo năm xem, nếu không đổi năm là bài đổi theo
+      khongTheoNam(q) ? `sinh năm ${laSo.thongTin.nam}${CHU_LUA_TUOI[luaTuoi(laSo, namXem)]}` : `năm xem ${namXem}: ${namDuong} tuổi (${ta} tuổi âm)`
+    }. ${laSo.cuc.ten}, bản mệnh ${laSo.banMenh.ten}, ${laSo.menhCucQuanHe}, ${laSo.amDuongThuanLy}. Thân cư ${laSo.thanCuCung}. Mệnh chủ ${laSo.menhChu}, Thân chủ ${laSo.thanChu}.`
   );
 
   // Danh sách cung phải đọc, kèm vai trò

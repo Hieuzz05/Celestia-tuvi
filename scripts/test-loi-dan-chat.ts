@@ -504,6 +504,9 @@ async function main() {
   assert.equal(await coQuanHe({ CELES_CHAT_LOI_DAN: 'cu' }), 0, 'giọng cũ không được thấy khối quan hệ');
   assert.equal(await coQuanHe({ CELES_LOP_HAN: '0' }), 0, 'đường tắt lớp hạn phải giữ nguyên');
   assert.ok(!dungPromptFocused({ ...p, nghieng: null }).user.includes('KẾT LUẬN ĐÃ CHỐT'), 'không có phép cân mà vẫn in kết luận');
+  // CELES-114: câu hỏi cụt ('ừ, còn tiền?') vẫn đi bằng đúng lời dẫn giọng, không rơi về bản rút gọn
+  assert.equal(dungPromptFocused({ ...p, cauHoiGoc: 'còn tiền?' }).system, dungPromptFocused(p).system, 'câu ngắn đổi lời dẫn giọng');
+  assert.ok(dungPromptFocused({ ...p, cauHoiGoc: 'còn tiền?' }).system.includes(SYSTEM_CHAT.slice(0, 200)), 'câu ngắn mất lời dẫn giọng');
 
   // CELES-100: dữ kiện Hỏi Celes tự nói mức của phụ tinh, Tuần / Triệt làm gì, cung nào xung chiếu cung nào tam hợp.
   // Bài dài (không bật focused) không được thấy các phần này.

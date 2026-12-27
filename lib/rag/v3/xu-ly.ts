@@ -13,6 +13,8 @@
 import { KhongCoModelError } from '@/lib/ai/fallback';
 import { lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import type { BanGhiNoiDung } from '@/lib/rag/noi-dung-ai';
+import { luaTuoi } from '@/lib/rag/v3/du-kien';
+import { khongTheoNam } from '@/lib/rag/v3/khung';
 import { dungSoY } from '@/lib/rag/v3/so-y';
 import { viTomLai } from '@/lib/rag/v3/tom-lai';
 import { SO_CHU_DE_TOI_THIEU, viBucTranh } from '@/lib/rag/v3/buc-tranh';
@@ -284,6 +286,12 @@ export const cauCho = (c: Pick<CauTraRaV3, 'id' | 'cauHoi' | 'doRo'>): CauTraRaV
 
 const khoaGocV3 = (namXem: number, nhom: string, boiCanh: ReturnType<typeof lamSachBoiCanh>) =>
   `nam:${namXem}|nhom:${nhom}${khoaBoiCanh(boiCanh, nhom)}`;
+/** Chỗ trống của một câu chưa viết được */
+const cauTrong = (id: string): CauTraRaV3 => ({
+  id, cauHoi: CAU_HOI_V3.find((q) => q.id === id)?.cauHoi ?? '', luanGiai: '', viSao: '', doRo: 'Gợi ý', chuaViet: true,
+});
+/** Bài có nhắc năm dương, "năm nay" hoặc một tuổi cụ thể thì không dùng lại cho năm xem khác */
+const NHAC_NAM = /(?:19|20)\d{2}|năm nay|năm này|sang năm|năm tới|hiện tại|hiện nay|\d+\s*tuổi/i;
 const khoaKyTheHe = (khoaGoc: string) => (THE_HE_DEM === 1 ? khoaGoc : `${khoaGoc}|th:${THE_HE_DEM}`);
 
 /**
@@ -505,6 +513,28 @@ export async function xuLyLuanGiaiV3(body: BodyV3, mt: MoiTruongV3): Promise<Ket
     const daCo = new Map(
       (cu?.noiDung ?? []).filter((c) => !c.chuaViet && c.cauHoi === cauHoiHienTai.get(c.id)).map((c) => [c.id, c])
     );
+    /*
+     * CELES-69: đổi năm xem thì câu bản chất (không dùng hạn) giữ nguyên bài. Khoá đệm vẫn theo năm, nên mượn
+     * từ bài năm khác của CÙNG lá số, nhóm, bối cảnh; chỉ mượn bài còn đúng dấu logic và không lỡ nhắc năm / tuổi.
+     */
+    let daMuon = false;
+    if (!vietLai) {
+      const canMuon = new Set(phamVi.filter((id) => !daCo.has(id) && khongTheoNam(CAU_HOI_V3.find((q) => q.id === id)!)));
+      if (canMuon.size) {
+        const duoi = khoa.khoaKy.slice(`nam:${namXem}`.length);
+        const namCua = (r: { khoaKy: string }) => (r.khoaKy.endsWith(duoi) ? Number(/^nam:(\d{4})\|/.exec(r.khoaKy)?.[1] ?? 0) : 0);
+        const namKhac = (await dem.docNhieu<CauTraRaV3[]>(khoa, 'nam:', duoi))
+          .filter((r) => r.khoaKy === `nam:${namCua(r)}${duoi}` && namCua(r) !== namXem && luaTuoi(laSo, namCua(r)) === luaTuoi(laSo, namXem))
+          .sort((a, b) => Math.abs(namCua(a) - namXem) - Math.abs(namCua(b) - namXem));
+        for (const r of namKhac) for (const c of Array.isArray(r.noiDung) ? r.noiDung : []) {
+          if (!canMuon.has(c.id) || c.chuaViet || c.cauHoi !== cauHoiHienTai.get(c.id) || !dungLogic(c) || dinhThuHoi(c, tap)) continue;
+          if (NHAC_NAM.test(`${c.luanGiai} ${c.viSao}`)) continue;
+          daCo.set(c.id, c);
+          canMuon.delete(c.id);
+          daMuon = true;
+        }
+      }
+    }
     const kho = await mt.phienBanKho();
     /*
      * Viết lại cưỡng bức, hoặc câu mang dấu logic cũ: bỏ bài đã cất của câu ấy; giữ bản cũ riêng để hiện
@@ -528,6 +558,9 @@ export async function xuLyLuanGiaiV3(body: BodyV3, mt: MoiTruongV3): Promise<Ket
       // Chuyển bài cũ sang khoá mới để lần sau đọc thẳng, không phải dò tiền tố
       if (chuyenKhoa) {
         await dem.luu(khoa, cu!.noiDung, { provider: cu!.provider ?? undefined, model: cu!.model ?? undefined });
+      }
+      else if (daMuon) {
+        await dem.luu(khoa, ids.map((id) => daCo.get(id) ?? cauTrong(id)), { phienBan: PHIEN_BAN_V3 });
       }
       const cauDem = phamVi.map((id) => daCo.get(id)!);
       return tra({ nhom, cau: anNoiBo(cauDem), tuDem: true });
@@ -603,17 +636,7 @@ export async function xuLyLuanGiaiV3(body: BodyV3, mt: MoiTruongV3): Promise<Ket
         thayThuHoi: thayThuHoiMoi(biThuHoi.get(k.id) ?? banCu.get(k.id), tap),
       });
     }
-    const cau: CauTraRaV3[] = ids.map(
-      (id) =>
-        daCo.get(id) ?? {
-          id,
-          cauHoi: CAU_HOI_V3.find((q) => q.id === id)?.cauHoi ?? '',
-          luanGiai: '',
-          viSao: '',
-          doRo: 'Gợi ý',
-          chuaViet: true,
-        }
-    );
+    const cau: CauTraRaV3[] = ids.map((id) => daCo.get(id) ?? cauTrong(id));
     let cauTra = cau.filter((c) => phamVi.includes(c.id));
     // Câu viết lại hỏng: hiện bản cũ và báo cho quản trị biết câu nào chưa viết lại được
     const vietLaiHong = cauTra.filter((c) => c.chuaViet && banCu.has(c.id)).map((c) => c.id);
