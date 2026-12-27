@@ -213,6 +213,7 @@ function kiemTraDoiChieuHamSo16_10() {
   hang('Thiên Phủ',   'MBMBVDMDMBVD'); // HS 2124
   hang('Thiên Lương', 'VDVVMHMDVHMH'); // HS 2044
   hang('Hỏa Tinh',    'HHDDDDDHHHHH'); // HS 3068
+  hang('Thiên Riêu',  'HHDDHHHHHDDH'); // KL 1707, 1713: các sách cổ chép Dần Mão Dậu Tuất (CELES-101)
   hang('Linh Tinh',   'HHDDDDDHHHHH');
   for (const l of loiDs) console.log(`  SAI: ${l}`);
   console.log(loiDs.length ? `✗ ${loiDs.length} chỗ lệch` : '✓ Độ sáng Tử Vi/Cơ/Phủ/Lương/Hỏa/Linh đúng Tử Vi hàm số');

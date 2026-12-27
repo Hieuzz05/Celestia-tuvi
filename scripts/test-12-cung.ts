@@ -15,10 +15,17 @@
  */
 
 import { lapLaSo, type GioiTinh } from '../lib/tuvi/ansao';
-import { luanGiaiSau, mucPhang } from '../lib/tuvi/luan-giai-sau';
+import { luanGiaiSau, mucPhang, noiLietKe } from '../lib/tuvi/luan-giai-sau';
 import { TEN_CUNG } from '../lib/tuvi/constants';
 import { CHANG } from '../lib/tuvi/chang-cung';
-import { CHU_12_CUNG, MO_DAU, THU_TU_KIEU_MO } from '../lib/tuvi/chu-12-cung';
+import {
+  CHU_12_CUNG,
+  CHU_NGUOI,
+  MO_DAU,
+  MO_DAU_CHANG_KHONG_CHAM,
+  THU_TU_KIEU_MO,
+} from '../lib/tuvi/chu-12-cung';
+import { NGUOI_CUA_CUNG } from '../lib/tuvi/quick-read-noi-dung';
 
 let sai = 0;
 function kiem(ten: string, ok: boolean, chiTiet?: unknown) {
@@ -69,20 +76,43 @@ function cum(s: string, n: number): Set<string> {
   return ra;
 }
 
-/** Kiểu mở đầu của một câu, nhận bằng cách so với chính bảng khuôn */
-function kieuMoCua(ketLuan: string): string | null {
-  for (const kieu of THU_TU_KIEU_MO) {
-    for (const mau of MO_DAU.vi[kieu]) {
-      // Lấy phần cố định dài nhất của khuôn làm dấu nhận
-      const coDinh = mau
+/** Phần chữ cố định của một khuôn (bỏ chỗ điền), dùng làm dấu nhận */
+const coDinhCua = (mau: string) =>
+  mau
+    .split(/\{\w+\}/)
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 8);
+const tuKhuon = (cau: string, khuon: readonly string[]) =>
+  khuon.some((mau) => coDinhCua(mau).some((x) => cau.includes(x)));
+/** Câu dựng từ ĐÚNG một khuôn trong bảng: mọi phần cố định đứng đúng chỗ, không chỉ trùng vài chữ */
+const khopKhuon = (cau: string, khuon: readonly string[]) =>
+  khuon.some((mau) =>
+    new RegExp(
+      `^${mau
         .split(/\{\w+\}/)
-        .map((x) => x.trim())
-        .filter((x) => x.length >= 8);
-      if (coDinh.some((x) => ketLuan.includes(x))) return kieu;
-    }
-  }
-  return null;
+        .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('.+')}$`,
+      's'
+    ).test(cau)
+  );
+
+/** Kiểu mở đầu của một câu, nhận bằng cách so với chính bảng khuôn (cả khuôn cho cung người thân) */
+function kieuMoCua(ketLuan: string): string | null {
+  const bang = THU_TU_KIEU_MO.map((kieu) => ({
+    kieu,
+    khuon: [
+      ...MO_DAU.vi[kieu],
+      ...CHU_NGUOI.moDau[kieu],
+      ...(kieu === 'moc-thoi-gian' ? MO_DAU_CHANG_KHONG_CHAM.vi : []),
+    ],
+  }));
+  const trung =
+    bang.find((b) => khopKhuon(ketLuan, b.khuon)) ?? bang.find((b) => tuKhuon(ketLuan, b.khuon));
+  return trung?.kieu ?? null;
 }
+
+/** Kết luận của một cung người thân có dựng từ khuôn dành cho người thân không */
+const KHUON_NGUOI = [...THU_TU_KIEU_MO.flatMap((kieu) => [...CHU_NGUOI.moDau[kieu]]), ...CHU_NGUOI.moDauTrong];
 
 console.log('\n== CẤU TRÚC ==\n');
 
@@ -164,8 +194,67 @@ for (const [ngay, thang, nam, gio, gioiTinh] of MAU) {
   const lapNhieu = [...demCum.entries()].filter(([, d]) => d > 2);
   do_(`${nhan}: cụm 6 từ lặp ở hơn 2 phần`, lapNhieu.length, 0);
 
+  /*
+   * Năm cung người thân tả NGƯỜI ẤY, không tả người xem (CELES-17, gốc TQ12). Trước 27/12/2026 sao ở cung
+   * bạn bè ra "Bạn có hay thấy mình điềm tĩnh khi việc rối": đúng nét của sao, sai người.
+   */
+  const nhamNguoi = muc
+    .filter((m) => NGUOI_CUA_CUNG[m.cungGoc])
+    .filter((m) => {
+      const loi = [m.ketLuan, ...m.doan].join(' ');
+      return (
+        !khopKhuon(m.ketLuan, KHUON_NGUOI) ||
+        !loi.toLowerCase().includes(NGUOI_CUA_CUNG[m.cungGoc].ten) ||
+        /thấy mình|bạn là người|tính bạn|bạn vốn|bạn cũng/i.test(loi)
+      );
+    });
+  kiem(`${nhan}: năm cung người thân đọc đúng người`, nhamNguoi.length === 0, {
+    nham: nhamNguoi.map((m) => [m.id, m.ketLuan]),
+  });
+
   // Tiêu đề phải khác nhau — 12 phần cùng một tiêu đề là lỗi nặng nhất
   kiem(`${nhan}: 12 tiêu đề khác nhau`, new Set(muc.map((m) => m.tieuDe)).size === 12);
+}
+
+console.log('\n== NĂM CUNG NGƯỜI THÂN, CHỖ NỐI CÂU, LÁ SỐ TRẺ NHỎ ==\n');
+{
+  kiem('Đủ năm cung người thân', Object.keys(NGUOI_CUA_CUNG).length === 5 && Object.keys(NGUOI_CUA_CUNG).every((c) => (TEN_CUNG as readonly string[]).includes(c)));
+
+  // Chỗ nối câu (CELES-76): mảnh đã có dấu phẩy mà nối bằng dấu cách thì hai ý dính làm một
+  kiem('Nối hai ý ngắn bằng "và"', noiLietKe(['nói thẳng', 'làm nhanh'], 'vi') === 'nói thẳng và làm nhanh');
+  kiem('Nối ba ý ngắn bằng phẩy rồi "và"', noiLietKe(['a', 'b', 'c'], 'vi') === 'a, b và c');
+  kiem('Ý đã có dấu phẩy thì nối bằng chấm phẩy', noiLietKe(['a, b', 'c'], 'vi') === 'a, b; c');
+
+  let soKhoi = 0;
+  const nguocNhau: string[] = [];
+  const hong: string[] = [];
+  const nhan5 = new Set<string>();
+  const laKhuon: string[] = [];
+  const khuonCham = [...MO_DAU.vi['moc-thoi-gian']];
+  for (let i = 0; i < 60; i += 1) {
+    const laSo = lapLaSo({
+      ngay: 1 + ((i * 7) % 28),
+      thang: 1 + ((i * 5) % 12),
+      nam: i < 6 ? 2022 + (i % 5) : 1950 + ((i * 13) % 70),
+      gio: (i * 5) % 24,
+      gioiTinh: i % 2 ? 'nam' : 'nu',
+    });
+    for (const m of mucPhang(luanGiaiSau(laSo, 2026, 'vi'))) {
+      soKhoi += 1;
+      const loi = [m.tieuDe, m.ketLuan, ...m.doan].join(' ');
+      // Mở bằng "quãng này làm rõ đúng nét ấy" mà cuối bài nói quãng ấy không chạm tới là tự cãi mình
+      if (tuKhuon(m.ketLuan, khuonCham) && /không chạm/.test(loi)) nguocNhau.push(m.ketLuan);
+      if (/undefined|null|NaN|\{\w+\}|[Qq]uãng\s*–|\s–\s?tuổi|;\s*;|,\s*,/.test(loi)) hong.push(loi.slice(0, 160));
+      if (!NGUOI_CUA_CUNG[m.cungGoc]) continue;
+      nhan5.add(m.cungGoc);
+      if (!khopKhuon(m.ketLuan, KHUON_NGUOI) && !khopKhuon(m.ketLuan, MO_DAU_CHANG_KHONG_CHAM.vi)) laKhuon.push(m.ketLuan);
+    }
+  }
+  kiem('Đã quét đủ 60 lá, 12 phần mỗi lá', soKhoi === 720, soKhoi);
+  kiem('Không bài nào vừa nói quãng này làm rõ vừa nói quãng này không chạm', nguocNhau.length === 0, nguocNhau.slice(0, 2));
+  kiem('Không câu nào lộ chỗ điền trống, kể cả lá số trẻ nhỏ', hong.length === 0, hong.slice(0, 2));
+  kiem('Mẫu có đủ năm cung người thân', nhan5.size === 5, [...nhan5]);
+  kiem('Mọi kết luận của năm cung ấy dựng từ khuôn cho người thân', laKhuon.length === 0, laKhuon.slice(0, 3));
 }
 
 console.log('\n== HAI LÁ SỐ PHẢI KHÁC NHAU ==\n');

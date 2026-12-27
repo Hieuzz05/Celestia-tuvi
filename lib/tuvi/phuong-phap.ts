@@ -35,7 +35,9 @@ export const PHUONG_PHAP: PhuongPhap = {
   // 2026.10.1: độ sáng Tử Vi, Cơ, Phủ, Lương, Hỏa, Linh theo Tử Vi hàm số
   // 2026.10.2: nguyệt hạn Cách 1 — tháng 1 từ cung tiểu hạn đếm nghịch tới tháng sinh, thuận tới giờ sinh (X2)
   // 2026.12.1: Hỏa Tinh, Linh Tinh đếm theo âm dương nam nữ; lá số nữ đổi chỗ hai sao này (CELES-68)
-  phienBan: '2026.12.1',
+  // 2026.12.2: Tuần làm dịu, Triệt có khi bẻ hẳn; cung trống có sẵn sao xấu gặp Triệt; Tật Ách (CELES-49);
+  //            Thiên Riêu đắc ở Tuất thay cho Thân; thêm ba cách Nhật, Nguyệt toạ đúng chỗ (CELES-101)
+  phienBan: '2026.12.2',
   bienThe: {
     tyDauCuoi: 'ty-som',
     thangNhuan: 'theo-thang-chinh',

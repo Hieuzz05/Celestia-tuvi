@@ -9,10 +9,10 @@ import {
 } from '@/lib/tuvi/ansao';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
 import { canCuaNam, luuTuHoaTheoNam, tuHoaDaiVan, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
-import { chieuSao, chieuTuanTriet, xetVoChinhDieu, type Chieu } from '@/lib/tuvi/chieu-sao';
+import { chieuSao, chieuTuanTriet, loiTuanTriet, xetVoChinhDieu, type Chieu } from '@/lib/tuvi/chieu-sao';
 import type { Sao } from '@/lib/tuvi/constants';
 import { CHINH_TINH as DS_CHINH_TINH, TU_HOA } from '@/lib/tuvi/constants';
-import { KHUON, netSaoTheoChieu } from '@/lib/tuvi/quick-read-noi-dung';
+import { KHUON, netNguoi, netSaoTheoChieu, taDuocNguoi } from '@/lib/tuvi/quick-read-noi-dung';
 import { nhanDangThucThe } from '../thuc-the';
 import { CHU_DE_V3, type CauHoiV3, type ChuDeV3 } from './khung';
 import { dongTrangThaiDuyen } from './trang-thai-duyen';
@@ -93,8 +93,8 @@ export interface GopDiem {
    * hiện nghĩa xấu của sao ở cột "giúp" (CELES-72).
    */
   nhom?: 'cat' | 'hung';
-  /** Chỉ cho loai 'tuan': Tuần Triệt đang giải sao hãm, bẻ sao sáng, hay lẫn cả hai */
-  ly?: 'giai' | 'be' | 'lan';
+  /** Chỉ cho loai 'tuan': đang giải sao hãm, bẻ sao sáng, chắn điều tốt từ ngoài, hay lẫn cả hai */
+  ly?: 'giai' | 'be' | 'chan' | 'lan';
 }
 
 /** Tên ba nhóm khi nói với người đọc — prompt và Bản đồ mạnh–yếu dùng chung, để hai bên gọi cùng một tên */
@@ -152,16 +152,19 @@ function chiTietBanCung(laSo: LaSo, c: Cung, xung?: Cung): { diem: number; gop: 
   }
   const d = gop.reduce((a, g) => a + g.diem, 0);
   // Tuần / Triệt: tác động đã nằm trong chiều từng sao (giải sao hãm, bẻ sao sáng)
-  const tt = chieuTuanTriet(c);
+  const tt = chieuTuanTriet(laSo, c);
   if (tt) {
     const ten = c.coTuan && c.coTriet ? 'Tuần và Triệt' : c.coTuan ? 'Tuần' : 'Triệt';
-    const ly = tt.ly === 'giai' || tt.ly === 'tat-ach' ? 'giai' : tt.ly === 'be' ? 'be' : 'lan';
+    const ly =
+      tt.ly === 'giai' || tt.ly === 'tat-ach' ? 'giai' : tt.ly === 'be' ? 'be' : tt.ly === 'chan' ? 'chan' : 'lan';
     const loi =
       ly === 'giai'
         ? 'giải bớt phần xấu của sao hãm'
         : ly === 'be'
           ? 'bẻ bớt phần tốt của sao sáng'
-          : 'làm dịu cả tốt lẫn xấu';
+          : ly === 'chan'
+            ? 'chắn cả điều tốt từ ngoài tới'
+            : 'làm dịu cả tốt lẫn xấu';
     gop.push({ ten: `${ten} — ${loi}`, diem: 0, loai: 'tuan', sao: ten, ly });
   }
   return { diem: d, gop };
@@ -285,14 +288,14 @@ const CHU_NGU_VIEC: Record<string, string> = {
   'Thiên Di': 'chuyện ra ngoài, người ngoài và môi trường bên ngoài',
 };
 
-/** Nhãn đổi chủ ngữ cho các nét viết cho "bạn" — rỗng ở Mệnh/Thân */
-function nhanChuNgu(c: Cung, docLaThan = false): string {
+/** Nhãn đổi chủ ngữ cho các nét viết cho "bạn" — rỗng ở Mệnh/Thân. `daDoi`: mã đã đổi chủ ngữ trong từng nét rồi. */
+function nhanChuNgu(c: Cung, docLaThan = false, daDoi = false): string {
   if (c.tenCung === 'Mệnh' || (c.laCungThan && docLaThan)) return '';
   const nguoi = CHU_NGU_NGANG_HANG[c.tenCung];
   // celes-domain 01/10: đổi chủ ngữ máy móc làm Thiên Riêu ở Phu Thê thành "bạn đời dễ sa vào điều không nên"
   // — nên chỉ chuyển TÍNH CHẤT, cấm suy ra ngoại tình / bệnh / mất mát / tai nạn của người khác
   if (nguoi)
-    return `ở cung này sao tả ${nguoi}, KHÔNG tả bạn; chữ "bạn" trong nét dưới đọc là "${nguoi}" — chỉ giữ tính chất chung của nét (thuận hay vướng, gần hay xa, có người đỡ hay không), không suy ra ngoại tình, bệnh tật, mất mát hay tai nạn của người ấy`;
+    return `ở cung này sao tả ${nguoi}, KHÔNG tả bạn${daDoi ? '' : `; chữ "bạn" trong nét dưới đọc là "${nguoi}"`} — chỉ giữ tính chất chung của nét (thuận hay vướng, gần hay xa, có người đỡ hay không), không suy ra ngoại tình, bệnh tật, mất mát hay tai nạn của người ấy`;
   const viec = CHU_NGU_VIEC[c.tenCung];
   return viec
     ? `ở cung này sao nói về ${viec} — chỉ chuyển tính chất chung của nét dưới (thuận hay vướng, nhanh hay chậm, giữ được hay hao) sang chuyện ấy, KHÔNG thành tính cách bạn và không tự thêm chi tiết cụ thể mà dữ kiện, nguồn không nói`
@@ -459,45 +462,46 @@ function moTaCung(
    * Cấp luôn nghĩa đã biên tập thì phần "Vì sao" có chỗ dựa kiểm được.
    */
   // Ở cung xung chiếu, Mệnh/Thân cũng không cấp Nghĩa nền — nét chính tinh đọc như lực chiếu vào cung chính
+  // Cung chính của câu là cung người thân: MÃ đổi chủ ngữ từng nét sang người ấy (CELES-17). Trước đây chỉ có
+  // nhãn dặn model tự đọc chữ "bạn" thành "cha mẹ", và bài vẫn ra "Bạn cứng rắn, quyết đoán".
+  const taNguoi = cheDo === 'chinh' && !!CHU_NGU_NGANG_HANG[c.tenCung] && !(c.laCungThan && docLaThan);
   const netChung = (laMenhThan && cheDo === 'chinh' ? [] : chinh)
-    .map((s) => (KHUON.vi.netSao[s.ten] ? `${s.ten}${dauHam(s)}: ${KHUON.vi.netSao[s.ten].manh}` : ''))
+    .map((s) => {
+      const net = KHUON.vi.netSao[s.ten]?.manh;
+      return net ? `${s.ten}${dauHam(s)}: ${taNguoi ? netNguoi(c.tenCung, s.ten, net) : net}` : '';
+    })
     .filter(Boolean);
   const nghiaPhu = (ds: typeof phu) =>
     ds
       .map((s) => {
         // Nét theo chiều sao đang đứng: Kình Dương có Thất Sát chỉ huy không mang nét "va chạm" (CELES-72)
-        // Vòng Thái Tuế giữ nét netPhuTinh như trước (dữ kiện v3 không dùng nét "thế đứng")
-        const net = !KHUON.vi.netPhuTinh[s.ten]
-          ? undefined
-          : KHUON.vi.netThaiTueGoc[s.ten]
-            ? KHUON.vi.netPhuTinh[s.ten]
-            : netSaoTheoChieu(KHUON.vi, s.ten, chieuSao(laSo, c, s).chieu);
-        return net ? `${s.ten}${dauSangPhu(laSo, c, s)}: ${net}` : '';
+        // Vòng Thái Tuế ở đây là sao GỐC: `netSaoTheoChieu` trả nét cả đời. Trước CELES-87 chỗ này
+        // lấy lời của lưu Thái Tuế, nên bài luận cả đời nói thành chuyện "năm nay".
+        const { chieu } = chieuSao(laSo, c, s);
+        const net = KHUON.vi.netPhuTinh[s.ten] ? netSaoTheoChieu(KHUON.vi, s.ten, chieu) : undefined;
+        // Sao kể chuyện xảy ra (ốm, hao, giấy tờ) thì không phán cho người thân: chỉ nêu tên
+        if (!net || (taNguoi && !taDuocNguoi(s.ten))) return '';
+        return `${s.ten}${dauSangPhu(laSo, c, s)}: ${taNguoi ? netNguoi(c.tenCung, s.ten, net, chieu) : net}`;
       })
       .filter(Boolean);
   // Tam hợp: chỉ tứ hóa và sao nặng nhất (trọng số ≥ 1) có nghĩa — cung ấy là lực đỡ/kéo, không phải chủ thể
   const netPhu = nghiaPhu(cheDo === 'tam-hop' ? [...hoa, ...phu.filter((s) => (CAT[s.ten] ?? HUNG[s.ten] ?? 0) >= 1)] : [...hoa, ...phu]);
   const netNhe = cheDo === 'chinh' ? nghiaPhu(nhe) : [];
   const netTs = cheDo === 'chinh' && c.trangSinh && KHUON.vi.netTrangSinh[c.trangSinh] ? `${c.trangSinh}: ${KHUON.vi.netTrangSinh[c.trangSinh]}` : '';
-  const nhan = nhanChuNgu(c, docLaThan);
+  const nhan = nhanChuNgu(c, docLaThan, taNguoi);
   /*
    * Tuần Triệt đảo nghĩa theo độ sáng (CELES-66/72): giải sao hãm, bẻ sao sáng
-   * (HS:4252, KL:1163, AB:4817). Mốc: HS:4226, 4248 (Triệt mạnh tới tuổi tự lập, Tuần
-   * suốt đời); AB:4819 (Tuần rõ hơn nửa đời sau); không ghi con số tuổi (HS:4226).
+   * (HS:4252, KL:1163, AB:4817), Tuần và Triệt khác mức (HS:4236). Mốc: HS:4226, 4248 (Triệt
+   * mạnh tới tuổi tự lập, Tuần suốt đời); AB:4819 (Tuần rõ hơn nửa đời sau); không ghi con số
+   * tuổi (HS:4226).
    */
-  const ttc = chieuTuanTriet(c);
-  const tacDungTT = !ttc
-    ? ''
-    : ttc.ly === 'giai'
-      ? 'giải bớt phần xấu của các sao đang ở thế khó ở đây'
-      : ttc.ly === 'tat-ach'
-        ? 'ở cung Tật Ách thì là điều tốt, bệnh tật được giải'
-        : ttc.ly === 'be'
-          ? 'bẻ bớt phần tốt của các sao đang thuận ở đây'
-          : 'làm dịu cả tốt lẫn xấu';
+  const ttc = chieuTuanTriet(laSo, c);
+  const tacDungTT = (ten: 'Tuần' | 'Triệt') => (ttc ? loiTuanTriet(ten, ttc.ly) : '');
+  // Hai sao cùng đóng mà cùng một nghĩa thì không chép câu ấy hai lần
+  const loiTuan = c.coTriet && tacDungTT('Tuần') === tacDungTT('Triệt') ? 'cũng vậy' : tacDungTT('Tuần');
   const tuanTriet = [
-    c.coTriet ? `Triệt: ${tacDungTT}${coMoc ? ' — rõ nhất ở quãng đầu đời, nhạt dần từ khi đã tự lập' : ''}` : '',
-    c.coTuan ? `Tuần: ${tacDungTT}${coMoc ? ' — nhẹ tay hơn Triệt nhưng theo suốt đời, càng về sau càng thấy rõ' : ''}` : '',
+    c.coTriet ? `Triệt: ${tacDungTT('Triệt')}${coMoc ? ' — rõ nhất ở quãng đầu đời, nhạt dần từ khi đã tự lập' : ''}` : '',
+    c.coTuan ? `Tuần: ${loiTuan}${coMoc ? ' — nhẹ tay hơn Triệt nhưng theo suốt đời, càng về sau càng thấy rõ' : ''}` : '',
   ].filter(Boolean);
   /*
    * Lượt 3 TQ12 (01/10/2026): Thiên Di có Triệt + Địa Không hãm, model vẫn chỉ kể
@@ -569,6 +573,9 @@ const CACH_CUC_CHU_DE: [string, string[]][] = [
   ['Sát Phá Tham', ['su-nghiep', 'ra-ngoai']],
   ['Cơ Nguyệt Đồng Lương', ['su-nghiep']],
   ['Cự Nhật', ['su-nghiep', 'ra-ngoai']],
+  ['Nhật chiếu lôi môn', ['su-nghiep', 'ra-ngoai']],
+  ['Nhật lệ trung thiên', ['su-nghiep', 'tien-bac']],
+  ['Nguyệt lãng thiên môn', ['su-nghiep', 'tien-bac']],
   ['Khôi Việt', ['su-nghiep', 'quy-nhan', 'hoc-van']],
   ['Xương Khúc', ['hoc-van', 'su-nghiep']],
   ['Tả Hữu', ['su-nghiep', 'quy-nhan']],

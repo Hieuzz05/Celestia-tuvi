@@ -41,6 +41,7 @@ export type LyDo =
   | 'nhat-nguyet-gap-sat'
   | 'tuan-triet-giai'
   | 'tuan-triet-be'
+  | 'triet-chan'
   | 'xuong-khuc-nhat-nguyet'
   | 'ma-thuan'
   | 'ma-nghich'
@@ -335,6 +336,9 @@ function chieuSatTinh(laSo: LaSo, cung: Cung, s: Sao): KetQuaChieu {
     if (tuanTriet) return { chieu: 'yeu', ly: ['sat-dac', 'tuan-triet-be'] };
     return { chieu: 'hai-mat', ly: ['sat-dac'] };
   }
+
+  // Cung trống có sát hãm ngồi sẵn mà chỉ gặp Triệt: Triệt không gỡ được nó (CK:1238)
+  if (laTrietChan(cung)) return { chieu: 'can', ly: ['sat-ham', 'triet-chan'] };
 
   // Hãm gặp Tuần Triệt: giảm xấu
   if (tuanTriet) return { chieu: 'hai-mat', ly: ['sat-ham', 'tuan-triet-giai'] };
@@ -645,21 +649,77 @@ export function chieuSao(laSo: LaSo, cung: Cung, s: Sao): KetQuaChieu {
   return chieuPhuTinh(laSo, cung, s);
 }
 
+/** Sát tinh hãm: thứ xấu có sẵn trong cung. Đà La một mình ở tứ sinh là "Đà La độc thủ", không tính. */
+function coSatHam(cung: Cung): boolean {
+  const tuSinh = [2, 5, 8, 11].includes(cung.chiIndex);
+  return cung.sao.some(
+    (s) => SAT_TINH.has(s.ten) && !(s.doSang && SANG.has(s.doSang)) && !(s.ten === 'Đà La' && tuSinh)
+  );
+}
+
+/**
+ * Cung không có chính tinh, sát tinh hãm ngồi sẵn, chỉ gặp Triệt (CELES-49).
+ *
+ * HS:4255 và KL:2012 nói cung trống gặp Tuần Triệt là hay, vì chúng che cái xấu từ NGOÀI chiếu
+ * vào. CK:1238 nói thẳng ca sát tinh đã ở TRONG cung: "gặp Tuần thì hay… gặp Triệt thì tối nguy,
+ * tựa như cái cửa chắn cả ngoài lẫn trong". Dòng CK viết cho Phúc Đức cư Thân; mình áp cơ chế ấy cho mọi
+ * cung trừ Tật Ách, đó là suy rộng của mình. HS:4255 cũng ghi cung trống "chỉ Nhất Không thì kém".
+ */
+function laTrietChan(cung: Cung): boolean {
+  return cung.coTriet && !cung.coTuan && !cung.sao.some((s) => CHINH.has(s.ten)) && coSatHam(cung);
+}
+
+/**
+ * Thiên Tướng có đứng trong đủ bộ Tử Phủ Vũ Tướng không (tam hợp và xung chiếu).
+ * Sao đơn gặp Triệt là "tướng mất đầu" (KL:2671); cả bộ thì "không sợ Triệt tuần lắm" (AB:4794).
+ */
+function duBoTuPhuVuTuong(laSo: LaSo, cung: Cung): boolean {
+  const { tamHop, xungChieu } = tamPhuongTuChinh(cung.chiIndex);
+  const ten = new Set(
+    [cung.chiIndex, ...tamHop, xungChieu].flatMap((i) => (laSo.cungs[i]?.sao ?? []).map((s) => s.ten))
+  );
+  return ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng'].every((t) => ten.has(t));
+}
+
+/**
+ * - giai: làm nhẹ phần khó của sao hãm
+ * - be: làm giảm phần tốt của sao sáng
+ * - chan: Triệt chắn luôn điều tốt từ ngoài vào một cung trống đang có sát tinh
+ * - hai-mat: có cả hai loại sao, hoặc không có sao nào để nghiêng
+ * - tat-ach: ở cung Tật Ách thì là điều lành
+ */
+export type LyTuanTriet = 'giai' | 'be' | 'chan' | 'hai-mat' | 'tat-ach';
+
 /**
  * Tuần / Triệt tại một cung: giải phần xấu hay bẻ phần tốt.
  *
- * - Cung Tật Ách có Tuần Triệt: tốt (HS:4254).
+ * - Cung Tật Ách có Tuần Triệt: tốt (HS:4254), mức tốt còn tuỳ cả lá số (HS:4257).
+ * - Cung trống có sát tinh hãm, chỉ gặp Triệt: xấu (CK:1238), xem `laTrietChan`.
+ * - Thiên Tướng gặp Triệt: 'can' kể cả khi có sao xấu đi cùng (KL:2671); đủ bộ Tử Phủ Vũ
+ *   Tướng thì nhẹ hơn, 'hai-mat' (AB:4794).
  * - Cung có sao hãm / sát hãm: giảm xấu (HS:4252, KL:1163, AB:4817) → 'thuan'.
  *   Sao có bảng độ sáng (Hình, Riêu, Khốc, Hư) chỉ tính là xấu khi hãm.
  * - Hóa Kỵ KHÔNG được Tuần Triệt giải (TVƯD-PT:3081, AB:5357): cung có Kỵ tối đa 'hai-mat'.
  * - Cung có chính tinh sáng, Thiên Phủ, Thiên Tướng, Thiên Mã: bị bẻ → 'can'.
  * - Lẫn cả hai hoặc không có gì: 'hai-mat'.
  *
+ * Tuần và Triệt cùng một chiều nhưng khác mức (HS:4236): Tuần nhẹ, làm sao xấu bớt xấu chứ không
+ * thành tốt, sao tốt bớt tốt chứ không xấu hẳn; Triệt lúc còn mạnh có thể xoay hẳn. Phần khác mức
+ * ấy nằm ở `loiTuanTriet`, không nằm ở chiều.
+ *
  * Trả null khi cung không có Tuần Triệt.
  */
-export function chieuTuanTriet(cung: Cung): { chieu: Chieu; ly: 'giai' | 'be' | 'hai-mat' | 'tat-ach' } | null {
+export function chieuTuanTriet(laSo: LaSo, cung: Cung): { chieu: Chieu; ly: LyTuanTriet } | null {
   if (!cung.coTuan && !cung.coTriet) return null;
   if (cung.tenCung === 'Tật Ách') return { chieu: 'thuan', ly: 'tat-ach' };
+  if (laTrietChan(cung)) return { chieu: 'can', ly: 'chan' };
+  // Cả Tuần lẫn Triệt trên cung trống có sát hãm: Tuần đỡ, Triệt chắn, không nghiêng hẳn bên nào
+  if (cung.coTuan && cung.coTriet && !cung.sao.some((s) => CHINH.has(s.ten)) && coSatHam(cung)) {
+    return { chieu: 'hai-mat', ly: 'hai-mat' };
+  }
+  if (cung.coTriet && cung.sao.some((s) => s.ten === 'Thiên Tướng')) {
+    return duBoTuPhuVuTuong(laSo, cung) ? { chieu: 'hai-mat', ly: 'hai-mat' } : { chieu: 'can', ly: 'be' };
+  }
   const coXau = cung.sao.some(
     (s) =>
       (CHINH.has(s.ten) && s.doSang === 'H') ||
@@ -676,6 +736,33 @@ export function chieuTuanTriet(cung: Cung): { chieu: Chieu; ly: 'giai' | 'be' | 
   if (coXau && !coTot && !coKy) return { chieu: 'thuan', ly: 'giai' };
   if (coTot && !coXau) return { chieu: 'can', ly: 'be' };
   return { chieu: 'hai-mat', ly: 'hai-mat' };
+}
+
+/**
+ * Tác dụng của RIÊNG Tuần hoặc RIÊNG Triệt tại một cung, viết thành một vế câu.
+ *
+ * Một nơi duy nhất, để dữ kiện đưa cho Celes, bài luận dài và thế đứng của cung không nói
+ * khác nhau. Mức nặng nhẹ theo HS:4236; Tật Ách theo HS:4254, 4257.
+ */
+export function loiTuanTriet(ten: 'Tuần' | 'Triệt', ly: LyTuanTriet): string {
+  switch (ly) {
+    case 'tat-ach':
+      return 'ở cung Tật Ách là điều lành: bệnh nặng, tai nạn lớn được giảm nhẹ; không có nghĩa là không bao giờ ốm, và giảm tới đâu còn tuỳ cả lá số';
+    case 'chan':
+      return ten === 'Triệt'
+        ? 'cung này không có chính tinh mà sẵn có sao xấu, nên Triệt chắn luôn điều tốt từ ngoài tới, cái đang có cũng khó phát huy'
+        : 'che bớt cái xấu từ ngoài chiếu vào';
+    case 'giai':
+      return ten === 'Triệt'
+        ? 'gỡ phần khó của các sao đang ở thế khó ở đây, lúc còn mạnh có khi xoay hẳn thành tốt'
+        : 'làm nhẹ phần khó của các sao đang ở thế khó ở đây, nhẹ đi chứ không thành tốt';
+    case 'be':
+      return ten === 'Triệt'
+        ? 'bẻ phần tốt của các sao đang thuận ở đây, lúc còn mạnh có khi thành vướng'
+        : 'làm các sao đang thuận ở đây bớt tốt, chưa tới mức thành xấu';
+    default:
+      return 'làm dịu cả mặt tốt lẫn mặt khó';
+  }
 }
 
 /**
@@ -788,4 +875,20 @@ export function phiaCuaChieu(c: Chieu): 'do' | 'can' | null {
   if (c === 'thuan') return 'do';
   if (c === 'can') return 'can';
   return null;
+}
+
+/**
+ * Câu căn cứ cho Tuần / Triệt đóng tại một cung, theo đúng ca của cung ấy. Câu chung "chỗ khó cũng bớt nặng"
+ * sai ở cung trống có sao xấu gặp Triệt, vì ở đó Triệt chắn luôn điều tốt.
+ */
+export function yTuanTriet(laSo: LaSo, cung: Cung): string {
+  const ly = chieuTuanTriet(laSo, cung)?.ly;
+  if (!ly) return '';
+  const cau = (ten: 'Tuần' | 'Triệt') => loiTuanTriet(ten, ly);
+  if (cung.coTuan && cung.coTriet) {
+    return cau('Tuần') === cau('Triệt')
+      ? `Tuần và Triệt cùng đóng ở đây: ${cau('Tuần')}.`
+      : `Tuần đóng ở đây: ${cau('Tuần')}. Triệt đóng ở đây: ${cau('Triệt')}.`;
+  }
+  return `${cung.coTuan ? 'Tuần' : 'Triệt'} đóng ở đây: ${cau(cung.coTuan ? 'Tuần' : 'Triệt')}.`;
 }

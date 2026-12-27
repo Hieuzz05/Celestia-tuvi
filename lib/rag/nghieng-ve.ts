@@ -307,9 +307,9 @@ function dauMocCuaCung(
   }
 
   // Tuần Triệt: giải sao hãm thì đỡ, bẻ sao sáng thì cản, lẫn cả hai thì không nghiêng
-  const tt = chieuTuanTriet(cung);
+  const tt = chieuTuanTriet(laSo, cung);
   const phiaTT = tt ? phiaCuaChieu(tt.chieu) : null;
-  if (phiaTT) {
+  if (tt && phiaTT) {
     const ten = [cung.coTuan ? 'Tuần' : null, cung.coTriet ? 'Triệt' : null]
       .filter(Boolean)
       .join(' và ');
@@ -319,7 +319,15 @@ function dauMocCuaCung(
       huong: phiaTT,
       trong: TRONG_LOP[lop],
       y:
-        phiaTT === 'do'
+        tt.ly === 'tat-ach'
+          ? ngonNgu === 'vi'
+            ? 'bệnh nặng, tai nạn lớn được giảm nhẹ, giảm tới đâu còn tuỳ cả lá số'
+            : 'serious illness and major accidents are eased, how much depends on the whole chart'
+          : tt.ly === 'chan'
+          ? ngonNgu === 'vi'
+            ? 'điều tốt từ bên ngoài khó tới, mà cái sẵn có cũng khó phát huy, nên đi chậm và chắc'
+            : 'good things from outside struggle to reach here and what you already have is hard to use, so go slowly'
+          : phiaTT === 'do'
           ? ngonNgu === 'vi'
             ? 'phần khó của các sao ở đây được giải bớt, nên chuyện ở phần này nhẹ hơn mức các sao ấy báo'
             : 'the hard side of the stars here is eased, so this area is lighter than those stars suggest'
@@ -588,6 +596,7 @@ const CAU_LY: Partial<Record<LyDo, { vi: string; en: string }>> = {
   'da-la-tu-sinh': { vi: 'Đà La đứng ở Dần, Thân, Tỵ, Hợi', en: 'Đà La stands in Dần, Thân, Tỵ or Hợi' },
   'tuan-triet-giai': { vi: 'Tuần hoặc Triệt ở cung này giải bớt phần khó', en: 'Tuần or Triệt here eases the difficulty' },
   'tuan-triet-be': { vi: 'Tuần hoặc Triệt ở cung này bẻ bớt phần tốt', en: 'Tuần or Triệt here cuts back the benefit' },
+  'triet-chan': { vi: 'Triệt ở cung này chắn luôn điều tốt từ ngoài tới', en: 'Triệt here also blocks the good coming from outside' },
   'ma-thuan': { vi: 'Thiên Mã gặp Lộc, Tử Phủ hoặc Nhật Nguyệt sáng', en: 'Thiên Mã meets Lộc, Tử Phủ or a bright Sun/Moon' },
   'ma-nghich': { vi: 'Thiên Mã gặp Đà La, Thiên Hình, Không hoặc Triệt', en: 'Thiên Mã meets Đà La, Thiên Hình, Không or Triệt' },
   'ma-tuan': { vi: 'Thiên Mã gặp Tuần', en: 'Thiên Mã meets Tuần' },

@@ -43,7 +43,28 @@ const CHINH_TINH_DO_SANG: Record<string, BangDoSang> = {
   'Phá Quân': { M: [0, 6], V: [1, 7], D: [4, 10], H: [2, 3, 5, 8, 9, 11], B: [] },
 };
 
-/** Lục sát tinh & phụ tinh quan trọng: chỉ phân Đắc hoặc Hãm */
+/**
+ * Lục sát tinh & phụ tinh quan trọng: chỉ phân Đắc hoặc Hãm.
+ *
+ * Đã đối chiếu từng dòng với sách trong kho ngày 27/12/2026 (CELES-101). Số đứng sau tên sách là
+ * số dòng trong bản chữ. Sao nào sách nói ngược nhau thì theo bên nhiều sách hơn và ghi lại bên kia:
+ *  - Kình, Đà: tứ mộ (Hàm số 3194, Khảo luận 1963, Ảo bí 2858, Toàn thư 756, 773).
+ *  - Không, Kiếp: tứ sinh (Khảo luận 1780).
+ *  - Hỏa, Linh: Dần Mão Thìn Tỵ Ngọ (Hàm số 3069, 3072, Khảo luận 1799).
+ *  - Xương, Khúc: tứ mộ, Tỵ, Hợi (Hàm số 4355, Khảo luận 1731).
+ *  - Bạch Hổ, Tang Môn: Dần Mão Thân Dậu (Tổng hợp 1846, Ảo bí 2140).
+ *  - Thiên Mã: tứ sinh (Toàn thư 1535).
+ *  - Thiên Hình: Dần Mão Thân Dậu (Khảo luận 1655, 2639); Ảo bí 2091 và Nghiệm lý 405 chép Tuất thay
+ *    Thân. Hai bên ngang nhau nên giữ như cũ.
+ *  - Thiên Riêu: Dần Mão Dậu Tuất, "theo các sách cổ đã ghi" (Khảo luận 1707, 1713; Hàm số 4032 và
+ *    Tổng hợp 1682 nêu Mão Dậu). Bên kia ghi Thân thay Tuất: Nghiệm lý toàn thư 423, 426, 443 và
+ *    ý riêng của tác giả Khảo luận 1713. Nghiêng bên Tuất vì nhiều sách hơn (đổi 27/12/2026).
+ *  - Đại, Tiểu Hao: Mão Dậu (Ảo bí 4976, Tổng hợp 2802); Dần Thân chưa thấy dòng nào, giữ như cũ vì
+ *    cũng không sách nào nói ngược.
+ *  - Khốc, Hư: xem ghi chú trong bảng.
+ *  - Hóa Kỵ: tứ mộ (Hàm số 2916, Khảo luận 2131).
+ * Không thêm Hóa Lộc, Quyền, Khoa: Hàm số 2975, 3033 và Phụ Tinh 76 nói ngược nhau.
+ */
 const DAC_DIA: Record<string, number[]> = {
   'Địa Không': [2, 5, 8, 11],
   'Địa Kiếp': [2, 5, 8, 11],
@@ -56,7 +77,7 @@ const DAC_DIA: Record<string, number[]> = {
   'Văn Xương': [1, 4, 5, 7, 10, 11],
   'Văn Khúc': [1, 4, 5, 7, 10, 11],
   'Thiên Mã': [2, 5, 8, 11],
-  'Thiên Riêu': [2, 3, 8, 9],
+  'Thiên Riêu': [2, 3, 9, 10],
   'Thiên Hình': [2, 3, 8, 9],
   'Đại Hao': [2, 3, 8, 9],
   'Tiểu Hao': [2, 3, 8, 9],

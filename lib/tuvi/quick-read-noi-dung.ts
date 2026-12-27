@@ -359,8 +359,8 @@ export interface KhuonChu {
   netPhuTinh: Record<string, string>;
   /**
    * Nét CẢ ĐỜI của vòng Thái Tuế GỐC (an theo năm sinh). `netPhuTinh` của mười hai
-   * sao này viết bằng giọng năm ("năm nay…") vì nó là nghĩa của lưu Thái Tuế; đọc
-   * sao gốc thì dùng bảng này, qua `netSaoGoc` (CELES-72, C4).
+   * sao này tả chuyện xảy tới trong một năm, vì nó là nghĩa của lưu Thái Tuế; đọc
+   * sao gốc thì dùng bảng này, qua `netSaoGoc` (CELES-72, C4; mỗi sao một nét: CELES-87).
    */
   netThaiTueGoc: Record<string, string>;
   /** Nét thay khi bộ sao đảo chiều của sao (CELES-72); đọc qua `netSaoTheoChieu` */
@@ -466,6 +466,10 @@ export interface KhuonChu {
     tuanTrietCau: string;
     /** Tuần / Triệt giải bớt phần xấu của sao hãm — nhóm thuận (HS:4252, KL:1163) */
     tuanTrietGiaiCau: string;
+    /** Triệt trên cung trống đang có sát tinh: chắn luôn điều tốt từ ngoài */
+    tuanTrietChanCau: string;
+    /** Tuần / Triệt ở cung Tật Ách */
+    tuanTrietTatAchCau: string;
     linhVucCo: readonly string[];
     linhVucTrong: string;
     trangThaiThuan: string;
@@ -488,6 +492,8 @@ export interface KhuonChu {
     doanTuanTriet: string;
     doanTuanTrietGiai: string;
     doanTuanTrietBe: string;
+    doanTuanTrietChan: string;
+    doanTuanTrietTatAch: string;
     doanTamPhuong: string;
     doanTrong: string;
     doanPhuTinh: readonly string[];
@@ -625,7 +631,8 @@ const PHU_TINH_VI: Record<string, string> = {
    * Nặng nhất là vòng Thái Tuế: đó là nền của mọi câu luận theo NĂM, mà cả
    * mười hai sao của vòng ấy đều trống.
    */
-  'Thái Tuế': 'năm nay có việc phải đứng ra nói, ký hoặc chịu trách nhiệm trước nhiều người hơn thường lệ',
+  // Không ghi "năm nay": dòng này còn in cho năm khác năm đang chạy, câu dữ kiện đã nói rõ là năm nào
+  'Thái Tuế': 'có việc phải đứng ra nói, ký hoặc chịu trách nhiệm trước nhiều người hơn thường lệ',
   'Thiếu Dương': 'có tin vui hoặc lời mời đến sớm hơn bạn kịp chuẩn bị, thường qua một người quen',
   'Tang Môn': 'dễ gặp chuyện phải chia tay, tiễn đi hoặc khép lại một thứ đã theo mình lâu',
   'Thiếu Âm': 'chuyện được giải quyết âm thầm, ít người biết, và bạn cũng không muốn kể ra',
@@ -671,8 +678,10 @@ const PHU_TINH_VI: Record<string, string> = {
   'Thiên Thương': 'dễ mất một khoản hoặc một người ở chỗ bạn đã đặt nhiều công sức',
   'Thiên Sứ': 'chuyện bất ngờ đến rất nhanh, thường đúng lúc bạn vừa thấy mọi thứ đã ổn',
   'Lưu Hà': 'dễ vướng chuyện liên quan tới nước, đi xa hoặc một lần chậm trễ ngoài ý muốn',
-  'Đẩu Quân': 'có một mốc trong năm mà mọi việc dồn lại, làm xong quãng ấy thì phần còn lại nhẹ',
-  'LN Văn Tinh': 'năm nay chuyện học, thi hoặc viết lách có kết quả rõ hơn các mặt khác',
+  // Sao an theo tháng và giờ sinh, không phải mốc của một năm: chủ giữ của và khép mình (Tử vi tổng hợp 2012, 2078)
+  'Đẩu Quân': 'giữ của kỹ, cân nhắc trước khi tiêu, đổi lại ít giao thiệp và khó gần lúc đầu',
+  // An theo can năm sinh nên là sao gốc, tên có chữ "lưu niên" nhưng không phải sao của năm đang xem
+  'LN Văn Tinh': 'chuyện học, thi hoặc viết lách dễ có kết quả rõ hơn các mặt khác',
 };
 
 const PHU_TINH_EN: Record<string, string> = {
@@ -759,14 +768,21 @@ const PHU_TINH_EN: Record<string, string> = {
   'Thiên Thương': 'you lose money or a person somewhere you had already put a lot of yourself',
   'Thiên Sứ': 'something arrives very suddenly, often just as you had decided everything was settled',
   'Lưu Hà': 'you run into something involving water, travelling, or one delay outside your control',
-  'Đẩu Quân': 'one point in the year gathers everything up; get through that stretch and the rest is lighter',
-  'LN Văn Tinh': 'this year study, exams, or writing show clearer results than anything else',
+  'Đẩu Quân': 'careful with money and slow to spend, in exchange reserved and hard to get close to at first',
+  'LN Văn Tinh': 'study, exams, or writing tend to show clearer results than anything else',
 };
 
 /**
- * Vòng Thái Tuế GỐC — bốn thế đứng theo bốn bộ tam hợp của vòng (CELES-72, C4).
- * Bảng `netPhuTinh` của các sao này viết giọng năm cho lưu Thái Tuế; sao gốc an theo
- * năm sinh thì mang nghĩa cả đời: người ở thế nào trước việc đời.
+ * Vòng Thái Tuế GỐC: nét cả đời (CELES-72, C4; viết lại từng sao ở CELES-87).
+ * Bảng `netPhuTinh` của các sao này tả chuyện trong một năm (lưu Thái Tuế); sao gốc an
+ * theo năm sinh thì mang nghĩa cả đời: người ở thế nào trước việc đời.
+ *
+ * Bốn bộ tam hợp của vòng là bốn thế, trong mỗi thế ba sao vẫn khác nhau. Đây là cách
+ * xem của cụ Thiên Lương: "Tử vi nghiệm lý" 1974 trang 18–19 và "Tử Vi nghiệm lý toàn
+ * thư" dòng 230–234. Trước CELES-87 cả ba sao dùng chung một câu, và câu của thế Tuế
+ * Phá (Tuế Phá, Tang Môn, Điếu Khách) lại là nghĩa của thế Trực Phù.
+ *
+ * Câu không có chủ ngữ và đọc được ở mọi cung, vì Luận giải sâu in cho cung bất kỳ.
  */
 export const VONG_THAI_TUE = [
   'Thái Tuế', 'Thiếu Dương', 'Tang Môn', 'Thiếu Âm', 'Quan Phù', 'Tử Phù',
@@ -778,21 +794,33 @@ function theoThe(the: [string, string, string, string]): Record<string, string> 
   return Object.fromEntries(VONG_THAI_TUE.map((ten, i) => [ten, the[i % 4]]));
 }
 
-const THAI_TUE_GOC_VI = theoThe([
-  'quen đứng ra nói thẳng và nhận phần việc có tên mình, nên dễ được tin mà cũng dễ va chạm',
-  'hay được hưởng cái có sẵn và có người che chở, ít khi phải tự giành',
-  'hay làm nhiều hơn phần được ghi nhận: có tài mà chưa chắc được dùng đúng chỗ',
-  'hay nhường phần mình, giúp người mà ít khi đòi lại',
-]);
+const THAI_TUE_GOC_VI: Record<string, string> = {
+  // Thế Thái Tuế: đứng về lẽ phải, việc hợp ý mình
+  'Thái Tuế': 'quen đứng ra nói thẳng và nhận phần việc có tên mình, nên dễ được tin mà cũng dễ va chạm',
+  'Quan Phù': 'làm gì cũng cân nhắc kỹ, muốn đúng lý đúng lẽ rồi mới nhận, nên chắc mà không nhanh',
+  'Bạch Hổ': 'đã cho là đúng thì làm tới cùng, được việc nhưng hay tự nhận gánh nặng',
+  // Thế Thiếu Dương: nhanh và khôn hơn người, có Thiên Không đi kèm nên khôn quá thì mất
+  'Thiếu Dương': 'nhanh ý, thấy việc sớm hơn người khác, nhưng khôn quá mà thiếu rộng lượng thì dễ mất lòng',
+  'Tử Phù': 'có phần hơn người nhưng hay bị kẹt giữa chừng, phải gỡ rồi mới đi tiếp được',
+  'Phúc Đức': 'được việc lâu dài nhờ ăn ở tử tế, hơn là nhờ nhanh tay hay khôn khéo',
+  // Thế Tuế Phá: đối lại Thái Tuế, không vừa ý với cái đang có
+  'Tuế Phá': 'không chịu nổi chuyện vô lý, hay muốn làm ngược lại cái đã sắp sẵn',
+  'Điếu Khách': 'hay phải giải thích, thuyết phục để giữ phần mình, mà người nghe chưa chắc đã đồng ý',
+  'Tang Môn': 'hay lo xa, gánh thêm phần lo của người khác mà ít khi thấy nhẹ lòng',
+  // Thế Trực Phù: làm nhiều hơn hưởng, được bù bằng chữ "đức"
+  'Trực Phù': 'bỏ công nhiều hơn phần được trả, hay chịu thiệt mà không nói ra',
+  'Thiếu Âm': 'dễ tin người, nên hay chịu thiệt vì tin nhầm',
+  'Long Đức': 'không hợp tranh giành, giữ phần mình hiền lành thì yên hơn là cố hơn thua',
+};
 
 const THAI_TUE_GOC_EN = theoThe([
   'tend to step forward, speak plainly and take on work with your name on it, so you are trusted and also clash more',
   'tend to inherit what is already there and to have someone covering you, rarely having to fight for it',
-  'tend to do more than you get credit for: the ability is there, but it is not always used in the right place',
-  'tend to give up your share, helping others and seldom asking for anything back',
+  'tend to push back against what feels unfair, and have to work harder to be heard',
+  'tend to give up your share, putting in more than comes back and seldom asking for it',
 ]);
 
-/** Nét của một sao GỐC trên lá số — vòng Thái Tuế lấy nét cả đời, không lấy giọng năm */
+/** Nét của một sao GỐC trên lá số: vòng Thái Tuế lấy nét cả đời, không lấy chuyện của một năm */
 export function netSaoGoc(k: KhuonChu, ten: string): string | undefined {
   return k.netThaiTueGoc[ten] ?? k.netPhuTinh[ten];
 }
@@ -875,6 +903,127 @@ export function netSaoTheoChieu(k: KhuonChu, ten: string, chieu: string): string
   if ((chieu === 'can' || chieu === 'yeu') && k.netTheoChieu.can[ten]) return k.netTheoChieu.can[ten];
   if ((chieu === 'hai-mat' || chieu === 'trung') && k.netTheoChieu.trung[ten]) return k.netTheoChieu.trung[ten];
   return netSaoGoc(k, ten);
+}
+
+/*
+ * SAO Ở CUNG NGƯỜI THÂN (CELES-17, 27/12/2026). Nét trong các bảng trên viết cho chính người xem, chủ ngữ
+ * là "bạn". Năm cung dưới đây tả NGƯỜI KHÁC, đặt nguyên nét vào là tả nhầm người: sao ở cung bạn bè ra câu
+ * "Bạn có hay thấy mình điềm tĩnh khi việc rối". Mã tự đổi chủ ngữ ở đây, không nhờ model đọc hộ.
+ *
+ * `dt` là chữ gọi lại ở các câu sau: cha mẹ thì không gọi "họ", con thì gọi là "con".
+ */
+export const NGUOI_CUA_CUNG: Record<string, { ten: string; dt: string }> = {
+  'Phụ Mẫu': { ten: 'cha mẹ bạn', dt: 'cha mẹ' },
+  'Huynh Đệ': { ten: 'anh chị em bạn', dt: 'họ' },
+  'Nô Bộc': { ten: 'bạn bè và đồng nghiệp', dt: 'họ' },
+  'Phu Thê': { ten: 'người bạn đời', dt: 'người ấy' },
+  'Tử Tức': { ten: 'con cái bạn', dt: 'con' },
+};
+
+/*
+ * Nét viết riêng khi sao tả người thân. Chữ "bạn" trong bảng này LÀ người xem. Chỉ nói tính nết và cách
+ * cư xử với nhau; không suy ra ngoại tình, bệnh tật, mất mát hay tai nạn của người ấy (celes-domain 01/10).
+ * Sao không có trong bảng thì lấy nét chung rồi đổi chủ ngữ.
+ */
+const NET_NGUOI: Record<string, string> = {
+  'Phá Quân': 'sẵn sàng bỏ cách cũ để làm lại khi thấy nó không còn thuyết phục',
+  'Tả Phù': 'hay đứng về phía bạn và đỡ một tay khi cần',
+  'Hữu Bật': 'sẵn lòng giúp bạn, nhất là lúc bạn không tiện mở lời',
+  'Văn Xương': 'thiên về chữ nghĩa, học hành, nói năng mạch lạc',
+  'Văn Khúc': 'khéo nói, nhạy với cái hay cái đẹp',
+  'Thiên Khôi': 'sáng láng, dễ được người đi trước chỉ đường',
+  'Thiên Việt': 'được người có vị thế nể và cất nhắc',
+  'Lộc Tồn': 'biết giữ của và lo xa, đổi lại hay dè dặt, ít mở lòng',
+  'Thiên Mã': 'hay đi, hay đổi chỗ, nên gần nhau theo từng đợt hơn là đều đặn',
+  'Kình Dương': 'thẳng và cứng, nên dễ va chạm khi trái ý nhau',
+  'Đà La': 'hay để chuyện không vui kéo dài mà không nói thẳng',
+  'Hỏa Tinh': 'nóng nhanh, dễ to tiếng vì chuyện nhỏ',
+  'Linh Tinh': 'bực thì giữ trong lòng, lâu ngày mới nói ra',
+  'Địa Không': 'hay đổi ý bất chợt, chuyện hẹn với nhau dễ hụt vào phút cuối',
+  'Địa Kiếp': 'gắn với những thay đổi bất ngờ, việc chung nên có sẵn đường lùi',
+  // Hai chính tinh có nét chung nói về vai trò trong nhóm; tả người nhà thì nói thẳng về người ấy
+  'Thiên Phủ': 'giữ được bình tĩnh và là chỗ người khác tìm đến khi rối',
+  'Thiên Lương': 'điềm tĩnh khi việc rối và thường là chỗ dựa cho người khác',
+  'Thiên Hình': 'giữ nguyên tắc chặt, khen ít mà nhắc nhiều',
+  'Thiên Riêu': 'sống tình cảm, nhạy và dễ mềm lòng',
+  'Đào Hoa': 'có duyên, dễ được người khác để ý',
+  'Hồng Loan': 'duyên dáng, dễ gần, được nhiều người mến',
+  'Thiên Hỷ': 'vui vẻ, hay mang tin vui tới cho bạn',
+  'Cô Thần': 'sống khép, ít mở lời trước',
+  'Quả Tú': 'giữ khoảng cách như một thói quen, cần thời gian mới gần được',
+  'Thiên Khốc': 'hay nghĩ ngợi, chuyện buồn thường giữ trong lòng',
+  'Thiên Hư': 'hay lo xa, dễ thấy trống trải dù không thiếu gì',
+  'Ân Quang': 'hay nhớ tới bạn lúc có cơ hội, kể cả khi bạn không nhờ',
+  'Thiên Quý': 'tốt bụng, đỡ bạn mà không tính toán',
+  'Thiên Không': 'khó đoán, chuyện đã hẹn với nhau chưa chắc giữ được tới cùng',
+  'Kiếp Sát': 'nóng và dám liều, có lúc gan dạ, có lúc hấp tấp',
+  'Phá Toái': 'hay đổi ý giữa chừng, việc chung dễ phải làm lại',
+  'Hóa Lộc': 'rộng rãi với bạn, qua lại với nhau thường có lợi',
+  'Hóa Quyền': 'có tiếng nói nặng trong chuyện chung',
+  'Hóa Khoa': 'được người ngoài nể, lời nói ra có người nghe',
+  'Hóa Kỵ': 'dễ có hiểu lầm với bạn, nhiều chuyện phải nói lại mới xong',
+  'Lưu Hà': 'ăn nói sắc, giỏi lý lẽ, nên cãi nhau thì khó nhường',
+};
+/** Cùng bảng trên, khi sao ấy ở đây đọc thuận. Sao dữ đọc thuận mà không có ở đây thì lấy `NET_THUAN_VI`. */
+const NET_NGUOI_THUAN: Record<string, string> = {
+  'Hóa Kỵ': 'để tâm rất kỹ, chỗ người khác bỏ qua thì vẫn giữ lại và làm cho tới',
+  'Quả Tú': 'kín đáo và biết giữ, nói ít mà đáng tin',
+  'Thiên Không': 'xoay xở nhanh, chuyện khó mấy cũng tìm ra lối',
+};
+/** Cùng bảng trên, khi sao tốt ấy bị bộ sao đi cùng làm hỏng (chiều 'can' / 'yeu') */
+const NET_NGUOI_CAN: Record<string, string> = {
+  'Lộc Tồn': 'biết giữ của mà vẫn dễ hao, nên chuyện tiền bạc với nhau cần rạch ròi',
+  'Hóa Lộc': 'có lòng với bạn nhưng giúp được ít hơn mong đợi',
+  'Hóa Quyền': 'muốn quyết thay người khác mà chưa đủ sức, dễ thành áp đặt',
+  'Hóa Khoa': 'làm được việc mà ít người thấy',
+  'Văn Xương': 'dễ sơ suất chuyện giấy tờ, viết một đằng người khác hiểu một nẻo',
+  'Văn Khúc': 'nói hay mà dễ lệch ý, nói ra rồi mới thấy không như mình định',
+};
+
+/** Đổi chữ "bạn" (người xem) trong một nét sang người của cung ấy; "bạn bè", "bạn đời", "kết bạn" giữ nguyên */
+export function doiSangNguoi(tenCung: string, cau: string): string {
+  const n = NGUOI_CUA_CUNG[tenCung];
+  if (!n) return cau;
+  const tu = cau.replace(/^bạn /, '').split(' ');
+  return tu
+    .map((x, i) => {
+      const m = /^bạn([.,;:!?]*)$/.exec(x);
+      if (!m || tu[i - 1] === 'kết' || (!m[1] && /^(bè|đời|thân|học)/.test(tu[i + 1] ?? ''))) return x;
+      return `${n.dt}${m[1]}`;
+    })
+    .join(' ');
+}
+
+/** Câu nói về chính người xem dù sao đóng ở cung người khác (Thiên Thương luôn ở cung bạn bè): giữ chữ "bạn" */
+const NET_CUA_NGUOI_XEM = new Set(['Thiên Thương']);
+
+/** Sao này có câu viết riêng cho người thân không */
+export const coNetNguoi = (tenSao: string) => Boolean(NET_NGUOI[tenSao]);
+
+/**
+ * Sao mà lời sẵn có kể một CHUYỆN XẢY RA (ốm, hao tiền, vướng giấy tờ, được đỡ), không phải một nét người.
+ * Đổi chủ ngữ những câu ấy sang cha mẹ hay con là phán việc riêng của người vắng mặt, không sách nào cho
+ * căn cứ từ lá số người xem. Ở cung người thân chỉ nêu tên sao, không kèm nghĩa.
+ */
+const KE_CHUYEN = new Set([
+  'Thanh Long', 'Tiểu Hao', 'Đại Hao', 'Phi Liêm', 'Hỷ Thần', 'Bệnh Phù', 'Phục Binh', 'Quan Phủ',
+  'Thiên Phúc', 'Thiên Thọ', 'Thiên Trù', 'Thiên Y', 'Giải Thần', 'Thiên Giải', 'Địa Giải', 'Nguyệt Đức',
+  'Đường Phù', 'Thiên La', 'Địa Võng', 'Thiên Sứ', 'LN Văn Tinh',
+]);
+export const taDuocNguoi = (tenSao: string) => coNetNguoi(tenSao) || !KE_CHUYEN.has(tenSao);
+
+/**
+ * Nét của một sao khi nó tả người thân. `net` là nét đã chọn theo chiều (`netSaoTheoChieu`) hoặc nét chính tinh;
+ * sao có câu viết riêng thì lấy câu ấy, không thì đổi chủ ngữ của `net`.
+ */
+export function netNguoi(tenCung: string, tenSao: string, net: string, chieu = 'trung'): string {
+  if (!NGUOI_CUA_CUNG[tenCung] || NET_CUA_NGUOI_XEM.has(tenSao)) return net;
+  if ((chieu === 'can' || chieu === 'yeu') && NET_NGUOI_CAN[tenSao]) return NET_NGUOI_CAN[tenSao];
+  if (chieu === 'thuan') {
+    if (NET_NGUOI_THUAN[tenSao]) return NET_NGUOI_THUAN[tenSao];
+    if (NET_THUAN_VI[tenSao]) return doiSangNguoi(tenCung, NET_THUAN_VI[tenSao]);
+  }
+  return NET_NGUOI[tenSao] ?? doiSangNguoi(tenCung, net);
 }
 
 /** Vòng Tràng Sinh — nhịp sinh khí của cung, đọc như giai đoạn của một chu kỳ */
@@ -963,7 +1112,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       tuHoaY:
         '{sao} làm lệch cách nét trên biểu hiện ra, nên cùng một bộ sao vẫn cho ra trải nghiệm khác nhau.',
       tuanTriet: 'Có {ten} tại cung này',
-      tuanTrietY: '{ten} làm nét của cung khó hiện ra sớm, thường phải qua một giai đoạn mới rõ.',
+      tuanTrietY: '{ten} chặn bớt cung nó đóng: sao đang thuận thì giảm phần tốt, sao đang khó thì thường bớt nặng.',
       thanCu: 'Thân cư {cung}',
       thanCuY:
         'Cung Thân cho biết phần đời bạn dồn sức vào nhiều nhất, thường rõ dần từ tuổi trung niên. Của bạn rơi vào {cung}.',
@@ -1061,6 +1210,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       ],
       tuanTrietCau: '{ten} đóng tại {cung} bẻ bớt phần tốt của sao sáng ở đó — {chuDe} thường chậm hiện ra đúng lúc cần',
       tuanTrietGiaiCau: '{ten} đóng tại {cung} giải bớt phần khó của sao hãm ở đó — {chuDe} nhẹ hơn mức các sao ấy báo',
+      tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới, nên {chuDe} cần đi chậm và chắc',
+      tuanTrietTatAchCau: '{ten} đóng tại {cung}: bệnh nặng, tai nạn lớn được giảm nhẹ. Có dấu hiệu bất thường thì vẫn nên đi khám',
       linhVucCo: [
         'Phần {nhan} đọc từ {cung}: {trangThai}.{them}',
         '{nhan} nhìn từ {cung} thì {trangThai}.{them}',
@@ -1170,6 +1321,10 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'Có {ten} đóng ở đây và giải bớt phần khó, nên chuyện ở phần này nhẹ hơn mức các sao báo.',
       doanTuanTrietBe:
         'Có {ten} đóng ở đây, bẻ bớt phần tốt của các sao đang thuận, nên phần này hay đến muộn: nhiều người phải qua một quãng chệch nhịp rồi mới thấy rõ mình thế nào ở chỗ này.',
+      doanTuanTrietChan:
+        'Có {ten} đóng ở đây trong khi cung không có chính tinh mà sẵn có sao xấu, nên điều tốt từ bên ngoài khó tới, cái sẵn có cũng khó phát huy. Đây là chỗ nên đi chậm và chắc.',
+      doanTuanTrietTatAch:
+        'Có {ten} đóng ở đây, giúp bệnh nặng, tai nạn lớn được giảm nhẹ. Như vậy không có nghĩa là không bao giờ ốm, và giảm tới đâu còn tuỳ cả lá số. Có dấu hiệu bất thường thì nên đi khám.',
       doanTamPhuong:
         'Phần này không đứng một mình: nó nhận ảnh hưởng từ {hoTro}, và {xung} ở phía đối diện chiếu sang.',
       doanTrong:
@@ -1187,7 +1342,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
           'Nhìn sang {cung} thấy {sao} chiếu về đây khá thuận, nên phần này có thêm người hoặc hoàn cảnh tiếp sức.',
         ],
         can: [
-          '{cung} chiếu sang với {sao} đang ở thế khó, nên phần này hay gánh thêm chuyện từ phía ấy, dù sao chiếu nhẹ hơn sao đóng tại chỗ.',
+          '{cung} chiếu sang với {sao} đang ở thế khó, nên phần này hay gánh thêm chuyện từ phía ấy; tuy vậy, sao chiếu tác động nhẹ hơn sao đóng tại chỗ.',
           'Từ {cung}, {sao} chiếu sang không thuận, nên chuyện ở phần này hay bị chuyện bên {cung} làm chậm lại.',
         ],
         haiMat: [
@@ -1202,13 +1357,13 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         kyNhe: 'Hóa Kỵ đóng ở {cung} và chiếu thẳng sang đây, nên chuyện bên {cung} hay làm phần này chậm lại, nhưng vẫn làm được.',
       },
       doanDoiCungTrong:
-        'Đối diện là {cung} và cũng không có sao chính nào đóng, nên phần này ít bị kéo về một hướng cố định — bạn tự do hơn, nhưng cũng ít điểm tựa hơn.',
+        'Đối diện là {cung} và cũng không có sao chính nào đóng, nên phần này ít bị kéo về một hướng cố định; bạn tự do hơn, nhưng cũng ít điểm tựa hơn.',
       doanTrangSinh: [
         'Phần này nên đọc theo quãng chứ đừng đọc theo một lát cắt, vì về nhịp thì nó {net}.',
-        'Đặt vào vòng sinh khí, đây là quãng {net}.',
-        'Chuyện nên đẩy hay nên giữ nằm ở nhịp, mà nhịp lúc này thì {net}.',
-        'Về mặt thời điểm, phần này đang ở chỗ {net}.',
-        'Nhịp của nó không đều quanh năm: hiện tại là quãng {net}.',
+        'Đặt vào vòng sinh khí, phần này {net}.',
+        'Về nhịp thì chỗ này {net}.',
+        'Xét theo thời điểm, nó {net}.',
+        'Nhịp của phần này không đều: nó {net}.',
         'Cùng một cấu trúc nhưng đọc ở hai thời điểm ra hai kết quả, và lúc này nó {net}.',
       ],
       doanGiaiDoanCham: [
@@ -1420,6 +1575,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       ],
       tuanTrietCau: '{ten} sits on {cung} and blunts the good of the bright stars there — {chuDe} is usually slow to show up when needed',
       tuanTrietGiaiCau: '{ten} sits on {cung} and eases the hard side of the weak stars there — {chuDe} is lighter than those stars suggest',
+      tuanTrietChanCau: '{ten} sits on {cung} and also blocks the good coming from outside — take {chuDe} slowly and steadily',
+      tuanTrietTatAchCau: '{ten} sits on {cung}: serious illness and major accidents are eased. See a doctor all the same if something feels wrong',
       linhVucCo: [
         '{nhan} is read from {cung}: {trangThai}.{them}',
         'Seen from {cung}, {nhan} shows that {trangThai}.{them}',
@@ -1514,6 +1671,10 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'There is {ten} sitting here and it eases the hard side, so this area weighs less than the stars suggest.',
       doanTuanTrietBe:
         'There is {ten} sitting here, blunting the good of the favourable stars, so this area tends to arrive late: many people go through a stretch of being out of step before they see how they actually are here.',
+      doanTuanTrietChan:
+        'There is {ten} sitting here while the palace has no main star and already holds a difficult one, so good things from outside struggle to arrive and what you have is hard to use. Go slowly and steadily here.',
+      doanTuanTrietTatAch:
+        'There is {ten} sitting here, which eases serious illness and major accidents. It does not mean you never fall ill, and how much it helps depends on the whole chart. See a doctor if something feels wrong.',
       doanTamPhuong:
         'This part does not stand alone: it draws from {hoTro}, and {xung} shines on it from the opposite side.',
       doanTrong:

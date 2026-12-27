@@ -1056,6 +1056,7 @@ export const vi = {
     tuan: 'Cả điều tốt lẫn điều xấu ở đây đều được giảm nhẹ',
     tuanGiai: 'Phần khó của sao hãm ở đây được giải bớt',
     tuanBe: 'Phần tốt của sao sáng ở đây bị bẻ bớt',
+    tuanChan: 'Điều tốt từ ngoài khó tới, cái sẵn có cũng khó phát huy',
     hungDungBo: 'Ở đây sao này làm được việc vì đi đúng bộ sao',
     catBiGiam: 'Ở đây sao này bị các sao đi cùng làm giảm sức',
     botNang: ' (đã bớt nặng vì sao ở vị trí tốt)',

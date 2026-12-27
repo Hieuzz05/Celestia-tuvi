@@ -12,10 +12,13 @@
  * Không đổi kết quả an sao (lá số gốc giữ nguyên bất kể năm xem), nên không đụng
  * `PHUONG_PHAP.phienBan`.
  *
- * Nguồn (16/10/2026): lưu tứ hoá chỉ có bộ *Tử Vi ứng dụng* dùng ("lưu Kỵ"); tứ hoá theo
- * can cung đại vận chưa có sách Việt nào trong kho ghi. Chủ dự án chốt vẫn làm cả hai, chờ
- * bổ sung nguồn. Dị bản bảng tứ hoá (Canh, Nhâm Khoa) giữ theo `TU_HOA` — sổ chưa rõ ở
- * `D:\Celestia\ra-soat-cach-cuc.md`.
+ * Nguồn (soát lại 27/12/2026, CELES-103): cả hai lớp đều có sách trong kho dạy.
+ *  - Tứ hoá theo can cung đại vận: *Tứ Hoá Phái* tập 1, dòng 841 "Lúc đến đại vận khác, can cung
+ *    mệnh của đại vận sẽ sinh ra tứ hóa"; dòng 850 có ví dụ trọn hàng Bính.
+ *  - Lưu tứ hoá theo can năm: cùng sách, dòng 836, gọi là "tứ hóa [lưu niên]"; bộ *Tử Vi ứng dụng*
+ *    cũng dùng ("lưu Kỵ").
+ * Bản trước ghi "chưa có sách nào trong kho" là sai, chỉ vì lúc đó chưa tra bộ Tứ Hoá Phái.
+ * Dị bản bảng tứ hoá (Canh, Nhâm Khoa) giữ theo `TU_HOA`.
  */
 
 import { cungDaiVan, cungNguyetHan, cungTieuHan, luuTinhTheoNam, type LaSo } from './ansao';
