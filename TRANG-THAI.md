@@ -16,7 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Tắt nhận tiền, bộ cắt đoạn kho, dọn giọng cũ (CELES-52, CELES-25, CELES-71) | `viec/kho-chat-luong` | `lib/support`, `lib/ai/chunk.ts`, `lib/rag/focused` | 27/12 |
+| Claude (máy 1) | Xoá giọng cũ và mã chết, bảng giá, dọn nhánh, bài học (CELES-71, CELES-8, CELES-109, CELES-115) | `viec/don-giong-cu` | lib/rag/focused, scripts, docs | 27/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -30,6 +30,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Tắt nhận tiền mặc định, sửa cắt đoạn sách (CELES-52, CELES-25) | `3824398` | 27/12 |
 | **ĐÃ GỘP MAIN** Gỡ bản tiếng Anh, câu chờ một câu chữ, vùng chạm 44px, dọn chữ giao diện (CELES-107, 39, 18, 43, 75) | `1b28fbc` | 27/12 |
 | **ĐÃ GỘP MAIN** Độ bền tầng gọi model, quyền quản trị (CELES-74, CELES-70) | `559b9c1` | 27/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes trả lời câu "tháng nào"; bỏ kết luận bài cũ khỏi lượt chat (CELES-118, CELES-32) | `cdce2db` | 27/12 |
