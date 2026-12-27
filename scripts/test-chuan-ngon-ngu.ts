@@ -14,9 +14,8 @@ import { lapLaSo } from '../lib/tuvi/ansao';
 import { docNhanh } from '../lib/tuvi/quick-read';
 import { KHUON } from '../lib/tuvi/quick-read-noi-dung';
 import { luanGiaiSau, mucPhang } from '../lib/tuvi/luan-giai-sau';
-import { chonBoiCanh } from '../lib/rag/boi-canh-la-so';
 import { lapKeHoach } from '../lib/rag/planner';
-import { huongCuaQuang, LOP_THEO_CAP, luanHanTheoLop } from '../lib/rag/luan-han-theo-lop';
+import { duKienTheoLop, huongCuaQuang, LOP_THEO_CAP, luanHanTheoLop } from '../lib/rag/luan-han-theo-lop';
 import { CAU_RA_LENH, CHUAN_NGON_NGU_CELES, KHOI_CHUAN, dungChuanNgonNgu } from '../lib/rag/chuan-ngon-ngu';
 import { CHU_TRUU_TUONG, demChuTruuTuong } from '../lib/rag/chu-truu-tuong';
 import { boDau, TU_DIEN_THUC_THE } from '../lib/rag/thuc-the';
@@ -150,6 +149,7 @@ console.log('\n== NHỊP HÀNH TRÌNH = KẾT LUẬN LỚP HẠN, KHÔNG ĐẾM 
   let lechLinhVuc = '';
   let doiTheoNam = '';
   let luuNgoai = '';
+  let caiNhau = '';
   for (let i = 0; i < 32; i += 1) {
     const sinh = {
       ngay: 1 + ((i * 7) % 28),
@@ -167,6 +167,7 @@ console.log('\n== NHỊP HÀNH TRÌNH = KẾT LUẬN LỚP HẠN, KHÔNG ĐẾM 
       if (bai.nhip.nhan !== NHAN[huong]) lech ||= `${ten} ${cap}: ${bai.nhip.nhan} mà lớp hạn là ${huong}`;
       for (const lv of bai.linhVuc.filter((x) => x.cung)) {
         const rieng = huongCuaQuang(laSo, cap, 2026, 9, lv.cung) ?? 'can-bang';
+        if (lv.chieu.endsWith('-ro') && /từ từ|xáo trộn nhiều|thay đổi nhiều nhất/.test(lv.cau)) caiNhau ||= `${ten} ${cap}: ${lv.cau}`;
         if (lv.chieu !== rieng) lechLinhVuc ||= `${ten} ${cap} ${lv.cung}: ${lv.chieu} mà lớp hạn là ${rieng}`;
       }
       // Sao lưu chỉ được kể ở cung đang xét, không kéo từ xung chiếu hay tam hợp về
@@ -181,22 +182,27 @@ console.log('\n== NHỊP HÀNH TRÌNH = KẾT LUẬN LỚP HẠN, KHÔNG ĐẾM 
   }
   kiem('Nhịp của quãng khớp kết luận lớp hạn (32 lá × 3 cấp)', !lech, lech);
   kiem('Chiều từng lĩnh vực khớp kết luận lớp hạn', !lechLinhVuc, lechLinhVuc);
+  kiem('Lĩnh vực đã kết luận rõ thì không nói thêm là ít thay đổi', !caiNhau, caiNhau);
   kiem('Cả bài giai đoạn không đổi giữa các năm trong đại vận', !doiTheoNam, doiTheoNam);
   kiem('Trang giai đoạn không kể sao lưu của một năm', !luuNgoai, luuNgoai);
   // Bài model viết cho mỗi trang phải thấy đúng lớp hạn của trang đó
   const la = lapLaSo({ ngay: 7, thang: 11, nam: 1987, gio: 18, gioiTinh: 'nu' });
-  const loaiCua = (cap: 'giai-doan' | 'nam' | 'thang') => {
+  const duKienCua = (cap: 'giai-doan' | 'nam' | 'thang', nam = 2026) => {
     const goc = lapKeHoach({ cauHoi: 'Giai đoạn đang đi qua mở ra điều gì', saoTheoCung: {}, tenCachCuc: [] });
     const keHoach = { ...goc, lopHan: ['ban-menh' as const, ...LOP_THEO_CAP[cap]] };
-    return new Set<string>(chonBoiCanh({ laSo: la, keHoach, namXem: 2026, thangXem: 9 }).duKien.map((d) => d.loai));
+    return duKienTheoLop(la, keHoach, nam, 9);
   };
+  const loaiCua = (cap: 'giai-doan' | 'nam' | 'thang') => new Set<string>(duKienCua(cap).map((d) => d.loai));
   const [gd, mn, th] = [loaiCua('giai-doan'), loaiCua('nam'), loaiCua('thang')];
   kiem(
     'Trang 10 năm có đại vận, không có dữ kiện của một năm',
     gd.has('dai-van') && !['luu-nien', 'nguyet-han', 'luu-tinh', 'luu-tu-hoa'].some((l) => gd.has(l)),
     [...gd]
   );
-  kiem('Trang năm có đại vận và tiểu hạn', mn.has('dai-van') && mn.has('luu-nien'), [...mn]);
+  const chuGd = duKienCua('giai-doan').map((d) => d.noiDung).join('\n');
+  kiem('Trang 10 năm có tứ hoá đại vận và không ghi năm nào', gd.has('tu-hoa-dai-van') && !/năm 20\d\d/i.test(chuGd), chuGd);
+  kiem('Dữ kiện trang 10 năm như nhau ở hai năm cùng đại vận', chuGd === duKienCua('giai-doan', 2027).map((d) => d.noiDung).join('\n'));
+  kiem('Trang năm có đại vận, tiểu hạn và lưu tứ hoá', ['dai-van', 'luu-nien', 'luu-tu-hoa', 'luu-tinh'].every((l) => mn.has(l)), [...mn]);
   kiem('Trang tháng có nguyệt hạn', th.has('nguyet-han'), [...th]);
   kiem('Đủ bốn nhịp cùng xuất hiện', dem.size === 4, [...dem].map(([k, v]) => `${k} ${v}`).join(', '));
   console.log('   ', [...dem].map(([k, v]) => `${k} ${v}`).join(', '));

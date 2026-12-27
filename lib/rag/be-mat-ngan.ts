@@ -1,5 +1,5 @@
 import type { HuongQuang } from '@/lib/tuvi/luan-han';
-import { LOP_THEO_CAP } from './luan-han-theo-lop';
+import { duKienTheoLop, LOP_THEO_CAP } from './luan-han-theo-lop';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { LaSo } from '@/lib/tuvi/ansao';
 import { ngayDuongVietNam } from '@/lib/tuvi/bay-gio';
@@ -89,7 +89,10 @@ async function dungNen(
     ...(lopHanEp ? { lopHan: lopHanEp } : {}),
   };
 
-  const { duKien } = chonBoiCanh({ laSo, keHoach, namXem, thangXem });
+  // Bề mặt biết quãng của mình thì thấy đủ thứ đã quyết chiều: tứ hoá đại vận, lưu tứ hoá, sao lưu
+  const duKien = lopHanEp
+    ? duKienTheoLop(laSo, keHoach, namXem, thangXem)
+    : chonBoiCanh({ laSo, keHoach, namXem, thangXem }).duKien;
   const kq = await truyHoi(keHoach, { soCuoi: 5 });
   const goi = dungGoiBangChung(cauHoi, keHoach, duKien, kq.daChon);
 
@@ -337,9 +340,16 @@ export interface LinhVucChoAi {
 const NHAN_CHIEU_LINH_VUC: Record<HuongQuang, string> = {
   'thuan-ro': 'thuận rõ',
   'thuan-nhe': 'khá thuận, chưa phải chỗ nào cũng trơn',
-  'can-bang': 'hai bên ngang nhau',
+  'can-bang': 'chưa nghiêng hẳn về bên nào',
   'can-nhe': 'hơi vướng',
   'can-ro': 'vướng rõ',
+};
+
+/** Nguồn được ưu tiên khi kể một quãng. Bài 10 năm đệm chung cho cả đại vận nên không được nhắc chuyện của một năm. */
+const NGUON_THEO_CAP: Record<'giai-doan' | 'nam' | 'thang', string> = {
+  'giai-doan': 'ưu tiên cung đại vận và tứ hoá của đại vận. Đây là bài cho cả mười năm: KHÔNG nhắc cung hạn, sao lưu hay lưu hoá của riêng một năm',
+  nam: 'ưu tiên sao của cung đại vận, cung tiểu hạn, lưu tứ hoá và sao lưu của năm',
+  thang: 'ưu tiên sao của cung nguyệt hạn, cung tiểu hạn, lưu tứ hoá và sao lưu của năm',
 };
 
 const NHAN_CAP: Record<string, string> = {
@@ -390,10 +400,10 @@ SÁU LĨNH VỰC — DỮ KIỆN LUẬT ĐÃ CHỐT, VIẾT LẠI CHỨ KHÔNG �
 ${vao
   .linhVuc!.map((lv) => {
     const dong = [
-      `- ${lv.id} · ${lv.nhan} · đọc từ cung ${lv.cung} · quãng này ${lv.cham ? 'CÓ' : 'KHÔNG'} đi qua cung đó`,
+      `- ${lv.id} · ${lv.nhan} · đọc từ cung ${lv.cung}${lv.cham ? ' · phần có nhiều chuyển động trong quãng này' : ''}`,
       `  KẾT LUẬN: ${NHAN_CHIEU_LINH_VUC[lv.chieu]}`,
-      `  đang đỡ: ${lv.thuan.length ? lv.thuan.join(' | ') : 'không có'}`,
-      `  đang cản: ${lv.can.length ? lv.can.join(' | ') : 'không có'}`,
+      `  nét sẵn có giúp phần này: ${lv.thuan.length ? lv.thuan.join(' | ') : 'không có'}`,
+      `  nét sẵn có dễ làm khó phần này: ${lv.can.length ? lv.can.join(' | ') : 'không có'}`,
     ];
     return dong.join('\n');
   })
@@ -401,10 +411,10 @@ ${vao
 
 LUẬT CHO SÁU Ô NÀY:
 - Mỗi ô ĐÚNG 2 câu, tối đa 45 từ. Câu đầu nói phần này đang ở đâu; câu sau nói nó có nghĩa gì với người đọc. Một câu là thiếu.
-- Dòng KẾT LUẬN của mỗi phần đã chốt, không được đảo: ghi thuận thì không viết thành đang khó, và ngược lại. Đừng đếm số ý đỡ / cản để tự kết luận.
-- CẤM viết trần tương quan kiểu "các yếu tố đang đỡ nhiều hơn cản", "thuận nhiều hơn nghịch". Đó là số đếm, không phải nhận định. Phải nói ĐỠ Ở CHỖ NÀO và CẢN Ở CHỖ NÀO, bằng chính các nét đã liệt kê.
+- Dòng KẾT LUẬN của mỗi phần đã chốt, không được đảo: ghi thuận thì không viết thành đang khó, và ngược lại. Kết luận đến từ vận của quãng, còn hai dòng nét sẵn có là của lá số gốc: chúng chỉ giúp nói rõ kết luận ấy hiện ra bằng cách nào, đừng đếm chúng để tự kết luận.
+- CẤM viết trần tương quan kiểu "các yếu tố đang đỡ nhiều hơn cản", "thuận nhiều hơn nghịch". Đó là số đếm, không phải nhận định. Hãy nói cụ thể thuận hay vướng Ở CHỖ NÀO, bằng nét cùng chiều với KẾT LUẬN. Dòng nào ghi "không có" thì đừng tự nghĩ ra nét cho nó.
 - CẤM nhắc tên cung ("đọc từ cung Quan Lộc"). Người đọc không cần biết nó đọc từ đâu.
-- "Quãng này không đi qua cung đó" nghĩa là phần này giữ nhịp cũ — viết ra thành điều có ích, không viết thành "không có gì đáng nói".
+- Mức "rõ" trong KẾT LUẬN phải nghe ra là rõ, mức "hơi" / "khá" phải nghe ra là nhẹ. Không viết phần nào thành "không có gì đáng nói".
 - CẤM nói phần này nằm ngoài quãng: "phần tài chính không nằm trong giai đoạn này", "chưa tới lượt", "không thuộc quãng này". Đó là chuyện nội bộ của cách tính, người đọc không hỏi.
 - Không khuyên chung chung. Câu ở cột trái là lời khuyên rỗng; viết theo cột phải — nói điều thật sự xảy ra, và nếu có lời khuyên thì nó phải gắn đúng vào điều ấy:
     "cần thận trọng khi ra quyết định tài chính"  ->  "quyết định tiền bạc lúc này dễ bị cảm xúc của tuần đó kéo đi"
@@ -424,7 +434,7 @@ LUẬT RIÊNG CỦA PHẦN VẬN HẠN:
 - KHÔNG kết luận "năm nay sẽ xảy ra chuyện X" chỉ vì hạn đi vào cung X. Cung hạn là MỘT lớp, không phải nguyên nhân.
 - Nói xu hướng và điều đáng cân nhắc, không nói sự kiện.
 - Nhịp hành động của quãng đã được tính sẵn và ghi ở khối dữ kiện. Viết sao cho ba chuyển động nhất quán với nhịp đó. Không tự đổi nhịp, không nhắc lại chữ đó như một nhãn.
-- Đây là chuyện của QUÃNG THỜI GIAN, không phải chân dung con người: KHÔNG kể lại tính cách gốc hay cách cục của Mệnh (vd. Tử Phủ Vũ Tướng, Khốc Hư, Tả Hữu) — người đọc đã đọc chúng ở phần luận lá số. Chỉ dùng nét gốc nửa câu, khi nó giải thích một chuyển động RIÊNG của quãng này; ưu tiên sao của cung vận, cung hạn và lưu tinh.
+- Đây là chuyện của QUÃNG THỜI GIAN, không phải chân dung con người: KHÔNG kể lại tính cách gốc hay cách cục của Mệnh (vd. Tử Phủ Vũ Tướng, Khốc Hư, Tả Hữu) — người đọc đã đọc chúng ở phần luận lá số. Chỉ dùng nét gốc nửa câu, khi nó giải thích một chuyển động RIÊNG của quãng này; ${NGUON_THEO_CAP[vao.cap]}.
 
 ${nenChung()}
 

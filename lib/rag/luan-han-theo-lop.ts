@@ -1,8 +1,10 @@
 import { luanHan, type CapLuanHan, type HuongQuang, type LuanHan } from '@/lib/tuvi/luan-han';
 import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
 import type { LaSo } from '@/lib/tuvi/ansao';
+import { chonBoiCanh, type DuKienLaSo } from './boi-canh-la-so';
+import { lopHanBat } from './co-lop-han';
 import { tinhNghiengVe } from './nghieng-ve';
-import type { LopHan } from './planner';
+import type { KeHoachTruyVan, LopHan } from './planner';
 
 /**
  * Luận hạn của Hành trình, nhịp lấy từ CÙNG kết luận mà Hỏi Celes dùng (CELES-29).
@@ -52,4 +54,16 @@ export function luanHanTheoLop(
   ngonNgu: NgonNguDoc = 'vi'
 ): LuanHan {
   return luanHan(laSo, cap, nam, thang, (cung) => huongCuaQuang(laSo, cap, nam, thang, cung), ngonNgu);
+}
+
+/**
+ * Dữ kiện cho bài viết của một quãng: cùng những thứ phép cân đã dùng để ra chiều (tứ hoá đại vận,
+ * lưu tứ hoá, sao lưu chiếu tới). Thiếu chúng thì model chỉ còn sao gốc để giải thích một kết luận
+ * đến từ vận, và phải tự nghĩ ra lý do.
+ */
+export function duKienTheoLop(laSo: LaSo, keHoach: KeHoachTruyVan, namXem: number, thangXem: number): DuKienLaSo[] {
+  const { duKien } = chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused: true, lopHanMoi: lopHanBat() });
+  if (keHoach.lopHan.includes('luu-nien')) return duKien;
+  // Bài 10 năm đệm chung cho cả đại vận: tứ hoá đại vận không đổi theo năm, nên bỏ chữ ghi năm đang bấm
+  return duKien.map((d) => (d.loai === 'tu-hoa-dai-van' ? { ...d, noiDung: d.noiDung.replace(/, tại năm \d+/, '') } : d));
 }

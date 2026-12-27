@@ -213,7 +213,8 @@ function luuTinhTheoCung(namXem: number) {
 }
 
 function nhipTu(huong: HuongQuang | null, k: KhuonChu) {
-  if (huong === 'thuan-ro' || huong === 'thuan-nhe') return { nhan: k.luanHan.nhipTien, mo: k.luanHan.nhipTienMo };
+  if (huong === 'thuan-ro') return { nhan: k.luanHan.nhipTien, mo: k.luanHan.nhipTienMo };
+  if (huong === 'thuan-nhe') return { nhan: k.luanHan.nhipTien, mo: k.luanHan.nhipTienNheMo };
   if (huong === 'can-ro') return { nhan: k.luanHan.nhipThuHep, mo: k.luanHan.nhipThuHepMo };
   if (huong === 'can-nhe') return { nhan: k.luanHan.nhipRaSoat, mo: k.luanHan.nhipRaSoatMo };
   return { nhan: k.luanHan.nhipGiu, mo: k.luanHan.nhipGiuMo };
@@ -313,8 +314,15 @@ export function luanHan(
         : dien(k.luanHan.tieuDeThang, { thang, nam, chuDe });
 
   // --- Luận theo lĩnh vực: mỗi lĩnh vực đọc từ cung của nó, đối chiếu tam phương ---
+  // Đủ các cung hạn mà quãng này đọc, không riêng cung trọng tâm: chiều của lĩnh vực được cân từ tất cả
+  const cungHan = cap === 'giai-doan' ? [cungDai] : cap === 'nam' ? [cungDai, cungNam] : [cungDai, cungNam, cungThang];
   const { tamHop, xungChieu } = tamPhuongTuChinh(trongTam.chiIndex);
-  const lienQuan = new Set([trongTam.chiIndex, ...tamHop, xungChieu]);
+  const lienQuan = new Set(
+    cungHan.flatMap((c) => {
+      const t = tamPhuongTuChinh(c.chiIndex);
+      return [c.chiIndex, ...t.tamHop, t.xungChieu];
+    })
+  );
 
   const linhVuc = Object.entries(k.luanHan.linhVuc).map(([id, lv]) => {
     const cung = laSo.cungs.find((c) => c.tenCung === lv.cung);
@@ -336,11 +344,12 @@ export function luanHan(
     // trống: nói "không có gì nổi bật" cho năm trên sáu phần là vô dụng.
     const { thuan, can } = yeuToCuaCung(laSo, cung, lopDangXet[0], k);
     const chieu = xetHuong(cung.tenCung) ?? 'can-bang';
-    const trangThai = chieu.startsWith('thuan')
+    const chung = chieu.startsWith('thuan')
       ? k.luanHan.trangThaiThuan
       : chieu === 'can-bang'
         ? k.luanHan.trangThaiCanBang
         : k.luanHan.trangThaiCan;
+    const trangThai = k.luanHan.trangThaiTheoLinhVuc?.[id]?.[chieu] ?? chung ?? '';
     return {
       id,
       nhan: lv.nhan,
@@ -353,7 +362,10 @@ export function luanHan(
         trangThai,
         them: lienQuan.has(cung.chiIndex)
           ? chonKhuon(k.luanHan.chamVao, cung.chiIndex)
-          : chonKhuon(k.luanHan.khongChamVao, cung.chiIndex),
+          : // Đã kết luận rõ một chiều thì không nói thêm "ít biến động", hai câu cãi nhau
+            chieu.endsWith('-ro')
+            ? ''
+            : chonKhuon(k.luanHan.khongChamVao, cung.chiIndex),
       }),
       cung: tenCung(cung, k),
       cham: lienQuan.has(cung.chiIndex),
