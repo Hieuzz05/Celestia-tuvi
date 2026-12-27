@@ -13,7 +13,7 @@ import { chieuTuanTriet, loiTuanTriet } from '@/lib/tuvi/chieu-sao';
 import { PHU_TINH_TRONG_YEU } from '@/lib/tuvi/phu-tinh-trong-yeu';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
 import { khopLuatToHop } from '@/lib/tuvi/luat-to-hop';
-import { lopHan as bangLopHan, luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
+import { hoaChongGoc, lopHan as bangLopHan, luuTuHoaTheoNam, tuHoaDaiVan, tuHoaGoc, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
 import type { KeHoachTruyVan } from './planner';
 
 /**
@@ -381,6 +381,20 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
    * câu trả lời nhắc lưu Hóa phải trỏ được về mục này.
    */
   if (lopHanMoi && xetHan) {
+    /** Cung đang hỏi và các cung chiếu tới nó */
+    const chieuToi = (i: number) => {
+      if (!cungChinh || i === cungChinh.chiIndex) return true;
+      const t = tamPhuongTuChinh(cungChinh.chiIndex);
+      return t.tamHop.includes(i) || i === t.xungChieu;
+    };
+    /** Hoá hạn rơi vào sao đã có hoá gốc (CELES-104). Chỉ Hỏi Celes: bài dài giữ nguyên từng chữ */
+    const chong = (hoa: HoaHan[], khi: string) =>
+      focused
+        ? hoaChongGoc(laSo, hoa)
+            .filter((c) => chieuToi(c.chiIndex))
+            .map((c) => ` ${c.sao} vốn có ${c.goc} gốc, ${khi} nhận thêm ${c.han}: ${c.y}.`)
+            .join('')
+        : '';
     them({ loai: 'tu-hoa-goc', noiDung: `Tứ hoá gốc: ${moTaHoaHan(tuHoaGoc(laSo))}.` });
     for (const nam of new Set(cuaSo?.length ? cuaSo.map((w) => w.namAm) : [namXem])) {
       const ganCuaSo = () => {
@@ -396,11 +410,6 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
            * Thêm sao lưu nằm trong bộ sao hội ở cung hạn (tiểu hạn, nguyệt hạn, đại vận): cung hạn
            * chiếu tới cung hỏi, còn sao của bộ thì có khi không.
            */
-          const chieuToi = (i: number) => {
-            if (!cungChinh || i === cungChinh.chiIndex) return true;
-            const t = tamPhuongTuChinh(cungChinh.chiIndex);
-            return t.tamHop.includes(i) || i === t.xungChieu;
-          };
           const thangs = keHoach.lopHan.includes('nguyet-han')
             ? cuaSo?.length ? cuaSo.filter((w) => w.namAm === nam).map((w) => w.thangAm) : [thangXem]
             : [undefined];
@@ -418,7 +427,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         }
         const luu = luuTuHoaTheoNam(laSo, nam);
         if (luu.length) {
-          them({ loai: 'luu-tu-hoa', noiDung: `Năm ${nam} (${canChiCuaNam(nam)}) lưu tứ hoá: ${moTaHoaHan(luu)}.`, sao: luu.map((h) => h.sao) });
+          them({ loai: 'luu-tu-hoa', noiDung: `Năm ${nam} (${canChiCuaNam(nam)}) lưu tứ hoá: ${moTaHoaHan(luu)}.${chong(luu, 'năm này')}`, sao: luu.map((h) => h.sao) });
           ganCuaSo();
         }
       }
@@ -427,7 +436,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         const dv = cungDaiVan(laSo, tuoi);
         const hoa = tuHoaDaiVan(laSo, tuoi);
         if (dv?.daiVan && hoa.length) {
-          them({ loai: 'tu-hoa-dai-van', noiDung: `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (can ${dv.can}), tại năm ${nam}: ${moTaHoaHan(hoa)}.`, cung: dv.tenCung, sao: hoa.map((h) => h.sao) });
+          them({ loai: 'tu-hoa-dai-van', noiDung: `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (can ${dv.can}), tại năm ${nam}: ${moTaHoaHan(hoa)}.${chong(hoa, 'mười năm này')}`, cung: dv.tenCung, sao: hoa.map((h) => h.sao) });
           ganCuaSo();
         }
       }

@@ -70,6 +70,17 @@ const kiem = (cau: string, phaiBat: boolean, khuon: string) => {
   if (cacLoiHoaLopHan(cau, BANG).length > 0 !== phaiBat) hong.push(`${phaiBat ? 'BỎ LỌT câu sai' : 'BẮT OAN câu đúng'} [${khuon}]: ${cau}`);
 };
 
+// CELES-104: vế sau "nhận thêm" không nhắc lại sao, vẫn phải đọc ra đúng sao và đúng lớp của vế ấy.
+for (const goc of HOA.filter((h) => h.lop === 'goc')) for (const lop of ['nam', 'dai-van'] as const) for (const hoa of ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ']) {
+  const dung = HOA.some((h) => h.lop === lop && h.sao === goc.sao && h.hoa === hoa);
+  for (const khi of lop === 'nam' ? ['năm này', 'năm nay', 'năm 2026'] : ['mười năm này', 'đại vận này']) {
+    for (const cau of [
+      `${goc.sao} vốn có ${goc.hoa} gốc, ${khi} nhận thêm ${hoa}: việc đổi khác.`,
+      `${goc.sao} ở cung ${goc.cung} vốn mang ${goc.hoa} gốc, ${khi} có thêm ${hoa} nên việc đổi khác.`,
+    ]) kiem(cau, !dung, `nhận thêm (${lop})`);
+  }
+}
+
 for (const a of HOA) for (const la of LOP[a.lop]) {
   for (const [k, f] of Object.entries(MOT_HOA)) kiem(f(a, la), false, k);
   for (const b of HOA) if (b.sao !== a.sao) for (const lb of LOP[b.lop]) for (const [k, f] of Object.entries(HAI_HOA)) kiem(f(a, la, b, lb), false, k);
