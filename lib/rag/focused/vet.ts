@@ -107,8 +107,6 @@ export interface VetPreview {
     biGo: string[];
     muc: { t: string; id: string; v: number; cheDo: string }[];
   };
-  /** Lượt chạy bản lời dặn nào (`loiDanChat`); không có = bản cũ */
-  loiDan?: 'gon' | 'moi';
   /** Lượt đọc lá số gốc: mã việc trong `quang-doc.ts`, không phải chữ của câu hỏi */
   goc?: string;
   /** Việc đang hỏi: mã trong `linh-vuc.ts`, không phải chữ của câu hỏi */

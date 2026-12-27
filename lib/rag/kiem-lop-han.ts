@@ -96,15 +96,14 @@ export function bangHoaChoLoi(laSo: LaSo, duKien: readonly DuKienLaSo[], nam: nu
   for (const n of new Set(nam)) {
     const b = lopHan(laSo, n);
     const tuoi = laSo.cungs.find((c) => c.chiIndex === b.daiVan)?.daiVan;
-    for (const [loai, ds] of [['tu-hoa-goc', b.tuHoaGoc], ['quan-he', b.tuHoaGoc], ['luu-tu-hoa', b.luuTuHoa], ['tu-hoa-dai-van', b.tuHoaDaiVan]] as const) {
-      const laGoc = loai === 'tu-hoa-goc' || loai === 'quan-he';
+    for (const [loai, ds] of [['tu-hoa-goc', b.tuHoaGoc], ['luu-tu-hoa', b.luuTuHoa], ['tu-hoa-dai-van', b.tuHoaDaiVan]] as const) {
+      const laGoc = loai === 'tu-hoa-goc';
       for (const d of duKien.filter((x) => x.loai === loai)) {
         // Lượt hỏi nhiều năm không ghi "tại năm …" cho tứ hoá của đại vận: nhận theo khoảng tuổi (CEL-200 #18)
         const theoTuoi = loai === 'tu-hoa-dai-van' && !!tuoi && !/ năm \d{4}:/.test(d.noiDung) && d.noiDung.startsWith(`Đại vận ${tuoi.tuTuoi}–${tuoi.denTuoi} tuổi `);
         if (!laGoc && !theoTuoi && !d.noiDung.startsWith(`Năm ${n} `) && !d.noiDung.includes(`năm ${n}:`)) continue;
         for (const h of ds) {
-          // Câu quan hệ sao gốc (CEL-200 #17) nêu hoá theo dạng "Văn Xương có Hóa Khoa gốc (cung Quan Lộc)"
-          const cap = loai === 'quan-he' ? `${h.sao} có ${h.hoa} gốc (cung ${h.tenCung})` : `${h.hoa} vào ${h.sao} (cung ${h.tenCung})`;
+          const cap = `${h.hoa} vào ${h.sao} (cung ${h.tenCung})`;
           if (!chuan(d.noiDung).includes(chuan(cap))) continue;
           hoa.push({
             ...h, nam: n, ma: d.id, cuaSo: Object.keys(cuaSo).filter((w) => laGoc || cuaSo[w].includes(d.id)),

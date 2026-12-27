@@ -258,7 +258,7 @@ async function main() {
   assert.ok(!chu.user.includes('LƯU Ý: không có nguồn'));
   const nhieuW = dungPromptFocused({ ...prompt, nghieng: null, nghiengTheoCuaSo: [{ cuaSo: 'W1', n: n! }, { cuaSo: 'W2', n: n! }] });
   assert.ok(!nhieuW.user.includes('\"direction\" của claims[0] là'));
-  assert.ok(nhieuW.user.includes('Claim của cửa sổ W1') && nhieuW.user.includes('Claim của cửa sổ W2'));
+  for (const w of ['W1', 'W2']) assert.ok(nhieuW.user.includes(`KẾT LUẬN ĐÃ CHỐT CHO ${w}`) && nhieuW.user.includes(`"timeRefs": ["${w}"]`), `thiếu kết luận riêng của ${w}`);
   const tap = tenDuocGoiTrongLuot({ goi, nghieng: n, khuon: pl.khuon }).tapTen;
   const oracle = tenModelThay(prompt, false);
   for (const ten of tap) assert.ok(oracle.has(ten), `Tên không có trong prompt thật: ${ten}`);

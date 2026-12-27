@@ -11,11 +11,11 @@
  */
 
 import type { LaSo } from '@/lib/tuvi/ansao';
+import { tuHoaGoc } from '@/lib/tuvi/tu-hoa-han';
 import { KHUON, netSaoGoc } from '@/lib/tuvi/quick-read-noi-dung';
 import { mucNenGoc, type BucCung, type NenGoc, type XepCung } from '@/lib/tuvi/xep-cung-goc';
 import { LOP_THEO_LOAI, type DuKienLaSo } from '../boi-canh-la-so';
 import type { HuongNghieng, NghiengVe } from '../nghieng-ve';
-import { goiSao, viTriSao } from './can-cu-quan-he';
 import { netCuaSao } from './net-chinh-tinh';
 import type { LoiGoc, ViecDoc } from './quang-doc';
 
@@ -92,7 +92,38 @@ function ketLuan(hoi: XepCung, dua: XepCung): string {
   return ketNgang(hoi);
 }
 
+const noi = (ds: string[]) => (ds.length < 2 ? (ds[0] ?? '') : `${ds.slice(0, -1).join(', ')} và ${ds[ds.length - 1]}`);
+
+/** Nơi đứng của từng sao gốc; hoá thì kèm sao mang nó */
+function viTriSao(laSo: LaSo) {
+  const cungCua = new Map<string, string>();
+  for (const c of laSo.cungs) for (const s of c.sao) if (!cungCua.has(s.ten)) cungCua.set(s.ten, c.tenCung);
+  const mangHoa = new Map<string, string>();
+  for (const h of tuHoaGoc(laSo)) {
+    cungCua.set(h.hoa, h.tenCung);
+    mangHoa.set(h.hoa, h.sao);
+  }
+  return { cungCua, mangHoa };
+}
+
 type ViTri = ReturnType<typeof viTriSao>;
+
+/**
+ * "Kình Dương và Đà La (cung Thiên Di), Thái Âm có Hóa Kỵ gốc (cung Tài Bạch)".
+ * Hoá luôn kèm sao mang nó, lớp "gốc" và cung riêng: đó là dạng bộ kiểm hoá (`kiem-lop-han.ts`) đọc được,
+ * viết khác đi thì chính câu của máy bị máy chặn.
+ */
+function goiSao(ten: string[], vt: ViTri): string {
+  const cum: { cung: string; sao: string[]; hoa: boolean }[] = [];
+  for (const t of ten) {
+    const cung = vt.cungCua.get(t)!;
+    const mang = vt.mangHoa.get(t);
+    const cu = mang ? undefined : cum.find((c) => !c.hoa && c.cung === cung);
+    if (cu) cu.sao.push(t);
+    else cum.push({ cung, sao: [mang ? `${mang} có ${t} gốc` : t], hoa: !!mang });
+  }
+  return noi(cum.map((c) => `${noi(c.sao)} (cung ${c.cung})`));
+}
 
 /** Sao kèm cung và hoá theo đúng dạng bộ kiểm đọc được; Tuần, Triệt không có "vị trí" thì gọi tên trơn */
 function goi(sao: string[], vt: ViTri): string {
