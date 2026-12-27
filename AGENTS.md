@@ -85,7 +85,7 @@ họ còn nguyên và nên làm gì tiếp.
 
 | Việc cần làm | Sửa ở đâu |
 |---|---|
-| Chữ trong giao diện | `lib/i18n/vi.ts` + `lib/i18n/en.ts` (thiếu khoá bên EN là build đỏ) |
+| Chữ trong giao diện | `lib/i18n/vi.ts` (chỉ tiếng Việt, quyết 29/11/2026) |
 | Lời văn Quick Read (14 chính tinh, 12 cung) | `lib/tuvi/quick-read-noi-dung.ts` |
 | Logic đọc lá số ra góc nhìn | `lib/tuvi/quick-read.ts` |
 | Dòng thời gian Hành trình | `lib/tuvi/hanh-trinh.ts` |

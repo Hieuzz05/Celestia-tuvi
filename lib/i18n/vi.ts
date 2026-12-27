@@ -1,12 +1,13 @@
 /**
  * Từ điển tiếng Việt — nguồn chân lý cho cấu trúc khoá.
  *
- * Bản tiếng Anh phải khớp đúng bộ khoá này (TypeScript kiểm tra giúp), nên thêm
- * khoá mới ở đây là bên kia báo thiếu ngay, không âm thầm rơi về tiếng Việt.
+ * Celes chỉ có tiếng Việt (chủ dự án quyết 29/11/2026); chữ giao diện gom về đây.
  *
  * Giọng văn theo brand spec: Celestia là thương hiệu, Celes là người mà người
  * dùng trực tiếp trò chuyện. Không nhắc AI, model, trường phái ở mặt trước.
  */
+import { CHO_TAM_AN, CHO_THU_LAI } from '../tuvi/cau-cho';
+
 export const vi = {
   chung: {
     tenApp: 'Celestia',
@@ -42,7 +43,6 @@ export const vi = {
     quanTri: 'Quản trị',
     dangNhap: 'Đăng nhập',
     dangXuat: 'Đăng xuất',
-    ngonNgu: 'Ngôn ngữ',
     cheDoSang: 'Chế độ sáng',
     cheDoToi: 'Chế độ tối',
   },
@@ -811,7 +811,7 @@ export const vi = {
     nhan: [
       'Quyền Supporter trong 24 giờ',
       'Thêm lượt Hỏi Celes',
-      'Mở luận giải đầy đủ, Hành trình chi tiết và Kết nối',
+      'Mở luận giải đầy đủ, Hành trình chi tiết và Mối quan hệ',
       'Một báo cáo chuyên sâu nếu còn lượt',
     ],
     tiepTucThanhToan: 'Tiếp tục thanh toán',
@@ -865,7 +865,7 @@ export const vi = {
       ask_quota: 'Hỏi Celes',
       deep_map: 'Luận giải đầy đủ',
       journey_detail: 'Hành trình chi tiết',
-      connection_full: 'Kết nối',
+      connection_full: 'Mối quan hệ',
       long_report: 'Báo cáo chuyên sâu',
       profile_limit: 'Thêm lá số',
       voluntary: 'Tự nguyện',
@@ -883,7 +883,7 @@ export const vi = {
     hoiDap: 'Về Hỏi Celes',
     hanhTrinh: 'Về Hành trình',
     hoSo: 'Về danh sách lá số',
-    hopTuoi: 'Về Kết nối',
+    hopTuoi: 'Về Mối quan hệ',
   },
   formSinh: {
     hoTen: 'Họ tên',
@@ -982,8 +982,8 @@ export const vi = {
     bucGhepTu: 'Ghép từ phần tổng quan và {so} chủ đề bạn đã đọc. Đọc thêm chủ đề, bức tranh sẽ đầy đủ hơn.',
     bucCanThem: 'Bức tranh lớn được ghép từ những chủ đề bạn đã đọc hết. Bạn đọc thêm {so} chủ đề nữa, Celes sẽ nối chúng thành một câu chuyện về cả cuộc đời.',
     chonChuDe: 'Chọn một chủ đề để đọc',
-    cauChuaViet: 'Celes chưa viết được câu này. Mở lại trang sau ít phút để thử lại.',
-    cauTamAn: 'Celes chưa có lời cho câu này. Bạn xem các phần còn lại.',
+    cauChuaViet: CHO_THU_LAI,
+    cauTamAn: CHO_TAM_AN,
     thuGon: 'Thu gọn',
     viSao: 'Muốn biết vì sao không?',
     canCu: 'Căn cứ trên lá số của bạn',
@@ -1008,8 +1008,8 @@ export const vi = {
     TQ03TieuDe: 'Điều bạn nên để ý nhất',
     TQ08Nhan: 'Giai đoạn hiện tại',
     TQ08TieuDe: 'Mười năm bạn đang đi qua',
-    phanChuaViet: 'Celes chưa viết được phần này. Mở lại trang sau ít phút để thử lại.',
-    phanTamAn: 'Celes chưa có lời cho phần này. Bạn xem các phần còn lại.',
+    phanChuaViet: CHO_THU_LAI,
+    phanTamAn: CHO_TAM_AN,
     nhan: 'Luận giải tổng quan · {so} câu hỏi',
     tieuDe: 'Bức tranh chung của lá số',
     moTa: 'Những câu người ta hay tự hỏi khi xem lá số, mỗi câu kèm phần căn cứ nếu bạn muốn biết Celes dựa vào đâu.',

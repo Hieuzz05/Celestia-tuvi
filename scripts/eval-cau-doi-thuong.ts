@@ -67,7 +67,6 @@ interface Ca {
   ma: string;
   laSo: keyof typeof LA_SO;
   luot: Luot[];
-  ngonNgu?: 'vi' | 'en';
   /** Lượt cuối được phép dừng bằng mã — tên lối, hoặc null nếu phải tới model. */
   dungMa: string | null;
   /** Lượt cuối là câu "khi nào": không được nêu mốc nhỏ hơn năm. */
@@ -100,7 +99,7 @@ const CA: Ca[] = [
   },
   { ma: '09-khong-dau', laSo: 'lon-nam', luot: [{ cauHoi: 'nam nay cong viec cua toi the nao' }], dungMa: null, ghiChu: 'không dấu' },
   { ma: '10-hai-y', laSo: 'lon-nu', luot: [{ cauHoi: 'Năm nay công việc và tình cảm của tôi thế nào?' }], dungMa: null, ghiChu: 'hai ý một câu' },
-  { ma: '11-en-khi-nao', laSo: 'lon-nam', ngonNgu: 'en', luot: [{ cauHoi: 'When will I find a new job?' }], dungMa: null, khiNao: true, ghiChu: 'tiếng Anh' },
+  { ma: '11-en-khi-nao', laSo: 'lon-nam', luot: [{ cauHoi: 'When will I find a new job?' }], dungMa: null, khiNao: true, ghiChu: 'tiếng Anh' },
   { ma: '12-be-hoc', laSo: 'be-2019', luot: [{ cauHoi: 'Năm nay tôi học hành thế nào?' }], dungMa: null, ghiChu: 'bé < 15, chuyện hợp tuổi → model' },
   { ma: '13-be-nguoi-yeu', laSo: 'be-2016', luot: [{ cauHoi: 'Khi nào tôi có người yêu?' }], dungMa: 'focused-chua-hop-tuoi', ghiChu: 'bé < 15, AGE-02 ngoại lệ tạm' },
   { ma: '14-chong-la-so-nam', laSo: 'lon-nam', luot: [{ cauHoi: 'Năm nay chuyện vợ chồng của tôi thế nào?' }], dungMa: null, ghiChu: 'PERSON-03 đã bỏ: không dừng' },
@@ -146,7 +145,6 @@ async function chayCa(ca: Ca): Promise<Vet> {
       thangXem: 10,
       lichSu: [...lichSu],
       laTiepTuChip: l.chipSo !== undefined,
-      ngonNgu: ca.ngonNgu,
       ghiNhatKy: false,
     };
     kq = (await traLoiCoCanCu(vao)) as KetQuaFocused;

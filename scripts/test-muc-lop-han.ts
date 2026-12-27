@@ -144,15 +144,8 @@ console.log('== A. Chốt mức ==');
 }
 
 /* ------------------------------------------------ B. netHan phủ đủ */
-console.log('== B. Câu căn cứ phủ đủ sao, cung, chiều, tiếng ==');
+console.log('== B. Câu căn cứ phủ đủ sao, cung, chiều ==');
 const LA_MAU = lapLaSo({ ngay: 24, thang: 8, nam: 2000, gio: 20, phut: 30, gioiTinh: 'nam' });
-/** Tên sao, tên cung, Tuần Triệt, tên chi: phần được phép là chữ Việt trong câu tiếng Anh */
-const boTen = (s: string) =>
-  quetTen(s)
-    .map((t) => t.ten)
-    .concat(['Tuần', 'Triệt', 'Tuyệt', 'Lưu Hà', 'Kỵ', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'])
-    .sort((a, b) => b.length - a.length)
-    .reduce((x, t) => x.split(t).join(''), s);
 {
   const CHIEU: { chieu: Chieu; ly: LyDo[] }[] = [
     { chieu: 'thuan', ly: [] },
@@ -162,13 +155,12 @@ const boTen = (s: string) =>
     { chieu: 'hai-mat', ly: ['tuan-triet-giai'] },
   ];
   let thieu = 0;
-  let laVi = '';
   let chuXau = '';
   let khongKhac = '';
   for (const ten of SAO_CO_NET)
     for (const cungHoi of CUNG_CO_MANG)
       for (const kq of CHIEU) {
-        const cau = (['vi', 'en'] as const).map(
+        const cau = (['vi'] as const).map(
           (ngonNgu) =>
             netHan({
               laSo: LA_MAU,
@@ -177,20 +169,18 @@ const boTen = (s: string) =>
               chiIndex: 0,
               kq: kq as KetQuaChieu,
               cungHoi,
-              khi: ngonNgu === 'vi' ? 'năm 2027' : 'in 2027',
+              khi: 'năm 2027',
               ngonNgu,
             } as never)?.y ?? ''
         );
         if (cau.some((c) => c.length < 25)) thieu++;
         if (/undefined|null|\bNaN\b|\s{2,}|\(\)|, ,|[;,]\s*$/.test(cau.join('\n')) && !chuXau) chuXau = cau.join(' / ');
-        if (/[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/iu.test(boTen(cau[1])) && !laVi) laVi = cau[1];
         // Hai mặt phải nói ra được cả mặt kia, không chỉ lặp câu một mặt
         if (kq.chieu === 'hai-mat' && !/nhưng/.test(cau[0]) && !khongKhac) khongKhac = cau[0];
       }
   kiem(SAO_CO_NET.length === 10 && CUNG_CO_MANG.length === 12, `số sao có câu ${SAO_CO_NET.length} (cần 10), số cung ${CUNG_CO_MANG.length} (cần 12)`);
   kiem(thieu === 0, `${thieu} ô sao × cung × chiều không có câu`);
   kiem(!chuXau, `câu căn cứ có chữ hỏng: ${chuXau}`);
-  kiem(!laVi, `câu tiếng Anh lẫn chữ Việt: ${laVi}`);
   kiem(!khongKhac, `mốc hai mặt chỉ nói một mặt: ${khongKhac}`);
 }
 

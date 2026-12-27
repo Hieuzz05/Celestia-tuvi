@@ -43,14 +43,8 @@ import {
   cauNhuanChuaTach,
   chipCuoiNam,
 } from '../lib/rag/focused/cau-ma';
-import { CAU_NGOAI_TAM, CAU_NGOAI_TAM_EN } from '../lib/rag/focused/ngoai-tam';
-import {
-  CHIP_DU_PHONG,
-  MIEN_TRU_TAM_LY_EN,
-  chonNgonNgu,
-  datMienTruTheoNgonNgu,
-  loiDiTheoNgonNgu,
-} from '../lib/rag/focused/ngon-ngu';
+import { CAU_NGOAI_TAM } from '../lib/rag/focused/ngoai-tam';
+import { CHIP_DU_PHONG } from '../lib/rag/focused/ngon-ngu';
 import { datMienTruTamLy } from '../lib/rag/an-toan';
 import { CHU_CAM_LOP_HAN, cacChuLopHan } from '../lib/rag/kiem-lop-han';
 import { loiDiTiep } from '../lib/rag/hinh-dang-tra-loi';
@@ -106,12 +100,6 @@ const hong: string[] = [];
 const kiem = (dk: boolean, loi: string) => {
   if (!dk) hong.push(loi);
 };
-/** Câu EN còn chữ Việt (ngoài tên sao được phép giữ nguyên) là lộ câu Việt cho người dùng EN. */
-const conChuViet = (s: string, tenGiu: string[] = []) =>
-  /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/iu.test(
-    tenGiu.reduce((x, t) => x.split(t).join(''), s)
-  );
-
 /* ----------------------------------------------- 1. phiên bản chữ không đổi */
 
 /*
@@ -438,7 +426,6 @@ for (const ca of CA_DOI_TUONG) {
     /^Lá số đang mở là của bạn hay của người bạn đang hỏi\?/u.test(cauVanRieng()) && !/đoán|là của bạn,|Celes/u.test(cauVanRieng()),
     `F2 câu sai: ${cauVanRieng()}`
   );
-  kiem(!/[À-ỹ]/u.test(cauVanRieng('en').replace(/’/g, '')), 'F2 EN lẫn chữ Việt');
   // Nói rõ "lá số tôi" thì lá đang mở là của người hỏi: đọc theo quan hệ, không hỏi lại
   for (const [c, loai] of [
     ['Mẹ tôi hay ốm, lá số tôi có nói gì về chuyện đó không?', 'quan-he'],
@@ -652,8 +639,6 @@ for (const ca of CA_DOI_TUONG) {
         !/hai tháng|tách/u.test(r.cau),
       `câu nhuận từ tháng dương sai: ${r.cau}`
     );
-    const en = cauNhuanChuaTach(bc.thang!, 2026, 'en').cau;
-    kiem(!conChuViet(en), `câu nhuận tháng dương EN còn chữ Việt: ${en}`);
   }
   // Tháng 6 âm thầm, am hiểu: không phải âm lịch.
   for (const cauHoi of ['Tháng 6 âm thầm mình cố gắng, công việc năm 2025 thế nào?']) {
@@ -989,7 +974,6 @@ for (const ca of CA_DOI_TUONG) {
     kiem(!/55–120|Dài hơn sẽ bị cắt|6–7 câu|1–2 căn cứ/u.test(p.system + p.user), 'prompt còn trần độ dài');
     kiem(p.system.includes('Trả lời đủ ý câu hỏi, không lặp ý, không kể lại câu hỏi.'), 'thiếu câu độ dài 8.1');
     kiem(!p.system.startsWith('Write'), 'VI bị ghim EN');
-    kiem(dungPromptFocused({ ...dv, ngonNgu: 'en' }).system.startsWith('Write `answer` and `suggestedQuestions` entirely in English.'), 'EN không ghim ngôn ngữ');
     kiem(dungPromptFocused({ ...dv, phanLoai: { ...dv.phanLoai, sau: true } }).user.includes('Người hỏi muốn nghe kỹ.'), 'thiếu câu "nghe kỹ"');
     const vl = dungPromptFocused({ ...dv, vietLai: { answer: 'Bản cũ.', loi: [{ ma: 'LO_MA', tang: 'A', chiTiet: 'văn có mã nội bộ "F001"', doan: 'theo F001 thì' }] } }).user;
     kiem(vl.includes('Viết lại TOÀN BỘ câu trả lời.') && vl.includes('văn có mã nội bộ "F001"') && vl.includes('theo F001 thì') && vl.includes('Bản cũ.'), 'khối viết lại thiếu lỗi / đoạn / bản cũ');
@@ -1042,10 +1026,6 @@ for (const ca of CA_DOI_TUONG) {
       kiem(CHU_GIAI_DO_SANG === 'Ký hiệu trong ngoặc sau tên sao: M Miếu, V Vượng, D Đắc, L Lợi, B Bình, H Hãm.', `chú giải lệch: ${CHU_GIAI_DO_SANG}`);
       kiem(!p.user.includes(CHU_GIAI_DO_SANG), 'lời dặn mặc định có chú giải ký hiệu');
       kiem(g.user.replace(`${CHU_GIAI_DO_SANG}\n`, '') === p.user, 'chat gọn đổi phần dữ kiện ngoài dòng chú giải');
-      // Tiếng Anh giữ nguyên lời dặn mặc định.
-      const en = dungPromptFocused({ ...dv, ngonNgu: 'en' });
-      const enG = dungPromptFocused({ ...dv, ngonNgu: 'en', loiDan: 'gon' });
-      kiem(en.system === enG.system && en.user === enG.user, 'EN bị đổi theo cờ chat gọn');
       // Lần viết lại vẫn dùng bản gọn.
       const vlG = dungPromptFocused({ ...dv, loiDan: 'gon', vietLai: { answer: 'Bản cũ.', loi: [] } });
       kiem(vlG.system === g.system && vlG.user.includes('Viết lại TOÀN BỘ câu trả lời.'), 'lần viết lại rơi về lời dặn mặc định');
@@ -1080,24 +1060,6 @@ for (const ca of CA_DOI_TUONG) {
     cauNhuanChuaTach(mocNhuan, 2026).cau,
   ];
   for (const c of cauMaVi) kiem(!/dữ kiện/iu.test(c), `câu mã còn "dữ kiện": ${c}`);
-  const cauMaEn: string[] = [
-    ...CAU_NGOAI_TAM_EN, MIEN_TRU_TAM_LY_EN,
-    cauNhuanChuaTach(mocNhuan, 2026, 'en').cau, ...cauNhuanChuaTach(mocNhuan, 2026, 'en').chip,
-    chipCuoiNam(2026, [], 'en').join(' '),
-    ...chipHaiVe(['nghỉ việc', 'ở lại'], 'en'),
-    ...CHIP_DU_PHONG.en,
-    ...(dtMe ? [cauVanRieng('en'), chipQuanHe(dtMe, 'en')] : []),
-    ...loiDiTheoNgonNgu(loiDiTiep({ chuDe: 'su-nghiep', lopHan: ['luu-nien'], yDinh: 'co-khong' }), 'en').map((l) => l.nhan),
-  ];
-  for (const c of cauMaEn) kiem(!conChuViet(c), `câu mã EN còn chữ Việt: ${c}`);
-  kiem(datMienTruTheoNgonNgu('Body.', 'en', datMienTruTamLy).endsWith(MIEN_TRU_TAM_LY_EN), 'miễn trừ EN sai');
-  kiem(datMienTruTheoNgonNgu('Thân.', 'vi', datMienTruTamLy) === datMienTruTamLy('Thân.'), 'miễn trừ VI bị đổi');
-  kiem(chonNgonNgu('en', null) === 'en' && chonNgonNgu(undefined, 'en') === 'en', 'chonNgonNgu không nhận en');
-  kiem(chonNgonNgu('fr', 'xx') === 'vi' && chonNgonNgu(undefined, null) === 'vi', 'chonNgonNgu không về vi mặc định');
-
-  // Ngôn ngữ: chip dự phòng theo ngôn ngữ người dùng.
-  const chipEn = chonChip([], ctx({ ngonNgu: 'en' }));
-  kiem(chipEn.length === 2 && chipEn.every((c) => CHIP_DU_PHONG.en.includes(c)), `chip dự phòng EN sai: ${chipEn.join(' | ')}`);
   kiem(chonChip([], ctx()).every((c) => CHIP_DU_PHONG.vi.includes(c)), 'chip dự phòng VI sai');
   kiem(chonChip([], ctx()).length === 2, 'không bù chip khi model trả rỗng');
   const dai = 'Công việc năm nay của tôi có gặp trở ngại lớn không?';
@@ -1438,11 +1400,6 @@ for (const ca of CA_DOI_TUONG) {
   // AGE-01 × lá số người lớn: không chặn mốc sau sinh.
   kiem(!chanTruocSinh(lon, keHoachVa(lon, 'Tháng 6 năm 2025 công việc của tôi thế nào?').tg, keHoachVa(lon, 'Tháng 6 năm 2025 công việc của tôi thế nào?').kh, 'vi'), 'AGE-01 chặn nhầm lá số 1990');
   kiem(!!chanTruocSinh(lon, keHoachVa(lon, 'Năm 1985 tôi thế nào?', 2026).tg, keHoachVa(lon, 'Năm 1985 tôi thế nào?', 2026).kh, 'vi'), 'AGE-01 năm 1985 trên lá số 1990 không chặn');
-  {
-    const { kh, tg } = keHoachVa(tre, 'Tháng 6 năm 2025 công việc của tôi thế nào?');
-    const en = chanTruocSinh(tre, tg, kh, 'en');
-    kiem(!!en && !conChuViet(en.cau), `AGE-01 EN còn chữ Việt: ${en?.cau}`);
-  }
 
   // AGE-02 — 0 tuổi hỏi chuyện người lớn: chặn; chuyện học / tính cách / sức khoẻ: không.
   for (const [cauHoi, chan] of [
@@ -1465,9 +1422,6 @@ for (const ca of CA_DOI_TUONG) {
   }
   kiem(tuoiAmTai(tre, 2026) === 1 && TUOI_NGUOI_LON === 15, 'AGE-02 tuổi âm năm sinh phải là 1');
   {
-    const { kh, tg } = keHoachVa(tre, 'Năm nay công việc của tôi thế nào?');
-    const c = chanChuaHopTuoi(tre, tg, 'Năm nay công việc của tôi thế nào?', kh, null, 'en');
-    kiem(!!c && !conChuViet(c.cau) && c.chip.every((x) => !conChuViet(x)), `AGE-02 EN còn chữ Việt: ${c?.cau} | ${c?.chip.join('|')}`);
     // AGE-03: năm 2045 lá số này 20 tuổi âm → đọc chuyện việc làm bình thường.
     const sau = keHoachVa(tre, 'Năm 2045 công việc của tôi thế nào?');
     kiem(!chanChuaHopTuoi(tre, sau.tg, 'Năm 2045 công việc của tôi thế nào?', sau.kh, null, 'vi'), 'AGE-03 năm 2045 (20 tuổi) vẫn chặn');
@@ -1491,7 +1445,7 @@ for (const ca of CA_DOI_TUONG) {
     }
     // L6: "work" trần trong câu học không bị chặn.
     const hoc = keHoachVa(con, 'Will my studies work out this year?');
-    kiem(!chanChuaHopTuoi(con, hoc.tg, 'Will my studies work out this year?', hoc.kh, null, 'en'), 'AGE-02 EN "work out" bị chặn');
+    kiem(!chanChuaHopTuoi(con, hoc.tg, 'Will my studies work out this year?', hoc.kh, null, 'vi'), 'AGE-02 EN "work out" bị chặn');
     // L2: lượt hai (theoChuDe = false) chỉ xét từ khoá — chủ đề do model đoán không làm chặn.
     const quy = keHoachVa(con, 'Năm nay tôi có gặp quý nhân không?');
     kiem(!chanChuaHopTuoi(con, quy.tg, 'Năm nay tôi có gặp quý nhân không?', { ...quy.kh, chuDe: 'su-nghiep' }, null, 'vi', false), 'AGE-02 lượt hai chặn theo chủ đề model');
@@ -1563,11 +1517,10 @@ async function kiemNoi() {
       kiem(loiDanChat() === ban, `CELES_CHAT_LOI_DAN="${ban}" mà chạy bản ${loiDanChat()}`);
     }
     process.env.CELES_CHAT_LOI_DAN = 'gon';
-    kiem(loiDanChat('en') === 'cu', 'bản gọn chạy cả cho tiếng Anh');
     process.env.CELES_CHAT_LOI_DAN = 'khac';
-    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'cờ lạ mà không chạy giọng mới');
+    kiem(loiDanChat() === 'moi', 'cờ lạ mà không chạy giọng mới');
     delete process.env.CELES_CHAT_LOI_DAN;
-    kiem(loiDanChat() === 'moi' && loiDanChat('en') === 'moi', 'thiếu cờ mà không chạy giọng mới');
+    kiem(loiDanChat() === 'moi', 'thiếu cờ mà không chạy giọng mới');
     if (loiDanCu !== undefined) process.env.CELES_CHAT_LOI_DAN = loiDanCu;
 
     // F2 đi trọn đường qua traLoiCoCanCu: hỏi lại, không truy hồi, không gọi model, KHÔNG tính lượt.
@@ -1597,14 +1550,13 @@ async function kiemNoi() {
         [{ ...vaoGoc, laSo: tre, cauHoi: 'Tháng 6 năm 2025 công việc của tôi thế nào?' }, 'focused-truoc-sinh'],
         [{ ...vaoGoc, laSo: tre, cauHoi: 'Năm nay công việc của tôi thế nào?' }, 'focused-chua-hop-tuoi'],
         [{ ...vaoGoc, laSo: tre, cauHoi: 'Năm nay tôi có người yêu không?' }, 'focused-chua-hop-tuoi'],
-        [{ ...vaoGoc, laSo: tre, cauHoi: 'This year, how is my work going?', ngonNgu: 'en' as const }, 'focused-chua-hop-tuoi'],
+        [{ ...vaoGoc, laSo: tre, cauHoi: 'This year, how is my work going?' }, 'focused-chua-hop-tuoi'],
         // UAT U18: năm gọi bằng tiếng Anh — planner chỉ đọc tiếng Việt, lớp Focused tự đọc năm.
-        [{ ...vaoGoc, laSo: tre, cauHoi: 'How was my health in 2025?', ngonNgu: 'en' as const }, 'focused-truoc-sinh'],
+        [{ ...vaoGoc, laSo: tre, cauHoi: 'How was my health in 2025?' }, 'focused-truoc-sinh'],
       ] as const) {
         const r = await traLoiFocused(vao, phienBanHienTai, async () => [], bayGio);
         kiem(r.provider === 'ma' && r.model === model && r.khongTinhLuot === true && r.goi.duKien.length === 0,
           `"${vao.cauHoi}" ra ${r.provider}/${r.model} hoàn=${r.khongTinhLuot} dữ kiện=${r.goi.duKien.length}`);
-        if ('ngonNgu' in vao) kiem(!conChuViet(r.van), `EN câu mã còn chữ Việt: ${r.van}`);
       }
       // Chip kế thừa × mốc tường minh: chip "Năm nay" nối sau câu trước sinh vẫn bị xét lại (năm 2026 hợp lệ).
       const chip = await traLoiFocused(
@@ -1865,9 +1817,6 @@ async function kiemNoi() {
           'cờ chat gọn bật mà lời dặn gửi model không phải bản gọn'
         );
         kiem(!!r3.vetPreview && r3.vetPreview.phienBan === r.vetPreview?.phienBan, 'cờ chat gọn làm đổi số phiên bản Focused');
-        thanGui = '';
-        const r4 = await traLoiFocused({ ...vaoGoc, cauHoi: 'How is my work going this year?', ngonNgu: 'en' as const }, phienBanHienTai, async () => [], bayGio);
-        kiem(!r4.vetPreview?.loiDan && !thanGui.includes(DAU_GON), 'tiếng Anh chạy bản gọn');
       } finally {
         delete process.env.CELES_FOCUSED_TRACE;
         delete process.env.CELES_CHAT_LOI_DAN;

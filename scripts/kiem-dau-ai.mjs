@@ -44,11 +44,7 @@ const loi = JSON.parse(raw).findings.filter((f) => {
   return true;
 });
 
-// Gạch dài (—) trong chữ tiếng Anh: dùng phẩy, hai chấm, chấm hoặc ngoặc.
-const en = readFileSync('lib/i18n/en.ts', 'utf8').split('\n');
-const gachEn = en.flatMap((dong, i) => (dong.includes('—') && !/^\s*(\/\/|\*)/.test(dong) ? [`./lib/i18n/en.ts:${i + 1} gạch dài trong chữ EN`] : []));
-
-const dau = [...loi.map((f) => ({ van: `[${f.gate}] ${tep(f.file)} ${f.evidence}`, cho: `${tep(f.file)}:${f.line}` })), ...gachEn.map((g) => ({ van: `[19-en] ${g.replace(/:\d+ /, ' ')}`, cho: g.split(' ')[0] }))];
+const dau = [...loi.map((f) => ({ van: `[${f.gate}] ${tep(f.file)} ${f.evidence}`, cho: `${tep(f.file)}:${f.line}` }))];
 const vanHienTai = [...new Set(dau.map((d) => d.van))].sort();
 
 if (CAP_NHAT) {

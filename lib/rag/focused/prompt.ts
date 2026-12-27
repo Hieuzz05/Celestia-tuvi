@@ -570,9 +570,6 @@ export function khoiLuotTruoc(l: NonNullable<DauVaoPromptFocused['luotTruoc']>):
   );
 }
 
-/** Ghim ngôn ngữ (spec 8.2) — dòng đầu system khi người đọc dùng tiếng Anh */
-const GHIM_EN = 'Write `answer` and `suggestedQuestions` entirely in English. Do not use Vietnamese words.';
-
 /** "Viết lại TOÀN BỘ" — không bảo "sửa câu X": model sửa vá thì lỗi trôi sang câu bên cạnh. */
 export function khoiVietLai(v: NonNullable<DauVaoPromptFocused['vietLai']>): string {
   const loi = v.loi.map((l) => `- ${l.chiTiet}${l.doan ? ` (quanh đoạn: "${l.doan}")` : ''}`).join('\n');
@@ -584,8 +581,7 @@ export function khoiVietLai(v: NonNullable<DauVaoPromptFocused['vietLai']>): str
 export function khoiDuKienLuot(v: DauVaoPromptFocused): string {
   if (v.loiDan === 'moi') return khoiDuKienChat(v.goi);
   const khoi = dungKhoiChoPrompt({ ...v.goi, cauHoi: v.cauHoiGoc });
-  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
-  return v.loiDan === 'gon' && v.ngonNgu !== 'en' ? chenChuGiai(khoi) : khoi;
+  return v.loiDan === 'gon' ? chenChuGiai(khoi) : khoi;
 }
 
 /** Khối mốc thời gian của lượt; null khi câu hỏi chỉ đọc lá gốc. */
@@ -602,8 +598,7 @@ export const khoiChoSuaCau = (v: DauVaoPromptFocused): string =>
 
 export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; user: string } {
   const bc = chonBoiCanhHoiThoai(v.cauHoiGoc, v.lichSu, v.laTiepTuChip);
-  // CELES-99: bản gọn chỉ cho tiếng Việt; tiếng Anh giữ nguyên lời dặn mặc định.
-  const gon = v.loiDan === 'gon' && v.ngonNgu !== 'en';
+  const gon = v.loiDan === 'gon';
   const moi = v.loiDan === 'moi';
   const phan: string[] = [khoiDuKienLuot(v)];
   // T### đứng ngay sau dữ kiện + nguồn, trước mọi khối dẫn khác: cách đọc ưu tiên của lượt.
@@ -685,7 +680,7 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
 
   const loiDanChung = moi ? SYSTEM_CHAT : gon ? SYSTEM_FOCUSED_GON : SYSTEM_FOCUSED;
   return {
-    system: chuNguonLopHan(v.ngonNgu === 'en' ? `${GHIM_EN}\n\n${loiDanChung}` : loiDanChung, v.lopHanMoi),
+    system: chuNguonLopHan(loiDanChung, v.lopHanMoi),
     user: chuNguonLopHan(`${phan.join('\n\n')}\n\nCÂU HỎI HIỆN TẠI\n${v.cauHoiGoc}`, v.lopHanMoi),
   };
 }

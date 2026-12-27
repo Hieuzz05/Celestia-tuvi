@@ -37,7 +37,7 @@ import type { MauDaTinh } from '@/lib/tuvi/la-so-mau';
 export function TrangChuNoiDung({
   laSoMau,
 }: {
-  laSoMau: { nhan: { nhan: string; nhanEn: string }[]; mauDau: MauDaTinh; namXem: number };
+  laSoMau: { nhan: { nhan: string }[]; mauDau: MauDaTinh; namXem: number };
 }) {
   const t = useT();
   const bam = () => ghiSuKien('landing_cta_click');

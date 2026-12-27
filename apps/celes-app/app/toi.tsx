@@ -17,7 +17,7 @@ import {
 import { Icon } from '@/giao-dien/icon-aurora';
 import { useHoSo } from '@/du-lieu/ho-so';
 import { useTaiKhoan } from '@/du-lieu/tai-khoan';
-import { useNgonNgu, useT, type NgonNgu } from '@/i18n/context';
+import { useT } from '@/i18n/context';
 import { useMau, useTheme, useVung } from '@/thiet-ke/theme';
 import { BO_GOC, FONT, KHOANG, LE_NGANG } from '@/thiet-ke/token';
 
@@ -42,7 +42,6 @@ export default function ManToi() {
   const mau = useMau();
   const v = useVung('toi');
   const le = useSafeAreaInsets();
-  const { ngonNgu, datNgonNgu } = useNgonNgu();
   const { luaChon, datTheme } = useTheme();
   const { hoSo } = useHoSo();
   const { coTaiKhoan, dangNap, email, dangXuat } = useTaiKhoan();
@@ -139,26 +138,6 @@ export default function ManToi() {
                   { gt: 'toi' as const, nhan: t.toi.giaoDienToi },
                   { gt: 'sang' as const, nhan: t.toi.giaoDienSang },
                   { gt: 'tu-dong' as const, nhan: t.toi.giaoDienTuDong },
-                ]}
-              />
-            </View>
-
-            <KeNgang />
-
-            <View style={{ gap: KHOANG.x2 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: KHOANG.x3 }}>
-                <Icon ten="compass" size={20} net={1.9} mau={mau.chuMo} />
-                <Chu kieu="body" dam>
-                  {t.toi.ngonNgu}
-                </Chu>
-              </View>
-              <ChonPhanDoan<NgonNgu>
-                vung="toi"
-                giaTri={ngonNgu}
-                onChange={datNgonNgu}
-                muc={[
-                  { gt: 'vi', nhan: 'Tiếng Việt' },
-                  { gt: 'en', nhan: 'English' },
                 ]}
               />
             </View>

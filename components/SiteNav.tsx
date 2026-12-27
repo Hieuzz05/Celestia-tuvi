@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ChuyenNgonNgu } from '@/components/ChuyenNgonNgu';
 import { Logo } from '@/components/Logo';
 import { IconDong, IconMenu, IconNguoiDung, Shell } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -140,11 +139,10 @@ export function SiteNav() {
       >
         <Shell>
           <nav className="flex items-center justify-between gap-[16px] py-[16px]">
-            <Link href="/" aria-label="Celestia" style={{ color: 'var(--fg)' }}>
+            <Link href="/" aria-label="Celestia" className="flex min-h-[44px] items-center" style={{ color: 'var(--fg)' }}>
               <Logo />
             </Link>
             <div className="flex items-center gap-[12px]">
-              <ChuyenNgonNgu />
               <Link href="/" className="link-text link-action">
                 {t.chung.quayLai}
               </Link>
@@ -165,6 +163,7 @@ export function SiteNav() {
           <Link
             href={daDangNhap ? '/home' : '/'}
             aria-label="Celestia"
+            className="flex min-h-[44px] items-center"
             style={{ color: 'var(--fg)' }}
           >
             <Logo />
@@ -186,7 +185,6 @@ export function SiteNav() {
 
           <div className="flex items-center gap-[12px]">
             <div className="hidden items-center gap-[12px] lg:flex">
-              <ChuyenNgonNgu />
               <ThemeToggle />
             </div>
 
@@ -353,7 +351,6 @@ export function SiteNav() {
               className="mt-[8px] flex items-center gap-[12px] border-t pt-[12px]"
               style={{ borderColor: 'var(--line)' }}
             >
-              <ChuyenNgonNgu />
               <ThemeToggle />
             </div>
           </div>

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const nam = body.nam as number;
   const gio = body.gio as number;
   const gioiTinh = body.gioiTinh as GioiTinh;
-  const ngonNgu = body.ngonNgu === 'en' ? 'en' : 'vi';
+  const ngonNgu = 'vi';
 
   const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh });
 

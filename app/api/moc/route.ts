@@ -80,7 +80,7 @@ export async function POST(req: Request) {
     body.loai === 'giai-doan' || body.loai === 'nam' || body.loai === 'thang'
       ? body.loai
       : 'giai-doan';
-  const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
+  const ngonNgu: NgonNguDoc = 'vi';
   const namXem = body.namXem as number;
   const k = KHUON[ngonNgu];
 

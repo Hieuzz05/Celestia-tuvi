@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Permanent_Marker } from "next/font/google";
-import { NgonNguProvider } from "@/lib/i18n/context";
 import { BoiCanhProvider } from "@/lib/store/boi-canh";
 import { BangCamOn } from "@/components/support/BangCamOn";
 import { SiteNav } from "@/components/SiteNav";
@@ -104,7 +103,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Không bọc max-width ở đây: các dải hero/CTA cần tràn hết chiều ngang,
           nên từng trang tự bọc nội dung bằng <Shell>. */}
       <body className="flex min-h-full flex-col">
-        <NgonNguProvider>
           {/* Bối cảnh lá số nằm trên cùng: đổi route không được làm mất lá số
               đang xem hay lá số vừa nhập mà chưa lưu (spec v4 mục 13-14). */}
           <BoiCanhProvider>
@@ -122,7 +120,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className="min-h-svh flex-1">{children}</main>
             <SiteFooter />
           </BoiCanhProvider>
-        </NgonNguProvider>
       </body>
     </html>
   );

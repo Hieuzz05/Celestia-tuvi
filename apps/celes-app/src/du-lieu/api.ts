@@ -137,6 +137,8 @@ export interface CauV3 {
   /** Căn cứ trên lá số — viết bằng tên sao, tên cung; màn hình ẩn mặc định */
   viSao: string;
   chuaViet: boolean;
+  /** Tạm ẩn vì nguồn vừa được gỡ: không mời thử lại */
+  tamAn?: boolean;
 }
 
 /**
@@ -158,6 +160,7 @@ const gonCau = (c: Partial<CauV3>): CauV3 => ({
   luanGiai: String(c.luanGiai ?? ''),
   viSao: String(c.viSao ?? ''),
   chuaViet: Boolean(c.chuaViet) || !c.luanGiai,
+  tamAn: Boolean(c.tamAn),
 });
 
 /**
@@ -209,7 +212,7 @@ export async function docBucTranhV3(hoSo: HoSo): Promise<BucTranh> {
 
 /* ------------------------------------------------------------ Hành trình */
 
-type NgonNgu = 'vi' | 'en';
+type NgonNgu = 'vi';
 
 export interface ChuyenDongAi {
   tieuDe: string;

@@ -63,7 +63,7 @@ export async function POST(req: Request) {
   const gioiTinh = body.gioiTinh as GioiTinh;
   const namXem = body.namXem as number;
   const thangXem = body.thangXem as number;
-  const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
+  const ngonNgu: NgonNguDoc = 'vi';
   const cap: CapLuanHan =
     body.cap === 'giai-doan' || body.cap === 'thang' ? body.cap : 'nam';
 

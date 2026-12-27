@@ -282,14 +282,6 @@ kiem(
   JSON.stringify(luanGiaiSau(x, 2026, 'vi')) === JSON.stringify(luanGiaiSau(x, 2026, 'vi'))
 );
 
-console.log('\n== HAI NGÔN NGỮ CÙNG BỘ KHOÁ ==\n');
-kiem(
-  'Bản EN có đủ 12 phần như bản VI',
-  Object.keys(CHU_12_CUNG.en).length === Object.keys(CHU_12_CUNG.vi).length &&
-    Object.keys(CHU_12_CUNG.vi).every((k) => k in CHU_12_CUNG.en)
-);
-kiem('Bài EN dựng được đủ 12 phần', mucPhang(luanGiaiSau(x, 2026, 'en')).length === 12);
-
 const caoNhat = Math.max(...doDuoc.map((d) => d.so));
 const trungBinh = doDuoc.reduce((t, d) => t + d.so, 0) / doDuoc.length;
 console.log(

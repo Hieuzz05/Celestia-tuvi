@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     : namDuongHienTai();
   // Mặc định là tháng ÂM hiện tại, không phải tháng 1
   const thangXem = soHopLe(body.thangXem, 1, 12) ? (body.thangXem as number) : thangAmHienTai();
-  const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
+  const ngonNgu: NgonNguDoc = 'vi';
 
   const quyen = await quyenHienTai();
   const day = moDuoc(quyen, 'journeyDetail');

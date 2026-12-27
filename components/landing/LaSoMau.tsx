@@ -21,7 +21,7 @@ export function LaSoMau({
   mauDau,
   namXem,
 }: {
-  nhan: { nhan: string; nhanEn: string }[];
+  nhan: { nhan: string }[];
   mauDau: MauDaTinh;
   namXem: number;
 }) {
@@ -53,7 +53,7 @@ export function LaSoMau({
             className="min-h-[44px]"
             onClick={() => chonMau(i)}
           >
-            {ngonNgu === 'en' ? m.nhanEn : m.nhan}
+            {m.nhan}
           </PillTag>
         ))}
       </div>

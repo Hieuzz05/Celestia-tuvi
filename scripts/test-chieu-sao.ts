@@ -530,7 +530,6 @@ console.log('\n8. Lời của sao gốc: cả đời, không phải "năm nay"; 
   kiem('Đủ mười hai sao vòng Thái Tuế', vong.length === 12, vong);
   for (const [nn, cam] of [
     ['vi', /năm nay|trong năm|năm này/i],
-    ['en', /this year/i],
   ] as const) {
     const loi = vong.map((t) => netSaoGoc(KHUON[nn], t) ?? '');
     if (nn === 'vi') kiem('vi: mỗi sao một câu riêng', new Set(loi).size === 12 && loi.every((x) => x.length > 20));

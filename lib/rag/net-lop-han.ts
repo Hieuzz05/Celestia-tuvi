@@ -21,7 +21,7 @@
 import { tamPhuongTuChinh, type Cung, type LaSo } from '../tuvi/ansao';
 import { phiaCuaChieu, saoGocCuaHoa, type KetQuaChieu, type LyDo } from '../tuvi/chieu-sao';
 
-type Ngon = 'vi' | 'en';
+type Ngon = 'vi';
 
 /** `chu` đứng làm chủ ngữ của câu nét, `mang` đứng sau chữ "mảng" */
 const MANG: Record<Ngon, Record<string, { chu: string; mang: string }>> = {
@@ -39,24 +39,10 @@ const MANG: Record<Ngon, Record<string, { chu: string; mang: string }>> = {
     'Phu Thê': { chu: 'chuyện tình cảm', mang: 'tình cảm' },
     'Huynh Đệ': { chu: 'chuyện anh chị em', mang: 'anh chị em' },
   },
-  en: {
-    'Mệnh': { chu: 'your own affairs', mang: 'your own affairs' },
-    'Phụ Mẫu': { chu: 'parents and elders', mang: 'parents and elders' },
-    'Phúc Đức': { chu: 'your inner life', mang: 'your inner life' },
-    'Điền Trạch': { chu: 'home and property', mang: 'home and property' },
-    'Quan Lộc': { chu: 'work', mang: 'work' },
-    'Nô Bộc': { chu: 'friends and colleagues', mang: 'friends and colleagues' },
-    'Thiên Di': { chu: 'travel and dealings outside home', mang: 'travel and dealings outside home' },
-    'Tật Ách': { chu: 'health', mang: 'health' },
-    'Tài Bạch': { chu: 'money', mang: 'money' },
-    'Tử Tức': { chu: 'children', mang: 'children' },
-    'Phu Thê': { chu: 'love and partnership', mang: 'love and partnership' },
-    'Huynh Đệ': { chu: 'siblings', mang: 'siblings' },
-  },
 };
 
 /** Câu hỏi chung cả năm, cả tháng: sao nói về mọi việc, không riêng mảng của cung hạn */
-const MANG_CHUNG: Record<Ngon, { chu: string }> = { vi: { chu: 'mọi việc' }, en: { chu: 'things overall' } };
+const MANG_CHUNG: Record<Ngon, { chu: string }> = { vi: { chu: 'mọi việc' }, };
 
 /** Tên ngắn của mảng đời một cung giữ, đứng được sau "chuyện nổi nhất là" */
 export const mangCuaCung = (tenCung: string, ngon: Ngon = 'vi'): string | undefined => MANG[ngon][tenCung]?.chu;
@@ -186,18 +172,6 @@ const NET: Record<Ngon, Record<string, NetSao>> = {
       },
     },
   },
-  en: {
-    'Lưu Lộc Tồn': { quen: 'do', do: 'steady backing, with gains that come evenly rather than by luck', can: 'gains arrive but are hard to keep whole' },
-    'Lưu Thiên Mã': { quen: 'do', do: 'real momentum, where a change of place or of method comes quickly', can: 'plenty of running and changing, little that settles' },
-    'Lưu Kình Dương': { quen: 'can', do: 'good for what needs nerve and a firm decision', can: 'urgent matters, friction or rivalry, and rushing makes it worse' },
-    'Lưu Đà La': { quen: 'can', do: 'slow but dogged, so hard things can still be carried through', can: 'delays and loose ends that are hard to close' },
-    'Lưu Thiên Khốc': { quen: 'can', do: 'harder at first, better later', can: 'unfinished old business comes up, and some sadness with it' },
-    'Lưu Thiên Hư': { quen: 'can', do: 'short at first, better later', can: 'a hollow feeling even when nothing is actually missing' },
-    'Hóa Lộc': { quen: 'do', do: 'an opening, where things go more smoothly and tend to pay off', can: 'gains come but leak away easily' },
-    'Hóa Quyền': { quen: 'do', do: 'more say and more initiative in your hands', can: 'you want to decide but do not fully hold the reins' },
-    'Hóa Khoa': { quen: 'do', do: 'recognition comes more easily, and hard problems find a way out', can: 'recognition falls short of the effort, and answers come late' },
-    'Hóa Kỵ': { quen: 'can', do: 'a tangle that, met at the right moment, opens something up', can: 'snags, where things stall midway, get misread or need untangling' },
-  },
 };
 
 /** Lý do chỉ nhắc lại chiều quen của sao: có lý do khác thì khỏi nói */
@@ -239,7 +213,7 @@ export interface NetHan {
 }
 
 const noiTen = (ds: string[], ngon: Ngon) =>
-  ds.length < 2 ? (ds[0] ?? '') : `${ds.slice(0, -1).join(', ')} ${ngon === 'vi' ? 'và' : 'and'} ${ds[ds.length - 1]}`;
+  ds.length < 2 ? (ds[0] ?? '') : `${ds.slice(0, -1).join(', ')} và ${ds[ds.length - 1]}`;
 
 /** Đọc lý do ra tên thật đang có trên lá số; không đọc được thì trả null, không đoán */
 function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
@@ -247,7 +221,7 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
   const vi = v.ngonNgu === 'vi';
   const co = (ds: string[]) => noiTen(ds.filter((t) => cung.sao.some((s) => s.ten === t)), v.ngonNgu);
   const tuanTriet = noiTen([cung.coTuan ? 'Tuần' : '', cung.coTriet ? 'Triệt' : ''].filter(Boolean), v.ngonNgu);
-  const gap = (ten: string) => (ten ? (vi ? `gặp ${ten}` : `it meets ${ten}`) : null);
+  const gap = (ten: string) => (ten ? `gặp ${ten}` : null);
   /**
    * Hoá gốc phải gọi kèm sao mang nó ("Hóa Kỵ gốc (Liêm Trinh)"): cùng cung còn có hoá của hạn,
    * chỉ ghi "Hóa Kỵ gốc" là model dễ gán hoá gốc cho sao đang nhận hoá của năm.
@@ -256,7 +230,7 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
     if (!cung.sao.some((s) => s.ten === ten)) return '';
     const sao = saoGocCuaHoa(v.laSo, cung, ten)?.ten;
     const duoi = sao ? ` (${sao})` : '';
-    return vi ? `${ten} gốc${duoi}` : `natal ${ten}${duoi}`;
+    return `${ten} gốc${duoi}`;
   };
 
   switch (ly) {
@@ -276,52 +250,52 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
       if (v.ten === 'Hóa Kỵ') {
         // Lộc Tồn đứng trước: "Hóa Lộc gốc (X) và Lộc Tồn" đọc lẫn thành một hoá gắn hai sao
         const loc = noiTen([goc('Lộc Tồn'), goc('Hóa Lộc')].filter(Boolean), v.ngonNgu);
-        return loc ? (vi ? `kéo theo phần được của ${loc} cũng khó giữ` : `and the gains of ${loc} are hard to keep too`) : null;
+        return loc ? `kéo theo phần được của ${loc} cũng khó giữ` : null;
       }
       const ky = goc('Hóa Kỵ');
-      return ky ? (vi ? `đứng cùng ${ky}` : `it sits with ${ky}`) : null;
+      return ky ? `đứng cùng ${ky}` : null;
     }
     case 'hoa-goc-ham':
-      return v.sao ? (vi ? `${v.sao} đứng chỗ hãm` : `${v.sao} stands weak`) : null;
+      return v.sao ? `${v.sao} đứng chỗ hãm` : null;
     case 'ky-goc-ham':
-      return v.sao ? (vi ? `${v.sao} mang Kỵ ở thế hãm` : `${v.sao}, carrying Kỵ, stands weak`) : null;
+      return v.sao ? `${v.sao} mang Kỵ ở thế hãm` : null;
     case 'ky-goc-sang':
-      return v.sao ? (vi ? `${v.sao} mang Kỵ không ở thế hãm` : `${v.sao}, carrying Kỵ, is not weak`) : null;
+      return v.sao ? `${v.sao} mang Kỵ không ở thế hãm` : null;
     case 'ky-tu-mo':
-      return vi ? `Kỵ rơi vào cung ${cung.chi}` : `Kỵ falls in ${cung.chi}`;
+      return `Kỵ rơi vào cung ${cung.chi}`;
     case 'ky-khoa-quyen': {
       const khoa = goc('Hóa Khoa');
-      return khoa ? (vi ? `có ${khoa} cùng cung gỡ bớt` : `${khoa} in the same palace eases it`) : null;
+      return khoa ? `có ${khoa} cùng cung gỡ bớt` : null;
     }
     // Hai lý do dưới có khi nói về chính sao nhận Kỵ: "Văn Khúc có Hóa Kỵ, nặng hơn vì đứng cùng Văn Khúc" là vô nghĩa
     case 'ky-van-khuc': {
-      if (v.sao === 'Văn Xương' || v.sao === 'Văn Khúc') return vi ? `Kỵ rơi đúng vào ${v.sao}` : `Kỵ lands on ${v.sao} itself`;
+      if (v.sao === 'Văn Xương' || v.sao === 'Văn Khúc') return `Kỵ rơi đúng vào ${v.sao}`;
       const ds = co(['Văn Xương', 'Văn Khúc']);
-      return ds ? (vi ? `đứng cùng ${ds}` : `it sits with ${ds}`) : null;
+      return ds ? `đứng cùng ${ds}` : null;
     }
     case 'ky-nhat-nguyet-ham': {
       const ham = cung.sao.filter((s) => (s.ten === 'Thái Dương' || s.ten === 'Thái Âm') && s.doSang === 'H').map((s) => s.ten);
       const ds = noiTen(ham, v.ngonNgu);
       if (!ds) return null;
-      if (ham.length === 1 && ham[0] === v.sao) return vi ? `${ds} đang hãm` : `${ds} stands weak`;
-      return vi ? `${ds} cùng cung đang hãm` : `${ds} in the same palace stands weak`;
+      if (ham.length === 1 && ham[0] === v.sao) return `${ds} đang hãm`;
+      return `${ds} cùng cung đang hãm`;
     }
     case 'ky-triet-kiep':
-      return vi ? 'gặp cả Triệt lẫn Địa Kiếp' : 'it meets both Triệt and Địa Kiếp';
+      return 'gặp cả Triệt lẫn Địa Kiếp';
     case 'ky-thanh-long':
-      return vi ? 'Kỵ gặp Thanh Long' : 'Kỵ meets Thanh Long';
+      return 'Kỵ gặp Thanh Long';
     case 'ky-nhat-nguyet-suu-mui': {
       const ds = co(['Thái Dương', 'Thái Âm'].filter((t) => t !== v.sao));
-      return ds ? (vi ? `Kỵ đứng cùng ${ds} ở ${cung.chi}` : `Kỵ sits with ${ds} in ${cung.chi}`) : null;
+      return ds ? `Kỵ đứng cùng ${ds} ở ${cung.chi}` : null;
     }
     case 'sat-dac':
-      return vi ? 'sao này đứng chỗ đắc địa' : 'the star is well placed';
+      return 'sao này đứng chỗ đắc địa';
     case 'sat-ham':
-      return vi ? 'sao này đứng chỗ hãm' : 'the star stands weak';
+      return 'sao này đứng chỗ hãm';
     case 'da-la-tu-sinh':
-      return vi ? `Đà La đứng ở ${cung.chi}` : `Đà La stands in ${cung.chi}`;
+      return `Đà La đứng ở ${cung.chi}`;
     case 'chi-huy':
-      return vi ? 'có Thất Sát cùng cung cầm được nó' : 'Thất Sát in the same palace commands it';
+      return 'có Thất Sát cùng cung cầm được nó';
     case 'sat-bi-che': {
       const { tamHop, xungChieu } = tamPhuongTuChinh(cung.chiIndex);
       const ds = noiTen(
@@ -335,7 +309,7 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
         ],
         v.ngonNgu
       );
-      return ds ? (vi ? `có ${ds} chế bớt` : `${ds} restrains it`) : null;
+      return ds ? `có ${ds} chế bớt` : null;
     }
     case 'ma-nghich':
       return gap(
@@ -349,11 +323,11 @@ function lyRaChu(ly: LyDo, v: VaoNetHan): string | null {
         )
       );
     case 'ma-hoi':
-      return vi ? 'Thiên Mã đứng ở Hợi' : 'Thiên Mã stands in Hợi';
+      return 'Thiên Mã đứng ở Hợi';
     case 'ma-hoa-linh':
       return gap(co(['Hỏa Tinh', 'Linh Tinh']));
     case 'ma-mot-minh':
-      return vi ? 'Thiên Mã đi một mình, không có Lộc' : 'Thiên Mã goes alone, without Lộc';
+      return 'Thiên Mã đi một mình, không có Lộc';
     default:
       return null;
   }
@@ -381,30 +355,28 @@ export function netHan(v: VaoNetHan): NetHan | null {
   const viTri =
     !mangDung || cungDung.tenCung === v.cungHoi
       ? ''
-      : vi
-        ? ` (đứng ở mảng ${mangDung.mang}, chiếu sang)`
-        : ` (from ${mangDung.mang}, reaching across)`;
+      : ` (đứng ở mảng ${mangDung.mang}, chiếu sang)`;
   const cau = (than: string) => {
-    const yGon = vi ? `${v.khi} ${mang.chu} ${than}` : `${v.khi}, for ${mang.chu}: ${than}`;
+    const yGon = `${v.khi} ${mang.chu} ${than}`;
     return { y: yGon + viTri, yGon };
   };
 
   if (v.kq.chieu === 'hai-mat') {
     if (net.quen === 'do') {
       const ly = lyTrong(v, (l) => !LY_THUONG.has(l));
-      const duoi = ly ? (vi ? `, nhưng ${ly} nên không trọn` : `, but ${ly}, so not in full`) : vi ? ', nhưng không trọn' : ', but not in full';
+      const duoi = ly ? `, nhưng ${ly} nên không trọn` : ', nhưng không trọn';
       return { huong: 'do', ...cau(mat('do') + duoi), haiMat: true };
     }
     const duoc = lyTrong(v, (l) => LY_DUOC.has(l));
     if (duoc) {
       return {
         huong: 'can',
-        ...cau(vi ? `${mat('can')}; nhưng ${duoc} nên cũng có mặt được: ${mat('do')}` : `${mat('can')}; but ${duoc}, so there is a good side too: ${mat('do')}`),
+        ...cau(`${mat('can')}; nhưng ${duoc} nên cũng có mặt được: ${mat('do')}`),
         haiMat: true,
       };
     }
     const nhe = lyTrong(v, (l) => LY_NHE.has(l));
-    const duoi = nhe ? (vi ? `, nhưng ${nhe} nên nhẹ đi` : `, but ${nhe}, so it is lighter`) : vi ? ', nhưng ở mức nhẹ' : ', but only lightly';
+    const duoi = nhe ? `, nhưng ${nhe} nên nhẹ đi` : ', nhưng ở mức nhẹ';
     return { huong: 'can', ...cau(mat('can') + duoi), haiMat: true };
   }
 
@@ -414,11 +386,11 @@ export function netHan(v: VaoNetHan): NetHan | null {
     const nang = phia === 'can' ? lyTrong(v, (l) => LY_NANG.has(l), 1) : '';
     // Kỵ gặp Lộc gốc: cái nặng thêm là Lộc bị hao theo, nói thẳng điều đó thay vì "nặng hơn vì có Lộc"
     const locHao = phia === 'can' && v.ten === 'Hóa Kỵ' ? lyTrong(v, (l) => l === 'loc-ky') : '';
-    const duoi = (nang ? (vi ? `, nặng hơn vì ${nang}` : `, heavier because ${nang}`) : '') + (locHao ? `, ${locHao}` : '');
+    const duoi = (nang ? `, nặng hơn vì ${nang}` : '') + (locHao ? `, ${locHao}` : '');
     return { huong: phia, ...cau(mat(phia) + duoi) };
   }
   const ly = lyTrong(v, (l) => !LY_THUONG.has(l));
-  return { huong: phia, ...cau(mat(phia) + (ly ? (vi ? `, vì ${ly}` : `, because ${ly}`) : '')) };
+  return { huong: phia, ...cau(mat(phia) + (ly ? `, vì ${ly}` : '')) };
 }
 
 /** Tên sao lưu có câu nét — để bài kiểm biết sao nào cố ý không có */

@@ -478,6 +478,25 @@ body {
  * 44px là ngưỡng của iOS; đo ở 390px thì các mục này chỉ cao 34px.
  */
 @media (pointer: coarse) {
+  /*
+   * Nút nhỏ thì nới hộp thật, không phủ ::after: hai nút đứng sát nhau mà phủ
+   * vô hình là vùng bấm chồng lên nhau. .pill-tag chỉ nới khi nó bấm được,
+   * vì cùng lớp ấy còn dùng cho nhãn chữ.
+   */
+  .btn-primary,
+  .btn-outline,
+  button.pill-tag,
+  a.pill-tag {
+    min-height: 44px;
+  }
+  a.btn-primary:not(.hidden),
+  a.btn-outline:not(.hidden),
+  a.pill-tag:not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .nav-link,
   .link-text {
     position: relative;

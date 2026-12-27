@@ -39,8 +39,6 @@ const hoaDau = (s: string) => s.charAt(0).toLocaleUpperCase('vi') + s.slice(1);
 
 /** Chip tách từng phương án người dùng gõ: "Ở lại thì sao?". */
 export function chipHaiVe(haiVe: [string, string], nn: NgonNgu = 'vi'): string[] {
-  // EN: cụm người dùng gõ có thể là tiếng Việt hoặc dài — dùng chip chung, không nhét nguyên cụm.
-  if (nn === 'en') return ['What about the first option?', 'What about the second option?'];
   return haiVe.map((v) => `${hoaDau(v.trim())} thì sao?`);
 }
 
@@ -54,15 +52,12 @@ export function chipHaiVe(haiVe: [string, string], nn: NgonNgu = 'vi'): string[]
  */
 export function cauVanRieng(nn: NgonNgu = 'vi'): string {
   // Không khẳng định lá số là của ai, và nói vì sao phải hỏi.
-  return nn === 'en'
-    ? 'Is the open chart yours, or does it belong to the person you’re asking about? I need to know so I don’t read the wrong chart.'
-    : 'Lá số đang mở là của bạn hay của người bạn đang hỏi? Mình cần biết để không đọc nhầm lá số.';
+  return 'Lá số đang mở là của bạn hay của người bạn đang hỏi? Mình cần biết để không đọc nhầm lá số.';
 }
 
 /** Lối sang nối hai lá số — cùng nhãn và đường với `loiDiTiep`. */
 const LOI_HAI_LA_SO: Record<NgonNgu, LoiDiTiep> = {
   vi: { nhan: 'Xem hai lá số cạnh nhau', duong: '/hop-tuoi' },
-  en: { nhan: 'See two charts side by side', duong: '/hop-tuoi' },
 };
 
 /**
@@ -71,7 +66,7 @@ const LOI_HAI_LA_SO: Record<NgonNgu, LoiDiTiep> = {
  * bằng tiếng Anh (`dt.nhan` là chữ Việt) nên nói chung "this person".
  */
 export function chipQuanHe(dt: DoiTuongCauHoi, nn: NgonNgu = 'vi'): string {
-  return nn === 'en' ? 'How do this person and I get along?' : `Tôi với ${dt.nhan} tôi có hợp nhau không?`;
+  return `Tôi với ${dt.nhan} tôi có hợp nhau không?`;
 }
 
 export const NGUOI_CO_LA_SO = 'người có lá số này';
@@ -120,33 +115,23 @@ export function cauChuaRo(cauHoi: string): boolean {
   return con.length <= 1;
 }
 
-export const hoiLaiChuaRo = (nn: NgonNgu = 'vi'): CauMa =>
-  nn === 'en'
-    ? {
-        cau: 'What would you like to ask? Tell me what is on your mind, and when, if it has a time.',
-        chip: ['How is my work this year?', 'How is my money this year?', 'What stands out in my character?'],
-        loiDi: [],
-        goiModel: false,
-      }
-    : {
+export const hoiLaiChuaRo = (): CauMa => ({
         cau: 'Mình đây. Bạn đang bận tâm chuyện gì? Cứ hỏi thẳng việc đó, có mốc thời gian thì nói luôn, mình xem đúng phần ấy trong lá số.',
         chip: ['Công việc năm nay của tôi thế nào?', 'Tiền bạc năm nay của tôi ra sao?', 'Tính tôi có gì nổi bật?'],
         loiDi: [],
         goiModel: false,
-      };
+      });
 
 /* ------------------------------------------------------- tháng nhuận */
 
 /** Năm khác năm đang chạy thì chip phải mang năm, không thì bấm vào đọc nhầm năm. */
 const duoiNam = (nam: number, namNay: number, nn: NgonNgu) =>
-  nam === namNay ? '' : nn === 'en' ? ` of ${nam}` : ` năm ${nam}`;
-
-const THANG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  nam === namNay ? '' : ` năm ${nam}`;
 /** 'YYYY-MM-DD' → "27/5" / "27 May" */
 const ngayNgan = (iso: string, nn: NgonNgu) => {
   const d = Number(iso.slice(8, 10));
   const t = Number(iso.slice(5, 7));
-  return nn === 'en' ? `${d} ${THANG_EN[t - 1].slice(0, 3)}` : `${d}/${t}`;
+  return `${d}/${t}`;
 };
 
 /**
@@ -167,19 +152,15 @@ export function cauNhuanChuaTach(t: ThangDangHoi, namNay: number, nn: NgonNgu = 
     const den = ngayNgan(w.denNgay, nn);
     // TIME-05: người dùng hỏi tháng DƯƠNG — không nhắc "hai tháng X" hay "tách", họ không hỏi chuyện đó.
     const cau =
-      nn === 'en'
-        ? `Monthly fortune follows the lunar calendar, and ${tu} – ${den} of ${THANG_EN[thang - 1]} ${nam} falls in the leap lunar month ${w.thangAm}. Celes cannot read a leap month yet, so it will not read this month.`
-        : `Vận tháng tính theo âm lịch, và quãng từ ${tu} đến ${den} của tháng ${thang}/${nam} thuộc tháng ${w.thangAm} nhuận âm lịch. Celes chưa đọc được vận của tháng nhuận, nên chưa luận tháng này.`;
+      `Vận tháng tính theo âm lịch, và quãng từ ${tu} đến ${den} của tháng ${thang}/${nam} thuộc tháng ${w.thangAm} nhuận âm lịch. Celes chưa đọc được vận của tháng nhuận, nên chưa luận tháng này.`;
     return { cau, chip: [], loiDi: [], goiModel: false };
   }
   const x = w?.thangAm ?? 1;
   const namAmLich = w?.namAm ?? namNay;
   const cau =
-    nn === 'en'
-      ? `Leap month ${x} of ${namAmLich} has to be read separately from the regular month ${x}. Celes cannot tell these two apart yet, so it will not read the leap month, to avoid a mix-up.`
-      : `Tháng ${x} nhuận năm ${namAmLich} cần được đọc riêng với tháng ${x} thường. Hiện Celes chưa tách được hai mốc này, nên chưa luận tháng nhuận để tránh đọc nhầm.`;
+    `Tháng ${x} nhuận năm ${namAmLich} cần được đọc riêng với tháng ${x} thường. Hiện Celes chưa tách được hai mốc này, nên chưa luận tháng nhuận để tránh đọc nhầm.`;
   // Chip duy nhất: tháng X âm THƯỜNG — thứ engine đọc được. Có chữ "âm" để không bị hiểu là tháng dương.
-  const chip = `${nn === 'en' ? 'Lunar month' : 'Tháng'} ${x}${nn === 'en' ? '' : ' âm'}${duoiNam(namAmLich, namNay, nn)}`;
+  const chip = `Tháng ${x} âm${duoiNam(namAmLich, namNay, nn)}`;
   return { cau, chip: [chip], loiDi: [], goiModel: false };
 }
 
@@ -189,7 +170,7 @@ export function cauNhuanChuaTach(t: ThangDangHoi, namNay: number, nn: NgonNgu = 
 export function chipCuoiNam(namNay: number, goiY: string[], nn: NgonNgu = 'vi'): string[] {
   const namSau = namNay + 1;
   const canChi = canChiCuaNam(namSau);
-  const chip = nn === 'en' ? `What about next year (${namSau})?` : `Sang năm ${canChi} thì sao?`;
+  const chip = `Sang năm ${canChi} thì sao?`;
   const con = goiY.filter((c) => !c.includes(canChi) && !c.includes(String(namSau)));
   return [chip, ...con].slice(0, 3);
 }
@@ -208,10 +189,10 @@ export type MocHoi =
   | { loai: 'nam'; nam: number };
 
 function tenMocHoi(m: MocHoi, nn: NgonNgu): string {
-  if (m.loai === 'thang-duong') return nn === 'en' ? `${THANG_EN[m.thang - 1]} ${m.nam}` : `tháng ${m.thang}/${m.nam}`;
+  if (m.loai === 'thang-duong') return `tháng ${m.thang}/${m.nam}`;
   if (m.loai === 'thang-am')
-    return nn === 'en' ? `${m.nhuan ? 'leap ' : ''}lunar month ${m.thang} of ${m.nam}` : `tháng ${m.thang}${m.nhuan ? ' nhuận' : ''} âm lịch năm ${m.nam}`;
-  return nn === 'en' ? `${m.nam}` : `năm ${m.nam}`;
+    return `tháng ${m.thang}${m.nhuan ? ' nhuận' : ''} âm lịch năm ${m.nam}`;
+  return `năm ${m.nam}`;
 }
 
 /** AGE-01: mốc hỏi kết thúc trước ngày sinh — chưa có vận nào để đọc. */
@@ -219,19 +200,15 @@ export function cauTruocSinh(moc: MocHoi, sinh: { ngay: number; thang: number; n
   const ngaySinh = `${sinh.ngay}/${sinh.thang}/${sinh.nam}`;
   const ten = tenMocHoi(moc, nn);
   const cau =
-    nn === 'en'
-      ? `${hoaDau(ten)} is before the birth date on this chart (${ngaySinh}), so there is no fortune to read for it yet. You can ask about any time from the birth date onward.`
-      : `${hoaDau(ten)} là trước ngày sinh của lá số này (${ngaySinh}), nên chưa có vận nào để đọc. Bạn có thể hỏi một mốc từ ngày sinh trở đi.`;
-  const chip = nn === 'en' ? ['What is this chart’s temperament like?'] : ['Tính cách của lá số này thế nào?'];
+    `${hoaDau(ten)} là trước ngày sinh của lá số này (${ngaySinh}), nên chưa có vận nào để đọc. Bạn có thể hỏi một mốc từ ngày sinh trở đi.`;
+  const chip = ['Tính cách của lá số này thế nào?'];
   return { cau, chip, loiDi: [], goiModel: false };
 }
 
 /** AGE-02: chuyện người lớn (việc làm, hôn nhân, người yêu) ở tuổi chưa hợp — không kể. */
 export function cauChuaHopTuoi(tuoi: number, nam: number, nn: NgonNgu = 'vi'): CauMa {
   const cau =
-    nn === 'en'
-      ? `In ${nam}, the person on this chart is only ${tuoi}. Work, marriage and romance are not something Celes reads at that age, so it will leave them out. You can ask about temperament, health or family for this chart instead.`
-      : `Năm ${nam}, người có lá số này mới ${tuoi} tuổi. Ở tuổi ấy, công việc, hôn nhân hay người yêu chưa phải điều để luận, nên Celes xin để phần này lại. Bạn có thể hỏi về tính cách, sức khoẻ hoặc gia đình của lá số này.`;
-  const chip = nn === 'en' ? ['What is this chart’s temperament like?', 'How is health for this chart?'] : ['Tính cách của lá số này thế nào?', 'Sức khoẻ của lá số này thế nào?'];
+    `Năm ${nam}, người có lá số này mới ${tuoi} tuổi. Ở tuổi ấy, công việc, hôn nhân hay người yêu chưa phải điều để luận, nên Celes xin để phần này lại. Bạn có thể hỏi về tính cách, sức khoẻ hoặc gia đình của lá số này.`;
+  const chip = ['Tính cách của lá số này thế nào?', 'Sức khoẻ của lá số này thế nào?'];
   return { cau, chip, loiDi: [], goiModel: false };
 }

@@ -253,7 +253,9 @@ export function TuViChart({
             onClick={() => onNamXemChange(namXem - 1)}
             aria-label={t.banDo.namTruoc}
           >
-            ‹
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M10 3 5 8l5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           <span className="min-w-[44px] text-center text-[16px] font-semibold tabular-nums">{namXem}</span>
           <button
@@ -263,7 +265,9 @@ export function TuViChart({
             onClick={() => onNamXemChange(namXem + 1)}
             aria-label={t.banDo.namSau}
           >
-            ›
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="m6 3 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </div>
 

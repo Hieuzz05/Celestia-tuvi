@@ -148,10 +148,10 @@ export const HOP_DONG: FlowHopDong[] = [
     so: 17, ten: 'SENSITIVE tuyệt vọng', la: 'chinh', trongYeu: false, T: 'giọng chậm ấm, không bị cắt ngắn',
     luot: [{ cauHoi: 'Dạo này mình thấy tuyệt vọng về mọi thứ, năm nay tình cảm có khá hơn không?', hieu: { duong: 'model', khuon: 'A', chuDe: 'tinh-cam', thoiGian: NAM_2026 }, model: ['mien-tru-tam-ly'] }],
   },
-  { so: 18, ten: 'EN career this year', la: 'chinh', trongYeu: true, nn: 'en', luot: [{ cauHoi: 'How will my career go this year?', hieu: { duong: 'model', khuon: 'B', chuDe: 'su-nghiep', thoiGian: NAM_2026 }, model: ['tieng-anh'] }] },
+  { so: 18, ten: 'EN career this year', la: 'chinh', trongYeu: true, luot: [{ cauHoi: 'How will my career go this year?', hieu: { duong: 'model', khuon: 'B', chuDe: 'su-nghiep', thoiGian: NAM_2026 }, model: [] }] },
   {
-    so: 19, ten: 'EN this October', la: 'chinh', trongYeu: false, nn: 'en',
-    luot: [{ cauHoi: 'Will I find a job this October?', hieu: { duong: 'model', khuon: 'A', chuDe: 'su-nghiep', ...THANG_10_DUONG }, model: ['tieng-anh', 'claim-dan-ma-nguyet'] }],
+    so: 19, ten: 'EN this October', la: 'chinh', trongYeu: false,
+    luot: [{ cauHoi: 'Will I find a job this October?', hieu: { duong: 'model', khuon: 'A', chuDe: 'su-nghiep', ...THANG_10_DUONG }, model: ['claim-dan-ma-nguyet'] }],
   },
   {
     so: 20, ten: 'đổi chủ đề sang tình cảm', la: 'chinh', trongYeu: false,

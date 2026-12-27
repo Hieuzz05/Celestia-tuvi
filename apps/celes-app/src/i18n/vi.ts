@@ -1,13 +1,13 @@
 /**
  * Từ điển tiếng Việt cho app — nguồn chân lý về cấu trúc khoá.
  *
- * Bản tiếng Anh được TypeScript ràng buộc theo đúng bộ khoá này, nên thêm khoá
- * mà quên dịch là lỗi biên dịch chứ không âm thầm rơi về tiếng Việt trước mặt
- * người đọc tiếng Anh.
+ * Celes chỉ có tiếng Việt (chủ dự án quyết 29/11/2026).
  *
  * Giọng: Celestia là thương hiệu, Celes là người dùng trò chuyện cùng. Không
  * nhắc AI, model, trường phái, "engine" ở bất cứ đâu người dùng nhìn thấy.
  */
+import { CHO_TAM_AN, CHO_THU_LAI } from '@tuvi/cau-cho';
+
 export const vi = {
   chung: {
     tiepTuc: 'Tiếp tục',
@@ -159,7 +159,7 @@ export const vi = {
     homNay: 'Hôm nay',
     hanhTrinh: 'Hành trình',
     laSo: 'Lá số',
-    celes: 'Celes',
+    celes: 'Hỏi Celes',
     ketNoi: 'Mối quan hệ',
     toi: 'Tài khoản',
     moTaiKhoan: 'Tài khoản của tôi',
@@ -411,7 +411,6 @@ export const vi = {
     nguoiCuaToi: 'Người của tôi',
     daLuu: 'Điều đã lưu',
     goiDangDung: 'Gói đang dùng',
-    ngonNgu: 'Ngôn ngữ',
     giaoDien: 'Giao diện',
     thongBao: 'Thông báo',
     phuongPhap: 'Phương pháp lập lá số',
@@ -487,7 +486,8 @@ export const vi = {
     viSaoMo: 'Muốn biết vì sao không?',
     viSaoDong: 'Thu gọn',
     viSaoNhan: 'Căn cứ trên lá số của bạn',
-    chuaViet: 'Celes chưa viết được câu này. Mở lại sau ít phút để thử lại.',
+    chuaViet: CHO_THU_LAI,
+    tamAn: CHO_TAM_AN,
     tomLai: 'Tóm lại',
     dangTom: 'Celes đang gom lại ý chính…',
     docTiep: 'Đọc tiếp: {ten}',

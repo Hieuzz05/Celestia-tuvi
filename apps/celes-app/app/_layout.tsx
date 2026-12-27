@@ -19,16 +19,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BanNhapProvider } from '@/du-lieu/ban-nhap';
 import { HoSoProvider } from '@/du-lieu/ho-so';
 import { TaiKhoanProvider } from '@/du-lieu/tai-khoan';
-import { NgonNguProvider } from '@/i18n/context';
 import { ThemeProvider, useMau, useTheme } from '@/thiet-ke/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /**
  * Vỏ ngoài của toàn app: nạp font, dựng các lớp bối cảnh, đặt màu thanh trạng thái.
- *
- * Thứ tự lồng nhau có ý nghĩa — hồ sơ cần biết ngôn ngữ hiện tại để dựng góc nhìn
- * đúng thứ tiếng, nên NgonNguProvider phải nằm ngoài HoSoProvider.
  */
 export default function VoNgoai() {
   const [fontXong] = useFonts({
@@ -53,7 +49,6 @@ export default function VoNgoai() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <NgonNguProvider>
             <TaiKhoanProvider>
               <HoSoProvider>
                 <BanNhapProvider>
@@ -62,7 +57,6 @@ export default function VoNgoai() {
                 </BanNhapProvider>
               </HoSoProvider>
             </TaiKhoanProvider>
-          </NgonNguProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

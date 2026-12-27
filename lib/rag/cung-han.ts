@@ -20,7 +20,7 @@ import { tuHoaGoc } from '../tuvi/tu-hoa-han';
 import { xetLaSo } from '../tuvi/xet-cung';
 import { xepCungGoc, type XepCung } from '../tuvi/xep-cung-goc';
 
-type Ngon = 'vi' | 'en';
+type Ngon = 'vi';
 const LA_CHINH_TINH: ReadonlySet<string> = new Set(CHINH_TINH);
 
 export type VaiCungHan = 'nguyet-han' | 'tieu-han' | 'dai-van';
@@ -37,11 +37,10 @@ export interface CungHan {
 }
 
 const noi = (s: readonly string[], ngon: Ngon) =>
-  s.length < 2 ? (s[0] ?? '') : `${s.slice(0, -1).join(', ')} ${ngon === 'vi' ? 'và' : 'and'} ${s[s.length - 1]}`;
+  s.length < 2 ? (s[0] ?? '') : `${s.slice(0, -1).join(', ')} và ${s[s.length - 1]}`;
 
 /** Vì sao cung ấy tốt hay xấu, bằng lời. null khi lý do chỉ đúng cho chuyện riêng của cung, không nói lên cả quãng */
 function lyDo(laSo: LaSo, x: XepCung, ngon: Ngon): string | null {
-  const vi = ngon === 'vi';
   const cung = laSo.cungs[x.chiIndex];
   const o = new Set(cung.sao.map((s) => s.ten));
   const co = (ma: XepCung['ly'][number]['ma']) => x.ly.find((l) => l.ma === ma);
@@ -51,68 +50,55 @@ function lyDo(laSo: LaSo, x: XepCung, ngon: Ngon): string | null {
   const keHoa = (ds: readonly string[], duoi = '') => {
     const hoa = ds.filter((t) => t.startsWith('Hóa ')).map((t) => {
       const h = tuHoaGoc(laSo).find((g) => `Hóa ${g.hoa}` === t || g.hoa === t);
-      return h ? (vi ? `${h.sao} có ${t} gốc` : `${h.sao} with natal ${t}`) : t;
+      return h ? `${h.sao} có ${t} gốc` : t;
     });
     const sat = ds.filter((t) => !t.startsWith('Hóa '));
-    return [sat.length ? noi(sat, ngon) + duoi : '', ...hoa].filter(Boolean).join(vi ? ' và ' : ' and ');
+    return [sat.length ? noi(sat, ngon) + duoi : '', ...hoa].filter(Boolean).join(' và ');
   };
 
   if (x.buc === 'vung') {
     // Tuần Triệt ở Tật Ách chỉ chặn bớt bệnh (HS 4254), không làm cả năm hay cả mười năm tốt lên
     if (co('tat-ach-duoc-chan') && !co('trong-nhat-nguyet') && !co('trong-nhieu-khong') && (!co('sang') || co('bi-pha'))) return null;
     const sang = co('sang');
-    if (sang) return vi ? `${noi(sang.sao, ngon)} ở đó đang sáng` : `${noi(sang.sao, ngon)} sit${sang.sao.length > 1 ? '' : 's'} bright there`;
+    if (sang) return `${noi(sang.sao, ngon)} ở đó đang sáng`;
     if (co('trong-nhat-nguyet'))
-      return vi
-        ? 'cung ấy không có chính tinh nhưng được Thái Dương và Thái Âm sáng chiếu vào'
-        : 'the house has no major star but bright Thái Dương and Thái Âm shine on it';
+      return 'cung ấy không có chính tinh nhưng được Thái Dương và Thái Âm sáng chiếu vào';
     const nhieu = co('trong-nhieu-khong');
     if (nhieu)
-      return vi
-        ? `cung ấy không có chính tinh, lại có ${noi(nhieu.sao, ngon)} cùng về nên thành tốt`
-        : `the house has no major star, and ${noi(nhieu.sao, ngon)} together turn it good`;
+      return `cung ấy không có chính tinh, lại có ${noi(nhieu.sao, ngon)} cùng về nên thành tốt`;
     if (co('nhat-nguyet-co-khong'))
-      return vi
-        ? `Thái Dương và Thái Âm cùng ở đó, gặp ${noi(khong, ngon) || 'Tuần Triệt'} nên lại thành tốt`
-        : `Thái Dương and Thái Âm share it, and ${noi(khong, ngon) || 'Tuần Triệt'} turns that good`;
-    if (co('phan-cach')) return vi ? 'sao hãm ở đó lại hợp riêng với tuổi của bạn' : 'the dim stars there happen to suit your birth year';
+      return `Thái Dương và Thái Âm cùng ở đó, gặp ${noi(khong, ngon) || 'Tuần Triệt'} nên lại thành tốt`;
+    if (co('phan-cach')) return 'sao hãm ở đó lại hợp riêng với tuổi của bạn';
     return null;
   }
 
   // Sao đóng ngay cung mà không có gì kìm lại nói sau cùng, vì nó là thứ hạ bậc cuối cùng
   const hung = co('hung-toa-thu');
   const them = hung
-    ? vi
-      ? `, lại thêm ${keHoa(hung.sao, ' đóng ngay đó')} mà không có gì kìm lại`
-      : `, and ${keHoa(hung.sao)} sit${hung.sao.length > 1 ? '' : 's'} right there with nothing to hold back`
+    ? `, lại thêm ${keHoa(hung.sao, ' đóng ngay đó')} mà không có gì kìm lại`
     : '';
   const ham = co('ham');
-  if (ham) return (vi ? `${noi(ham.sao, ngon)} ở đó đang hãm` : `${noi(ham.sao, ngon)} sit${ham.sao.length > 1 ? '' : 's'} dim there`) + them;
+  if (ham) return `${noi(ham.sao, ngon)} ở đó đang hãm` + them;
   if (co('trong-bi-can'))
-    return (vi ? 'cung ấy không có chính tinh, sao phải nhờ chiếu tới lại bị cản' : 'the house has no major star, and the ones it borrows are blocked') + them;
+    return 'cung ấy không có chính tinh, sao phải nhờ chiếu tới lại bị cản' + them;
   if (co('nhat-nguyet-tranh-sang'))
-    return (vi ? 'Thái Dương và Thái Âm cùng ở đó nên tranh sáng nhau' : 'Thái Dương and Thái Âm share it and compete') + them;
+    return 'Thái Dương và Thái Âm cùng ở đó nên tranh sáng nhau' + them;
   const pha = (co('bi-pha')?.sao ?? []).filter((t) => o.has(t) && !hung?.sao.includes(t));
-  const biPha = pha.length ? (vi ? `, bị ${keHoa(pha)} làm hại` : `, harmed by ${keHoa(pha)}`) : '';
+  const biPha = pha.length ? `, bị ${keHoa(pha)} làm hại` : '';
   // Một sao thì "không sáng đều" là vô nghĩa: sao ấy ở mức giữa, không sáng cũng không hãm
   if (co('lan-lon') && chinh.length === 1)
-    return (vi ? `${chinh[0]} ở đó chỉ ở mức bình thường` : `${chinh[0]} there is only middling`) + biPha + them;
+    return `${chinh[0]} ở đó chỉ ở mức bình thường` + biPha + them;
   if (co('lan-lon') && chinh.length)
-    return (vi ? `${noi(chinh, ngon)} ở đó không sáng đều` : `${noi(chinh, ngon)} there are not all bright`) + biPha + them;
-  if (co('pha-quan-thieu-do')) return (vi ? 'Phá Quân ở đó thiếu sao đỡ' : 'Phá Quân there lacks support') + them;
+    return `${noi(chinh, ngon)} ở đó không sáng đều` + biPha + them;
+  if (co('pha-quan-thieu-do')) return 'Phá Quân ở đó thiếu sao đỡ' + them;
   if (chinh.length && (biPha || them))
-    return (vi ? `${noi(chinh, ngon)} ở đó tuy sáng` : `${noi(chinh, ngon)} there are bright`) + biPha + them;
+    return `${noi(chinh, ngon)} ở đó tuy sáng` + biPha + them;
   return null;
 }
 
 /** Quãng rộng đứng trước: "cả quãng mười năm này lẫn riêng năm 2027 đều" */
 function ketQuang(vai: readonly VaiCungHan[], huong: 'do' | 'can', namXem: number, ngon: Ngon): string {
   const rong = (['dai-van', 'tieu-han', 'nguyet-han'] as const).filter((x) => vai.includes(x));
-  if (ngon === 'en') {
-    const ten = { 'dai-van': 'the ten years', 'tieu-han': `${namXem}`, 'nguyet-han': 'the month' };
-    const quang = noi(rong.map((x) => ten[x]), ngon);
-    return huong === 'do' ? `so there is more support across ${quang}` : `so things weigh heavier across ${quang}`;
-  }
   // Không viết "này": quãng đang hỏi có thể là tháng khác, năm khác, đại vận sau
   const ten = { 'dai-van': 'quãng mười năm', 'tieu-han': `năm ${namXem}`, 'nguyet-han': 'tháng' };
   const [dau, ...sau] = rong.map((x) => ten[x]);
