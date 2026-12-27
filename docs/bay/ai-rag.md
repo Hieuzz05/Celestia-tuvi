@@ -37,9 +37,9 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
   hơn nửa số người bị báo "vướng" mỗi năm. Máy canh: `scripts/test-cung-han.ts`.
 - **Chuẩn ngôn ngữ chỉ có MỘT bản: `lib/rag/chuan-ngon-ngu.ts`.** Cả prompt chat lẫn prompt bài
   dài đều nhúng nó. Chép sang màn khác là hai màn cùng sản phẩm nói bằng hai giọng, và người dùng
-  cảm nhận được ngay cả khi không gọi tên được vấn đề. Bản gọn của chat (CELES-99, sau
-  `CELES_CHAT_GON=1`) ở `lib/rag/focused/giong-gon.ts` không phải bản thứ hai: nó gỡ khối / dòng khỏi
-  chính nguồn này. Chỉ được GỠ ở đó, đừng thêm luật.
+  cảm nhận được ngay cả khi không gọi tên được vấn đề. Ô Hỏi Celes có
+  lời dặn riêng, MỘT bản: `lib/rag/focused/loi-dan-chat.ts` (CELES-102; hai bản cũ đã xoá ở CELES-71). Câu
+  trả lời dở thì sửa căn cứ đưa vào, đừng thêm luật vào đó.
 - **Bài đọc sâu 8 lĩnh vực là TEMPLATE TẤT ĐỊNH, không có AI.** Nó vẫn phải theo chuẩn ngôn ngữ —
   người dùng cảm nhận nó như luận giải. Các khuôn câu hay lặp đã thành mảng biến thể trong
   `quick-read-noi-dung.ts`, và `chonBienThe` chọn theo lĩnh vực + chi cung Mệnh: khác khối thì khác

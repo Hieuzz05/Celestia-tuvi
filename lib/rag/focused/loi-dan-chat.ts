@@ -1,10 +1,10 @@
 /**
- * LỜI DẪN CHAT BẢN MỚI (CELES-102 bước d).
+ * LỜI DẪN của ô Hỏi Celes (CELES-102). Chỉ có MỘT bản: hai bản cũ đã xoá ở CELES-71.
  *
  * Viết lại từ đầu phần chữ đưa cho Celes ở ô Hỏi Celes: lời dặn chung, khuôn theo
  * kiểu câu hỏi, khối kết luận đã chốt và cách in dữ kiện.
  *
- * Vì sao không vá tiếp bản cũ: `SYSTEM_FOCUSED` dày 18 KB sau nhiều lần vá, dặn trùng
+ * Vì sao viết lại thay vì vá: lời dặn trước đó dày 18 KB sau nhiều lần vá, dặn trùng
  * và dặn ngược nhau, in cả chữ nội bộ lẫn danh sách 35 chữ cấm vào prompt. Đúng những
  * chữ đó lại hay lọt ra lời Celes, rồi bộ kiểm bắt viết lại, rồi mất câu.
  *
@@ -157,16 +157,10 @@ export function doiKyHieuSang(van: string): string {
 /** Dữ kiện và nguồn cho chat. Khác `dungKhoiChoPrompt`: không in nhãn nội bộ, không in mục rỗng. */
 export function khoiDuKienChat(goi: Pick<GoiBangChung, 'duKien' | 'bangChung'>): string {
   const in1 = (ds: GoiBangChung['duKien']) => ds.map((f) => `${f.id}. ${doiKyHieuSang(f.noiDung)}`).join('\n');
-  const quanHe = goi.duKien.filter((f) => f.loai === 'quan-he');
   const net = goi.duKien.filter((f) => f.loai === 'net-goc');
-  const chinh = goi.duKien.filter((f) => f.loai !== 'quan-he' && f.loai !== 'net-goc');
+  const chinh = goi.duKien.filter((f) => f.loai !== 'net-goc');
   const phan = [`DỮ KIỆN LÁ SỐ (máy đã tính, luôn đúng):\n${in1(chinh)}`];
   if (net.length) phan.push(`NÉT NGƯỜI THEO LÁ SỐ GỐC (đúng cho cả đời; chỉ dùng nét in ở đây):\n${in1(net)}`);
-  if (quanHe.length) {
-    phan.push(
-      `SAO GỐC PHÁ HAY ĐỠ NHAU Ở CUNG ${(quanHe[0].cung ?? '').toLocaleUpperCase('vi')} (đúng cho cả đời; dùng khi nó nói rõ vì sao, không đổi kết luận):\n${in1(quanHe)}`
-    );
-  }
   if (goi.bangChung.length) {
     phan.push(
       `NGUỒN THAM CHIẾU (điều sách nói; hai nguồn ngược nhau thì theo bậc cao hơn, và dữ kiện lá số luôn đứng trên nguồn):\n${goi.bangChung
@@ -383,7 +377,7 @@ const SO_CAN_CU = {
 /**
  * Khối kết luận của một quãng đọc, chỉ cho phép cân theo lớp hạn (`n.lopHan`).
  *
- * Căn cứ xếp theo VAI trong câu trả lời, không theo hai cột thuận / cản như bản cũ: nhóm
+ * Căn cứ xếp theo VAI trong câu trả lời, không theo hai cột thuận / cản: nhóm
  * đầu là lý do của chính kết luận, nên "lấy căn cứ đứng đầu" luôn ra câu giải thích đúng
  * chiều. Nhóm rỗng thì không in dòng nào: dòng "(không có)" từng đẩy model đi bịa cho đủ.
  */

@@ -30,9 +30,6 @@ import { quangDocLuot, type QuangDocLuot } from '../lib/rag/focused/quang-doc';
 import { traLoiFocused } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai } from '../lib/rag/tra-loi';
 
-// Giọng mới và khối quan hệ tắt mặc định cho tới khi đo xong bằng model thật (CELES-102): bài này kiểm đúng giọng mới
-process.env.CELES_CHAT_LOI_DAN = 'moi';
-
 let dat = 0;
 const loi: string[] = [];
 function kiem(dung: boolean, moTa: string) {

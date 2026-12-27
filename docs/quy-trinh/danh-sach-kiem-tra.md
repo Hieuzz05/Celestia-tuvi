@@ -82,7 +82,6 @@ npx tsx scripts/test-mau.ts            # tương phản màu theo WCAG trên tok
 npx tsx scripts/test-mau-vang.ts       # chọn mẫu vàng theo bề mặt / loại / số lượng — offline
 npx tsx scripts/test-hoi-thoai.ts     # trí nhớ hội thoại: chạm DB thật, KHÔNG gọi model
 npx tsx scripts/eval-chat-quyet-dinh.ts # model thật; chạy khi đổi prompt / schema đầu ra / cách cục
-npx tsx scripts/eval-mu-focused.ts --ab # model thật: A/B mù CELES-99; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD + giá (xem đầu tệp); chấm xong chạy scripts/dem-phieu-ab.ts
 npx tsx scripts/eval-focused.ts        # model thật: 30+ ca Focused + Barnum 6×6; BẮT BUỘC AI_GHIM_MODEL + AI_TRAN_USD (≤ $2) + giá — xem đầu tệp
 npx tsx scripts/eval-phu-du-kien.ts --sinh|--cham  # model thật: A/B mã cũ–mới trên dữ kiện cung chính/xung chiếu (xem đầu tệp)
 npx tsx scripts/test-rag-toan-tuyen.ts  # chạm DB thật + model thật; chạy khi đổi schema/SQL

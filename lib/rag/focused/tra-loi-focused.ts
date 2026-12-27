@@ -33,7 +33,6 @@ import { canGoiModel, gopTheoTruong, phanLoaiFocused, type KetQuaGop } from './h
 import { layDoanTheoId, truyHoi } from '../truy-hoi';
 import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
 import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
-import { duKienQuanHe, quanHeBat } from './can-cu-quan-he';
 import { chonChang, docQuangNam, duKienNhieuNam, khoiMocNhieuNam, type KetLuanChangKhac } from './chang-van';
 import { docQuet, namTrongQuet, quetNam, vetQuet } from './quet-nam';
 import { docQuetThang, quetThang, vetQuetThang, type KetQuaThang } from './quet-thang';
@@ -71,7 +70,7 @@ import { tinhMocHopLe, type NguCanhKiem } from './kiem';
 import type { BanNhap } from './hop-dong';
 import { docChieu, gopHuongThang, nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
 import { boiCanhThoiGian, phanKhuon, type BoiCanhThoiGian, type PhanLoai } from './phan-loai';
-import { tenDuocGoiTrongLuot, type LoiDan, type MocTinhSan } from './prompt';
+import { tenDuocGoiTrongLuot, type MocTinhSan } from './prompt';
 import { goiCoPhucDuc } from './quet-ten';
 import { namDuongCua } from './thang-am';
 import { demAmTiet, kiemDuyetFocused, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
@@ -82,20 +81,6 @@ import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
 export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
 
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
-
-/**
- * Bản lời dặn của ô chat (CELES-102). Mặc định `moi`: đo 20 câu bằng model thật ngày 27/12/2026, câu hỏi
- * được đọc đúng phần đời, trả lời nhanh và gọn hơn bản cũ. `CELES_CHAT_LOI_DAN` = cu | gon là lối lùi trong
- * lúc hai bản kia chưa xoá.
- *
- * Không đổi `PHIEN_BAN_FOCUSED`: số đó còn dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao"
- * của mọi cuộc trò chuyện đang dở. Vết tách các bản bằng `loiDan`.
- */
-export function loiDanChat(): LoiDan {
-  const co = process.env.CELES_CHAT_LOI_DAN;
-  const ban: LoiDan = co === 'cu' || co === 'gon' ? co : 'moi';
-  return ban;
-}
 
 /* ------------------------------------------------------------ tiện ích */
 
@@ -267,7 +252,6 @@ export async function traLoiFocused(
     return docViec({ ...dauVaoKeHoach, tenCachCuc }, keHoach, null);
   };
 
-  const loiDan = loiDanChat();
   const dauVaoKeHoach = {
     cauHoi,
     laTiepTuChip: vao.laTiepTuChip,
@@ -276,8 +260,8 @@ export async function traLoiFocused(
     namXem: vao.namXem,
     thangXem: vao.thangXem,
     namNay,
-    // Đọc đúng cung của việc đang hỏi; hai bản lời dặn cũ giữ cách chọn cung cũ
-    theoLinhVuc: loiDan === 'moi' && coLopHan,
+    // Đọc đúng cung của việc đang hỏi
+    theoLinhVuc: coLopHan,
   };
 
   // Câu nối không mốc nhận trục thời gian của câu gốc — xem van-han-qua-luot.ts.
@@ -505,7 +489,7 @@ export async function traLoiFocused(
     nguonKeHoach = phatLai ? 'phat-lai-hoi-lai' : hai.keThuaTu ? 'ke-thua' : keHoachGoc === hai.keHoach ? 'luat' : 'model-phan-loai';
     thoiGian = boiCanhThoiGian({ cauHoi, keHoach: keHoachGoc, namXem: vao.namXem, bayGio });
     // "Tháng nào": chấm từng tháng, chọn một, rồi đọc tháng ấy như khi người dùng hỏi thẳng nó (CELES-118)
-    if (loiDan === 'moi' && coLopHan) {
+    if (coLopHan) {
       const q = docQuetThang({ cauHoi, phanLoai: phanKhuon({ cauHoi, keHoach: keHoachGoc, doiTuong }), bayGio });
       const cung = doiTuong?.cung ?? cungViec;
       thangQuet =
@@ -541,9 +525,9 @@ export async function traLoiFocused(
   }
   // Lượt này đọc tầng nào (CEL-200 #18): hỏi con người mình hay chuyện cả đời thì đọc lá số gốc;
   // hỏi chuyện lúc này mà không nêu thời gian thì phải có kết luận của năm đi kèm. "Vì sao?" giữ
-  // đúng tầng của lượt trước. Chỉ chạy với lời dặn mới; hai bản cũ giữ nguyên từng chữ.
+  // đúng tầng của lượt trước.
   const quang: QuangDocLuot =
-    loiDan !== 'moi' || !coLopHan
+    !coLopHan
       ? { tang: 'giu' }
       : mGT
         ? mGT.goc
@@ -573,13 +557,13 @@ export async function traLoiFocused(
   // Cung lấy làm kết luận. Hỏi chung ("năm nay tôi thế nào", "bao giờ tôi hết khổ") thì đọc cung hạn của chính
   // quãng ấy (TH:305, TH:1322), phép cân tự tìm cung. Không có cung nào thì câu trả lời không có chiều nào.
   const cungHoi = doiTuong?.cung ?? cungViec;
-  const hoiChung = !cungHoi && loiDan === 'moi' && coLopHan && !docGoc && keHoachLuot.chuDe === 'tong-quan';
+  const hoiChung = !cungHoi && coLopHan && !docGoc && keHoachLuot.chuDe === 'tong-quan';
   // Câu hỏi nhiều năm: đại vận hay năm nào phủ quãng ấy (CEL-200 #18). Lượt "vì sao" đọc lại đúng quãng lượt trước
   const chiDaiVan = keHoachLuot.lopHan.includes('dai-van') && keHoachLuot.lopHan.every((l) => l === 'dai-van' || l === 'ban-menh');
   // "Bao giờ", "năm nào", "năm nay hay sang năm": chấm từng năm rồi đọc kỹ năm đã chọn (CELES-102)
   const docQuangNamLuot = () =>
     docQuet({ cauHoi, phanLoai, lich: { namAm: bayGio.nam, thangAm: bayGio.thang, namLich: namNay } }) ?? (chiDaiVan ? docQuangNam(cauHoi) : undefined);
-  const quangNam = loiDan !== 'moi' || !coLopHan || docGoc || thoiGian.thang ? undefined : mGT ? mGT.quangNam : docQuangNamLuot();
+  const quangNam = !coLopHan || docGoc || thoiGian.thang ? undefined : mGT ? mGT.quangNam : docQuangNamLuot();
   const nhieuNam = !quangNam
     ? null
     : quangNam.quet
@@ -683,20 +667,6 @@ export async function traLoiFocused(
       : null;
   const chang: KetLuanChangKhac | undefined = khac && nKhac ? { viTri: khac.viTri, tuNam: khac.tuNam, denNam: khac.denNam, n: nKhac } : undefined;
 
-  // Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi (CEL-200 #17): dữ kiện có mã F, chỉ để giải
-  // thích. Phải nối vào gói TRƯỚC khi dựng bộ tên và mã hợp lệ bên dưới, không thì câu đúng bị chặn.
-  if (loiDan === 'moi' && coLopHan && quanHeBat()) {
-    goi.duKien = [
-      ...goi.duKien,
-      ...duKienQuanHe({
-        laSo: vao.laSo,
-        cung: docGoc?.cung ?? nghiengDs[0]?.n.cung ?? cungHoi ?? 'Mệnh',
-        chuDe: keHoach.chuDe,
-        tenNen: nghiengDs.flatMap((x) => x.n.lopHan?.nen ?? []).map((d) => d.ten),
-        tuSo: goi.duKien.length + 1,
-      }),
-    ];
-  }
   // Nét của chính tinh theo sáng hãm: căn cứ của câu hỏi về con người và nghề hợp (CEL-200 #18)
   if (docGoc) goi.duKien = [...goi.duKien, ...duKienNetGoc({ laSo: vao.laSo, doc: docGoc, tuSo: goi.duKien.length + 1 })];
 
@@ -746,7 +716,6 @@ export async function traLoiFocused(
       khuon: phanLoai.khuon,
       cauTraCuu: keHoach.yDinh === 'tra-cuu' ? cauHoi : undefined,
       hoiThang: !!thoiGian.thang,
-      loiDan,
       goc: docGoc?.khoi,
       chang,
     });
@@ -835,7 +804,6 @@ export async function traLoiFocused(
       ...(hoanCanhTruoc.length ? { hoanCanhTruoc } : {}),
       ...(nghiemLy.length ? { nghiemLy } : {}),
       ...(linhVuc ? { tenViec: linhVuc.ten } : {}),
-      loiDan,
     },
     ctx,
     batDau,
@@ -880,7 +848,6 @@ export async function traLoiFocused(
     ...(canCuEMat ? { canCuEMat } : {}),
     ...(canCuFMat ? { canCuFMat } : {}),
     ...(kqNghiemLy ? { nghiemLy: vetNghiemLy(kqNghiemLy) } : {}),
-    ...(loiDan === 'cu' ? {} : { loiDan }),
     ...(docGoc ? { goc: docGoc.viec.ma } : {}),
     ...(linhVuc ? { linhVuc: linhVuc.ma } : {}),
     ...(nhieuNam?.quet ? { quet: vetQuet(nhieuNam.quet) } : thangQuet ? { quet: vetQuetThang(thangQuet) } : {}),

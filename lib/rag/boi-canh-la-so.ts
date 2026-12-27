@@ -48,8 +48,6 @@ export interface DuKienLaSo {
     /** Tứ hoá theo can cung đại vận — CHỈ khi cờ lớp hạn bật (CEL-200), nối cuối danh sách */
     | 'tu-hoa-dai-van'
     | 'tu-hoa-goc'
-    /** Sao gốc nào phá, kìm hay gỡ sao nào ở cung đang hỏi — CHỈ Hỏi Celes (`focused/can-cu-quan-he.ts`), nối cuối */
-    | 'quan-he'
     /** Nét của sao theo sáng hãm, cho câu hỏi về con người và nghề hợp — CHỈ Hỏi Celes (`focused/la-goc.ts`) */
     | 'net-goc';
   /**
@@ -89,7 +87,6 @@ export const LOP_THEO_LOAI: Record<DuKienLaSo['loai'], LopDuKien> = {
   // Hai hệ tên lớp (L9, phương án CEL-200): ở đây theo `LopDuKien` — `luu-nien` là
   // sao lưu / lưu hoá của năm, `dai-han` là lớp đại vận. Không phải `LopHan` của planner.
   'tu-hoa-goc': 'ban-menh',
-  'quan-he': 'ban-menh',
   'net-goc': 'ban-menh',
   'luu-tu-hoa': 'luu-nien',
   'tu-hoa-dai-van': 'dai-han',

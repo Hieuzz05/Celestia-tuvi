@@ -28,9 +28,6 @@ import { cauChuaRo } from '../lib/rag/focused/cau-ma';
 import { traLoiFocused } from '../lib/rag/focused/tra-loi-focused';
 import { phienBanHienTai } from '../lib/rag/tra-loi';
 
-// Giọng mới và khối quan hệ tắt mặc định cho tới khi đo xong bằng model thật (CELES-102): bài này kiểm đúng giọng mới
-process.env.CELES_CHAT_LOI_DAN = 'moi';
-
 let dat = 0;
 const loi: string[] = [];
 function kiem(dung: boolean, moTa: string) {
@@ -360,14 +357,6 @@ async function luotThat() {
     traLoiGia = () => 'Năm nay của bạn có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách sống của bạn.';
     const chung = await luot(laSo, 'Năm nay của tôi thế nào?');
     kiem(/"direction" của claims\[0\] là "/.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
-
-    // Lối dặn cũ (để so khi đo) không được đổi theo
-    for (const kieu of ['cu', 'gon']) {
-      process.env.CELES_CHAT_LOI_DAN = kieu;
-      const cu = await luot(laSo, 'Bao giờ tôi lấy chồng?');
-      process.env.CELES_CHAT_LOI_DAN = 'moi';
-      kiem(!!cu.nhac[0] && !/^Đang đọc kỹ:|đã được xét riêng/mu.test(cu.nhac[0]), `lối dặn ${kieu}: cũng chấm từng năm, phép đo so sánh bị lệch`);
-    }
   }
 }
 
