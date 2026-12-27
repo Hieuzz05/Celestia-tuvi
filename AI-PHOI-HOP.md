@@ -75,7 +75,7 @@ Trước khi sửa tệp thuộc vùng **Chung**, ghi vào `TRANG-THAI.md` rồi
 đó lên `main` trước. Ba tệp đụng độ nhiều nhất:
 
 - `lib/tuvi/quick-read-noi-dung.ts` — hơn 1000 dòng, là kho câu chữ của mọi bề mặt
-- `lib/i18n/vi.ts` và `lib/i18n/en.ts` — mọi tính năng mới đều thêm chữ vào đây
+- `lib/i18n/vi.ts` — mọi tính năng mới đều thêm chữ vào đây
 
 Cần sửa tệp của vùng kia thì vẫn được, nhưng sửa **ít nhất có thể** và nói rõ
 trong commit vì sao phải sang đó.

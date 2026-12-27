@@ -493,13 +493,11 @@ function TrangLaSo() {
     }
   };
   const tabs: MucTab[] = [
-    { id: 'tong-quan', nhan: t.quickRead.tabTongQuan, dem: dungV3 ? String(SO_PHAN_TONG_QUAN) : undefined },
-    ...(dungV3
-      ? [
+    { id: 'tong-quan', nhan: t.quickRead.tabTongQuan, dem: String(SO_PHAN_TONG_QUAN) },
+    ...([
           { id: 'chuyen-sau', nhan: t.quickRead.tabChuyenSau, dem: '14' },
           { id: 'manh-yeu', nhan: t.quickRead.tabManhYeu, dem: '12' },
-        ]
-      : []),
+        ]),
     { id: 'la-so', nhan: t.quickRead.tabLaSo, chiDienThoai: true },
   ];
 
@@ -638,7 +636,7 @@ function TrangLaSo() {
             Hết tổng quan thì chỉ ĐÚNG một việc tiếp: sang chuyên sâu (nút chính).
             Mạnh – yếu và Hỏi Celes là lối phụ, nhỏ hơn một bậc.
           */}
-          {dungV3 ? (
+          {(
             <div className="card flex flex-col gap-[12px]" style={{ borderColor: 'var(--accent)' }}>
               <Eyebrow>{t.quickRead.tabChuyenSau}</Eyebrow>
               <h2 className="text-[20px] font-semibold" style={{ color: 'var(--fg)' }}>
@@ -655,34 +653,6 @@ function TrangLaSo() {
                   {t.quickRead.tiepManhYeu}
                 </button>
               </div>
-            </div>
-          ) : (
-            <div className="card flex flex-col gap-[12px]">
-              <span className="eyebrow">{t.quickRead.sauTieuDe}</span>
-              <h2 className="text-[20px] font-semibold" style={{ color: 'var(--fg)' }}>
-                {t.quickRead.docDai}
-              </h2>
-              <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
-                {t.quickRead.sauMo}
-              </p>
-              {!duocVao ? (
-                <Link
-                  href={`/dang-nhap?intent=deep_read&next=${encodeURIComponent(duongVe)}`}
-                  className="btn-outline btn-sm self-start"
-                  onClick={() => ghiSuKien('auth_gate_viewed', { nguon: 'deep_read' })}
-                >
-                  {t.quickRead.docDai}
-                </Link>
-              ) : dangChay ? (
-                <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
-                  {t.quickRead.dangDoc}
-                </p>
-              ) : (
-                <NutVien nho onClick={docSau} className="self-start">
-                  {ketQua ? t.quickRead.docLai : t.quickRead.docDai}
-                </NutVien>
-              )}
-              {ketQua && <MarkdownLuanGiai noiDung={ketQua.noiDung} nho />}
             </div>
           )}
 

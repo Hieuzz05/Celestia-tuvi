@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   const namXem = soHopLe(body.namXem, 1900, 2100)
     ? (body.namXem as number)
     : namDuongHienTai();
-  const ngonNgu: NgonNguDoc = body.ngonNgu === 'en' ? 'en' : 'vi';
+  const ngonNgu: NgonNguDoc = 'vi';
 
   const quyen = await quyenHienTai();
   const day = moDuoc(quyen, 'deepMap');

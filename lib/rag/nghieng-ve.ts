@@ -210,18 +210,6 @@ const NET_LUU_VI: Record<string, string> = {
   'Lưu Bạch Hổ': 'năm nay phần này dễ va chạm, tranh cãi hoặc phải xử lý việc gấp, nên chỗ này cần đi chậm lại',
 };
 
-const NET_LUU_EN: Record<string, string> = {
-  'Lưu Thái Tuế': 'this year sits directly on this area, so what has been simmering here tends to surface as something concrete',
-  'Lưu Lộc Tồn': 'this year brings a real share in this area, and it arrives through proper channels rather than luck',
-  'Lưu Kình Dương': 'this year pushes this area faster than you want, and haste is where the friction lands',
-  'Lưu Đà La': 'this year things in this area drag and are hard to close out',
-  'Lưu Thiên Mã': 'this year this area moves: a change of place, of people, of method — it rarely stays still',
-  'Lưu Thiên Khốc': 'this year this area brushes against unfinished business, and that is where the ache comes from',
-  'Lưu Thiên Hư': 'this year this area can feel empty even when nothing is actually missing',
-  'Lưu Tang Môn': 'this year this area can bring worries or care for family, and it weighs on you more than usual',
-  'Lưu Bạch Hổ': 'this year this area is prone to friction, arguments or urgent fixes, so it pays to slow down here',
-};
-
 /**
  * Lớp hạn nào là lớp sâu nhất câu hỏi chạm tới.
  *
@@ -267,7 +255,7 @@ function dauMocCuaCung(
   laSo: LaSo,
   cung: Cung,
   lop: LopDauMoc,
-  ngonNgu: 'vi' | 'en',
+  ngonNgu: 'vi',
   focused = false,
 ): DauMoc[] {
   const k = KHUON[ngonNgu];
@@ -289,7 +277,7 @@ function dauMocCuaCung(
      */
     const canHam = focused && chinh && phia === 'can' ? k.netSao[s.ten]?.can : undefined;
     const net = canHam
-      ? `${ngonNgu === 'vi' ? 'cần' : 'needs'} ${canHam}`
+      ? `cần ${canHam}`
       : chinh
         ? k.netSao[s.ten]?.manh
         : netSaoTheoChieu(k, s.ten, ket.chieu);
@@ -320,20 +308,12 @@ function dauMocCuaCung(
       trong: TRONG_LOP[lop],
       y:
         tt.ly === 'tat-ach'
-          ? ngonNgu === 'vi'
-            ? 'bệnh nặng, tai nạn lớn được giảm nhẹ, giảm tới đâu còn tuỳ cả lá số'
-            : 'serious illness and major accidents are eased, how much depends on the whole chart'
+          ? 'bệnh nặng, tai nạn lớn được giảm nhẹ, giảm tới đâu còn tuỳ cả lá số'
           : tt.ly === 'chan'
-          ? ngonNgu === 'vi'
-            ? 'điều tốt từ bên ngoài khó tới, mà cái sẵn có cũng khó phát huy, nên đi chậm và chắc'
-            : 'good things from outside struggle to reach here and what you already have is hard to use, so go slowly'
+          ? 'điều tốt từ bên ngoài khó tới, mà cái sẵn có cũng khó phát huy, nên đi chậm và chắc'
           : phiaTT === 'do'
-          ? ngonNgu === 'vi'
-            ? 'phần khó của các sao ở đây được giải bớt, nên chuyện ở phần này nhẹ hơn mức các sao ấy báo'
-            : 'the hard side of the stars here is eased, so this area is lighter than those stars suggest'
-          : ngonNgu === 'vi'
-            ? 'phần tốt của các sao sáng ở đây bị bẻ bớt, nên thứ có thật ở phần này thường tới chậm hơn bạn tính'
-            : 'the good of the bright stars here is blunted, so what is really here tends to arrive later than you expect',
+          ? 'phần khó của các sao ở đây được giải bớt, nên chuyện ở phần này nhẹ hơn mức các sao ấy báo'
+          : 'phần tốt của các sao sáng ở đây bị bẻ bớt, nên thứ có thật ở phần này thường tới chậm hơn bạn tính',
     });
   }
 
@@ -370,7 +350,7 @@ export function tinhNghiengVe(vao: {
   lopHan: LopHan[];
   namXem: number;
   thangXem: number;
-  ngonNgu?: 'vi' | 'en';
+  ngonNgu?: 'vi';
   /**
    * Cung đọc nghiêng, khi lớp gọi đã biết chính xác (Focused: câu về con đọc
    * Tử Tức, không qua chủ đề gia-dao → Điền Trạch). Thiếu thì suy từ chủ đề.
@@ -451,7 +431,7 @@ export function tinhNghiengVe(vao: {
         dauMoc.push(...dauMocCuaCung(vao.laSo, cungNam, 'nam', ngonNgu, fo));
       }
 
-      const netLuu = ngonNgu === 'vi' ? NET_LUU_VI : NET_LUU_EN;
+      const netLuu = NET_LUU_VI;
       for (const s of luuTinhTheoNam(vao.namXem)) {
         if (s.chiIndex !== cung.chiIndex) continue;
         // Focused: Lưu Thái Tuế không thuận không cản, nên không được đứng ở
@@ -584,52 +564,49 @@ const PHIA_QUEN: Record<string, 'do' | 'can'> = {
  * không khẳng định chung chung "gặp sao hợp". Mã không có câu riêng thì chỉ nói chiều do các sao
  * cùng cung quyết, không bịa tên sao (celes-domain 19/11).
  */
-const CAU_LY: Partial<Record<LyDo, { vi: string; en: string }>> = {
-  'sang': { vi: 'sao được hoá đứng chỗ sáng', en: 'the transformed star stands bright here' },
-  'ham': { vi: 'sao này đứng chỗ hãm', en: 'this star stands weak here' },
-  'binh': { vi: 'sao này chỉ ở mức bình hoà', en: 'this star is only middling here' },
-  'ham-gap-sat': { vi: 'sao đứng chỗ hãm lại gặp sát tinh', en: 'the star stands weak and meets harsh stars' },
-  'sat-dac': { vi: 'sao đắc địa và đi đúng bộ', en: 'the star is well placed and in its proper set' },
-  'sat-ham': { vi: 'sao đứng chỗ hãm', en: 'the star stands weak here' },
-  'sat-bi-che': { vi: 'có sao chế bớt sức sao này đi cùng', en: 'a star alongside restrains it' },
-  'da-la-tu-sinh': { vi: 'Đà La đứng ở Dần, Thân, Tỵ, Hợi', en: 'Đà La stands in Dần, Thân, Tỵ or Hợi' },
-  'tuan-triet-giai': { vi: 'Tuần hoặc Triệt ở cung này giải bớt phần khó', en: 'Tuần or Triệt here eases the difficulty' },
-  'tuan-triet-be': { vi: 'Tuần hoặc Triệt ở cung này bẻ bớt phần tốt', en: 'Tuần or Triệt here cuts back the benefit' },
-  'triet-chan': { vi: 'Triệt ở cung này chắn luôn điều tốt từ ngoài tới', en: 'Triệt here also blocks the good coming from outside' },
-  'ma-thuan': { vi: 'Thiên Mã gặp Lộc, Tử Phủ hoặc Nhật Nguyệt sáng', en: 'Thiên Mã meets Lộc, Tử Phủ or a bright Sun/Moon' },
-  'ma-nghich': { vi: 'Thiên Mã gặp Đà La, Thiên Hình, Không hoặc Triệt', en: 'Thiên Mã meets Đà La, Thiên Hình, Không or Triệt' },
-  'ma-tuan': { vi: 'Thiên Mã gặp Tuần', en: 'Thiên Mã meets Tuần' },
-  'ma-hoi': { vi: 'Thiên Mã đứng ở Hợi', en: 'Thiên Mã stands in Hợi' },
-  'ma-hoa-linh': { vi: 'Thiên Mã gặp Hỏa Tinh, Linh Tinh', en: 'Thiên Mã meets Hỏa Tinh or Linh Tinh' },
-  'ma-mot-minh': { vi: 'Thiên Mã đứng một mình, không có Lộc đi cùng', en: 'Thiên Mã stands alone, without Lộc' },
-  'hoa-goc-sang': { vi: 'sao được hoá đứng chỗ sáng', en: 'the transformed star stands bright' },
-  'hoa-goc-ham': { vi: 'sao được hoá đứng chỗ hãm', en: 'the transformed star stands weak' },
-  'ky-goc-sang': { vi: 'sao mang Kỵ đứng chỗ sáng', en: 'the star carrying Kỵ stands bright' },
-  'ky-goc-ham': { vi: 'sao mang Kỵ đứng chỗ hãm', en: 'the star carrying Kỵ stands weak' },
-  'ky-thanh-long': { vi: 'Hóa Kỵ gặp Thanh Long', en: 'Hóa Kỵ meets Thanh Long' },
-  'ky-khoa-quyen': { vi: 'Hóa Kỵ có Khoa, Quyền đi cùng', en: 'Hóa Kỵ has Khoa and Quyền alongside' },
-  'loc-ky': { vi: 'Lộc và Kỵ cùng đứng một chỗ', en: 'Lộc and Kỵ sit together' },
-  'loc-gap-khong-kiep': { vi: 'Lộc gặp Địa Không, Địa Kiếp', en: 'Lộc meets Địa Không or Địa Kiếp' },
-  'loc-tuan-triet': { vi: 'sao này gặp Tuần hoặc Triệt', en: 'this star meets Tuần or Triệt' },
-  'gap-sat': { vi: 'sao này gặp sát tinh đi cùng', en: 'this star meets harsh stars alongside' },
+const CAU_LY: Partial<Record<LyDo, { vi: string; }>> = {
+  'sang': { vi: 'sao được hoá đứng chỗ sáng', },
+  'ham': { vi: 'sao này đứng chỗ hãm', },
+  'binh': { vi: 'sao này chỉ ở mức bình hoà', },
+  'ham-gap-sat': { vi: 'sao đứng chỗ hãm lại gặp sát tinh', },
+  'sat-dac': { vi: 'sao đắc địa và đi đúng bộ', },
+  'sat-ham': { vi: 'sao đứng chỗ hãm', },
+  'sat-bi-che': { vi: 'có sao chế bớt sức sao này đi cùng', },
+  'da-la-tu-sinh': { vi: 'Đà La đứng ở Dần, Thân, Tỵ, Hợi', },
+  'tuan-triet-giai': { vi: 'Tuần hoặc Triệt ở cung này giải bớt phần khó', },
+  'tuan-triet-be': { vi: 'Tuần hoặc Triệt ở cung này bẻ bớt phần tốt', },
+  'triet-chan': { vi: 'Triệt ở cung này chắn luôn điều tốt từ ngoài tới', },
+  'ma-thuan': { vi: 'Thiên Mã gặp Lộc, Tử Phủ hoặc Nhật Nguyệt sáng', },
+  'ma-nghich': { vi: 'Thiên Mã gặp Đà La, Thiên Hình, Không hoặc Triệt', },
+  'ma-tuan': { vi: 'Thiên Mã gặp Tuần', },
+  'ma-hoi': { vi: 'Thiên Mã đứng ở Hợi', },
+  'ma-hoa-linh': { vi: 'Thiên Mã gặp Hỏa Tinh, Linh Tinh', },
+  'ma-mot-minh': { vi: 'Thiên Mã đứng một mình, không có Lộc đi cùng', },
+  'hoa-goc-sang': { vi: 'sao được hoá đứng chỗ sáng', },
+  'hoa-goc-ham': { vi: 'sao được hoá đứng chỗ hãm', },
+  'ky-goc-sang': { vi: 'sao mang Kỵ đứng chỗ sáng', },
+  'ky-goc-ham': { vi: 'sao mang Kỵ đứng chỗ hãm', },
+  'ky-thanh-long': { vi: 'Hóa Kỵ gặp Thanh Long', },
+  'ky-khoa-quyen': { vi: 'Hóa Kỵ có Khoa, Quyền đi cùng', },
+  'loc-ky': { vi: 'Lộc và Kỵ cùng đứng một chỗ', },
+  'loc-gap-khong-kiep': { vi: 'Lộc gặp Địa Không, Địa Kiếp', },
+  'loc-tuan-triet': { vi: 'sao này gặp Tuần hoặc Triệt', },
+  'gap-sat': { vi: 'sao này gặp sát tinh đi cùng', },
 };
-function cauLy(ly: LyDo[], ngonNgu: 'vi' | 'en'): string {
+function cauLy(ly: LyDo[], ngonNgu: 'vi'): string {
   const c = ly.map((l) => CAU_LY[l]?.[ngonNgu]).filter(Boolean);
   const thieu = ly.some((l) => !CAU_LY[l]);
-  if (!c.length) return ngonNgu === 'vi' ? 'các sao cùng cung kéo chiều khác đi' : 'the stars sharing this palace shift it';
-  const them = thieu ? (ngonNgu === 'vi' ? ' cùng các sao đi cùng' : ', along with the stars beside it') : '';
+  if (!c.length) return 'các sao cùng cung kéo chiều khác đi';
+  const them = thieu ? ' cùng các sao đi cùng' : '';
   return c.join(', ') + them;
 }
-const KET_PHIA: Record<'vi' | 'en', Record<'do' | 'can', string>> = {
+const KET_PHIA: Record<'vi', Record<'do' | 'can', string>> = {
   vi: { do: 'nên phần này lại giúp được nhiều hơn làm vướng', can: 'nên phần được dễ hao, khó giữ trọn' },
-  en: { do: 'so this part helps more than it snags', can: 'so the gain erodes easily and is hard to keep whole' },
 };
-function netKhopChieu(ten: string, net: string, phia: 'do' | 'can', ly: LyDo[], ngonNgu: 'vi' | 'en'): string {
+function netKhopChieu(ten: string, net: string, phia: 'do' | 'can', ly: LyDo[], ngonNgu: 'vi'): string {
   const quen = PHIA_QUEN[ten];
   if (!quen || quen === phia) return net;
-  return ngonNgu === 'vi'
-    ? `${net}, nhưng năm nay ${cauLy(ly, ngonNgu)}, ${KET_PHIA.vi[phia]}`
-    : `${net}, but this year ${cauLy(ly, ngonNgu)}, ${KET_PHIA.en[phia]}`;
+  return `${net}, nhưng năm nay ${cauLy(ly, ngonNgu)}, ${KET_PHIA.vi[phia]}`;
 }
 /**
  * Các phía một sao lưu / tứ hoá hạn đứng, kèm câu nét. Thuận / cản: một phía. Hai mặt:
@@ -641,11 +618,11 @@ function phiaVaNet(
   ten: string,
   net: string,
   kq: KetQuaChieu,
-  ngonNgu: 'vi' | 'en'
+  ngonNgu: 'vi'
 ): { huong: 'do' | 'can'; y: string; haiMat?: true }[] {
   if (kq.chieu === 'hai-mat') {
     const ly = cauLy(kq.ly, ngonNgu);
-    const vs = ngonNgu === 'vi' ? `${net}; có hai mặt vì ${ly}` : `${net}; two-sided because ${ly}`;
+    const vs = `${net}; có hai mặt vì ${ly}`;
     const quen = PHIA_QUEN[ten];
     return [
       { huong: 'do', y: quen === 'do' ? net : vs, haiMat: true },
@@ -726,8 +703,8 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       cungDung: vao.laSo.cungs[i].tenCung,
       ...(i === cung.chiIndex ? { toaThu: true as const } : {}),
     });
-    const khiNam = ngonNgu === 'vi' ? `năm ${vao.namXem}` : `in ${vao.namXem}`;
-    const khiDaiVan = ngonNgu === 'vi' ? 'mười năm này' : 'over this decade';
+    const khiNam = `năm ${vao.namXem}`;
+    const khiDaiVan = 'mười năm này';
 
     const chamDaiVan = lh.daiVan !== null && heSo(lh.daiVan) > 0;
     const chamNam = heSo(lh.tieuHan) > 0;
@@ -779,9 +756,7 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       const ten =
         h.nguon === 'nam'
           ? `Lưu ${h.hoa} (${h.sao})`
-          : ngonNgu === 'vi'
-            ? `${h.hoa} đại vận (${h.sao})`
-            : `${h.hoa} of the decade (${h.sao})`;
+          : `${h.hoa} đại vận (${h.sao})`;
       // luat-to-hop đặt tên tứ hoá là "Hóa Kỵ (Liêm Trinh)", không có tiền tố lưu/đại vận
       if (daDung.has(`${h.hoa} (${h.sao})`)) return;
       // Chiều của tứ hoá hạn tuỳ sao được hoá sáng / hãm và gặp sao nào (TT2:656-667),
@@ -887,7 +862,7 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       huong,
       cap,
       cung: tenCung,
-      phanDoi: hoiChung ? (ngonNgu === 'vi' ? 'mọi việc nói chung' : 'life overall') : (k.chuDeCung[tenCung] ?? tenCung),
+      phanDoi: hoiChung ? 'mọi việc nói chung' : (k.chuDeCung[tenCung] ?? tenCung),
       ...(hoiChung ? { hoiChung: true as const } : {}),
       cham: { daiVan: chamDaiVan, nam: chamNam, thang: chamThang },
       namXem: vao.namXem,

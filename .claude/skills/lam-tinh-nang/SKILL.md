@@ -56,7 +56,7 @@ Ghi câu hỏi bằng `T block <mã> --decision "..."`; chủ dự án trả l�
 ## 4. Viết code
 Viết ở phiên chính, KHÔNG giao subagent. Trong lúc sửa, chạy `node scripts/kiem-nhanh.mjs --chay`
 sau mỗi cụm thay đổi; nó tự chọn tsc, lint và đúng các bài CI phủ tệp vừa đổi. Chữ mặt trước
-phải thêm cả `lib/i18n/vi.ts` và `en.ts`.
+phải thêm vào `lib/i18n/vi.ts`.
 
 Code lệch khỏi phương án đã duyệt (thêm tệp, đổi hợp đồng) thì báo ngay, đừng để tới cuối mới nói.
 

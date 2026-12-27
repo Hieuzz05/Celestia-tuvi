@@ -147,7 +147,7 @@ export const CAU_NGOAI_TAM_EN = [
 /** Chọn câu kết luận ổn định theo FNV của câu hỏi (cùng câu hỏi → cùng câu). */
 export function cauKetLuanNgoaiTam(cauHoi: string, nt: NgoaiTam, nn: NgonNgu = 'vi'): string {
   const tap = nt.loai === 'chua-cuoi' ? [0, 1, 2] : [0, 2];
-  return (nn === 'en' ? CAU_NGOAI_TAM_EN : CAU_NGOAI_TAM)[tap[stableIndex(chuan(cauHoi), tap.length)]];
+  return (CAU_NGOAI_TAM)[tap[stableIndex(chuan(cauHoi), tap.length)]];
 }
 
 /**

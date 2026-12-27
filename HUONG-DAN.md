@@ -671,8 +671,8 @@ Vài điểm đáng biết:
 **Đường Focused (CEL-186 vé B, sau cờ `CELES_FOCUSED_CHAT=1`).** Cùng truy hồi và gói bằng chứng,
 khác ở cách trả lời: câu đầu trả lời thẳng (2–4 câu ở NORMAL, trần 120 âm tiết; prompt dặn khoảng 55–120 "chữ", tức âm tiết), chiều kết luận do
 mã chốt từ lá số. "Khi nào" (D) đi qua model và chỉ đọc ở mức năm, không nêu tháng / mùa / quý. Người dùng hỏi riêng một tháng thì khối thời gian có tháng: chiều vẫn nói rõ nhưng theo độ tin, validator chặn "chắc chắn" (`THANG_CHAC_CAO`, K3). Luật chữ chỉ được định tuyến, không được tự kết thúc lượt: lượt do mã viết trọn (không gọi model) chỉ còn dữ kiện (mốc hỏi trước ngày sinh — không tính lượt; tháng có nhuận cần hỏi lại; tháng nhuận đã chọn, vì Celes chưa tách riêng được vận tháng nhuận), câu HỎI LẠI khi hỏi vận riêng của người khác (F2: lá số đang mở là của ai — không tính lượt, chip đầu trả lời câu gốc trong một chạm), và đúng một ngoại lệ tạm AGE-02 (người có lá số dưới 15 tuổi âm hỏi việc làm / hôn nhân / người yêu — không tính lượt). Danh sách này do `scripts/test-loi-chi-ma.ts` (CI) canh. Hết câu có căn cứ, hoặc hỏi MỘT tháng mà bản cuối
-không còn câu nào dựa vào nguyệt hạn, thì viết lại một lần, vẫn hỏng thì trả 502 và hoàn lượt. Câu do mã viết theo
-ngôn ngữ người dùng (VI/EN); thân bài model vẫn tiếng Việt. Mã ở `lib/rag/focused/`; luật và quyết định ở
+không còn câu nào dựa vào nguyệt hạn, thì viết lại một lần, vẫn hỏng thì trả 502 và hoàn lượt. Celes chỉ trả lời
+bằng tiếng Việt. Mã ở `lib/rag/focused/`; luật và quyết định ở
 `docs/chien-luoc/CEL-186-ve-B-phuong-an.md`; bộ bất biến có test ở `docs/chien-luoc/CEL-186-INVARIANTS.md`.
 Lời dặn của ô chat nằm ở `lib/rag/focused/loi-dan-chat.ts` (CELES-102, mặc định từ 27/12/2026). Lối lùi trong lúc
 theo dõi: `CELES_CHAT_LOI_DAN` = `cu` (lời dặn trước 27/12) hoặc `gon` (bản gọn CELES-99, `giong-gon.ts`). Khối
@@ -753,7 +753,7 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 | Chat hỏi đáp tự do theo lá số | Xong |
 | Landing ở `/`, công cụ ở `/la-so` | Xong |
 | Nhân cách Celes (thương hiệu Celestia, người đồng hành Celes) | Xong |
-| Chuyển ngữ VI/EN, tự nhận theo thiết bị, nhớ lựa chọn | Xong — đã phủ toàn bộ đường đi của khách mới |
+| Chuyển ngữ VI/EN | Đã bỏ (chủ dự án quyết 29/11/2026, gỡ mã 27/12/2026): Celes chỉ có tiếng Việt |
 | Onboarding hỏi ý định trước khi hỏi ngày sinh | Xong — 4 bước |
 | Quick Read một góc nhìn chính + hai phụ, sắp theo ý định | Xong |
 | Cấu trúc trả lời của Celes (Phản chiếu → Trả lời → Vì sao → Lưu ý → Bước tiếp) | Xong — ở tầng prompt |
@@ -1040,24 +1040,12 @@ cách GỠ khối / dòng, không chép tay; sửa giọng gốc thì bản gọ
 Mỗi câu trả lời đi theo năm nhịp: **Phản chiếu → Góc nhìn chính → Vì sao → Điều cần lưu ý →
 Bước tiếp theo**. Không đánh số ra ngoài, viết liền mạch.
 
-### Chuyển ngữ VI/EN
+### Chữ trong giao diện
 
-Chữ trong giao diện nằm ở `lib/i18n/vi.ts` và `lib/i18n/en.ts`. Bản tiếng Việt là nguồn chân
-lý về cấu trúc khoá; bản tiếng Anh được TypeScript kiểm tra theo đúng bộ khoá đó, nên thêm khoá
-mới mà quên dịch là **build đỏ ngay**, không âm thầm rơi về tiếng Việt.
+Celes chỉ có tiếng Việt (chủ dự án quyết 29/11/2026; bản tiếng Anh ở web và app gỡ ngày 27/12/2026,
+CELES-107). Chữ của web nằm ở `lib/i18n/vi.ts`, của app ở `apps/celes-app/src/i18n/vi.ts`. Câu hiện khi một
+phần chưa có lời dùng chung ở `lib/tuvi/cau-cho.ts`. Người hỏi bằng tiếng Anh vẫn được hiểu và trả lời bằng
+tiếng Việt.
 
-Nội dung Quick Read (lời văn cho 14 chính tinh, 12 cung) nằm riêng ở
-`lib/tuvi/quick-read-noi-dung.ts` — tách khỏi `quick-read.ts` vì đó là phần VIẾT, không phải
-phần TÍNH. Bản tiếng Anh viết lại chứ không dịch từng chữ.
-
-Ngôn ngữ mặc định lấy theo `navigator.languages`, lưu vào localStorage kèm cookie. Không tách
-route `/vi` và `/en` — brand spec cho phép dùng locale state, mà tách route thì phải dựng lại
-toàn bộ cây app router cho thứ chưa có nội dung SEO riêng.
-
-**Phủ tiếng Anh (CEL-058/081, 11/10/2026)**: khung chữ của các trang sâu (`/luan-giai`,
-`/luan-giai/sau`, `/hoi-dap`, `/hop-tuoi`, `/ho-so`, `/tai-khoan`, `/la-so`) đã đi qua
-`lib/i18n` — khối khoá nằm giữa hai dòng `// ---- trang sâu (CEL-058/081) ----` trong `vi.ts`/`en.ts`.
-**Còn tiếng Việt, có chủ đích**: nội dung AI sinh ra (bài luận, câu trả lời chat), các câu gợi ý
-gửi vào chat (chúng là câu hỏi cho Celes), metadata server của `/gioi-thieu`, và `/admin`.
-**Còn tiếng Việt, chưa làm**: `/dang-nhap`. Tên cung/sao trong câu EN vẫn để tiếng Việt
-(ví dụ "Quan Lộc palace") — đó là tên riêng, không dịch.
+Lời văn Quick Read (14 chính tinh, 12 cung) nằm riêng ở `lib/tuvi/quick-read-noi-dung.ts`, tách khỏi
+`quick-read.ts` vì đó là phần VIẾT, không phải phần TÍNH.

@@ -141,7 +141,7 @@ function chinhTinhCua(cung: Cung) {
 
 /** Bỏ chủ ngữ đầu câu — dùng khi vế được ghép vào sau một mệnh đề đã có chủ ngữ */
 function boChuNgu(cau: string, ngonNgu: NgonNguDoc) {
-  return cau.replace(ngonNgu === 'vi' ? /^bạn\s+/ : /^you\s+/, '');
+  return cau.replace(/^bạn\s+/, '');
 }
 
 /*
@@ -154,7 +154,7 @@ export function noiLietKe(items: string[], ngonNgu: NgonNguDoc, dt?: string) {
   const sach = items.map((v, i) => (i === 0 ? v : boChuNgu(v, ngonNgu)));
   if (sach.length <= 1) return sach[0] ?? '';
   if (sach.some((v) => /[,;—]/.test(v))) return sach.join(dt ? `; ${dt} ` : '; ');
-  return `${sach.slice(0, -1).join(', ')} ${ngonNgu === 'vi' ? 'và' : 'and'} ${sach[sach.length - 1]}`;
+  return `${sach.slice(0, -1).join(', ')} và ${sach[sach.length - 1]}`;
 }
 
 function tenCung(cung: Cung, k: KhuonChu) {
@@ -272,7 +272,7 @@ function khoiTheoCung(
    * có giá trị thì mọi câu nói nét sao đi bằng khuôn `CHU_NGUOI`, chủ ngữ là người ấy. Bản tiếng Anh giữ
    * nguyên: nó sẽ bị gỡ hẳn (CELES-107).
    */
-  const nguoi = ngonNgu === 'vi' ? NGUOI_CUA_CUNG[ten] : undefined;
+  const nguoi = NGUOI_CUA_CUNG[ten];
   const goi = nguoi
     ? { nguoi: nguoi.ten, Nguoi: capHoaDau(nguoi.ten), dt: nguoi.dt, Dt: capHoaDau(nguoi.dt) }
     : undefined;

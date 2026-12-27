@@ -65,7 +65,7 @@ function noiLietKe(items: string[], k: KhuonChu, ngonNgu: NgonNguDoc) {
    * mảnh thì cũng không còn chỗ nối nào để giấu.
    */
   if (k.netLaCau) return items.join(' ');
-  const boChuNgu = ngonNgu === 'vi' ? /^bạn\s+/ : /^you\s+/;
+  const boChuNgu = /^bạn\s+/;
   const sach = items.map((v, i) => (i === 0 ? v : v.replace(boChuNgu, '')));
   if (sach.length <= 1) return sach[0] ?? '';
   // Vế cuối vốn nối bằng một gạch ngang. Nhưng vài nét sao tự nó đã có gạch

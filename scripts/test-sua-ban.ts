@@ -185,12 +185,6 @@ async function chinh() {
     }
     kiem(coLoi > 100, `(10) chỉ ${coLoi} ca có lỗi, bài kiểm không canh gì`);
   }
-  // Lời nhờ sửa bằng tiếng Anh nhắc giữ tên sao tiếng Việt.
-  {
-    const b = ban(noi(DAU, DUNG, SAI));
-    const p = dungPromptSuaCau({ ban: b, pl: phanLoaiLoi(b, ctx), khoi: 'x', cauHoi, ngonNgu: 'en' });
-    kiem(/tiếng Anh/.test(p.system) && !/—/.test(p.system), '(11) lời nhờ sửa bản tiếng Anh');
-  }
   // (13) Chữ nước ngoài lọt vào câu tiếng Việt: nhờ viết lại đúng một lần, không được thì giữ nguyên, không bao giờ mất câu.
   {
     const LA = 'Chuyện này vẫn chưa settled nên cứ giữ nhịp cũ.';
@@ -204,8 +198,6 @@ async function chinh() {
       const { kq: k2 } = await chay([ban(noi(DAU, DUNG, LA, CUOI)), lan2]);
       kiem(k2.van === noi(DAU, DUNG, LA, CUOI) && k2.vet.lanGoi === 2, `(13) sửa không được mà mất câu: ${k2.vet.lanGoi} "${k2.van}"`);
     }
-    const anh = await chay([ban('This year your work holds steady. The person above you backs you.')], { ...ctx, ngonNgu: 'en' });
-    kiem(!anh.kq.vet.lan.some((l) => l.viec === 'sua-cau'), '(13) bài tiếng Anh bị coi là chữ lạ');
   }
   // (12) Vết production của lượt: chỉ mã và số, đủ để đếm lượt đúng ngay, lượt sửa câu, lượt báo lỗi.
   {

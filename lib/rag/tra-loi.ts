@@ -101,7 +101,7 @@ export interface DauVaoTraLoi {
    * Ngôn ngữ giao diện của người hỏi. Chỉ đường Focused đọc (câu do mã viết theo
    * ngôn ngữ này); đường STANDARD bỏ qua. Thiếu = 'vi'.
    */
-  ngonNgu?: 'vi' | 'en';
+  ngonNgu?: 'vi';
   /** Meta lượt trước client gửi lại (chưa tin) — chỉ đường Focused đọc, tự kiểm (focused/hieu-cau.ts) */
   luotTruoc?: unknown;
   /** Băm người dùng hiện tại do route tự tính — ràng buộc meta lượt (spec 2.3) */

@@ -66,7 +66,7 @@ import {
 } from './hieu-cau';
 import type { DauVaoPromptFocused } from './prompt';
 import { cauKetLuanNgoaiTam, nhanDangNgoaiTam } from './ngoai-tam';
-import { datMienTruTheoNgonNgu, loiDiTheoNgonNgu, type NgonNgu } from './ngon-ngu';
+import type { NgonNgu } from './ngon-ngu';
 import { tinhMocHopLe, type NguCanhKiem } from './kiem';
 import type { BanNhap } from './hop-dong';
 import { docChieu, gopHuongThang, nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
@@ -86,15 +86,15 @@ export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 /**
  * Bản lời dặn của ô chat (CELES-102). Mặc định `moi`: đo 20 câu bằng model thật ngày 27/12/2026, câu hỏi
  * được đọc đúng phần đời, trả lời nhanh và gọn hơn bản cũ. `CELES_CHAT_LOI_DAN` = cu | gon là lối lùi trong
- * lúc hai bản kia chưa xoá. Bản gọn chỉ viết cho tiếng Việt nên lượt tiếng Anh rơi về bản cũ.
+ * lúc hai bản kia chưa xoá.
  *
  * Không đổi `PHIEN_BAN_FOCUSED`: số đó còn dùng để nhận phiếu lượt trước, đổi là mất phần "vì sao"
  * của mọi cuộc trò chuyện đang dở. Vết tách các bản bằng `loiDan`.
  */
-export function loiDanChat(ngonNgu?: string): LoiDan {
+export function loiDanChat(): LoiDan {
   const co = process.env.CELES_CHAT_LOI_DAN;
   const ban: LoiDan = co === 'cu' || co === 'gon' ? co : 'moi';
-  return ban === 'gon' && ngonNgu === 'en' ? 'cu' : ban;
+  return ban;
 }
 
 /* ------------------------------------------------------------ tiện ích */
@@ -208,7 +208,7 @@ export async function traLoiFocused(
 ): Promise<KetQuaFocused> {
   const coLopHan = lopHanBat();
   const batDau = Date.now();
-  const nn: NgonNgu = vao.ngonNgu === 'en' ? 'en' : 'vi';
+  const nn: NgonNgu = 'vi';
   const lichSu = vao.lichSu ?? [];
   const saoTheoCung = saoChinhTheoCung(vao.laSo);
   // "Năm nay" theo lịch treo tường. Khác năm âm (`vao.namXem`) trong quãng từ 1/1 tới Tết.
@@ -267,7 +267,7 @@ export async function traLoiFocused(
     return docViec({ ...dauVaoKeHoach, tenCachCuc }, keHoach, null);
   };
 
-  const loiDan = loiDanChat(nn);
+  const loiDan = loiDanChat();
   const dauVaoKeHoach = {
     cauHoi,
     laTiepTuChip: vao.laTiepTuChip,
@@ -358,7 +358,7 @@ export async function traLoiFocused(
   };
 
   const traNgay = (cm: CauMa, model: string, khuon: PhanLoai['khuon'], khongTinhLuot = false): KetQuaFocused => {
-    const van = mucAnToan === 'SENSITIVE' ? datMienTruTheoNgonNgu(cm.cau, nn, datMienTruTamLy) : cm.cau;
+    const van = mucAnToan === 'SENSITIVE' ? datMienTruTamLy(cm.cau) : cm.cau;
     const coCauTruc: TraLoiCoCauTruc = { ketLuan: cm.cau, tomTat: cm.cau, yChinh: [], goiYTiep: cm.chip };
     // Chỉ lượt F2 mang câu hỏi lại đang chờ (spec 6.1); giải xong thì lượt sau không mang nữa.
     const choMoi: ChoHoiLai | null =
@@ -464,7 +464,7 @@ export async function traLoiFocused(
     // Tin đầu tiên chỉ là lời chào hay gõ vu vơ: hỏi lại, không gọi model, không tính lượt. Đã có hội thoại thì
     // không hỏi lại nữa, nên không ai bị hỏi vòng vòng.
     if (!lichSu.length && mucAnToan !== 'SENSITIVE' && !so.doiTuong && so.keHoach.chuDe === 'tong-quan' && cauChuaRo(cauHoi)) {
-      return traNgay(hoiLaiChuaRo(nn), 'focused-hoi-ro', phanLoaiSo.khuon, true);
+      return traNgay(hoiLaiChuaRo(), 'focused-hoi-ro', phanLoaiSo.khuon, true);
     }
     // Có cửa sổ tháng nhuận: engine chưa tách nguyệt hạn tháng nhuận → dừng, KHÔNG đọc tháng thường
     // thay vào, không tính lượt (spec v2 §3.3).
@@ -938,15 +938,12 @@ export async function traLoiFocused(
   return {
     van: kq.van,
     loiDi: kq.van
-      ? loiDiTheoNgonNgu(
-          loiDiTiep({
-            chuDe: keHoach.chuDe,
-            lopHan: keHoach.lopHan,
-            yDinh: keHoach.yDinh,
-            cungTrongTam: keHoach.cungLienQuan[0],
-          }),
-          nn
-        )
+      ? loiDiTiep({
+          chuDe: keHoach.chuDe,
+          lopHan: keHoach.lopHan,
+          yDinh: keHoach.yDinh,
+          cungTrongTam: keHoach.cungLienQuan[0],
+        })
       : [],
     coCauTruc,
     goi,

@@ -174,130 +174,7 @@ const VI: Record<MucId, MucChu> = {
   },
 };
 
-const EN: Record<MucId, MucChu> = {
-  menh: {
-    nhan: 'Core',
-    tieuDeMau: {
-      xung: 'You decide fast, but only once you can see the whole thing',
-      manh: 'You know what you want earlier than most people around you',
-      vua: 'You change shape to fit the work, and that is an advantage',
-      mo: 'You are hard to box in, including by yourself',
-    },
-    cauHoi: 'What makes me react differently from other people?',
-  },
-  'phuc-duc': {
-    nhan: 'Inner life',
-    tieuDeMau: {
-      xung: 'You feel short even when everything is enough',
-      manh: 'You have an inner footing that circumstances rarely shake',
-      vua: 'Your calm rests on a few very specific things',
-      mo: 'You rarely ask whether you are alright — light, and risky',
-    },
-    cauHoi: 'What makes me feel settled, and what takes it away?',
-  },
-  'tat-ach': {
-    nhan: 'Rhythm',
-    tieuDeMau: {
-      xung: 'You hold out for a long time, then drop fast',
-      manh: 'Your stamina holds, as long as the pace is not set for you',
-      vua: 'You tire in waves, and the waves are predictable',
-      mo: 'Your body speaks up late — so when it does, it is already late',
-    },
-    cauHoi: 'What are the early signs that I am overloaded?',
-  },
-  'quan-loc': {
-    nhan: 'Work',
-    tieuDeMau: {
-      xung: 'You do best where you both decide and have someone covering you',
-      manh: 'You rise on what you deliver, not on being noticed',
-      vua: 'You need some room to decide, however small, to come alive',
-      mo: 'Work is somewhere you pass through, not where you define yourself',
-    },
-    cauHoi: 'What kind of work environment suits me best?',
-  },
-  'tai-bach': {
-    nhan: 'Money',
-    tieuDeMau: {
-      xung: 'Your money arrives in bursts, not as a steady stream',
-      manh: 'You earn from the thing you are actually good at, which is rare',
-      vua: 'Money reaches you slowly but stays a long time',
-      mo: 'Money is not what your chart talks about — it follows other parts',
-    },
-    cauHoi: 'Where does my money usually leak?',
-  },
-  'thien-di': {
-    nhan: 'Outside',
-    tieuDeMau: {
-      xung: 'People see someone quite different from the person you know',
-      manh: 'You get more done out in the world than at home',
-      vua: 'Your openings come through people, not through listings',
-      mo: 'You do not need to go far to find what you need',
-    },
-    cauHoi: 'What do people usually misread about me?',
-  },
-  'phu-the': {
-    nhan: 'Partner',
-    tieuDeMau: {
-      xung: 'You want closeness, and pull back when it gets too close',
-      manh: 'You choose once and stay a long while',
-      vua: 'You show attachment by doing, not by saying',
-      mo: 'Partnership runs quieter for you than for most',
-    },
-    cauHoi: 'What do I actually need from a partner?',
-  },
-  'huynh-de': {
-    nhan: 'Peers',
-    tieuDeMau: {
-      xung: 'You collaborate well right up until the split has to be agreed',
-      manh: 'You have people standing with you, and you know how to use that',
-      vua: 'You can work with others, but you need the rules set early',
-      mo: 'You are more used to handling it yourself than to calling someone',
-    },
-    cauHoi: 'Should I work alone or with a partner?',
-  },
-  'no-boc': {
-    nhan: 'Network',
-    tieuDeMau: {
-      xung: 'You know a great many people and can lean on very few',
-      manh: 'The people around you are what gets you up after a fall',
-      vua: 'You keep a small circle and feel no need for a wider one',
-      mo: 'Social ties are a means for you, not a place to rest',
-    },
-    cauHoi: 'What kind of people should I keep at a distance?',
-  },
-  'phu-mau': {
-    nhan: 'Origins',
-    tieuDeMau: {
-      xung: 'You carry a standard you did not choose',
-      manh: 'You were backed from above, and it has stayed with you',
-      vua: 'What you took from home shows more in habits than in warmth',
-      mo: 'You built most of what you have yourself',
-    },
-    cauHoi: 'What did my upbringing install in me that I still carry?',
-  },
-  'dien-trach': {
-    nhan: 'Belonging',
-    tieuDeMau: {
-      xung: 'You want a fixed place, and staying in one place overwhelms you',
-      manh: 'You make a place other people want to come to',
-      vua: 'Where you live shifts your state more than you think',
-      mo: 'Home is somewhere to return to, not something to build',
-    },
-    cauHoi: 'How does my living space affect me?',
-  },
-  'tu-tuc': {
-    nhan: 'What you make',
-    tieuDeMau: {
-      xung: 'You can raise something from nothing, and struggle to let it go',
-      manh: 'You have a knack for turning something small into something alive',
-      vua: 'You guide younger people by letting them hit things themselves',
-      mo: 'You think little about what you leave — you are busy with the work',
-    },
-    cauHoi: 'What do I struggle with when handing over something I made?',
-  },
-};
-
-export const CHU_12_CUNG: Record<NgonNguDoc, Record<MucId, MucChu>> = { vi: VI, en: EN };
+export const CHU_12_CUNG: Record<NgonNguDoc, Record<MucId, MucChu>> = { vi: VI, };
 
 /**
  * Chọn dạng tín hiệu từ điểm nổi bật và cờ xung đột.
@@ -366,28 +243,6 @@ export const MO_DAU: Record<NgonNguDoc, Record<KieuMo, readonly string[]>> = {
       'Quãng {tu}–{den} tuổi làm rõ đúng nét này: {net}.',
     ],
   },
-  en: {
-    'nhan-dinh': [
-      'Looking at {chuDe}, the clearest thing is {net}.',
-      'In {chuDe}, what stands out first is {net}.',
-    ],
-    'tinh-huong': [
-      'There are moments when {net} — and that is where {chuDe} shows most.',
-      'Put you in a spot that needs a fast call: {net}.',
-    ],
-    'doi-lap': [
-      '{netHoa} — and that same place is where you are most likely to come up short.',
-      '{netHoa}, and the cost of it sits inside that very trait.',
-    ],
-    'cau-hoi': [
-      'Do you often find yourself {net}? That is not an accident.',
-      'Have you ever wondered why {net}?',
-    ],
-    'moc-thoi-gian': [
-      'In the {tu}–{den} stretch you are in now, {chuDe} is the part that {net}.',
-      'The {tu}–{den} stretch brings out exactly this: {net}.',
-    ],
-  },
 };
 
 /**
@@ -403,11 +258,6 @@ export const MO_DAU_TRONG: Record<NgonNguDoc, readonly string[]> = {
     'Không sao chủ nào đóng ở {chuDe} — cách đọc phần này vì thế phải soi ngược từ phía bên kia.',
     'Chỗ này trống chính tinh, nên {chuDe} ở bạn không có một nét cố định mà đổi theo người bạn đang ở cạnh.',
   ],
-  en: [
-    'No governing star sits in this part, so its character is borrowed from the opposite side.',
-    'This area has no main star, which means it reads through the palace facing it rather than on its own.',
-    'With nothing governing here, this part of you shifts with whoever you are standing next to.',
-  ],
 };
 
 /** Câu thành thật cho phần lá số gần như không nói gì — spec mục 5.2 */
@@ -416,11 +266,6 @@ export const CAU_PHAN_MO: Record<NgonNguDoc, readonly string[]> = {
     'Phần này ở lá số bạn không có nét nào nổi hẳn lên, nên chỉ nên đọc như vài nét phụ.',
     'Lá số nói khá ít ở đây, nên những điều dưới đây chỉ ở mức vừa phải.',
     'Không có gì đủ mạnh ở phần này để nói thành một nhận định chắc.',
-  ],
-  en: [
-    'This part shows no strong signal in your chart — which is itself information: this is not an area that tends to create turbulence for you.',
-    'Your chart is close to silent here. Silence says something too: this rarely becomes a source of trouble for you.',
-    'Nothing here is strong enough to state firmly. Read it as flat ground, not as something to watch.',
   ],
 };
 
@@ -465,31 +310,6 @@ export const CHU_CHANG: Record<
       cauBacCau: null,
     },
   },
-  en: {
-    'ben-trong': {
-      doanKhau:
-        'These three parts describe one thing seen from three sides: who you are, what makes you feel full or short, and what your body can carry. They are not separate — what unsettles you is usually also what tires you before you notice, and both grow out of your strongest trait.',
-      cauBacCau:
-        'But other people do not see that inner part. They see what you build on the outside.',
-    },
-    'con-duong': {
-      doanKhau:
-        'Work, money and opportunity follow one logic in you: they arrive through the same channel and jam at the same point. Read separately they look like three problems; read together they are one mechanism.',
-      cauBacCau:
-        'And the cost of that road is not paid in money — it is paid in time taken from the people closest to you.',
-    },
-    'sat-canh': {
-      doanKhau:
-        'These three parts show three different ways you use other people: one person to lean on, a group to work with, a network to open doors. Where you are strong at one layer, you tend to be thin at another.',
-      cauBacCau:
-        'Those relationships did not start with you. They started with how you were treated before you had any say.',
-    },
-    'de-lai': {
-      doanKhau:
-        'The last stretch closes the loop: what you inherited shapes where you want to belong, and that place decides what you are able to raise. Read back to the first stretch and the trait you thought was yours alone turns out to have been there before you chose it.',
-      cauBacCau: null,
-    },
-  },
 };
 
 /**
@@ -502,7 +322,6 @@ export const MO_DAU_CHANG_KHONG_CHAM: Record<NgonNguDoc, readonly string[]> = {
     'Đi qua quãng {tu}–{den} tuổi, nét gốc ở {chuDe} vẫn vậy: {net}.',
     'Quãng {tu}–{den} tuổi có đổi nhiều thứ, riêng {chuDe} vẫn giữ một nét: {net}.',
   ],
-  en: ['Through ages {tu}–{den}, the core pattern in {chuDe} stays the same: you {net}.'],
 };
 
 /**

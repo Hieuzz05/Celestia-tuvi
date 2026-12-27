@@ -11,7 +11,6 @@
  */
 import { dungTuDien, locTuDien } from '../lib/tu-dien';
 import { vi } from '../lib/i18n/vi';
-import { en } from '../lib/i18n/en';
 
 const CAM = [/an sao/i, /nam phái/i, /bắc phái/i, /copy json/i, /quản trị/i];
 let loi = 0;
@@ -20,7 +19,7 @@ const hong = (s: string) => {
   console.error('  ✗ ' + s);
 };
 
-const ban = { vi: dungTuDien('vi', vi.tuDien), en: dungTuDien('en', en.tuDien) };
+const ban = { vi: dungTuDien('vi', vi.tuDien) };
 
 for (const [nn, ds] of Object.entries(ban)) {
   const daCo = new Set<string>();
@@ -38,12 +37,6 @@ for (const [nn, ds] of Object.entries(ban)) {
   }
 }
 
-ban.vi.forEach((n, i) => {
-  const e = ban.en[i];
-  if (e.nhom !== n.nhom || e.muc.length !== n.muc.length)
-    hong(`nhóm ${n.nhom}: vi ${n.muc.length} mục, en ${e?.muc.length} mục`);
-});
-
 // Tìm không phân biệt dấu: "tu vi" phải ra Tử Vi
 const tim = locTuDien(ban.vi, 'tu vi').flatMap((n) => n.muc.map((m) => m.ten));
 if (!tim.includes('Tử Vi')) hong('tìm "tu vi" không ra Tử Vi');
@@ -54,4 +47,4 @@ if (loi) {
   console.error(`\nĐỎ — ${loi} lỗi`);
   process.exit(1);
 }
-console.log(`Xanh — từ điển ${tong} mục, ${ban.vi.length} nhóm, vi/en khớp`);
+console.log(`Xanh — từ điển ${tong} mục, ${ban.vi.length} nhóm`);

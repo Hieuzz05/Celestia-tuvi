@@ -270,7 +270,6 @@ async function main() {
           lichSu: ca.lichSu ?? [],
           ghiNhatKy: false,
           dungModelPhanLoai: false,
-          ngonNgu: ca.nhom === 'en' ? 'en' : 'vi',
         },
         phienBanHienTai,
         async () => []

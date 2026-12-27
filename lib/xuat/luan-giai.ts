@@ -1,6 +1,7 @@
 import path from 'node:path';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
+import { CHUA_CO_LOI } from '../tuvi/cau-cho';
 
 /**
  * XUẤT LUẬN GIẢI CHUYÊN SÂU ra Excel / PDF (CEL-137) — chỉ tài khoản quản trị.
@@ -106,7 +107,7 @@ export async function taoExcel(g: GoiXuat): Promise<Buffer> {
         c.ten,
         q.id,
         q.cauHoi,
-        q.chuaViet ? '(Celes chưa viết được câu này)' : q.luanGiai,
+        q.chuaViet ? CHUA_CO_LOI : q.luanGiai,
         q.viSao ?? '',
         q.goiY ?? '',
       ]);
@@ -210,7 +211,7 @@ export function taoPdf(g: GoiXuat): Promise<Buffer> {
       canCho(90);
       doc.font('dam').fontSize(12.5).fillColor(MAU.chu).text(`${i + 1}. ${q.cauHoi}`, trai, doc.y, { width: rong, lineGap: 2 });
       doc.moveDown(0.4);
-      if (q.chuaViet) doan('(Celes chưa viết được câu này)', 'nghieng', 10.5, MAU.phu);
+      if (q.chuaViet) doan(CHUA_CO_LOI, 'nghieng', 10.5, MAU.phu);
       else doanVan(q.luanGiai).forEach((d) => doan(d));
       if (q.viSao?.trim()) {
         canCho(40);

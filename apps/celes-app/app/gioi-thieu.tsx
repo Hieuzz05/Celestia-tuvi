@@ -7,7 +7,7 @@ import { BeMatKinh, Chu, Eyebrow, NenVung, NutChinh, NutChu } from '@/giao-dien/
 import { DauCelestia } from '@/giao-dien/icon';
 import { Icon, type TenIcon } from '@/giao-dien/icon-aurora';
 import { ChuCoNhan } from '@/giao-dien/khung-buoc';
-import { useNgonNgu, useT } from '@/i18n/context';
+import { useT } from '@/i18n/context';
 import { useMau, useTheme, useVung } from '@/thiet-ke/theme';
 import { FONT, KHOANG, LE_NGANG } from '@/thiet-ke/token';
 
@@ -27,7 +27,6 @@ export default function ManGioiThieu() {
   const mau = useMau();
   const v = useVung('khoiDau');
   const { theme } = useTheme();
-  const { ngonNgu, datNgonNgu } = useNgonNgu();
   const le = useSafeAreaInsets();
   const id = `chao-${useId().replace(/:/g, '')}`;
 
@@ -49,19 +48,6 @@ export default function ManGioiThieu() {
           paddingBottom: KHOANG.x4,
         }}
       >
-        {/* Đổi ngôn ngữ ngay ở màn đầu — người đọc tiếng Anh không phải mò vào cài đặt */}
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: KHOANG.x1 }}>
-          {(['vi', 'en'] as const).map((n) => (
-            <NutChu
-              key={n}
-              nhan={n.toUpperCase()}
-              mauChu={ngonNgu === n ? mau.chu : mau.chuNhat}
-              onPress={() => datNgonNgu(n)}
-              style={{ minWidth: 44, alignItems: 'center' }}
-            />
-          ))}
-        </View>
-
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 22, paddingVertical: KHOANG.x4 }}>
           <View style={{ width: QUANG, height: QUANG, alignItems: 'center', justifyContent: 'center' }}>
             {theme === 'toi' && (

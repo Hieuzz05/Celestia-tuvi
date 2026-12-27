@@ -225,7 +225,7 @@ export function CauTraLoi({ cau, so, vung = 'laSo' }: { cau: CauV3; so?: number;
 
       {cau.chuaViet ? (
         <Chu kieu="bodySm" mo>
-          {t.luanGiai.chuaViet}
+          {cau.tamAn ? t.luanGiai.tamAn : t.luanGiai.chuaViet}
         </Chu>
       ) : (
         <>

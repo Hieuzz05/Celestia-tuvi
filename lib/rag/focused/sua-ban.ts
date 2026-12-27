@@ -147,7 +147,7 @@ export function phanLoaiLoi(ban: BanNhap | null, ctx: NguCanhKiem): PhanLoaiLoi 
     ({ ma }) => !CHI_DEM.has(ma) && !LOI_CHU.has(ma) && (!THEO_CAU.has(ma) || !coCho.has(ma) || khongRo.has(ma))
   );
   const mem = new Map<number, string[]>();
-  if (ban && ctx.ngonNgu !== 'en') {
+  if (ban) {
     tachManh(ban.answer).forEach((m, i) => {
       const la = m.loai === 'NOI_DUNG' ? chuLa(m.text, ctx.cauHoi) : [];
       if (la.length) mem.set(i, la);
@@ -169,7 +169,6 @@ const LOI_DAN_SUA = `Bạn sửa vài câu trong một câu trả lời tử vi 
 - Xưng "mình", gọi "bạn". Không nhắc mã (F012), không nhắc "dữ kiện" hay "tài liệu".
 - Câu mới phải nối được với câu đứng trước và câu đứng sau.`;
 const LOI_DAN_SUA_Y = `- "Ý ngầm" là điều bài dựa vào mà không in ra. Sửa ý ngầm sai (id "Y1"), và sửa luôn câu nào trong bài dựa vào ý ấy.`;
-const LOI_DAN_SUA_EN = `- Bài viết bằng tiếng Anh: câu sửa cũng bằng tiếng Anh, giữ nguyên tên sao và tên cung tiếng Việt.`;
 const LOI_DAN_SUA_RA = `Trả đúng một JSON: {"cau":[{"id":"C2","moi":"câu đã sửa"}]}`;
 
 export interface DauVaoSuaCau {
@@ -178,10 +177,9 @@ export interface DauVaoSuaCau {
   /** Khối dữ kiện + mốc thời gian của lượt, đúng chữ model viết bài đã thấy */
   khoi: string;
   cauHoi: string;
-  ngonNgu?: string;
 }
 
-export function dungPromptSuaCau({ ban, pl, khoi, cauHoi, ngonNgu }: DauVaoSuaCau): { system: string; user: string } {
+export function dungPromptSuaCau({ ban, pl, khoi, cauHoi }: DauVaoSuaCau): { system: string; user: string } {
   const manh = tachManh(ban.answer);
   const cau = viTriCau(manh);
   const dongLoi = (id: string, loi: readonly LoiCau[]) => `- ${id}: ${loi.map((l) => l.chiTiet).join(' ')}`;
@@ -200,7 +198,7 @@ export function dungPromptSuaCau({ ban, pl, khoi, cauHoi, ngonNgu }: DauVaoSuaCa
       ...[...pl.y].map(([i, l]) => dongLoi(`Y${i + 1}`, l)),
     ].join('\n')}`
   );
-  const system = [LOI_DAN_SUA, ...(pl.y.size ? [LOI_DAN_SUA_Y] : []), ...(ngonNgu === 'en' ? [LOI_DAN_SUA_EN] : []), LOI_DAN_SUA_RA];
+  const system = [LOI_DAN_SUA, ...(pl.y.size ? [LOI_DAN_SUA_Y] : []), LOI_DAN_SUA_RA];
   return { system: system.join('\n'), user: phan.join('\n\n') };
 }
 

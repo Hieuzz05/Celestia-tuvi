@@ -10,7 +10,6 @@
 import { readFileSync } from 'node:fs';
 import { COT_PHAN_HOI_AN_TOAN, LY_DO_PHAN_HOI, chuanHoaPhanHoi, dongPhanHoiAnToan } from '../lib/rag/phan-hoi';
 import { vi } from '../lib/i18n/vi';
-import { en } from '../lib/i18n/en';
 
 let hong = 0;
 function kiem(dk: boolean, ten: string) {
@@ -68,8 +67,8 @@ kiem(/ghiVetTraLoi\(\{[\s\S]{0,200}userId: cong\.userId/.test(h), 'vết trả l
 const a = readFileSync('app/api/admin/can-duyet/route.ts', 'utf-8');
 kiem(a.includes('select(COT_PHAN_HOI_AN_TOAN)') && a.includes('canQuanTri'), 'Cần duyệt: chỉ quản trị, chỉ cột an toàn');
 
-// i18n: đủ khoá cả hai bên
-for (const [ten, t] of [['vi', vi], ['en', en]] as const) {
+// i18n: đủ khoá
+for (const [ten, t] of [['vi', vi]] as const) {
   const p = t.hoiCeles.phanHoi;
   kiem(!!p.huuIch && !!p.khongDung && !!p.hoiLyDo && !!p.camOn && !!p.loi, `${ten}: đủ khoá phản hồi`);
   for (const l of LY_DO_PHAN_HOI) kiem(!!p.lyDo[l], `${ten}: có nhãn lý do ${l}`);

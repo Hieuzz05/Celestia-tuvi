@@ -52,7 +52,7 @@ src/
   thiet-ke/             token Aurora: màu vùng, chữ, bo góc, theme tối/sáng
   giao-dien/            component dùng lại (co-ban.tsx), icon-aurora.tsx,
                         thanh-tab.tsx (thanh tab nổi), tương tác "Vì sao?"
-  i18n/                 VI/EN, vi.ts là nguồn chân lý cấu trúc khoá
+  i18n/                 chữ trong app, chỉ tiếng Việt
   du-lieu/              hồ sơ, bản nháp onboarding, gọi API, ghi sự kiện
 ```
 

@@ -14,7 +14,6 @@ import {
   SO_KHAN_CAP,
 } from '@/lib/rag/an-toan';
 import { traLoiCoCanCu } from '@/lib/rag/tra-loi';
-import { chonNgonNgu, COOKIE_NGON_NGU } from '@/lib/rag/focused/ngon-ngu';
 import type { KetQuaFocused } from '@/lib/rag/focused/tra-loi-focused';
 import { ghiVetPreview } from '@/lib/rag/focused/vet';
 import { bam16, docMetaLuot } from '@/lib/rag/focused/hieu-cau';
@@ -44,25 +43,8 @@ interface Body {
   lichSu?: TinNhan[];
   /** Câu hỏi này đến từ chip gợi ý (goiYTiep) do chính Celes vừa đề xuất ở lượt trước */
   tuChip?: boolean;
-  /** Ngôn ngữ giao diện ('vi' | 'en') — câu do mã viết ở đường Focused theo nó */
-  ngonNgu?: string;
   /** MetaLuot ký HMAC của lượt trợ lý trước (đường Focused, spec 2.3). Sai hình dạng → bỏ */
   luotTruoc?: unknown;
-}
-
-/** Đọc một cookie từ header thô — route này không dùng gì khác của cookie. */
-function docCookie(req: Request, ten: string): string | null {
-  for (const phan of (req.headers.get('cookie') ?? '').split(';')) {
-    const i = phan.indexOf('=');
-    if (i > 0 && phan.slice(0, i).trim() === ten) {
-      try {
-        return decodeURIComponent(phan.slice(i + 1).trim());
-      } catch {
-        return null;
-      }
-    }
-  }
-  return null;
 }
 
 const soHopLe = (v: unknown, min: number, max: number) =>
@@ -221,7 +203,7 @@ export async function POST(req: Request) {
       namNay: namDuongHienTai(),
       lichSu,
       laTiepTuChip: body.tuChip === true,
-      ngonNgu: chonNgonNgu(body.ngonNgu, docCookie(req, COOKIE_NGON_NGU)),
+      ngonNgu: 'vi',
       // Đã đo ở trên, trước khi đặt chỗ — truyền xuống để khỏi đo lại
       mucAnToan: anToan.muc,
       requestId,

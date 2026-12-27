@@ -11,7 +11,7 @@ import type { HuongQuang } from './luan-han';
  * chứ không về thuật ngữ, và không hứa hẹn kết quả.
  */
 
-export type NgonNguDoc = 'vi' | 'en';
+export type NgonNguDoc = 'vi';
 
 export interface NetSao {
   /**
@@ -175,135 +175,6 @@ const NET_VI: Record<string, NetSao> = {
   },
 };
 
-const NET_EN: Record<string, NetSao> = {
-  'Tử Vi': {
-    manh: 'you tend to end up as the one who has to decide, even when you never asked for it',
-    can: 'enough room to arrange things your own way',
-    manhCau:
-      'You often end up the one who has to decide, even when you never asked for it.',
-    canCau:
-      'You need enough room to arrange things your own way. Being managed too closely is what drains you fastest.',
-    tieuDeCan: 'What lets you work at your best',
-  },
-  'Thiên Cơ': {
-    manh: 'you think fast, enjoy untangling problems, and often see a route others have not spotted',
-    can: 'work that keeps changing so you do not go stale, and someone who hears your reasoning out',
-    manhCau:
-      'You think fast, enjoy untangling problems, and often see a route others have not spotted.',
-    canCau:
-      'You need work that keeps changing so you do not go stale. You also need someone who hears your reasoning out before deciding.',
-    tieuDeCan: 'What keeps you interested',
-  },
-  'Thái Dương': {
-    manh: 'you easily become the one pulling the group along, giving first and counting your share later',
-    can: 'to be acknowledged plainly, because you rarely claim credit for yourself',
-    manhCau:
-      'You usually take the lead and help the whole group move forward, giving before you count your own share.',
-    canCau:
-      'You need your contribution named plainly, because you rarely bring up your own effort or ask for credit.',
-    tieuDeCan: 'What makes you feel valued',
-  },
-  'Vũ Khúc': {
-    manh: 'you get things actually done, decide cleanly, and measure everything by concrete results',
-    can: 'a clear target and real authority over resources, instead of having to please everyone',
-    manhCau:
-      'You decide cleanly and measure everything by concrete results rather than promises.',
-    canCau:
-      'You need a clear target and real say over money and people. Having to please several sides at once is what wears you down.',
-    tieuDeCan: 'What helps you work effectively',
-  },
-  'Thiên Đồng': {
-    manh: 'you are easy to be around, find your own enjoyment, and rarely push your stress onto others',
-    can: 'just enough outside pressure, because you tend to postpone whatever has no deadline',
-    manhCau:
-      'You are easy to be around, find your own enjoyment, and rarely push your stress onto others.',
-    canCau:
-      'You get going more easily with a clear deadline or a little push from outside. Without a fixed date, you tend to leave things for later.',
-    tieuDeCan: 'What makes things easier for you',
-  },
-  'Liêm Trinh': {
-    manh: 'you hold a firm set of personal principles and keep to them even when it costs you',
-    can: 'a fair environment, because you react strongly when the rules get bent',
-    manhCau:
-      'You hold a firm set of personal principles and keep to them even when it costs you.',
-    canCau:
-      'You need a fair environment. When the rules get bent you find it hard to look away, even when it is not your business.',
-    tieuDeCan: 'What lets you commit for the long run',
-  },
-  'Thiên Phủ': {
-    manh: 'you keep a group steady and become the person others come to when things get messy',
-    can: 'a baseline of security, so you can afford to try the riskier thing',
-    manhCau:
-      'You keep a group steady and are usually the person others come to when things get messy.',
-    canCau:
-      'You need a sense of safety before you are ready to try something new or take a risk. Knowing you have something to fall back on makes you surer of your choices.',
-    tieuDeCan: 'What helps you move forward with confidence',
-  },
-  'Thái Âm': {
-    manh: 'you notice a lot, remember detail, and look after people without making noise about it',
-    can: 'time alone to refill, and someone who asks after you first',
-    manhCau:
-      'You notice a lot, remember detail, and look after people quietly, without saying so.',
-    canCau:
-      'You need time alone to refill. You also hope someone asks after you first, rather than having to raise it yourself.',
-    tieuDeCan: 'What helps you get your energy back',
-  },
-  'Tham Lang': {
-    manh: 'you pick up new things eagerly, connect widely, and adapt very quickly',
-    can: 'variety — but also one centre of gravity so you do not spread too thin',
-    manhCau:
-      'You pick up new things eagerly, connect widely, and adapt to new settings very quickly.',
-    canCau:
-      'You need variety so you do not feel boxed in. But you also need one centre of gravity, or things spread thin and go nowhere.',
-    tieuDeCan: 'What helps you go the distance',
-  },
-  'Cự Môn': {
-    manh: 'what you say carries weight, and you tend to ask the question everyone else avoids',
-    can: 'to be able to say things straight, because holding it in is what wears you down',
-    manhCau:
-      'What you say carries weight, and you tend to ask the question everyone else avoids.',
-    canCau:
-      'You need to be able to say what you think, because holding it in too long is what wears you down.',
-    tieuDeCan: 'What takes the weight off you',
-  },
-  'Thiên Tướng': {
-    manh: 'you are dependable, you keep your word, and you often end up mediating',
-    can: 'to know clearly which side you are on, because ambiguity sits badly with you',
-    manhCau:
-      'You are dependable, you keep your word, and you often end up mediating when there is friction.',
-    canCau:
-      'You need to know clearly which side you are on. Sitting in ambiguity too long is what unsettles you most.',
-    tieuDeCan: 'What keeps you at ease',
-  },
-  'Thiên Lương': {
-    manh: 'you stay level when things get tangled and often become the steady one for those younger',
-    can: 'meaning in the work itself — a well-paid but hollow role will not hold you long',
-    manhCau:
-      'When things get tangled you stay level and help everyone find a way through. You are also the person younger people come to for advice or a hand.',
-    canCau:
-      'You need to see the point of what you are doing. A well-paid but hollow role will not hold you for long.',
-    tieuDeCan: 'What keeps you committed to your work',
-  },
-  'Thất Sát': {
-    manh: 'you decide quickly, carry the consequences, and are not afraid to start over',
-    can: 'a fight worth having, because things that are too smooth drain your drive',
-    manhCau:
-      'You decide quickly, carry the consequences, and are not afraid to start over.',
-    canCau:
-      'You need a target hard enough and worth enough to see through. Things that run too smoothly drain your drive.',
-    tieuDeCan: 'What keeps your drive up',
-  },
-  'Phá Quân': {
-    manh: 'you are willing to tear down the old arrangement and rebuild it the way you believe in',
-    can: 'people who trust you mid-way through, because that is when you are most easily misread',
-    manhCau:
-      'When an approach stops convincing you, you are willing to start again rather than keep it out of habit.',
-    canCau:
-      'You need people who trust you mid-way through, because that is when you are most easily misread.',
-    tieuDeCan: 'What carries you through a hard stretch',
-  },
-};
-
 /** Nét chủ đạo của từng cung chức năng */
 const CHU_DE_VI: Record<string, string> = {
   Mệnh: 'việc hiểu chính mình, biết mình muốn sống ra sao và mong người khác nhìn nhận mình thế nào',
@@ -320,21 +191,6 @@ const CHU_DE_VI: Record<string, string> = {
   'Huynh Đệ': 'anh chị em, bạn bè đồng trang lứa hoặc những người đang cùng bạn đi qua một chặng đường',
 };
 
-const CHU_DE_EN: Record<string, string> = {
-  Mệnh: 'understanding yourself, how you want to live, and how you want to be seen',
-  'Phụ Mẫu': 'the generation above you and the people who shaped you',
-  'Phúc Đức': 'inner quiet and what genuinely matters to you',
-  'Điền Trạch': 'home, workplace, and building a settled life for the long run',
-  'Quan Lộc': 'work, the role you hold, and where it is heading',
-  'Nô Bộc': 'friends, colleagues, and the circle around you',
-  'Thiên Di': 'going out, travelling, and the chances that arrive from outside',
-  'Tật Ách': 'health, daily rhythm, and what quietly wears you down',
-  'Tài Bạch': 'money and how you build steadiness for yourself',
-  'Tử Tức': 'children, the generation after you, or what you want to keep and hand on',
-  'Phu Thê': 'your relationship and how you build it with a partner',
-  'Huynh Đệ': 'siblings, people your own age, or those walking a stretch of road with you',
-};
-
 const DO_SANG_VI: Record<string, string> = {
   M: 'miếu',
   V: 'vượng',
@@ -342,15 +198,6 @@ const DO_SANG_VI: Record<string, string> = {
   L: 'lợi',
   B: 'bình hoà',
   H: 'hãm',
-};
-
-const DO_SANG_EN: Record<string, string> = {
-  M: 'at its strongest',
-  V: 'thriving',
-  D: 'well placed',
-  L: 'favourable',
-  B: 'neutral',
-  H: 'constrained',
 };
 
 /** Khuôn câu — {ngoac} được thay bằng giá trị thật lúc dựng */
@@ -546,24 +393,11 @@ export interface KhuonChu {
   tenCung: Record<string, string>;
 }
 
-/** Tên cung hiển thị — tiếng Anh giữ kèm tên gốc để người học Tử Vi vẫn đối chiếu được */
-const TEN_CUNG_EN: Record<string, string> = {
-  Mệnh: 'Self',
-  'Phụ Mẫu': 'Parents',
-  'Phúc Đức': 'Wellbeing',
-  'Điền Trạch': 'Property',
-  'Quan Lộc': 'Career',
-  'Nô Bộc': 'Friends',
-  'Thiên Di': 'Travel',
-  'Tật Ách': 'Health',
-  'Tài Bạch': 'Wealth',
-  'Tử Tức': 'Children',
-  'Phu Thê': 'Partnership',
-  'Huynh Đệ': 'Siblings',
-};
-
+/** Tên cung hiển thị trong Quick Read */
 const TEN_CUNG_VI: Record<string, string> = Object.fromEntries(
-  Object.keys(TEN_CUNG_EN).map((k) => [k, k])
+  ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ'].map(
+    (k) => [k, k]
+  )
 );
 
 /**
@@ -688,94 +522,6 @@ const PHU_TINH_VI: Record<string, string> = {
   'LN Văn Tinh': 'chuyện học, thi hoặc viết lách dễ có kết quả rõ hơn các mặt khác',
 };
 
-const PHU_TINH_EN: Record<string, string> = {
-  'Tả Phù': 'usually have someone step in at the right moment, especially when you have not asked',
-  'Hữu Bật': 'often get help from people who owe you nothing — usually people you once helped',
-  'Văn Xương': 'express yourself clearly, so anything that has to be written or presented plays to your strength',
-  'Văn Khúc': 'have an eye for what is well made, and persuade people through feel more than argument',
-  'Thiên Khôi': 'tend to meet people further along who will point the way, usually by chance',
-  'Thiên Việt': 'get picked out by people with standing, though usually later than you would like',
-  'Lộc Tồn': 'hold on to your share reliably, at the cost of avoiding risk more than you need to',
-  'Thiên Mã': 'cannot sit still for long; changing place, work or method is what lifts you',
-  'Kình Dương': 'are decisive once you have chosen, and the price is usually friction with people around you',
-  'Đà La': 'tend to see things drag — what should take a month easily becomes half a year',
-  'Hỏa Tinh': 'flare up fast and cool just as fast, so anything that needs staying power is where you drop it',
-  'Linh Tinh': 'wear down slowly rather than blow up: what tires you is small but long',
-  'Địa Không': 'often spend effort on things that come to nothing, which is also why you think unlike others',
-  'Địa Kiếp': 'can lose suddenly where you thought you were safe, so this is not the place to put everything',
-  'Thiên Hình': 'hold to your rules strictly, and usually punish yourself harder than anyone else would',
-  'Thiên Riêu': 'feel things keenly, and are easily pulled toward what you know you should not',
-  'Đào Hoa': 'get noticed easily, usually before you have done anything about it',
-  'Hồng Loan': 'find that closeness here arrives naturally, with little arranging',
-  'Thiên Hỷ': 'tend to get good news carried to you by someone else rather than earned alone',
-  'Cô Thần': 'can feel alone in a full room, and often step outside before anyone leaves you out',
-  'Quả Tú': 'keep distance by reflex, so anyone coming closer has to be more patient than usual',
-  'Thiên Khốc': 'keep brushing against unfinished business, and the grief arrives later than the event',
-  'Thiên Hư': 'feel empty even when nothing is missing — this is a feeling, not a circumstance',
-  'Long Trì': 'get further by keeping proportion, especially where people value restraint',
-  'Phượng Các': 'have taste and outward charm, so you often get picked on first impression',
-  'Quốc Ấn': 'are handed work with real authority, usually earlier than your years',
-  'Ân Quang': 'get remembered when opportunities come round, even when you never asked',
-  'Thiên Quý': 'meet people willing to help, usually people with no prior tie to you',
-  'Thiên Không': 'see what seemed secured slip at the last moment, so nothing here is done until it is done',
-  'Kiếp Sát': 'lose something right when you need it most, usually to causes outside your reach',
-  'Phá Toái': 'watch things here break at the last stretch, where only finishing was left',
-  'Hóa Lộc': 'this area tends to open real opportunity, not just a pleasant feeling',
-  'Hóa Quyền': 'this is where you hold the decision, and carry the heavier responsibility for it',
-  'Hóa Khoa': 'this is where others recognise you — the reputation arrives before the result',
-  'Hóa Kỵ': 'this area snags and has to be redone often, and is also where you learn the most',
-
-  // Bổ sung 20/09/2026 — khớp với bản tiếng Việt, xem ghi chú ở PHU_TINH_VI
-  'Thái Tuế': 'this year you end up the one who has to speak, sign, or answer for something in front of others',
-  'Thiếu Dương': 'good news or an invitation arrives earlier than you are ready for, usually through someone you know',
-  'Tang Môn': 'you are likely to part with something, or see off someone, that has been with you a long while',
-  'Thiếu Âm': 'things get settled quietly, with few people knowing, and you would rather not talk about it',
-  'Quan Phù': 'paperwork, contracts, or one round of explaining yourself to a third party comes up',
-  'Tử Phù': 'something in motion stops for good, and the hard part is accepting it will not restart',
-  'Tuế Phá': 'a plan already set gets cut across midway, usually from outside rather than by you',
-  'Long Đức': 'someone speaks up for you at the tightest moment, and it eases faster than you expected',
-  'Bạch Hổ': 'things arrive fast and loud, and often have to be handled the same day rather than tomorrow',
-  'Phúc Đức': 'family or someone older steps in, usually right when you have run out of room to move',
-  'Điếu Khách': 'you get pulled into other people’s business — visiting, replying, standing in for someone',
-  'Trực Phù': 'something has to happen on the exact day, with no moving it, even when you are busy elsewhere',
-  'Bác Sĩ': 'people bring you their tangles to sort out, including things that are not your job',
-  'Lực Sĩ': 'you carry several heavy things at once, and rarely mention that you are carrying them',
-  'Thanh Long': 'there are stretches when things simply run: work lands, people fit, money arrives on time',
-  'Tiểu Hao': 'money leaves in small amounts many times over, and you only notice at the end of the month',
-  'Tướng Quân': 'once you start you finish, but you get short with anyone slower than you',
-  'Tấu Thư': 'what you say and write carries weight, and you get picked to present for the group',
-  'Phi Liêm': 'you are easily talked about behind your back, or misread through someone else’s retelling',
-  'Hỷ Thần': 'a small good thing lands just as you are tired, usually from family rather than work',
-  'Bệnh Phù': 'tiredness drags on longer than it should, and you tend to ignore it until you have to stop',
-  'Đại Hao': 'a large sum leaves your hands in a short time, usually for something you cannot put off',
-  'Phục Binh': 'someone holds back from saying it straight, so you find out later than you needed to',
-  'Quan Phủ': 'you may have to settle right and wrong with someone in authority, from paperwork to an old promise',
-  'Tam Thai': 'you get placed among the people with standing, even without asking for the seat',
-  'Bát Tọa': 'your place in the group holds steady, even when things shift around you',
-  'Thai Phụ': 'people with authority keep an eye on you, especially around study and exams',
-  'Phong Cáo': 'what you did gets written down, not just spoken of',
-  'Thiên Quan': 'you fit roles with clear duties, someone above to sign off, and rules to lean on',
-  'Thiên Phúc': 'when things get hard there is usually a way back, and help comes from somewhere you did not expect',
-  'Hoa Cái': 'you prefer working alone your own way, so you come across as distant without meaning to',
-  'Thiên Tài': 'you pick up many different things quickly, but stop as soon as you know just enough',
-  'Thiên Thọ': 'you can hold a steady routine for a long time, and recover faster than others your age',
-  'Thiên Trù': 'food and a roof are rarely the problem, and you often get invited or looked after when it is tight',
-  'Thiên Y': 'you know how to look after yourself, and get pointed to the right person at the right time',
-  'Giải Thần': 'what looked serious tends to come undone at the last moment, sometimes from one well-placed word',
-  'Thiên Giải': 'someone takes on the hardest part for you, and the weight lifts without you having to ask',
-  'Địa Giải': 'a mess cools down on its own after a few days, as long as you do not force it while it is hot',
-  'Thiên Đức': 'people give way to you, usually because you kept your word on something small',
-  'Nguyệt Đức': 'a woman in the family or the team steps in exactly when you are running out',
-  'Đường Phù': 'there are stretches of clear backing, when the work and the people line up for a short while',
-  'Thiên La': 'you feel held in one place, wanting to move but unable to, usually because of an older tie',
-  'Địa Võng': 'many small things pin you at once; untangle one and the next one holds',
-  'Thiên Thương': 'you lose money or a person somewhere you had already put a lot of yourself',
-  'Thiên Sứ': 'something arrives very suddenly, often just as you had decided everything was settled',
-  'Lưu Hà': 'you run into something involving water, travelling, or one delay outside your control',
-  'Đẩu Quân': 'careful with money and slow to spend, in exchange reserved and hard to get close to at first',
-  'LN Văn Tinh': 'study, exams, or writing tend to show clearer results than anything else',
-};
-
 /**
  * Vòng Thái Tuế GỐC: nét cả đời (CELES-72, C4; viết lại từng sao ở CELES-87).
  * Bảng `netPhuTinh` của các sao này tả chuyện trong một năm (lưu Thái Tuế); sao gốc an
@@ -816,13 +562,6 @@ const THAI_TUE_GOC_VI: Record<string, string> = {
   'Thiếu Âm': 'dễ tin người, nên hay chịu thiệt vì tin nhầm',
   'Long Đức': 'không hợp tranh giành, giữ phần mình hiền lành thì yên hơn là cố hơn thua',
 };
-
-const THAI_TUE_GOC_EN = theoThe([
-  'tend to step forward, speak plainly and take on work with your name on it, so you are trusted and also clash more',
-  'tend to inherit what is already there and to have someone covering you, rarely having to fight for it',
-  'tend to push back against what feels unfair, and have to work harder to be heard',
-  'tend to give up your share, putting in more than comes back and seldom asking for it',
-]);
 
 /** Nét của một sao GỐC trên lá số: vòng Thái Tuế lấy nét cả đời, không lấy chuyện của một năm */
 export function netSaoGoc(k: KhuonChu, ten: string): string | undefined {
@@ -869,36 +608,6 @@ const NET_CAN_VI: Record<string, string> = {
   'Hóa Khoa': 'làm được mà ít người thấy, tiếng tốt ở phần này khó đến đúng lúc',
   'Văn Xương': 'giấy tờ, chữ nghĩa ở phần này dễ sơ suất, cần đọc kỹ trước khi ký',
   'Văn Khúc': 'lời nói hay mà dễ lệch ý, nói ra rồi mới thấy không như mình định',
-};
-const NET_THUAN_EN: Record<string, string> = {
-  'Kình Dương': 'are decisive and willing to take on hard work, and that force is used in the right place here',
-  'Đà La': 'are persistent, slow but sure, and see through what you take on',
-  'Hỏa Tinh': 'speed up fast when needed, and that heat goes into the work',
-  'Linh Tinh': 'are quietly sharp and steady, often noticing things before others do',
-  'Địa Không': 'think differently and are willing to drop the old way for a new one',
-  'Địa Kiếp': 'dare to go big and can handle upheaval; new things often come from where others hesitate',
-  'Hóa Kỵ': 'this area gets close attention: what others skip, you keep and follow through',
-  'Cô Thần': 'look after things yourself and keep a firm hold on money and work, rarely needing to ask',
-  'Quả Tú': 'are discreet and careful, so what you have here rarely wears away',
-  'Thiên Không': 'rarely get caught up in illness, and what comes passes quickly',
-  'Kiếp Sát': 'are brave and take on the hard, risky work others avoid',
-  'Phá Toái': 'are willing to tear down the old way and rebuild, with more bounce than most',
-};
-const NET_TRUNG_EN: Record<string, string> = {
-  'Cô Thần': 'like handling things alone, which is sometimes a strength and sometimes keeps people away',
-  'Quả Tú': 'keep some distance out of habit; discreet, but people need time to get close',
-  'Thiên Không': 'rise fast and fall fast: good at getting around problems, less good at keeping what you gained',
-  'Kiếp Sát': 'are hot-blooded and willing to gamble, sometimes brave, sometimes rash',
-  'Phá Toái': 'often want to break things open and start over; change here brings both gains and losses',
-  'Lưu Hà': 'speak sharply and argue well, but should take care around water and long trips',
-};
-const NET_CAN_EN: Record<string, string> = {
-  'Lộc Tồn': 'what you hold here wears away easily, and holding too tight ties your hands',
-  'Hóa Lộc': 'chances in this area do come but are hard to keep for long',
-  'Hóa Quyền': 'you want the final say here without enough footing, so it easily turns into strain',
-  'Hóa Khoa': 'you get things done but few people see it; credit here rarely comes on time',
-  'Văn Xương': 'paperwork and wording here are easy to slip on, so read carefully before signing',
-  'Văn Khúc': 'words come out well but drift from what you meant',
 };
 
 /** Nét của một sao gốc theo CHIỀU nó đang đứng (thuan / can / yeu / hai-mat / trung) */
@@ -1044,21 +753,6 @@ const TRANG_SINH_VI: Record<string, string> = {
   'Tuyệt': 'đang ở chỗ đứt đoạn, thứ gì đứt ở đây thường không nối lại như cũ',
   'Thai': 'đang manh nha một hướng mới, chưa thành hình nhưng đã bắt đầu',
   'Dưỡng': 'đang ở đoạn nuôi dưỡng, làm chậm mà chắc thì về sau đỡ phải sửa',
-};
-
-const TRANG_SINH_EN: Record<string, string> = {
-  'Trường Sinh': 'sits at the start of a cycle: nothing has taken shape yet, but what you plant here takes',
-  'Mộc Dục': 'sits where attention scatters — whatever is new looks better than what is half done',
-  'Quan Đới': 'is on the way up, with just enough strength to take on something larger',
-  'Lâm Quan': 'is at the strongest stretch of the cycle, able to carry more than usual',
-  'Đế Vượng': 'is at the peak: strong, and also the easiest place to get complacent',
-  'Suy': 'is easing downward, so holding serves you better than opening more',
-  'Bệnh': 'is running thin — pushing past your limit here usually costs you later',
-  'Tử': 'sits at the bottom of the cycle, where the old thing will not be revived — usually a time to let go',
-  'Mộ': 'is in the storing stretch: better suited to gathering and ordering than to expanding',
-  'Tuyệt': 'sits at a break, and what snaps here rarely joins back the same way',
-  'Thai': 'is where a new direction stirs — not formed yet, but begun',
-  'Dưỡng': 'is in the nurturing stretch, where slow and solid saves you repairs later',
 };
 
 export const KHUON: Record<NgonNguDoc, KhuonChu> = {
@@ -1468,348 +1162,5 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       nhipThang: 'Trong tháng {thang} âm ({khoang} dương lịch), phần dễ được nhắc tới là {chuDe}.',
     },
     tenCung: TEN_CUNG_VI,
-  },
-
-  en: {
-    netSao: NET_EN,
-    netPhuTinh: PHU_TINH_EN,
-    netThaiTueGoc: THAI_TUE_GOC_EN,
-    netTheoChieu: { thuan: NET_THUAN_EN, can: NET_CAN_EN, trung: NET_TRUNG_EN },
-    netTrangSinh: TRANG_SINH_EN,
-    chuDeCung: CHU_DE_EN,
-    doSang: DO_SANG_EN,
-    netLaCau: true,
-    noiVaiVe: ' ',
-    noiVeCuoi: ' ',
-    noiVeCuoiKhongGach: ' ',
-    diemNoiBat: {
-      nhom: 'What stands out',
-      tieuDe: 'What you are good at',
-      tieuDeTrong: 'You adapt to wherever you are',
-      trong:
-        'No major star sits in your Self house — a chart without a governing star. Reading it means looking at the stars in the house opposite to understand your character. Read that way, you adapt easily to circumstances and show different sides of yourself in different settings.',
-    },
-    dieuThuongCan: {
-      nhom: 'What you tend to need',
-      tieuDe: 'What makes things easier for you',
-      mo: '{net}',
-      /*
-       * "— that is where…" chứ không phải "… is where…".
-       *
-       * Chủ đề cung khi thì số ít ("money and how you build steadiness"), khi
-       * thì số nhiều ("work, the role you hold, and where it is heading"). Một
-       * khuôn dùng thẳng động từ to be sẽ sai hợp số ở đúng một nửa số lá số.
-       */
-      moTrong: '{chuDe} — that is where most of your care goes.',
-      dong: ' {chuDe} — that is where most of your care goes.',
-    },
-    giaiDoan: {
-      nhom: 'This season',
-      tieuDe: 'Worth noticing in {nam}',
-      daiVan: 'In this stretch, you are paying more attention to {chuDe}.',
-      nam: 'In {nam} specifically, your attention may turn more toward {chuDe}.',
-      nhacXuHuong:
-        'These are themes you may care about more; it does not mean any particular thing will happen.',
-    },
-    linhVuc: {
-      congViecNhom: 'About work',
-      tinhCamNhom: 'About relationships',
-      congViecTieuDe: 'How you tend to operate at work',
-      tinhCamTieuDe: 'How you tend to be alongside someone',
-      co: 'In the area of {chuDe}, what stands out is: {net}.',
-      trong:
-        'No major star sits in the {chuDe} part of your chart, so it draws from the house opposite — usually making you adaptable here, but also more changeable depending on the situation and the person.',
-    },
-    canCu: {
-      cungTai: '{ten} in {chi}',
-      cungTaiY:
-        'In your chart, {ten} falls in {chi}. That is the starting point everything else is read from.',
-      saoDong: '{sao}, {sang}',
-      saoDongY:
-        '{sao} sits here and is {sang} — that level tells you whether the star’s character shows plainly or gets held back.',
-      saoDongTrong: '{sao} sits here.',
-      tuHoaY:
-        '{sao} shifts how the above expresses itself, so the same set of stars can still play out differently.',
-      tuanTriet: '{ten} falls on this house',
-      tuanTrietY:
-        '{ten} makes this house slow to show its character — it usually only becomes clear after a stretch of time.',
-      thanCu: 'Body house in {cung}',
-      thanCuY:
-        'The Body house shows where most of your life force goes, usually becoming clear from midlife onward. Yours falls in {cung}.',
-      giaiDoanTuoi: 'Ages {tu}–{den} in {cung}',
-      giaiDoanTuoiY:
-        'The chart splits life into ten-year stretches. The one you are in falls on {cung} ({chi}), so that house’s theme runs louder than usual.',
-      namUngVao: '{nam} maps to {cung}',
-      namUngVaoY:
-        'Each year maps to a different house. {nam} (lunar age {tuoi}) falls on {cung}, so that house’s theme comes up more often during the year.',
-      thangUngVao: 'Month {thang} maps to {cung}',
-      thangUngVaoY:
-        'Within a year, each month maps to a house in turn. Month {thang} of {nam} falls on {cung}, so that house’s concerns surface more easily over this short stretch.',
-    },
-    luanHan: {
-      nhipTien: 'Push',
-      nhipGiu: 'Hold the rhythm',
-      nhipRaSoat: 'Review',
-      nhipThuHep: 'Narrow down',
-      nhipTienMo:
-        'The supporting factors outweigh the resisting ones. This is a stretch you can push, as long as you push where you are already strong.',
-      nhipTienNheMo:
-        'This stretch leans open, though not everywhere. One or two things you are sure of will go further than pushing on all fronts.',
-      nhipGiuMo:
-        'Support and resistance are close to even. Keeping the machine you already have running usually beats opening a new front.',
-      nhipRaSoatMo:
-        'A few things want checking before you carry on. Not a stop — a look at what you are leaning on.',
-      nhipThuHepMo:
-        'Resisting factors are the stronger side. Pulling in what is spread thin is usually less costly than trying to hold all of it.',
-      chuDeChinh: 'The main theme',
-      tieuDeGiaiDoan: 'A long stretch leaning toward {chuDe}',
-      tieuDeNam: '{nam}: {chuDe} is what surfaces most easily',
-      tieuDeThang: 'Month {thang} of {nam}: a short rhythm around {chuDe}',
-      subline:
-        'Below is what is worth noticing in this stretch, and what led Celes to say so.',
-      tanDung: 'Worth using',
-      luuY: 'Worth watching',
-      tanDungTrong:
-        'Nothing stands out as a clear tailwind here — usually a stretch where results come from steady work rather than from an opening.',
-      luuYTrong:
-        'No resisting factor stands out. In a stretch like this, the thing most likely to go wrong is complacency.',
-      nhipHanhDong: 'Suggested rhythm',
-      nhomTongHop: 'Putting it together',
-      nenLop: 'What this stretch sits on',
-      lopDaiVan: 'Ages {tu}–{den} in {cung}',
-      lopNam: '{nam} in {cung}',
-      lopThang: 'Month {thang} in {cung}',
-      nhomLop: 'Layers in play',
-      nhomCung: 'Focus house',
-      nhomSao: 'Major / supporting stars',
-      nhomTamPhuong: 'Trine and opposition',
-      nhomTuHoa: 'Four Transformations',
-      nhomVongSao: 'Tuần / Triệt / travelling stars',
-      nhomQuyTac: 'Rule source',
-      quyTacMo:
-        'The rule set and version used for this stretch. Recorded so the same reading can be reproduced later.',
-      linhVuc: {
-        'cong-viec': { nhan: 'Work & direction', cung: 'Quan Lộc' },
-        'tai-chinh': { nhan: 'Money', cung: 'Tài Bạch' },
-        'tinh-cam': { nhan: 'Relationships', cung: 'Phu Thê' },
-        'gia-dinh': { nhan: 'Family', cung: 'Phụ Mẫu' },
-        'suc-khoe': { nhan: 'Health & energy', cung: 'Tật Ách' },
-        'tinh-than': { nhan: 'Inner life', cung: 'Phúc Đức' },
-      },
-      taiO: 'in',
-      netThuan: [
-        'In {chuDe}, what is holding you up is that {net}.',
-        'The {chuDe} side has something to lean on: {net}.',
-        'What runs smoothly in this stretch sits in {chuDe}, specifically that {net}.',
-      ],
-      netCan: [
-        'In {chuDe}, the place that snags is that {net}.',
-        'The {chuDe} side is where to tread carefully: {net}.',
-        'What drains you in this stretch sits in {chuDe}, specifically that {net}.',
-      ],
-      netCanChinh: [
-        'In {chuDe}, what to watch is overplaying the fact that {net}.',
-        'The {chuDe} side snags not from weakness but from too large a dose of this: {net}.',
-        'In this stretch, {chuDe} is where the strength turns on you: {net}.',
-      ],
-      chamVao: [
-        ' This stretch runs straight into that house, so this side is more likely to be live than usual.',
-        ' The stretch under view passes through that house, so this is the side to watch first.',
-        ' That house is within reach of this stretch, so this side rarely stays quiet for long.',
-      ],
-      khongChamVao: [
-        ' This stretch does not touch that house, so this side usually keeps its existing rhythm.',
-        ' That house sits outside the stretch under view, so this side moves less.',
-        ' The stretch under view does not pass through that house, so this is not where to spend effort yet.',
-      ],
-      tuanTrietCau: '{ten} sits on {cung} and blunts the good of the bright stars there — {chuDe} is usually slow to show up when needed',
-      tuanTrietGiaiCau: '{ten} sits on {cung} and eases the hard side of the weak stars there — {chuDe} is lighter than those stars suggest',
-      tuanTrietChanCau: '{ten} sits on {cung} and also blocks the good coming from outside — take {chuDe} slowly and steadily',
-      tuanTrietTatAchCau: '{ten} sits on {cung}: serious illness and major accidents are eased. See a doctor all the same if something feels wrong',
-      linhVucCo: [
-        '{nhan} is read from {cung}: {trangThai}.{them}',
-        'Seen from {cung}, {nhan} shows that {trangThai}.{them}',
-        'For {nhan}, the place to look is {cung}, and there {trangThai}.{them}',
-      ],
-      linhVucTrong: '{nhan} cannot be read from this chart.',
-      trangThaiThuan: 'things here tend to find a way through, with few closed doors',
-      trangThaiCan: 'things here tend to stall halfway and finish later than planned',
-      trangThaiCanBang: 'neither side clearly wins, so it follows wherever you put your effort',
-      khongThayTheYTe:
-        'The health section is about rhythm and energy levels, and is no substitute for medical advice.',
-    },
-    luanSau: {
-      linhVuc: {
-        'tinh-cach': {
-          nhom: 'Character',
-          tieuDe: 'Your temperament, and how you react',
-          cauHoi: 'Explain my Self house in plain language.',
-        },
-        'cong-viec': {
-          nhom: 'Work & direction',
-          tieuDe: 'The environment that lets you perform',
-          cauHoi: 'Where do I tend to get stuck at work?',
-        },
-        'tai-loc': {
-          nhom: 'Money',
-          tieuDe: 'How you create and hold resources',
-          cauHoi: 'Where am I out of balance with money?',
-        },
-        'tinh-duyen': {
-          nhom: 'Partnership',
-          tieuDe: 'How you attach to someone',
-          cauHoi: 'What is my current relationship teaching me?',
-        },
-        'gia-dao': {
-          nhom: 'Family',
-          tieuDe: 'The role you tend to carry at home',
-          cauHoi: 'What role am I carrying at home without noticing?',
-        },
-        'quan-he': {
-          nhom: 'Social circle',
-          tieuDe: 'Where you stand among the people around you',
-          cauHoi: 'Which kind of relationship is draining me?',
-        },
-        'van-han': {
-          nhom: 'This season',
-          tieuDe: 'The rhythm you are moving through',
-          cauHoi: 'What should I prioritise in this season?',
-        },
-        'phat-trien': {
-          nhom: 'Where to grow',
-          tieuDe: 'What is worth working on to go further',
-          cauHoi: 'Which of my strengths am I leaving unused?',
-        },
-      },
-      ketLuanCo: [
-        'In the area of {chuDe}, what stands out most about you is {net}.',
-        'On {chuDe}: the first thing that shows is {net}.',
-        'When things touch {chuDe}, what surfaces first is {net}.',
-        'About {chuDe}, one fairly clear pattern in how you operate is {net}.',
-      ],
-      ketLuanTrong:
-        'No major star sits in the {chuDe} part of your chart, so it draws its character from the house opposite.',
-      doanNet: [
-        'Day to day, that shows up as {net}.',
-        'It does not travel alone: it comes with {net}.',
-        'Trailing behind it is {net}.',
-        'Given long enough it becomes habit: {net}.',
-      ],
-      doanCan: [
-        'Without the following, the strength above sags fast: {can}.',
-        'The price is a condition you rarely voice: {can}.',
-        'For that trait to hold rather than flare in bursts, you need {can}.',
-        'Whether this area is strong is decided less by the stars than by your having {can}.',
-      ],
-      doanSangRo: [
-        'At {sang} it surfaces early and needs almost no favourable conditions — others usually see it before you do.',
-        'At {sang}, this became habit early rather than something you had to practise.',
-        'Brightness {sang} makes it show by default, including when you were not trying to.',
-      ],
-      doanSangKim: [
-        'Only at {sang}, so it is real but circumstance keeps checking it — wanting one thing and managing another is familiar here.',
-        'At {sang} this stays potential more than habit: it needs the right setting to come out.',
-        'Brightness {sang} makes this area pay in time before it takes shape, so do not read that slowness as lack of ability.',
-      ],
-      doanTuHoa:
-        '{sao} falls here, so the same set of stars plays out differently: this area tends to be pushed harder, or twisted out of its usual shape.',
-      doanTuHoaRo: '{sao} falls here: {net}.',
-      doanTuanTriet:
-        'There is {ten} sitting here, softening both the good and the hard side, so this area usually shows up later and milder.',
-      doanTuanTrietGiai:
-        'There is {ten} sitting here and it eases the hard side, so this area weighs less than the stars suggest.',
-      doanTuanTrietBe:
-        'There is {ten} sitting here, blunting the good of the favourable stars, so this area tends to arrive late: many people go through a stretch of being out of step before they see how they actually are here.',
-      doanTuanTrietChan:
-        'There is {ten} sitting here while the palace has no main star and already holds a difficult one, so good things from outside struggle to arrive and what you have is hard to use. Go slowly and steadily here.',
-      doanTuanTrietTatAch:
-        'There is {ten} sitting here, which eases serious illness and major accidents. It does not mean you never fall ill, and how much it helps depends on the whole chart. See a doctor if something feels wrong.',
-      doanTamPhuong:
-        'This part does not stand alone: it draws from {hoTro}, and {xung} shines on it from the opposite side.',
-      doanTrong:
-        'Because it borrows from the house opposite, you are usually adaptable here, but also more changeable depending on the situation and the person.',
-      doanPhuTinh: [
-        'In the same place, you {net}.',
-        'Layered on top, you {net}.',
-        'More concretely, you {net}.',
-        'Right beside it, you {net}.',
-      ],
-      doanDoiCung: {
-        thuan: [
-          '{cung} shines across with {sao} and supports this area: what is missing here is often made up from that side.',
-          'From {cung}, {sao} shines across in the same direction, so this area has more to lean on.',
-          'Across in {cung}, {sao} favours this side, so this area gets help from people or circumstances.',
-        ],
-        can: [
-          '{cung} shines across with {sao} in a weak position, so this area often carries extra weight from that side, though a star shining across weighs less than one sitting here.',
-          'From {cung}, {sao} shines across unfavourably, so things here are often slowed by what is going on in {cung}.',
-        ],
-        haiMat: [
-          '{cung} shines across with {sao}, partly supporting and partly complicating this area, depending on which side is stronger at the time.',
-          'From {cung}, {sao} shines across both ways: more to lean on, but also some of your strength goes to things over there.',
-        ],
-        yeu: [
-          '{cung} shines across with {sao}, but that star is weak, so this area gets less support than usual.',
-          'From {cung}, {sao} shines across without much strength, so the support from that side is there but thin.',
-        ],
-        ky: 'Hóa Kỵ sits in {cung} and shines straight across, so this area often snags because of things in {cung}.',
-        kyNhe: 'Hóa Kỵ sits in {cung} and shines straight across, so things in {cung} often slow this area down, though it still gets done.',
-      },
-      doanDoiCungTrong:
-        'Facing it is {cung}, and no major star sits there either, so this area is pulled less firmly in any one direction — freer, but with less to lean on.',
-      doanTrangSinh: [
-        'Read this by the stretch rather than a single slice, because on rhythm it {net}.',
-        'Set against the vitality cycle, this is the stretch where it {net}.',
-        'Whether to push or to hold comes down to rhythm, and right now it {net}.',
-      ],
-      doanGiaiDoanCham: [
-        'The stretch from age {tu} to {den} does touch this area, so this is when it is more likely to be live — in opportunity as much as in friction.',
-        'Ages {tu}–{den} shine straight onto this area: what has been smouldering tends to surface as something concrete in this stretch.',
-        'Because the stretch from {tu} to {den} runs through exactly here, this is the part worth attention now rather than later.',
-      ],
-      doanGiaiDoanKhongCham: [
-        'The stretch you are in does not shine here, so this area usually keeps its existing rhythm until the next one.',
-        'The current stretch does not touch this area directly — it still runs, it just runs quietly.',
-        'This is not the part the current stretch brings forward, so do not read its quietness as a problem.',
-      ],
-      cauHoiPhanChieu: {
-        'tinh-cach': 'When did you last act exactly as described above — and did it leave you lighter or more tired?',
-        'cong-viec': 'Is your current work letting that strength out, or blocking it?',
-        'tai-loc': 'Which spending habit of yours have you never actually questioned?',
-        'tinh-duyen': 'What do you keep hoping the other person will understand without you saying it?',
-        'gia-dao': 'Is the role you carry at home one you chose, or one nobody else would take?',
-        'quan-he': 'Among the people around you, who fills you up and who drains you?',
-      },
-      vanHanKetLuan: 'The stretch you are moving through leans toward {chuDe}.',
-      vanHanDan: 'See it by long stretch, year and month under Your journey.',
-      phatTrienKetLuan: 'To go further, the ground worth working lies around {chuDe}.',
-      phatTrienManh: 'The capital you already hold, more often forgotten than missing, is that {net}.',
-      phatTrienCan: 'The gap sits on the other side, and it does not arrive on its own: {can}.',
-      phatTrienHoi:
-        'One question worth asking: when did you last use that strength properly, and why did you stop?',
-    },
-    hanhTrinh: {
-      giaiDoanNhan: 'Ages {tu}–{den}',
-      giaiDoanPhu: 'Around {tuNam}–{denNam}',
-      thangNhan: 'Lunar month {thang}',
-      tuoiAm: 'lunar age {tuoi}',
-      chuDeCo: [
-        'Leans toward {chuDe}.',
-        'The centre of gravity falls on {chuDe}.',
-        'This stretch turns around {chuDe}.',
-      ],
-      chuDeNet: [
-        'The most usable trait here is that {net}.',
-        'What tends to hold you up in that stretch is that {net}.',
-        'This side usually comes alive through the fact that {net}.',
-      ],
-      chuDeTrong: 'Nothing stands out sharply in this stretch — usually a time that keeps its existing rhythm.',
-      nhipNhom: 'What is in motion',
-      nhipTieuDe: 'Your lunar month {thang} of {nam}',
-      nhipGiaiDoan: 'You are in the stretch from age {tu} to {den}, with its centre of gravity on {chuDe}.',
-      nhipNam: 'In {nam} specifically, the theme most likely to surface is {chuDe}.',
-      nhipThang: 'Within lunar month {thang} ({khoang} by the solar calendar), the part most likely to come up is {chuDe}.',
-    },
-    tenCung: TEN_CUNG_EN,
   },
 };

@@ -19,7 +19,6 @@ import { cacChuLopHan, cacLoiHoaLopHan, ghiLopHoa, khuonLoiHoa, suaLopHoa, type 
 import { boMarkdown } from '../sua-chua';
 import { docBanNhap, type BanNhap, type LoiCung, type MaLoiCung } from './hop-dong';
 import { chonChip, type NguCanhKiem } from './kiem';
-import { datMienTruTheoNgonNgu } from './ngon-ngu';
 import { dungPromptFocused, khoiChoSuaCau, type DauVaoPromptFocused } from './prompt';
 import {
   CHI_DEM, apDungSua, banDuPhong, boPhanSai, dungPromptSuaCau, phanLoaiLoi, sachBangMa, sachRoi, type PhanLoaiLoi,
@@ -118,7 +117,7 @@ export async function chayFocused(v: {
     vet.suaCau = ghi;
     const t0 = Date.now();
     try {
-      const prompt = dungPromptSuaCau({ ban, pl, khoi: khoiChoSuaCau(v.prompt), cauHoi: v.prompt.cauHoiGoc, ngonNgu: ctx.ngonNgu });
+      const prompt = dungPromptSuaCau({ ban, pl, khoi: khoiChoSuaCau(v.prompt), cauHoi: v.prompt.cauHoiGoc });
       const { kq, lan } = await goiModel('sua-cau', { ...prompt, maxTokens: MAX_TOKENS_SUA_CAU });
       const sua = apDungSua(ban, pl, kq.text, ctx);
       const sau = phanLoaiLoi(sua.ban, ctx);
@@ -211,7 +210,7 @@ export async function chayFocused(v: {
   const vanTho = [ctx.cauMa.join(' '), ban.answer].filter(Boolean).join('\n\n');
   const van =
     ctx.mucAnToan === 'SENSITIVE'
-      ? datMienTruTheoNgonNgu(vanTho, ctx.ngonNgu ?? 'vi', datMienTruTamLy)
+      ? datMienTruTamLy(vanTho)
       : vanTho;
   return { van, chip: chonChip(ban.suggestedQuestions, ctx), banNhap: ban, provider, model, doTreMs, vet };
 }
