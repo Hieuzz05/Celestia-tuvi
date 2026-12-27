@@ -1,7 +1,16 @@
 import { cungDaiVan, tamPhuongTuChinh, type Cung, type LaSo } from './ansao';
 import { PHU_TINH_TRONG_YEU } from './phu-tinh-trong-yeu';
 import { CHINH_TINH } from './constants';
-import { KHUON, netSaoTheoChieu, type KhuonChu, type NgonNguDoc } from './quick-read-noi-dung';
+import {
+  KHUON,
+  NGUOI_CUA_CUNG,
+  coNetNguoi,
+  doiSangNguoi,
+  netNguoi,
+  netSaoTheoChieu,
+  type KhuonChu,
+  type NgonNguDoc,
+} from './quick-read-noi-dung';
 import { chieuCungDoi, chieuSao, chieuTuanTriet } from './chieu-sao';
 import {
   CHANG,
@@ -19,7 +28,9 @@ import {
   CAU_PHAN_MO,
   CHU_12_CUNG,
   CHU_CHANG,
+  CHU_NGUOI,
   MO_DAU,
+  MO_DAU_CHANG_KHONG_CHAM,
   MO_DAU_TRONG,
   THU_TU_KIEU_MO,
   dangTinHieu,
@@ -133,14 +144,17 @@ function boChuNgu(cau: string, ngonNgu: NgonNguDoc) {
   return cau.replace(ngonNgu === 'vi' ? /^bạn\s+/ : /^you\s+/, '');
 }
 
-function noiLietKe(items: string[], k: KhuonChu, ngonNgu: NgonNguDoc) {
+/*
+ * Nối các mẩu nét trong MỘT câu. Ba khoá `noiVaiVe` / `noiVeCuoi` của bảng chữ là một dấu cách, đúng cho Quick
+ * Read vì ở đó mỗi mẩu là một câu trọn; ở đây mẩu là một vế, nối bằng dấu cách thì ra "…khi việc rối quen
+ * tự xoay xở" (CELES-76). Vế nào tự nó đã có dấu phẩy hay gạch ngang thì nối bằng chấm phẩy, để người đọc
+ * còn biết đâu là hết một nét.
+ */
+export function noiLietKe(items: string[], ngonNgu: NgonNguDoc) {
   const sach = items.map((v, i) => (i === 0 ? v : boChuNgu(v, ngonNgu)));
   if (sach.length <= 1) return sach[0] ?? '';
-  // Vế cuối vốn nối bằng một gạch ngang. Nhưng vài nét sao tự nó đã có gạch
-  // ngang bên trong, và hai gạch ngang trong một câu thì chỗ nối thứ hai đọc như
-  // bị chắp. Gặp trường hợp đó thì nối bằng liên từ thường.
-  const noiCuoi = sach.some((v) => v.includes('—')) ? k.noiVeCuoiKhongGach : k.noiVeCuoi;
-  return `${sach.slice(0, -1).join(k.noiVaiVe)}${noiCuoi}${sach[sach.length - 1]}`;
+  if (sach.some((v) => /[,;—]/.test(v))) return sach.join('; ');
+  return `${sach.slice(0, -1).join(', ')} ${ngonNgu === 'vi' ? 'và' : 'and'} ${sach[sach.length - 1]}`;
 }
 
 function tenCung(cung: Cung, k: KhuonChu) {
@@ -253,8 +267,23 @@ function khoiTheoCung(
   const khuon = (bt: readonly string[]) => chonBienThe(bt, hat);
   const chinh = chinhTinhCua(cung);
 
-  const net = chinh.map((s) => k.netSao[s.ten]?.manh).filter(Boolean) as string[];
-  const can = chinh.map((s) => k.netSao[s.ten]?.can).filter(Boolean) as string[];
+  /*
+   * Cung cha mẹ, anh chị em, bạn bè, bạn đời, con cái: sao tả NGƯỜI ẤY, không tả người xem (CELES-17). `nguoi`
+   * có giá trị thì mọi câu nói nét sao đi bằng khuôn `CHU_NGUOI`, chủ ngữ là người ấy. Bản tiếng Anh giữ
+   * nguyên: nó sẽ bị gỡ hẳn (CELES-107).
+   */
+  const nguoi = ngonNgu === 'vi' ? NGUOI_CUA_CUNG[ten] : undefined;
+  const goi = nguoi
+    ? { nguoi: nguoi.ten, Nguoi: capHoaDau(nguoi.ten), dt: nguoi.dt, Dt: capHoaDau(nguoi.dt) }
+    : undefined;
+  const net = chinh.flatMap((s) => {
+    const v = k.netSao[s.ten]?.manh;
+    return v ? [nguoi ? netNguoi(ten, s.ten, v) : v] : [];
+  });
+  const can = chinh.flatMap((s) => {
+    const v = k.netSao[s.ten]?.can;
+    return v ? [nguoi ? doiSangNguoi(ten, v) : v] : [];
+  });
 
   /*
    * Ba đoạn, mỗi đoạn một nhiệm vụ kể chuyện — KHÔNG phải mỗi dữ kiện một câu.
@@ -277,32 +306,38 @@ function khoiTheoCung(
   // Đoạn 1 — cấu trúc này tạo ra gì trong đời sống
   const doanCauTruc: string[] = [];
   if (!net.length) {
-    doanCauTruc.push(k.luanSau.doanTrong);
+    doanCauTruc.push(goi ? dien(khuon(CHU_NGUOI.trong), goi) : k.luanSau.doanTrong);
   } else if (net.length > 1) {
     // Chỉ nói những sao CHƯA nằm ở câu kết luận, bằng không nửa đoạn này lặp
     // nguyên văn dòng ngay phía trên.
     doanCauTruc.push(
-      capHoaDau(dien(khuon(k.luanSau.doanNet), { net: noiLietKe(net.slice(1), k, ngonNgu) }))
+      capHoaDau(
+        dien(khuon(goi ? CHU_NGUOI.net : k.luanSau.doanNet), { ...goi, net: noiLietKe(net.slice(1), ngonNgu) })
+      )
     );
   }
 
   const doSang = chinh.find((s) => s.doSang)?.doSang;
   if (doSang) {
-    const mau = khuon(SANG_RO.has(doSang) ? k.luanSau.doanSangRo : k.luanSau.doanSangKim);
+    const ro = SANG_RO.has(doSang);
+    const mau = goi
+      ? khuon(ro ? CHU_NGUOI.sangRo : CHU_NGUOI.sangKim)
+      : khuon(ro ? k.luanSau.doanSangRo : k.luanSau.doanSangKim);
     doanCauTruc.push(dien(mau, { sang: k.doSang[doSang] ?? doSang }));
   }
 
   const tuHoa = cung.sao.filter((x) => x.loai === 'tu-hoa');
-  const cauTuHoa = (ten: string) => {
-    const netTh = k.netPhuTinh[ten];
-    return netTh
-      ? dien(k.luanSau.doanTuHoaRo, { sao: ten, net: netTh })
-      : dien(k.luanSau.doanTuHoa, { sao: ten });
+  const cauTuHoa = (x: (typeof tuHoa)[number]) => {
+    const netTh = k.netPhuTinh[x.ten];
+    if (!netTh) return dien(k.luanSau.doanTuHoa, { sao: x.ten });
+    if (!goi) return dien(k.luanSau.doanTuHoaRo, { sao: x.ten, net: netTh });
+    const netRieng = netNguoi(ten, x.ten, netTh, chieuSao(laSo, cung, x).chieu);
+    return dien(CHU_NGUOI.tuHoa, { ...goi, sao: x.ten, net: netRieng });
   };
   // Hóa Kỵ không mặc định là cản: Kỵ đắc ở tứ mộ, Kỵ gặp Nhật Nguyệt ở Sửu Mùi… là
   // điều kiện tốt (CELES-72). Chỉ Kỵ ra chiều 'can' mới vào đoạn các sao làm khó.
   const kyCan = tuHoa.filter((y) => y.ten === 'Hóa Kỵ' && chieuSao(laSo, cung, y).chieu === 'can');
-  for (const x of tuHoa.filter((y) => !kyCan.includes(y))) doanCauTruc.push(cauTuHoa(x.ten));
+  for (const x of tuHoa.filter((y) => !kyCan.includes(y))) doanCauTruc.push(cauTuHoa(x));
 
   // Đoạn 2 — các sao liên kết đỡ hay làm khó phần này
   const cd = chieuCungDoi(laSo, cung);
@@ -335,11 +370,11 @@ function khoiTheoCung(
         : tt.ly === 'giai'
           ? k.luanSau.doanTuanTrietGiai
           : tt.ly === 'be'
-            ? k.luanSau.doanTuanTrietBe
+            ? goi ? khuon(CHU_NGUOI.tuanTrietBe) : k.luanSau.doanTuanTrietBe
             : tt.ly === 'chan'
               ? k.luanSau.doanTuanTrietChan
               : k.luanSau.doanTuanTriet;
-    doanLienKet.push(dien(mau, { ten: tenVong }));
+    doanLienKet.push(dien(mau, { ...goi, ten: tenVong }));
   }
 
   // Phụ tinh chia theo CHIỀU tại cung này, không theo tên
@@ -349,8 +384,11 @@ function khoiTheoCung(
   const netCua = (ds: typeof phu) => {
     const ra: string[] = [];
     for (const x of ds) {
-      const net = netSaoTheoChieu(k, x.ten, chieuSao(laSo, cung, x).chieu);
-      if (!net || ra.length >= 2) continue;
+      const { chieu } = chieuSao(laSo, cung, x);
+      const netChung = netSaoTheoChieu(k, x.ten, chieu);
+      // Sao phụ chưa có câu viết cho người thân thì bỏ: nét chung của nó nói chuyện của người xem.
+      if (!netChung || ra.length >= 2 || (goi && !coNetNguoi(x.ten))) continue;
+      const net = goi ? netNguoi(ten, x.ten, netChung, chieu) : netChung;
       if (net.includes('—') && ra.some((r) => r.includes('—'))) continue;
       ra.push(net);
     }
@@ -365,24 +403,33 @@ function khoiTheoCung(
 
   if (phuCan.length) {
     doanLienKet.push(
-      capHoaDau(dien(khuon(k.luanSau.doanPhuTinh), { net: noiLietKe(phuCan, k, ngonNgu) }))
+      capHoaDau(
+        dien(khuon(goi ? CHU_NGUOI.phuTinh : k.luanSau.doanPhuTinh), { ...goi, net: noiLietKe(phuCan, ngonNgu) })
+      )
     );
   }
-  for (const x of kyCan) doanLienKet.push(cauTuHoa(x.ten));
+  for (const x of kyCan) doanLienKet.push(cauTuHoa(x));
 
   // Đoạn 3 — nó cần điều kiện gì, và đang ở nhịp nào
   const doanDieuKien: string[] = [];
   if (can.length) {
     doanDieuKien.push(
-      capHoaDau(dien(khuon(k.luanSau.doanCan), { can: boChuNgu(noiLietKe(can, k, ngonNgu), ngonNgu) }))
+      capHoaDau(
+        dien(khuon(goi ? CHU_NGUOI.can : k.luanSau.doanCan), {
+          ...goi,
+          // Người thân thì một điều họ cần là đủ; bài này viết cho người đang đọc, không phải cho họ
+          can: boChuNgu(noiLietKe(goi ? can.slice(0, 1) : can, ngonNgu), ngonNgu),
+        })
+      )
     );
   }
   if (phuDo.length) {
     // Lệch một nhịp so với đoạn nói điểm vướng, để hai đoạn không mở bằng cùng một khuôn
     doanDieuKien.push(
       capHoaDau(
-        dien(chonBienThe(k.luanSau.doanPhuTinh, hat + 1), {
-          net: noiLietKe(phuDo, k, ngonNgu),
+        dien(chonBienThe(goi ? CHU_NGUOI.phuTinh : k.luanSau.doanPhuTinh, hat + 1), {
+          ...goi,
+          net: noiLietKe(phuDo, ngonNgu),
         })
       )
     );
@@ -393,14 +440,16 @@ function khoiTheoCung(
 
   // Giai đoạn đang chạy có chạm vào lĩnh vực này không — thông tin quyết định
   // người đọc nên để tâm phần này bây giờ hay để dành cho quãng sau.
-  if (giaiDoan?.daiVan) {
-    const trong = new Set([
+  const chamChang =
+    !!giaiDoan &&
+    [
       giaiDoan.chiIndex,
       ...tamPhuongTuChinh(giaiDoan.chiIndex).tamHop,
       tamPhuongTuChinh(giaiDoan.chiIndex).xungChieu,
-    ]);
+    ].includes(cung.chiIndex);
+  if (giaiDoan?.daiVan) {
     doanDieuKien.push(
-      trong.has(cung.chiIndex)
+      chamChang
         ? dien(khuon(k.luanSau.doanGiaiDoanCham), {
             tu: giaiDoan.daiVan.tuTuoi,
             den: giaiDoan.daiVan.denTuoi,
@@ -424,9 +473,17 @@ function khoiTheoCung(
    * phải bỏ chủ ngữ của nó, bằng không thành "của bạn là bạn dễ…".
    */
   const netDau = net.length ? boChuNgu(net[0], ngonNgu) : '';
+  // Chưa vào đại vận nào (trẻ nhỏ) thì không có quãng tuổi để mở bài: "Ở quãng – tuổi…" là câu hỏng.
+  const kieu = kieuMo === 'moc-thoi-gian' && !giaiDoan?.daiVan ? 'nhan-dinh' : kieuMo;
+  const moDau = goi
+    ? CHU_NGUOI.moDau[kieu]
+    : kieu === 'moc-thoi-gian' && !chamChang
+      ? MO_DAU_CHANG_KHONG_CHAM[ngonNgu]
+      : MO_DAU[ngonNgu][kieu];
   const ketLuan = !net.length
-    ? dien(chonBienThe(MO_DAU_TRONG[ngonNgu], hat), { chuDe })
-    : dien(chonBienThe(MO_DAU[ngonNgu][kieuMo], hat), {
+    ? dien(chonBienThe(goi ? CHU_NGUOI.moDauTrong : MO_DAU_TRONG[ngonNgu], hat), { ...goi, chuDe })
+    : dien(chonBienThe(moDau, hat), {
+        ...goi,
         chuDe,
         net: netDau,
         netHoa: capHoaDau(netDau),

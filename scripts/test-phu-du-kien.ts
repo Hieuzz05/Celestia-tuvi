@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { lapLaSo, tamPhuongTuChinh, type Cung, type LaSo } from '../lib/tuvi/ansao';
 import { chuDeCua, dungDuKien, laSaoNang } from '../lib/rag/v3/du-kien';
 import { CAU_HOI_V3 } from '../lib/rag/v3/khung';
-import { KHUON } from '../lib/tuvi/quick-read-noi-dung';
+import { KHUON, NGUOI_CUA_CUNG, netNguoi } from '../lib/tuvi/quick-read-noi-dung';
 
 const mau = JSON.parse(readFileSync(join(__dirname, 'mau-ansao.json'), 'utf8')).mau as Record<string, string>;
 const dsLaSo: LaSo[] = Object.keys(mau).map((k) => {
@@ -31,10 +31,19 @@ const NAM_XEM = 2026;
 const nghia = (ten: string) => KHUON.vi.netPhuTinh[ten] ?? KHUON.vi.netSao[ten]?.manh ?? KHUON.vi.netTrangSinh[ten];
 /** "Tên (độ sáng…): nghĩa" hoặc "Tên: nghĩa" — có câu nghĩa ngay sau tên trong cùng F### */
 // Nét theo chiều (CELES-72): sao đổi chiều mang nét của bảng thuan / can thay nét gốc
+// Vòng Thái Tuế gốc có lời cả đời riêng (CELES-87), không mang lời "năm nay" của sao lưu
 const cacNghia = (ten: string) =>
-  [nghia(ten), KHUON.vi.netTheoChieu.thuan[ten], KHUON.vi.netTheoChieu.can[ten], KHUON.vi.netTheoChieu.trung[ten]].filter(Boolean) as string[];
-const coNghia = (noiDung: string, ten: string) =>
-  cacNghia(ten).some((n) => noiDung.includes(n.slice(0, 24))) && new RegExp(`${ten}( \\([^)]*\\))?: `).test(noiDung);
+  [KHUON.vi.netThaiTueGoc[ten] ?? nghia(ten), KHUON.vi.netTheoChieu.thuan[ten], KHUON.vi.netTheoChieu.can[ten], KHUON.vi.netTheoChieu.trung[ten]].filter(Boolean) as string[];
+// Cung người thân đọc chính thì nghĩa phải là lời nói về NGƯỜI ấy (CELES-17), không phải nét của người xem.
+// Trừ khi cung đó là cung Thân: câu hỏi về chính mình vẫn đọc nó như Thân.
+const nghiaTaiCung = (ten: string, c: Cung, che: string) => {
+  const goc = cacNghia(ten);
+  if (che !== 'chinh' || !NGUOI_CUA_CUNG[c.tenCung]) return goc;
+  const nguoi = goc.flatMap((n) => ['trung', 'thuan', 'can', 'yeu'].map((ch) => netNguoi(c.tenCung, ten, n, ch)));
+  return c.laCungThan ? [...nguoi, ...goc] : nguoi;
+};
+const coNghia = (noiDung: string, ten: string, c: Cung, che: string) =>
+  nghiaTaiCung(ten, c, che).some((n) => noiDung.includes(n.slice(0, 24))) && new RegExp(`${ten}( \\([^)]*\\))?: `).test(noiDung);
 
 type Dem = { co: number; tong: number };
 const dem: Record<string, Dem> = {};
@@ -64,7 +73,7 @@ for (const laSo of dsLaSo) {
         if (canNghia && nghia(s.ten)) {
           // Chính tinh ở Mệnh / Thân-được-hỏi đi qua Nghĩa nền (manhCau), không qua "Tên: nét"
           const quaNen = che === 'chinh' && s.loai === 'chinh-tinh' && f.noiDung.includes('Nghĩa nền') && f.noiDung.includes(`${s.ten}: `);
-          const dat = quaNen || coNghia(f.noiDung, s.ten);
+          const dat = quaNen || coNghia(f.noiDung, s.ten, c, che);
           cong(`${che} · có nghĩa · ${nhom}`, dat);
           if (!dat && loi.length < 8) loi.push(`${q.id} ${c.tenCung} (${che}): ${s.ten} thiếu nghĩa`);
         }

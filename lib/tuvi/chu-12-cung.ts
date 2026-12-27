@@ -491,3 +491,82 @@ export const CHU_CHANG: Record<
     },
   },
 };
+
+/**
+ * Kiểu mở "mốc thời gian" khi chặng mười năm này KHÔNG chạm cung đang đọc. Kiểu mở chia xoay vòng, còn
+ * câu cuối bài nói thẳng "quãng hiện tại không chạm phần này"; mở bằng "quãng này làm rõ đúng nét ấy" là
+ * hai câu trong một khối nói ngược nhau (27/12/2026).
+ */
+export const MO_DAU_CHANG_KHONG_CHAM: Record<NgonNguDoc, readonly string[]> = {
+  vi: [
+    'Đi qua quãng {tu}–{den} tuổi, nét gốc ở {chuDe} vẫn vậy: {net}.',
+    'Quãng {tu}–{den} tuổi có đổi nhiều thứ, riêng {chuDe} vẫn giữ một nét: {net}.',
+  ],
+  en: ['Through ages {tu}–{den}, the core pattern in {chuDe} stays the same: you {net}.'],
+};
+
+/**
+ * KHUÔN CÂU CHO CUNG NGƯỜI THÂN (CELES-17): cha mẹ, anh chị em, bạn bè, bạn đời, con cái. Sao ở năm cung này
+ * tả người ấy, không tả người xem, nên câu nào cũng phải có chủ ngữ là người ấy. `{nguoi}` là cách gọi đầy
+ * đủ, `{dt}` là chữ gọi lại; `{Nguoi}`, `{Dt}` viết hoa đầu câu. Mỗi chỗ ít nhất ba biến thể: năm khối dùng
+ * chung một bộ khuôn mà một cụm sáu chữ không được lặp quá hai khối (`test-12-cung.ts`).
+ */
+export const CHU_NGUOI = {
+  moDau: {
+    'nhan-dinh': [
+      'Nhìn vào {nguoi}, nét rõ nhất là {net}.',
+      'Nói tới {nguoi}, điều đáng kể trước tiên là {net}.',
+    ],
+    'tinh-huong': [
+      'Có việc cần tới nhau mới thấy rõ: {nguoi} {net}.',
+      'Gặp chuyện phải quyết nhanh là thấy ngay: {nguoi} {net}.',
+    ],
+    'doi-lap': [
+      '{Nguoi} {net}. Ở gần lâu mới thấy hết mặt được lẫn mặt khó của nét ấy.',
+      '{Nguoi} {net}. Cái giá của nét đó, người ở gần thấy rõ nhất.',
+    ],
+    'cau-hoi': ['Bạn có để ý {nguoi} {net} không?', 'Đã khi nào bạn nhận ra {nguoi} {net} chưa?'],
+    'moc-thoi-gian': [
+      'Quãng {tu}–{den} tuổi này, muốn hiểu {nguoi} thì bắt đầu từ một nét: {net}.',
+      'Bước qua quãng {tu}–{den} tuổi, nhìn {nguoi} vẫn thấy một nét: {net}.',
+    ],
+  } satisfies Record<KieuMo, readonly string[]>,
+  moDauTrong: [
+    'Không sao chính nào đóng ở phần của {nguoi}, nên chỗ này phải nhìn sang cung đối diện mà đọc.',
+    'Muốn hiểu {nguoi} thì nhìn sang cung đối diện, vì chỗ này không có sao chính đóng.',
+    'Phần của {nguoi} trống sao chính, không gói được vào một nét cố định.',
+  ],
+  net: ['{Dt} cũng {net}.', 'Đi cùng nét ấy, {dt} {net}.', 'Thêm vào đó, {dt} {net}.'],
+  can: [
+    'Điều {dt} cần nhất: {can}.',
+    'Thứ giữ {dt} ở trạng thái tốt nhất: {can}.',
+    'Muốn gần nhau dễ hơn, nhớ điều {dt} cần: {can}.',
+  ],
+  phuTinh: [
+    'Cùng chỗ đó, {dt} {net}.',
+    'Thực tế hơn: {dt} {net}.',
+    'Đi liền với nó, {dt} {net}.',
+    'Nhìn kỹ hơn, {dt} {net}.',
+  ],
+  tuHoa: 'Có {sao} rơi vào đây: {dt} {net}.',
+  sangRo: [
+    'Ở mức {sang}, nét ấy lộ rõ và gần như lúc nào cũng có.',
+    'Độ sáng {sang} khiến nét ấy dễ thấy ngay cả khi không thuận.',
+    'Vì ở mức {sang}, nét ấy bền, ít thay đổi theo hoàn cảnh.',
+  ],
+  sangKim: [
+    'Chỉ ở mức {sang} nên nét ấy có thật mà không phải lúc nào cũng hiện ra.',
+    'Ở mức {sang}, nét ấy cần đúng hoàn cảnh mới lộ, nên đôi khi bạn thấy điều ngược lại.',
+    'Độ sáng {sang} làm nét ấy yếu đi, nhiều lúc chỉ còn mặt khó của nó.',
+  ],
+  trong: [
+    'Vì mượn nét từ cung đối diện nên {nguoi} khó gói vào một chữ, mỗi hoàn cảnh thấy một khác.',
+    'Nét ở đây mượn từ cung đối diện, nên {nguoi} hiện ra khác đi tuỳ lúc, tuỳ việc.',
+    'Không có sao chính giữ chỗ, {nguoi} dễ đổi theo hoàn cảnh hơn là theo một nét cố định.',
+  ],
+  tuanTrietBe: [
+    'Có {ten} đóng ở đây, bẻ bớt phần tốt của các sao đang thuận, nên phần được nhờ ở {nguoi} hay đến muộn hoặc không trọn.',
+    'Có {ten} đóng ở đây làm phần tốt giảm đi, trông vào {nguoi} thì nên trừ hao một chút.',
+    'Có {ten} chặn bớt các sao đang thuận, nên {nguoi} giúp được bạn ít hơn vẻ ngoài.',
+  ],
+} as const;

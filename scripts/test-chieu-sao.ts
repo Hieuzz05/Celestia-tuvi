@@ -8,12 +8,13 @@
  * ở cung xung chiếu là lực cản", "không có sao nào luôn đắc". Nguồn sách và lý do:
  * docs/ra-soat/QUYET-DINH-2026-11-11.md.
  *
- * Bốn tầng:
+ * Năm tầng:
  *  1. Ca dựng tay: từng bộ sao trong quyết định ra đúng chiều (lib/tuvi/chieu-sao.ts).
  *  2. Mẫu rộng lá số thật: không vỡ, và không sát tinh / chính tinh nào chỉ ra
  *     MỘT chiều trên mọi lá số (nếu có, tức là nó đang bị gán nhãn cố định).
  *  3. Không đọc `tinhChat` để luận: chỉ mệnh bàn được dùng nó để chia cột.
  *  4. Không còn câu khuôn cũ ép "luôn có lực ngược" trong chữ gửi model / người dùng.
+ *  5. Sao GỐC không mang lời của một năm (CELES-73, 87), sao ở cung người thân tả đúng người (CELES-17).
  */
 
 import fs from 'node:fs';
@@ -33,6 +34,16 @@ import {
   type Chieu,
 } from '../lib/tuvi/chieu-sao';
 import { CHI, CHINH_TINH, type Sao } from '../lib/tuvi/constants';
+import {
+  coNetNguoi,
+  doiSangNguoi,
+  KHUON,
+  netNguoi,
+  netSaoGoc,
+  NGUOI_CUA_CUNG,
+} from '../lib/tuvi/quick-read-noi-dung';
+import { dungDuKien } from '../lib/rag/v3/du-kien';
+import { CAU_HOI_V3 } from '../lib/rag/v3/khung';
 
 let sai = 0;
 function kiem(ten: string, ok: boolean, chiTiet?: unknown) {
@@ -509,6 +520,68 @@ console.log('\n7. Không còn câu khuôn ép "luôn có lực ngược"');
       });
   }
   kiem('Không câu khuôn cũ nào trong chữ gửi model hay người dùng', vi.length === 0, vi);
+}
+
+console.log('\n8. Lời của sao gốc: cả đời, không phải "năm nay"; cung người thân: tả đúng người');
+{
+  const vong = Object.keys(KHUON.vi.netThaiTueGoc);
+  kiem('Đủ mười hai sao vòng Thái Tuế', vong.length === 12, vong);
+  for (const [nn, cam] of [
+    ['vi', /năm nay|trong năm|năm này/i],
+    ['en', /this year/i],
+  ] as const) {
+    const loi = vong.map((t) => netSaoGoc(KHUON[nn], t) ?? '');
+    if (nn === 'vi') kiem('vi: mỗi sao một câu riêng', new Set(loi).size === 12 && loi.every((x) => x.length > 20));
+    kiem(`${nn}: không câu nào nói chuyện một năm`, !loi.some((x) => cam.test(x)), loi.filter((x) => cam.test(x)));
+    const phu = Object.keys(KHUON[nn].netPhuTinh).filter((t) => cam.test(netSaoGoc(KHUON[nn], t) ?? ''));
+    kiem(`${nn}: không phụ tinh gốc nào mang lời một năm`, phu.length === 0, phu);
+  }
+
+  // Đổi chủ ngữ: "bạn" là người xem thì đổi, "bạn bè / bạn đời / kết bạn" là chữ thường thì giữ
+  kiem(
+    'Đổi "bạn" sang người của cung, giữ "bạn bè" và "kết bạn"',
+    doiSangNguoi('Nô Bộc', 'bạn dễ kết bạn, và bạn bè hay tìm đến lúc bạn rảnh') ===
+      'dễ kết bạn, và bạn bè hay tìm đến lúc họ rảnh'
+  );
+  kiem('Cung không phải người thân thì giữ nguyên', netNguoi('Quan Lộc', 'Tả Phù', 'x bạn y') === 'x bạn y');
+
+  const NAM_NAY_GOC = /(?:^|— )(?!Lưu)([^:]+): [^;]*năm nay/;
+  const loiNam: string[] = [];
+  const nhamNguoi: string[] = [];
+  const nhanCu: string[] = [];
+  let manhDoc = 0;
+  for (const [ngay, thang, nam, gio, gioiTinh] of [
+    [7, 11, 1987, 18, 'nu'],
+    [30, 1, 1999, 2, 'nam'],
+    [19, 6, 1979, 11, 'nam'],
+    [12, 4, 1994, 7, 'nu'],
+    [25, 9, 1990, 21, 'nam'],
+    [3, 2, 1968, 14, 'nu'],
+  ] as [number, number, number, number, GioiTinh][]) {
+    const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh });
+    for (const q of CAU_HOI_V3) {
+      for (const d of dungDuKien(laSo, q, 2026)) {
+        for (const dong of d.noiDung.split('\n')) {
+          if (/^(Nghĩa phụ tinh|Sao nhẹ)/.test(dong.trim()) && NAM_NAY_GOC.test(dong)) loiNam.push(dong.slice(0, 160));
+        }
+        if (!NGUOI_CUA_CUNG[d.cung ?? ''] || !d.noiDung.includes('ở cung này sao tả')) continue;
+        if (/đọc là "/.test(d.noiDung)) nhanCu.push(d.noiDung.slice(0, 120));
+        for (const manh of d.noiDung.split(/(?<=[.;])\s+|\n/)) {
+          const m = /^(?:.*— )?(\p{Lu}[^:(—]*?)(?: \([^)]*\))?: (.+)$/u.exec(manh);
+          if (!m) continue;
+          const ten = m[1].trim();
+          if (!CHINH_TINH.includes(ten as never) && !KHUON.vi.netPhuTinh[ten]) continue;
+          manhDoc += 1;
+          if (ten === 'Thiên Thương' || coNetNguoi(ten)) continue;
+          if (/(?<!kết )(?<![\p{L}])bạn(?![\p{L}])(?! (?:bè|đời|thân|học))/u.test(m[2])) nhamNguoi.push(`${d.cung}: ${manh.slice(0, 120)}`);
+        }
+      }
+    }
+  }
+  kiem('Dữ kiện bài dài: sao gốc không mang lời "năm nay"', loiNam.length === 0, loiNam.slice(0, 3));
+  kiem('Có đọc thật các nét ở cung người thân', manhDoc > 200, manhDoc);
+  kiem('Nét ở cung người thân không tả người xem', nhamNguoi.length === 0, nhamNguoi.slice(0, 3));
+  kiem('Không còn nhờ model tự đọc "bạn" thành người khác', nhanCu.length === 0, nhanCu.slice(0, 2));
 }
 
 console.log(sai ? `\n${sai} SAI` : '\nTất cả ĐẠT');
