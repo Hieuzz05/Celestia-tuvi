@@ -263,6 +263,8 @@ export async function truyHoi(
 
   if (kqVector.error) {
     console.warn('[RAG] Nhánh vector lỗi:', kqVector.error.message);
+    // Trả rỗng là bài mất hết nguồn sách mà người đọc không biết (CELES-74 H5)
+    void ghiSuCo({ nguon: 'truy-hoi', provider: 'supabase', loai: 'server', thongDiep: `Tìm sách theo vector lỗi: ${kqVector.error.message}` });
     return rong();
   }
   if (kqTuKhoa.error) {

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { canDangNhap } from '@/lib/auth/cong';
 import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/be-mat-ngan';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
-import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
+import { duocVietBaiNgan } from '@/lib/gioi-han-toc-do';
+import { kyTheoNgay, layHoacSinh } from '@/lib/rag/noi-dung-ai';
 import { cungDaiVan, lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import { tuoiAmTaiNam } from '@/lib/tuvi/hanh-trinh';
 import type { CapLuanHan } from '@/lib/tuvi/luan-han';
@@ -90,6 +91,7 @@ export async function POST(req: Request) {
   const ra = await layHoacSinh<NhipHanhTrinh>(
     { chartHash: bamLaSo(ngay, thang, nam, gio, gioiTinh), beMat: 'nhip-hien-tai', khoaKy, ngonNgu },
     async () => {
+      if (cong.userId && !duocVietBaiNgan(cong.userId, kyTheoNgay())) return null;
       const kq = await sinhNhipHanhTrinh({
         laSo,
         cap,

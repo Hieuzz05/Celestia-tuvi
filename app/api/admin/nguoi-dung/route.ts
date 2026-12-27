@@ -1,40 +1,55 @@
+import type { User } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { LOI_CHUA_CAU_HINH, taoSupabaseAdmin } from '@/lib/supabase/admin';
-import { laAdmin, supabaseDaCauHinh } from '@/lib/supabase/config';
-import { nguoiDungHienTai } from '@/lib/supabase/server';
+import { canQuanTri } from '@/lib/rag/cong-quan-tri';
+import { laAdmin } from '@/lib/supabase/config';
+
+const CO_TRANG = 1000;
+/** Chặn vòng lặp vô tận nếu phía kia trả mãi một trang đầy */
+const TRAN_TRANG = 50;
+
+/** Đọc hết các trang: một lần gọi chỉ trả tối đa 1000 dòng và cắt phần dư mà không báo */
+async function docHet<T>(doc: (tu: number, den: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
+  const ra: T[] = [];
+  for (let trang = 0; trang < TRAN_TRANG; trang++) {
+    const { data } = await doc(trang * CO_TRANG, (trang + 1) * CO_TRANG - 1);
+    ra.push(...(data ?? []));
+    if ((data?.length ?? 0) < CO_TRANG) break;
+  }
+  return ra;
+}
 
 /**
  * Danh sách tài khoản kèm lá số của từng người — chỉ quản trị viên xem được.
  * Dữ liệu này rất nhạy cảm (ngày giờ sinh của người khác) nên chặn quyền ở đây
  * là bắt buộc, không chỉ ẩn ở giao diện.
  */
-async function chanQuyen(): Promise<string | null> {
-  if (!supabaseDaCauHinh) return 'Chưa bật đăng nhập nên chưa có dữ liệu tài khoản';
-  const user = await nguoiDungHienTai();
-  if (!user) return 'Cần đăng nhập';
-  if (!laAdmin(user.email)) return 'Tài khoản không có quyền quản trị';
-  return null;
-}
-
 export async function GET() {
-  const loiQuyen = await chanQuyen();
-  if (loiQuyen) return NextResponse.json({ loi: loiQuyen }, { status: 403 });
+  const cong = await canQuanTri();
+  if (!cong.duocPhep) return cong.chan;
 
   const supabase = taoSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json({ loi: LOI_CHUA_CAU_HINH, chuaCauHinh: true }, { status: 503 });
   }
 
-  const { data: dsAuth, error: loiAuth } = await supabase.auth.admin.listUsers({
-    page: 1,
-    perPage: 200,
-  });
-  if (loiAuth) return NextResponse.json({ loi: loiAuth.message }, { status: 500 });
+  const dsTaiKhoan: User[] = [];
+  for (let trang = 1; trang <= TRAN_TRANG; trang++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page: trang, perPage: CO_TRANG });
+    if (error) {
+      console.warn('[admin] Không đọc được danh sách tài khoản:', error.message);
+      return NextResponse.json({ loi: 'Chưa đọc được danh sách tài khoản, thử lại sau ít phút' }, { status: 500 });
+    }
+    dsTaiKhoan.push(...data.users);
+    if (data.users.length < CO_TRANG) break;
+  }
 
-  const [{ data: profiles }, { data: charts }, { data: readings }] = await Promise.all([
-    supabase.from('profiles').select('id, ten_hien_thi'),
-    supabase.from('charts').select('*').order('tao_luc', { ascending: false }),
-    supabase.from('readings').select('user_id'),
+  const [profiles, charts, readings] = await Promise.all([
+    docHet((tu, den) => supabase.from('profiles').select('id, ten_hien_thi').order('id').range(tu, den)),
+    docHet((tu, den) =>
+      supabase.from('charts').select('*').order('tao_luc', { ascending: false }).order('id').range(tu, den)
+    ),
+    docHet((tu, den) => supabase.from('readings').select('user_id').order('id').range(tu, den)),
   ]);
 
   const tenTheoId = new Map(
@@ -51,7 +66,7 @@ export async function GET() {
     laSoTheoUser.get(c.user_id)!.push(c);
   }
 
-  const nguoiDung = dsAuth.users.map((u) => ({
+  const nguoiDung = dsTaiKhoan.map((u) => ({
     id: u.id,
     email: u.email ?? null,
     tenHienThi: tenTheoId.get(u.id) ?? null,

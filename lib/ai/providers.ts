@@ -102,7 +102,11 @@ async function chatGemini(
     provider: 'gemini',
     model,
     tokensIn: data.usageMetadata?.promptTokenCount,
-    tokensOut: data.usageMetadata?.candidatesTokenCount,
+    // Token suy nghĩ tính tiền như token ra nhưng nằm ngoài candidatesTokenCount (CELES-74 H6)
+    tokensOut:
+      data.usageMetadata?.candidatesTokenCount === undefined
+        ? undefined
+        : data.usageMetadata.candidatesTokenCount + (data.usageMetadata.thoughtsTokenCount ?? 0),
     tokensDem: data.usageMetadata?.cachedContentTokenCount,
   };
 }

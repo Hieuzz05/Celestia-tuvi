@@ -33,6 +33,25 @@ export function laRouteTonModel(duongDan: string): boolean {
   return ROUTE_TON_MODEL.some((p) => duongDan === p || duongDan.startsWith(p + '/') || duongDan.startsWith(p + '-'));
 }
 
+/** Mỗi tài khoản được viết MỚI ngần này bài ngắn (nhịp, điểm nổi bật) một ngày; đọc lại bài đã có thì không tính */
+export const TRAN_BAI_NGAN_NGAY = 30;
+const demNgay = new Map<string, { ngay: string; so: number }>();
+
+/**
+ * Ghi một bài sắp viết mới; trả `false` khi tài khoản đã chạm trần trong ngày. Người thật mở vài lá số
+ * mỗi ngày nên không bao giờ tới; đây là chỗ chặn người đổi ngày sinh liên tục để bắt máy viết không ngừng.
+ * Đếm trong bộ nhớ của một instance, giới hạn mềm như `ghiLuotGoi`.
+ */
+export function duocVietBaiNgan(khoa: string, ngay: string): boolean {
+  const cu = demNgay.get(khoa);
+  const so = cu?.ngay === ngay ? cu.so : 0;
+  if (so >= TRAN_BAI_NGAN_NGAY) return false;
+  demNgay.delete(khoa);
+  demNgay.set(khoa, { ngay, so: so + 1 });
+  if (demNgay.size > TRAN_BO_NHO) demNgay.delete(demNgay.keys().next().value!);
+  return true;
+}
+
 /** Ghi một lượt gọi; trả số giây phải chờ nếu vượt, hoặc 0 nếu được đi */
 export function ghiLuotGoi(khoa: string, bayGio = Date.now()): number {
   const moc = bayGio - CUA_SO_MS;

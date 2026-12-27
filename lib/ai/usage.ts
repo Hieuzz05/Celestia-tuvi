@@ -48,6 +48,7 @@ export async function docSuDungHomNayBatBuoc(): Promise<DongSuDungNgay[]> {
   const supabase = taoSupabaseAdmin();
   if (!supabase) throw new Error('Chưa có sổ dùng để kiểm ngân sách thử.');
   const rows: DongSuDungNgay[] = [];
+  // Theo UTC, không theo giờ Việt Nam: cột `ngay` do database tự ghi bằng current_date (UTC)
   const ngay = new Date().toISOString().slice(0, 10);
   for (let tu = 0; ; tu += 1000) {
     const { data, error } = await supabase.from('ai_usage_logs')

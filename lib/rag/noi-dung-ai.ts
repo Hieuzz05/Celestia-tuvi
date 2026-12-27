@@ -234,6 +234,9 @@ function khoaChuoi(k: Khoa): string {
   return `${k.chartHash}|${k.beMat}|${khoaThat(k.khoaKy)}|${k.ngonNgu}`;
 }
 
+/** Bài đang được đọc hoặc viết: mở hai tab cùng lúc thì chờ chung một lần viết, không trả tiền hai lần (CELES-74 H3) */
+const dangSinh = new Map<string, Promise<{ noiDung: unknown; tuDem: boolean } | null>>();
+
 function docRam<T>(k: Khoa): T | null {
   const o = demRam.get(khoaChuoi(k));
   if (!o) return null;
@@ -266,6 +269,25 @@ export async function layHoacSinh<T>(
   const ram = docRam<T>(k);
   if (ram) return { noiDung: ram, tuDem: true };
 
+  const khoa = khoaChuoi(k);
+  const dangCho = dangSinh.get(khoa);
+  if (dangCho) {
+    const chung = await dangCho;
+    return chung ? { noiDung: chung.noiDung as T, tuDem: true } : null;
+  }
+  const viec = docHoacViet(k, sinh);
+  dangSinh.set(khoa, viec);
+  try {
+    return await viec;
+  } finally {
+    dangSinh.delete(khoa);
+  }
+}
+
+async function docHoacViet<T>(
+  k: Khoa,
+  sinh: Parameters<typeof layHoacSinh<T>>[1]
+): Promise<{ noiDung: T; tuDem: boolean } | null> {
   const dem = await docNoiDung<T>(k);
   if (dem) {
     ghiRam(k, dem.noiDung);
