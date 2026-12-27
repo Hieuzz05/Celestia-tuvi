@@ -16,7 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Đổi năm xem, Luận giải sâu giữ nguyên câu không phụ thuộc năm (CELES-69) | `viec/luan-sau-theo-nam` | lib/rag/v3/**, scripts/test-dau-logic-v3.ts; KHÔNG chạm apps/celes-app | 27/12 |
+| Claude (máy 1) | Hỏi Celes trả lời câu "tháng nào"; bỏ kết luận bài cũ khỏi lượt chat (CELES-118, CELES-32) | `viec/hoi-thang-nao` | lib/rag/focused/**, lib/rag/v3/so-ket-luan.ts; KHÔNG chạm apps/celes-app | 27/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -30,6 +30,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Đổi năm xem, Luận giải sâu giữ nguyên câu không phụ thuộc năm (CELES-69) | `80b03f1` | 27/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nói rõ khi hoá của năm / đại vận rơi vào sao đã có hoá gốc (CELES-104) | `53bee07` | 27/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nhận dữ kiện lá số rõ hơn (CELES-100, 97): phụ tinh kèm mức sáng, Tuần / Triệt kèm tác dụng ở đúng cung, tam phương ghi rõ xung chiếu hay tam hợp; bỏ chữ nội bộ khỏi câu cách cục | `a605533` | 27/12 |
 | **ĐÃ GỘP MAIN** Hành trình (CELES-29): nhịp thuận/vướng của mỗi năm, tháng, đại vận lấy từ cùng kết luận lớp hạn mà Hỏi Celes dùng, không đếm sao nữa; mỗi lĩnh vực có câu riêng cho từng chiều; bài viết ngắn nhận đủ tứ hoá, sao lưu, nguyệt hạn, đại vận của đúng quãng đang xem | `b2aea84` | 27/12 |
