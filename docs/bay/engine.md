@@ -28,3 +28,7 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
 - **Đổi nghĩa engine làm lệch ảnh chụp `scripts/du-lieu/boi-canh-dong-bang.json` và model giả trong
   test.** Cập nhật chọn lọc: tính lại, chỉ thay `noiDung`, chặn nếu mã / loại / cung / sao đổi; ghi số
   trường vào đầu `test-boi-canh-dong-bang.ts`. Không dùng `--sinh`.
+
+- Đổi `lib/tuvi/**` thì chạy cả bộ kiểm trước khi đẩy, không chỉ bài engine: ảnh chụp dữ kiện, bộ mẫu vận hạn và
+  lời chat đều lệch theo.
+- Cắt chữ theo số ký tự làm gãy tên sao; cắt ở ranh giới câu hoặc từ.

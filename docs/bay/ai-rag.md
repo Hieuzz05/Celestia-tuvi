@@ -225,3 +225,11 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
 - **Câu chờ dựng từ danh sách trường cho phép**, không chép câu gốc rồi gỡ: câu gốc còn `ghep`, `kho`.
 - **Lỗi đọc bảng thì mở cổng (hiện bài)**, log `mo-cong-do-loi`. Câu viết trước K1 không có `canCu` →
   cổng không thấy; script in số hàng đó ("điểm mù").
+
+**Kết luận và căn cứ (đợt tháng 12/2026).**
+
+- Kết luận lấy từ lớp nào thì căn cứ in cạnh nó phải lấy từ lớp đó. Đưa kết luận của năm mà chỉ có sao gốc là
+  model tự bịa lý do.
+- Câu dữ kiện máy in ra phải tự qua được bộ soát của mình, không thì câu trả lời đúng bị báo sai.
+- Thêm cách cục mới thì thêm tên vào `TEN_CACH_CUC`. Một luật chấm dùng ở hai nơi thì gom về một hàm trước khi sửa.
+- Đổi chủ ngữ của một câu kể SỰ VIỆC ("có người ốm") sang người thân là gán bệnh, gán nợ cho họ.

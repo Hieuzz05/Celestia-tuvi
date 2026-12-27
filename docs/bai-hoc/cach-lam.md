@@ -26,6 +26,11 @@ Thêm, sửa, rút luật: dùng `/bai-hoc`.
   CELES-46; chưa gộp thì máy canh này chưa chạy).
   **Câu phủ định ("sách không có", "chỉ một sách") phải qua `chuyen-gia-tu-vi` trước khi trình**, và
   grep cả biến thể Hán Việt. Lặp 17/10: "Tuần hậu vận không có trong 15 cuốn" sai, Ảo bí 4819 có.
+- **Bài kiểm phải tự chứng minh nó có đo.** Đếm mẫu theo từng loại và đỏ khi một loại bằng 0; thử phá mã
+  một lần xem bài có đỏ không. 27/12: ba bài xanh nhiều tuần mà đo số 0 hoặc thiếu hẳn lá số nam.
+- **Tìm chữ TRƯỢT trên toàn bộ nhật ký trước khi báo đạt**, không đọc mỗi dòng cuối, không lọc bỏ cả một
+  thư mục khỏi lỗi tsc (27/12).
+- **Xong cụm nào gộp main cụm đó** khi CI xanh, không giữ lại để đánh bóng (chủ dự án sửa lưng 26/12).
 
 ## Phối hợp hai máy
 

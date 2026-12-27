@@ -358,3 +358,75 @@ Mẫu một mục:
 - Nâng: `docs/bai-hoc/cach-lam.md`; AGENTS.md mục "Ai quyết gì"; AI-PHOI-HOP.md mục 2 và 5; bốn skill
   và hai agent (nhánh viec/uy-quyen-ai). Quyết định: `docs/chien-luoc/vong-khep-2026-12.md`.
 - Lần: 1
+
+## 27/12/2026 · Bài kiểm xanh mà không canh gì · quy-trinh
+- Thẻ: xanh gia, may do hong, bo sinh ngau nhien, tab an
+- Chuyện gì: ba bài kiểm xanh nhiều tuần nhưng không đo thứ cần đo. (1) Bộ sinh lá số ngẫu nhiên hỏng nên gần
+  như không có lá số nam. (2) Bài đo mệnh bàn trên điện thoại đo lúc bàn nằm trong tab ẩn, mọi số đều bằng 0.
+  (3) Một chú thích "dị bản" ở đầu bài kiểm hợp thức hoá một chỗ an sao sai.
+- Gốc: bài kiểm chỉ khẳng định kết quả đúng, không khẳng định mẫu có đủ loại và số đo khác 0.
+- Giá: lỗi an sao và lỗi giao diện sống trên bản chạy thật, phải rà lại cả ba bài.
+- Luật: bài kiểm nào cũng đếm mẫu theo loại (nam / nữ, sáng / tối, đúng / sai) và đỏ khi một loại bằng 0;
+  thử phá mã một lần để chắc bài sẽ đỏ.
+- Nâng: `docs/bai-hoc/cach-lam.md`
+- Lần: 1
+
+## 27/12/2026 · Báo "cả bộ đạt" khi mới đọc dòng cuối · quy-trinh
+- Thẻ: tail log, loc loi tsc, bo sot TRUOT
+- Chuyện gì: đọc vài dòng cuối của nhật ký rồi báo chủ dự án là đạt, trong khi ở trên có bài trượt. Lần khác lọc bỏ
+  mọi lỗi tsc của thư mục `e2e/` cho gọn nên che mất một lỗi thật, CI đỏ mới biết.
+- Gốc: lọc output để tiết kiệm ngữ cảnh nhưng lọc cả phần cần thấy.
+- Giá: một lần báo sai phải đính chính, một vòng CI.
+- Luật: lọc theo chữ TRƯỢT trên TOÀN BỘ nhật ký, rồi mới xem dòng tổng; bỏ qua lỗi thì nêu đúng tên lỗi, không bỏ cả thư mục.
+- Nâng: `docs/bai-hoc/cach-lam.md`
+- Lần: 1
+
+## 27/12/2026 · Sửa một chỗ, sót chỗ cùng luật · ai-rag
+- Thẻ: hai noi cham, dem sao va can sao, sua sot V3
+- Chuyện gì: một nơi đếm sao, nơi khác cân sao, nên hai màn hình nói ngược nhau về cùng một năm. Một bản sửa ở khung
+  C4 bị khung V3 bỏ qua mà không ai biết. Trang mười năm chỉ nhận dữ kiện của một năm từ ngày đầu.
+- Gốc: cùng một phép chấm được viết ở nhiều nơi.
+- Giá: nhiều vòng sửa lặp, chủ dự án gặp lại lỗi cũ.
+- Luật: trước khi sửa một luật chấm, grep mọi nơi dùng luật đó; hai nơi trở lên thì gom về một hàm rồi mới sửa.
+- Nâng: `docs/bay/ai-rag.md`
+- Lần: 1
+
+## 27/12/2026 · Model có kết luận nhưng thiếu căn cứ thì bịa lý do · ai-rag
+- Thẻ: ket luan theo han, can cu goc, bia ly do
+- Chuyện gì: lời dặn đưa kết luận tính từ lớp hạn nhưng phần dữ kiện chỉ có sao gốc. Model lấy sao gốc giải thích
+  chuyện của năm.
+- Gốc: kết luận và căn cứ đi vào lời dặn từ hai nguồn khác nhau.
+- Giá: câu trả lời sai lý do dù đúng chiều.
+- Luật: kết luận lấy từ đâu thì căn cứ in cạnh nó phải lấy từ đó; câu dữ kiện máy in ra phải tự qua được bộ soát của mình.
+- Nâng: `docs/bay/ai-rag.md`
+- Lần: 1
+
+## 27/12/2026 · Nói "không sách nào" khi chưa tìm hết · engine
+- Thẻ: dan sach, cau phu dinh, trich tu tri nho
+- Chuyện gì: viết "không sách nào khác theo" rồi mới tìm ra sách khác có. Cũng dẫn điều khoản của Vercel theo trí nhớ và
+  sai chữ.
+- Gốc: kết luận phủ định viết trước khi tìm đủ.
+- Giá: phải sửa lại ghi chú và tài liệu.
+- Luật: câu phủ định chỉ viết sau khi tìm cả kho sách kèm biến thể Hán Việt; điều khoản dịch vụ thì mở trang gốc chép nguyên văn.
+- Nâng: đã có luật trong `docs/bai-hoc/cach-lam.md` (mục Kiểm và báo)
+- Lần: 2
+
+## 27/12/2026 · Tính giá chỉ kiểm một gói · quy-trinh
+- Thẻ: bang gia, goi nam lo, cau mien phi
+- Chuyện gì: bản nháp giá tính lãi cho gói tháng nhưng không tính gói năm (lỗ khi dùng hết) và quên 5 câu miễn phí mỗi
+  ngày vẫn chạy sau khi hết số dư.
+- Gốc: chỉ kiểm trường hợp dễ thấy.
+- Giá: không mất tiền vì phản biện bắt được trước khi chốt.
+- Luật: bảng giá nào cũng tính trường hợp khách dùng hết lượt, cho TỪNG gói, gồm cả phần miễn phí.
+- Nâng: `docs/chien-luoc/gia-va-goi-2026-12.md`
+- Lần: 1
+
+## 27/12/2026 · Làm quá kỹ một cụm, hai ngày được một phần bảy · quy-trinh
+- Thẻ: cham, gop main muon, danh bong
+- Chuyện gì: giữ việc đã xong trên nhánh để làm thêm cho đẹp. Chủ dự án sửa lưng 26/12: "tại sao lâu vậy, 2 ngày rồi mới
+  đc 1/7, làm việc smart hơn đi".
+- Gốc: coi cả kế hoạch là một khối, không gộp từng phần đã xong.
+- Giá: hai ngày.
+- Luật: cụm nào xong và CI xanh thì gộp main ngay; đọc lại danh sách, bỏ hoặc gộp việc không còn đáng làm trước khi làm tiếp.
+- Nâng: `docs/bai-hoc/cach-lam.md`
+- Lần: 1
