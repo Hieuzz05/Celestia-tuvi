@@ -85,6 +85,12 @@ const DUNG_SACH: Record<string, (laSo: LaSo, g: Cung) => boolean> = {
     if (d === c) return ['Dần', 'Thân'].includes(g.chi) && (g.chi === d || doi === d);
     return g.chi === d && doi === c && ['Tỵ', 'Hợi'].includes(g.chi);
   },
+  // CK 1048, KL 670, VTL 2162, TD 369: Thái Dương toạ ở Mão, cung Mệnh hoặc Quan Lộc
+  NHAT_CHIEU_LOI_MON: (_, g) => g.chi === 'Mão' && coSao(g, 'Thái Dương'),
+  // KL 671, VTL 2227, TD 369: Thái Dương toạ ở Ngọ, cung Mệnh hoặc Tài Bạch (Quan Lộc sách không nêu)
+  NHAT_LE_TRUNG_THIEN: (_, g) => g.tenCung !== 'Quan Lộc' && g.chi === 'Ngọ' && coSao(g, 'Thái Dương'),
+  // CK 1048, KL 731, VTL 2163: Thái Âm toạ ở Hợi, cung Mệnh, Quan Lộc hoặc Tài Bạch
+  NGUYET_LANG_THIEN_MON: (_, g) => g.chi === 'Hợi' && coSao(g, 'Thái Âm'),
   // HS 815: cung ở Ngọ, Kình tọa thủ, Thiên Hình và Thiên Mã hợp chiếu
   MA_DAU_DOI_KIEM: (laSo, g) => {
     if (g.chi !== 'Ngọ' || !coSao(g, 'Kình Dương')) return false;
@@ -119,6 +125,30 @@ function soatCuNhat(laSo: LaSo, tenCung: string, chu: string) {
   for (const s of ['Địa Kiếp', 'Địa Không', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'])
     phai.push([chu.includes(s) === (!xau && coSao(noi, s) && !coSao(noi, 'Lộc Tồn')), s]);
   for (const [dung, ten] of phai) if (!dung) saiChuCuNhat.push(`${the} ${tenCung}: ${ten} | ${chu}`);
+}
+
+/** Ba thế Nhật, Nguyệt toạ đúng chỗ: có sao phá thì phải nêu, không thì nói đúng giờ sinh (TD 369) */
+const saiChuDungCho: string[] = [];
+const theDungCho = new Set<string>();
+function soatDungCho(laSo: LaSo, ma: string, tenCung: string, chu: string) {
+  const g = laSo.cungs.find((c) => c.tenCung === tenCung)!;
+  const gio = laSo.thongTin.gio;
+  const pha = ['Địa Kiếp', 'Địa Không', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'].filter((s) => coSao(g, s));
+  if (g.coTuan) pha.push('Tuần');
+  if (g.coTriet) pha.push('Triệt');
+  const ngay = gio === 9 || gio === 13;
+  const dem = gio === 1 || gio === 21;
+  const can = ma === 'NHAT_CHIEU_LOI_MON' ? ngay : ma === 'NGUYET_LANG_THIEN_MON' ? dem : null;
+  const nghich = ma === 'NHAT_CHIEU_LOI_MON' ? dem : ma === 'NGUYET_LANG_THIEN_MON' ? ngay : null;
+  const phai: [boolean, string][] = [
+    [chu.includes('mất phần đẹp nhất') === pha.length > 0, 'sao phá'],
+    [pha.every((t) => chu.includes(t)), 'nêu tên sao phá'],
+    [chu.includes('càng trọn vẹn') === (!pha.length && can === true), 'đúng buổi sinh'],
+    [chu.includes('kém trọn vẹn') === (!pha.length && nghich === true), 'trái buổi sinh'],
+    [!chu.includes('—'), 'gạch dài'],
+  ];
+  theDungCho.add(`${ma}-${pha.length ? 'phá' : can ? 'đúng' : nghich ? 'trái' : 'trơn'}`);
+  for (const [dung, ten] of phai) if (!dung) saiChuDungCho.push(`${ma} ${tenCung} ${gio}h: ${ten} | ${chu}`);
 }
 
 console.log('\n== TỪNG LUẬT CÓ PHÁT RA ĐƯỢC KHÔNG ==\n');
@@ -182,6 +212,20 @@ kiem(
 
 kiem('Cự Nhật có đủ sáu thế trong mẫu', theCuNhat.size === 6, [...theCuNhat]);
 kiem('Lời của Cự Nhật đúng từng thế', saiChuCuNhat.length === 0, saiChuCuNhat.slice(0, 3));
+
+/* Mẫu riêng: ba thế này hiếm, và phải có giờ rõ ngày, rõ đêm, rạng sáng, chập tối */
+for (let nam = 1970; nam <= 2005; nam++)
+  for (const thang of [2, 4, 6, 8, 10, 12])
+    for (const ngay of [2, 9, 16, 24])
+      for (const gio of [1, 6, 9, 13, 18, 21]) {
+        const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh: (nam + gio) % 2 ? 'nu' : 'nam' });
+        for (const goc of ['Quan Lộc', 'Tài Bạch'])
+          for (const c of nhanDangCachCuc(laSo, goc))
+            if (['NHAT_CHIEU_LOI_MON', 'NHAT_LE_TRUNG_THIEN', 'NGUYET_LANG_THIEN_MON'].includes(c.ma))
+              soatDungCho(laSo, c.ma, c.cung, c.dieuKien);
+      }
+kiem('Nhật, Nguyệt toạ đúng chỗ: lời đúng sao phá và đúng giờ sinh', saiChuDungCho.length === 0, saiChuDungCho.slice(0, 3));
+kiem('Mẫu có đủ mười thế của ba cách này', theDungCho.size === 10, [...theDungCho]);
 
 /*
  * Đối chiếu theo TÊN với TEN_CACH_CUC. Bản trước lọc `dem` tìm mục bằng 0,

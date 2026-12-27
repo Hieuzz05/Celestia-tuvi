@@ -210,6 +210,92 @@ function cuNhat(pv: PhamVi): CachCuc[] {
   return [{ ma: 'CU_NHAT', ten: 'Cự Nhật', cung: goc.tenCung, dieuKien: cau, sao: ['Cự Môn', 'Thái Dương'], loai: 'chinh' }];
 }
 
+// ---------------------------------------------------------------- Nhật, Nguyệt toạ đúng chỗ
+
+/**
+ * Ba thế Thái Dương, Thái Âm TOẠ ở đúng chỗ sáng nhất, sách gọi tên riêng (CELES-101, 27/12/2026):
+ *  - Thái Dương ở Mão, cung Mệnh hoặc Quan Lộc: Nhật chiếu lôi môn, còn gọi Nhật xuất phù tang
+ *    (Chìa khóa 1048, Khảo luận 670, Toàn thư 2162, Tự điển 369).
+ *  - Thái Dương ở Ngọ, cung Mệnh hoặc Tài Bạch: Nhật lệ trung thiên (Khảo luận 671, Toàn thư 2227,
+ *    Ảo bí 5549).
+ *  - Thái Âm ở Hợi, cung Mệnh, Quan Lộc hoặc Tài Bạch: Nguyệt lãng thiên môn (Chìa khóa 1048,
+ *    Khảo luận 731, Toàn thư 2163).
+ * Chỉ phát ở đúng cung sách nêu. Sao phá tính CÙNG CUNG như Cự Nhật: "đừng vướng phải sát tinh và
+ * Không Vong" (Chìa khóa 1048). Không trừ Lộc Tồn: tuổi Ất có Lộc Tồn ở Mão, sách lại bảo là rất
+ * hợp cách (Toàn thư 2162).
+ *
+ * Tự điển 369: Mão "sinh ban ngày mới quý cách", Hợi "sinh ban đêm mới quý cách". Sách không định
+ * giờ nào là ngày, nên giờ Mão và giờ Dậu (rạng sáng, chập tối) thì im lặng.
+ */
+const TOA_DUNG_CHO: {
+  ma: string;
+  ten: string;
+  sao: 'Thái Dương' | 'Thái Âm';
+  chi: string;
+  cung: string[];
+  net: string;
+  buoi?: 'ngày' | 'đêm';
+}[] = [
+  {
+    ma: 'NHAT_CHIEU_LOI_MON',
+    ten: 'Nhật chiếu lôi môn',
+    sao: 'Thái Dương',
+    chi: 'Mão',
+    cung: ['Mệnh', 'Quan Lộc'],
+    net: 'như mặt trời vừa lên, một thế rất đẹp của sao này: dễ có danh tiếng và chỗ đứng',
+    buoi: 'ngày',
+  },
+  {
+    ma: 'NHAT_LE_TRUNG_THIEN',
+    ten: 'Nhật lệ trung thiên',
+    sao: 'Thái Dương',
+    chi: 'Ngọ',
+    cung: ['Mệnh', 'Tài Bạch'],
+    net: 'như mặt trời giữa trưa, thế sáng nhất của sao này: dễ nắm quyền và có của ăn của để',
+  },
+  {
+    ma: 'NGUYET_LANG_THIEN_MON',
+    ten: 'Nguyệt lãng thiên môn',
+    sao: 'Thái Âm',
+    chi: 'Hợi',
+    cung: ['Mệnh', 'Quan Lộc', 'Tài Bạch'],
+    net: 'như trăng sáng giữa trời khuya, thế đẹp nhất của sao này: dễ có chức vị và tiền của',
+    buoi: 'đêm',
+  },
+];
+
+function buoiSinh(gio: number): 'ngày' | 'đêm' | null {
+  if (gio >= 7 && gio < 17) return 'ngày';
+  if (gio >= 19 || gio < 5) return 'đêm';
+  return null;
+}
+
+function toaDungCho(pv: PhamVi): CachCuc[] {
+  const goc = pv.goc;
+  const cung = goc.sao.map((s) => s.ten);
+  const the = TOA_DUNG_CHO.find((t) => t.chi === goc.chi && t.cung.includes(goc.tenCung) && cung.includes(t.sao));
+  if (!the) return [];
+
+  let cau = `${the.sao} đóng tại ${nhan(pv)}, ${the.net}.`;
+  const pha = PHA_CU_NHAT.filter((t) => cung.includes(t));
+  if (goc.coTuan) pha.push('Tuần');
+  if (goc.coTriet) pha.push('Triệt');
+  if (pha.length) {
+    cau += ` Nhưng ${pha.join(', ')} đứng cùng cung nên thế này mất phần đẹp nhất.`;
+  } else {
+    const buoi = buoiSinh(pv.laSo.thongTin.gio);
+    if (the.buoi && buoi)
+      cau +=
+        buoi === the.buoi
+          ? ` Sinh ban ${buoi} nên càng trọn vẹn.`
+          : ` Sinh ban ${buoi} nên kém trọn vẹn hơn người sinh ban ${the.buoi}.`;
+    const them = [['Văn Xương', 'Văn Khúc'], ['Thiên Khôi', 'Thiên Việt']].filter((cap) => duCa(pv, cap)).flat();
+    if (them.length) cau += ` Có ${them.join(', ')} hội về nên càng rõ.`;
+  }
+
+  return [{ ma: the.ma, ten: the.ten, cung: goc.tenCung, dieuKien: cau, sao: [the.sao], loai: 'chinh' }];
+}
+
 // ---------------------------------------------------------------- Nhật Nguyệt
 
 /**
@@ -586,6 +672,7 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
     const tim = [
       ...boChinhTinh(pv),
       ...cuNhat(pv),
+      ...toaDungCho(pv),
       ...voChinhDieu(pv),
       ...nhatNguyet(pv),
       ...boPhuTinh(pv),
@@ -632,6 +719,7 @@ export function nhanDangCachCuc(laSo: LaSo, cungTrongTam?: string): CachCuc[] {
 export const TEN_CACH_CUC: string[] = [
   ...BO_CHINH_TINH.map((b) => b.ten),
   'Cự Nhật',
+  ...TOA_DUNG_CHO.map((c) => c.ten),
   'Vô chính diệu',
   'Nhật Nguyệt tịnh minh',
   'Nhật Nguyệt hãm',

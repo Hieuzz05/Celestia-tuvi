@@ -36,6 +36,8 @@
  *    Nhật" của cặp sao gặp nhau trong tam phương (Sửu, Mão), không thêm chữ nào.
  *    Cùng ngày (CELES-49, Tuần Triệt đọc theo sách): 32 / 25.218 ô đổi, đúng ba kiểu: 16 ô câu Tuần Triệt ở Tật
  *    Ách, 12 ô câu Triệt chắn ở Quan Lộc trống mà sẵn có sao xấu, 4 ô Hoả Linh thêm vế "đang ở thế khó".
+ *    Cùng ngày (CELES-101): thêm ba cách Nhật chiếu lôi môn, Nhật lệ trung thiên, Nguyệt lãng thiên môn. So theo
+ *    nội dung: 64 / 192 ca có thêm đúng một, hai dòng của ba cách này (80 dòng), không mất dòng nào.
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */
