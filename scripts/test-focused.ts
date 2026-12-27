@@ -185,13 +185,16 @@ for (const laSo of dsLaSo) {
     kiem(khoiNghiengVe(nGoc) === khoiNghiengVe(nTat), `khoiNghiengVe lệch khi cờ tắt — "${cauHoi}"`);
 
     // Đường Focused: mục lưu tinh nối vào CUỐI, mã F### của mục cũ không dịch. Chỗ khác DUY NHẤT được phép: hoá gốc
-    // in liền với sao nhận nó ("Thiên Đồng có Hóa Quyền gốc") thay vì đứng rời cuối câu ("; Hóa Quyền").
+    // in liền với sao nhận nó ("Thiên Đồng có Hóa Quyền gốc") thay vì đứng rời cuối câu ("; Hóa Quyền"); và (CELES-100)
+    // phụ tinh kèm mức sáng, Tuần / Triệt kèm tác dụng, tam phương gọi rõ xung chiếu hay tam hợp.
     const bcFo = chonBoiCanh({ laSo, keHoach: kh, namXem, thangXem, focused: true });
     const cu = JSON.parse(bcGoc);
     const boHoa = (s: string) => s
       .replace(/; \p{Lu}\p{L}+ \p{Lu}\p{L}+ có Hóa \p{L}+ gốc(?:, \p{Lu}\p{L}+ \p{Lu}\p{L}+ có Hóa \p{L}+ gốc)*/gu, '')
       .replace(/ có Hóa \p{L}+ gốc/gu, '')
-      .replace(/; Hóa \p{L}+(?:, Hóa \p{L}+)*/gu, '');
+      .replace(/; Hóa \p{L}+(?:, Hóa \p{L}+)*/gu, '')
+      .replace(/ \((?:xung chiếu|tam hợp|[MVDBH])\)/gu, '')
+      .replace(/(?:; gặp (?:Tuần và Triệt|Tuần|Triệt)[^".]*)+/gu, '; gặp Tuần Triệt');
     if (boHoa(JSON.stringify(bcFo.duKien.slice(0, cu.duKien.length))) !== boHoa(JSON.stringify(cu.duKien))) {
       hong.push(`Focused đổi thứ tự / nội dung mục cũ — "${cauHoi}"`);
     }
