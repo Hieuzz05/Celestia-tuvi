@@ -16,7 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Dữ kiện lá số đưa cho Celes nói rõ hơn, hoá chồng (CELES-100, 97, 104, 5) | `viec/du-kien-ro` | lib/rag/boi-canh-la-so.ts, lib/tuvi/cach-cuc.ts, lib/rag/focused/**; KHÔNG chạm apps/celes-app | 27/12 |
+| Claude (máy 1) | Hoá của năm / đại vận rơi vào sao đã có hoá gốc (CELES-104) | `viec/hoa-chong` | lib/tuvi/tu-hoa-han.ts, lib/rag/boi-canh-la-so.ts, lib/rag/kiem-lop-han.ts; KHÔNG chạm apps/celes-app | 27/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -30,6 +30,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Hỏi Celes nhận dữ kiện lá số rõ hơn (CELES-100, 97): phụ tinh kèm mức sáng, Tuần / Triệt kèm tác dụng ở đúng cung, tam phương ghi rõ xung chiếu hay tam hợp; bỏ chữ nội bộ khỏi câu cách cục | `a605533` | 27/12 |
 | **ĐÃ GỘP MAIN** Hành trình (CELES-29): nhịp thuận/vướng của mỗi năm, tháng, đại vận lấy từ cùng kết luận lớp hạn mà Hỏi Celes dùng, không đếm sao nữa; mỗi lĩnh vực có câu riêng cho từng chiều; bài viết ngắn nhận đủ tứ hoá, sao lưu, nguyệt hạn, đại vận của đúng quãng đang xem | `b2aea84` | 27/12 |
 | **ĐÃ GỘP MAIN** cụm luật sao (CELES-49, 101, 103, 17, 73, 76, 87; L1, L14): Tuần Triệt đọc theo từng trường hợp (giải, bẻ, chắn, hai mặt) thay vì một câu chung; thêm ba cách Nhật Nguyệt theo vị trí; Thiên Riêu đắc ở Dần Mão Dậu Tuất; sao ở cung người thân tả người thân, không tả người xem, và không gán bệnh hay mất mát; mười hai sao vòng Thái Tuế gốc và Đẩu Quân nói chuyện cả đời, không còn "năm nay". Phiên bản cách tính 2026.12.2, bài luận dựng lại khi mở | `3e5eb65` | 27/12 |
 | **ĐÃ GỘP MAIN** sửa lá số nữ (CELES-68, CELES-86, CEL-186): Hoả Tinh và Linh Tinh ở lá số nữ trước đây bị an sai cung (trừ giờ Tý, giờ Ngọ), nay an theo âm dương nam nữ; lá số luôn tính lại từ ngày giờ sinh nên tự đúng, bài luận của lá số nữ được dựng lại khi mở. Cách Cự Nhật chỉ báo khi hai sao đúng vị trí sách nêu. Câu trả lời đúng không còn bị chặn vì câu kết luận bị cắt giữa tên sao. Bài kiểm engine sửa bộ sinh số (trước gần như không có lá số nam) | `9a645a4` | 27/12 |
