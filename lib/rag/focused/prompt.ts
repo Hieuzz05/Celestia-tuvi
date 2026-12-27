@@ -27,6 +27,7 @@ import { nhomCuaHuong, type HuongThang, type NhomHuong } from './chot-huong';
 import { CHUAN_NGON_NGU_GON, chenChuGiai, thayMotLan } from './giong-gon';
 import { cauDanNhieuNam, khoiMocNhieuNam, type ChangDoc, type KetLuanChangKhac } from './chang-van';
 import { cauDanQuet } from './quet-nam';
+import { cauDanQuetThang, khoiQuetThang, type KetQuaThang } from './quet-thang';
 import type { KieuGoc } from './la-goc';
 import { khoaTen, tapTenTuGoi } from './quet-ten';
 import type { LoiCung } from './hop-dong';
@@ -542,6 +543,8 @@ export interface DauVaoPromptFocused {
   goc?: { khoi: string; kieu: KieuGoc };
   /** Câu hỏi nhiều năm: mốc của quãng đang đọc thay cho khối mốc theo năm */
   nhieuNam?: ChangDoc;
+  /** Hỏi "tháng nào": bảng các tháng đã chấm; tháng được chọn nằm sẵn trong `moc.thoiGian.thang` */
+  thangQuet?: KetQuaThang;
   chang?: KetLuanChangKhac;
   /** Tên việc đang hỏi, theo bảng lĩnh vực */
   tenViec?: string;
@@ -588,7 +591,9 @@ export function khoiDuKienLuot(v: DauVaoPromptFocused): string {
 /** Khối mốc thời gian của lượt; null khi câu hỏi chỉ đọc lá gốc. */
 export function khoiMocLuot(v: DauVaoPromptFocused): string | null {
   if (v.goc) return null;
-  return v.nhieuNam ? khoiMocNhieuNam(v.nhieuNam) : khoiMoc(v.moc, v.phanLoai.khuon);
+  if (v.nhieuNam) return khoiMocNhieuNam(v.nhieuNam);
+  const moc = khoiMoc(v.moc, v.phanLoai.khuon);
+  return v.thangQuet ? [moc, khoiQuetThang(v.thangQuet)].filter(Boolean).join('\n\n') : moc;
 }
 
 /** Dữ kiện + mốc của lượt cho lần sửa câu: đúng chữ model viết bài đã thấy, không kèm lời dặn viết bài. */
@@ -667,7 +672,7 @@ export function dungPromptFocused(v: DauVaoPromptFocused): { system: string; use
           v.mucAnToan,
           v.goc?.kieu,
           v.nhieuNam && !v.nhieuNam.quet ? cauDanNhieuNam(v.nhieuNam, !!v.chang) : undefined,
-          v.nhieuNam?.quet && cauDanQuet(v.nhieuNam.quet)
+          v.thangQuet ? cauDanQuetThang(v.thangQuet) : v.nhieuNam?.quet && cauDanQuet(v.nhieuNam.quet)
         )
       : khoiKhuon(v.phanLoai, v.mucAnToan),
   ];

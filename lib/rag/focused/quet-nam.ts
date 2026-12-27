@@ -71,7 +71,7 @@ function veHoi(cauHoi: string): string {
   return sau || cau.slice(0, hoi.index).split(/[,.;?!]/).at(-1)!.trim() || cau;
 }
 
-function kieuCua(cauHoi: string): KieuQuet {
+export function kieuCua(cauHoi: string): KieuQuet {
   if (khopCum(cauHoi, NHAT, NHAT_KD)) return 'nhat';
   const ve = veHoi(cauHoi);
   if (khopCum(ve, HET_LO, HET_LO_KD) || khopCum(ve, TU_DINH, TU_DINH_KD)) return 'mo';
@@ -101,7 +101,7 @@ const KHONG_DEM_KD =
   '(?<!(?:\\d|mot|may|vai|hai|ba|bon|nam|sau|bay|tam|chin|muoi|chuc|nhieu|nhung|cac|bao nhieu) )';
 
 /** Những năm câu hỏi gọi tên, theo thứ tự xuất hiện */
-function mocNam(cauHoi: string, lich: LichNay): MocNam[] {
+export function mocNam(cauHoi: string, lich: LichNay): MocNam[] {
   const cau = chuThuong(cauHoi);
   const ra: MocNam[] = [];
   const tim = (mau: string, nam: (so: string) => number, bangSo = false) => {
@@ -296,7 +296,7 @@ export function quetNam(v: {
 
 /* ------------------------------------------------------------ chữ cho model */
 
-const MUC: Record<HuongNghieng, string> = {
+export const MUC: Record<HuongNghieng, string> = {
   'thuan-ro': 'thuận rõ',
   'thuan-nhe': 'khá thuận',
   'can-bang': 'hai bên ngang nhau',

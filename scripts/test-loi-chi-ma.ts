@@ -8,6 +8,7 @@
  *   DU_KIEN   dữ kiện máy kiểm được: mốc trước ngày sinh, tháng nhuận engine chưa tách.
  *   HOI_LAI   hỏi lại vì thiếu dữ kiện thật (F2: lá số đang mở là của ai). Bắt buộc
  *             KHÔNG tính lượt và có chip đi tiếp một chạm (test-focused kiểm chip).
+ *             Tin đầu chỉ là lời chào hay gõ vu vơ cũng thuộc loại này (CELES-118): chưa có câu hỏi nào.
  *   NGOAI_LE_TAM  đúng MỘT mục: AGE-02. Không tính lượt, đóng băng, bước 2 phải hạ.
  *
  * Thêm lối `traNgay(...)` mới mà không thêm vào danh sách → đỏ. Thêm ngoại lệ tạm
@@ -34,6 +35,7 @@ const CHO_PHEP: Record<string, Muc> = {
   'focused-truoc-sinh': { loai: 'DU_KIEN', soLan: 1, lyDo: 'AGE-01: mốc hỏi trước ngày sinh, chưa có vận để đọc' },
   'focused-nhuan-chua-tach': { loai: 'DU_KIEN', soLan: 2, lyDo: 'engine chưa tách nguyệt hạn tháng nhuận' },
   'focused-f2': { loai: 'HOI_LAI', soLan: 1, lyDo: 'chưa biết lá số đang mở là của ai' },
+  'focused-hoi-ro': { loai: 'HOI_LAI', soLan: 1, lyDo: 'tin đầu là lời chào hay gõ vu vơ, chưa có câu hỏi để luận' },
   'focused-chua-hop-tuoi': { loai: 'NGOAI_LE_TAM', soLan: 1, lyDo: 'AGE-02, đóng băng 04/10, bước 2 hạ thành cách nói' },
 };
 

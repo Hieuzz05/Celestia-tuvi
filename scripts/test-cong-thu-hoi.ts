@@ -363,8 +363,8 @@ async function kiemSoKetLuan() {
   const tq = CAU_HOI_V3.filter((q) => q.loai === 'tong-quan').map((q) => q.id);
   const tienTo = `nam:${laSo.namXem}|nhom:`;
   const rows = [
-    { khoa_ky: `${ns}${tienTo}${CD}|th:${THE_HE_DEM}${cuoiTom}`, noi_dung: { tomLai: 'Tóm lại dính mục đã thu hồi, câu này đủ dài để vào sổ.', dauTV: [D1] } },
-    { khoa_ky: `${ns}${tienTo}con-cai|th:${THE_HE_DEM}${cuoiTom}`, noi_dung: { tomLai: 'Tóm lại sạch của con cái, câu này đủ dài để vào sổ.', dauTV: [D2] } },
+    { khoa_ky: `${ns}${tienTo}${CD}|th:${THE_HE_DEM}${cuoiTom}`, noi_dung: { lg: LOGIC_V3, tomLai: 'Tóm lại dính mục đã thu hồi, câu này đủ dài để vào sổ.', dauTV: [D1] } },
+    { khoa_ky: `${ns}${tienTo}con-cai|th:${THE_HE_DEM}${cuoiTom}`, noi_dung: { lg: LOGIC_V3, tomLai: 'Tóm lại sạch của con cái, câu này đủ dài để vào sổ.', dauTV: [D2] } },
     { khoa_ky: `${ns}${tienTo}tong-quan|th:${THE_HE_DEM}`, noi_dung: [cau(tq[0], { dau: [D1], yChinh: ['Ý tổng quan dính mục đã thu hồi, đủ dài.'] }), cau(tq[1], { yChinh: ['Ý tổng quan sạch, đủ dài để vào sổ kết luận.'] })] },
   ];
   const { client } = clientGia(() => ({ data: rows, error: null }));
@@ -374,6 +374,15 @@ async function kiemSoKetLuan() {
   kiem('sổ kết luận: giữ ý tổng quan sạch', so.some((x) => x.includes('tổng quan sạch')), so);
   const soRong = await soKetLuanV3('hash-thu', laSo.namXem, new Set());
   kiem('sổ kết luận: tập rỗng → như trước', soRong.length === 4, soRong);
+  // CELES-32: câu viết theo bộ luật tính cũ, hay từ trước khi có dấu, không vào sổ
+  const cuRows = [
+    { khoa_ky: rows[1].khoa_ky, noi_dung: { lg: 'luat-cu', tomLai: 'Tóm lại luật cũ của con cái, câu này đủ dài để vào sổ.' } },
+    { khoa_ky: rows[0].khoa_ky, noi_dung: { tomLai: 'Tóm lại không có dấu luật, câu này đủ dài để vào sổ.' } },
+    { khoa_ky: rows[2].khoa_ky, noi_dung: [cau(tq[0], { lg: 'luat-cu', yChinh: ['Ý tổng quan theo luật cũ, đủ dài.'] }), cau(tq[1], { lg: undefined, yChinh: ['Ý tổng quan không có dấu luật, đủ dài.'] }), cau(tq[2], { yChinh: ['Ý tổng quan đúng luật, đủ dài để vào sổ.'] })] },
+  ];
+  _thayAdminChoTest(clientGia(() => ({ data: cuRows, error: null })).client);
+  const soCu = await soKetLuanV3('hash-thu', laSo.namXem, new Set());
+  kiem('sổ kết luận: chỉ nhận câu viết đúng bộ luật đang chạy', soCu.length === 1 && soCu[0].includes('đúng luật'), soCu);
   _thayAdminChoTest(null);
 }
 

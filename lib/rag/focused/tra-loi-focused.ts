@@ -36,9 +36,10 @@ import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
 import { duKienQuanHe, quanHeBat } from './can-cu-quan-he';
 import { chonChang, docQuangNam, duKienNhieuNam, khoiMocNhieuNam, type KetLuanChangKhac } from './chang-van';
 import { docQuet, namTrongQuet, quetNam, vetQuet } from './quet-nam';
+import { docQuetThang, quetThang, vetQuetThang, type KetQuaThang } from './quet-thang';
 import { docLaGoc, duKienNetGoc } from './la-goc';
 import { quangDocLuot, type QuangDocLuot } from './quang-doc';
-import { chipHaiVe, cauNhuanChuaTach, chipCuoiNam, hoiLaiVanRieng, type CauMa } from './cau-ma';
+import { chipHaiVe, cauNhuanChuaTach, cauChuaRo, chipCuoiNam, hoiLaiChuaRo, hoiLaiVanRieng, type CauMa } from './cau-ma';
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
 import type { DoiTuongCauHoi } from './doi-tuong';
@@ -430,6 +431,7 @@ export async function traLoiFocused(
   let hieuTruong: { nguonTruong: KetQuaGop['nguonTruong']; timeIntentModel: KetQuaGop['timeIntentModel']; cong: string | null } | null = null;
   let thoiGian: BoiCanhThoiGian;
   let phanLoai: PhanLoai;
+  let thangQuet: KetQuaThang | null = null;
   /** Việc và cung đang hỏi về chính người hỏi; hỏi về người khác thì cung nằm ở `doiTuong` */
   let linhVuc: LinhVuc | undefined;
   let cungViec: string | undefined;
@@ -458,6 +460,11 @@ export async function traLoiFocused(
     // F2: chưa biết lá số đang mở là của ai — hỏi lại, không tính lượt; chip đầu là câu gốc trên chủ lá số.
     if (phanLoaiSo.khuon === 'F2' && so.doiTuong) {
       return traNgay(hoiLaiVanRieng(cauHoi, so.doiTuong, nn), 'focused-f2', 'F2', true);
+    }
+    // Tin đầu tiên chỉ là lời chào hay gõ vu vơ: hỏi lại, không gọi model, không tính lượt. Đã có hội thoại thì
+    // không hỏi lại nữa, nên không ai bị hỏi vòng vòng.
+    if (!lichSu.length && mucAnToan !== 'SENSITIVE' && !so.doiTuong && so.keHoach.chuDe === 'tong-quan' && cauChuaRo(cauHoi)) {
+      return traNgay(hoiLaiChuaRo(nn), 'focused-hoi-ro', phanLoaiSo.khuon, true);
     }
     // Có cửa sổ tháng nhuận: engine chưa tách nguyệt hạn tháng nhuận → dừng, KHÔNG đọc tháng thường
     // thay vào, không tính lượt (spec v2 §3.3).
@@ -497,6 +504,24 @@ export async function traLoiFocused(
     cungViec = hai.cungChinh;
     nguonKeHoach = phatLai ? 'phat-lai-hoi-lai' : hai.keThuaTu ? 'ke-thua' : keHoachGoc === hai.keHoach ? 'luat' : 'model-phan-loai';
     thoiGian = boiCanhThoiGian({ cauHoi, keHoach: keHoachGoc, namXem: vao.namXem, bayGio });
+    // "Tháng nào": chấm từng tháng, chọn một, rồi đọc tháng ấy như khi người dùng hỏi thẳng nó (CELES-118)
+    if (loiDan === 'moi' && coLopHan) {
+      const q = docQuetThang({ cauHoi, phanLoai: phanKhuon({ cauHoi, keHoach: keHoachGoc, doiTuong }), bayGio });
+      const cung = doiTuong?.cung ?? cungViec;
+      thangQuet =
+        q && (q.neuSan || !thoiGian.thang)
+          ? quetThang({
+              laSo: vao.laSo,
+              chuDe: keHoachGoc.chuDe,
+              lopHan: themLopChoThang({ ...keHoachGoc, phamViThoiGian: 'thang', lopHan: [...new Set<LopHan>([...keHoachGoc.lopHan, 'nguyet-han'])] }).lopHan,
+              cungChinh: cung,
+              hoiChung: !cung && keHoachGoc.chuDe === 'tong-quan',
+              q,
+              bayGio,
+            })
+          : null;
+      if (thangQuet) thoiGian = boiCanhThoiGian({ cauHoi, keHoach: keHoachGoc, namXem: vao.namXem, bayGio, thangChon: thangQuet.chon });
+    }
     // Tháng mà planner bỏ sót ("this October"): đọc như câu hỏi một tháng. Sao chép, không sửa planner.
     if (thoiGian.thang && keHoachGoc.phamViThoiGian !== 'thang') {
       keHoachGoc = {
@@ -506,6 +531,7 @@ export async function traLoiFocused(
       };
     }
     phanLoai = phanKhuon({ cauHoi, keHoach: keHoachGoc, doiTuong });
+    if (thangQuet) phanLoai = { ...phanLoai, khuon: 'D' };
     // Lưới thứ hai: kế hoạch đầy đủ (model phân loại) có thể ra tháng khác lượt một.
     const chanHai = gioiHan(thoiGian, keHoachGoc, doiTuong, phanLoai.khuon, false);
     if (chanHai) return chanHai;
@@ -743,6 +769,7 @@ export async function traLoiFocused(
     thoiGian,
     namSinh: [vao.laSo.thongTin.nam, vao.laSo.thongTin.amLich.nam],
     vanGoi: [...goi.duKien.map((d) => d.noiDung), ...goi.bangChung.map((e) => e.noiDung), ...(nhieuNam ? [khoiMocNhieuNam(nhieuNam)] : [])],
+    thangThem: thangQuet?.ds,
   });
   const ctx: NguCanhKiem = {
     cauHoi: cauHoi,
@@ -795,6 +822,7 @@ export async function traLoiFocused(
       nghieng,
       ...(docGoc ? { goc: docGoc } : {}),
       ...(nhieuNam ? { nhieuNam, chang } : {}),
+      ...(thangQuet ? { thangQuet } : {}),
       phanLoai,
       mucAnToan,
       ...(coLopHan ? { lopHanMoi: true, ...(cuaSo?.length ? { nghiengTheoCuaSo: nghiengDs } : {}) } : {}),
@@ -855,7 +883,7 @@ export async function traLoiFocused(
     ...(loiDan === 'cu' ? {} : { loiDan }),
     ...(docGoc ? { goc: docGoc.viec.ma } : {}),
     ...(linhVuc ? { linhVuc: linhVuc.ma } : {}),
-    ...(nhieuNam?.quet ? { quet: vetQuet(nhieuNam.quet) } : {}),
+    ...(nhieuNam?.quet ? { quet: vetQuet(nhieuNam.quet) } : thangQuet ? { quet: vetQuetThang(thangQuet) } : {}),
   };
 
   const ban = kq.banNhap;

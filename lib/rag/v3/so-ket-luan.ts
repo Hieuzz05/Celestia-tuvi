@@ -1,5 +1,5 @@
 import { docNhieuTheoTienTo } from '@/lib/rag/noi-dung-ai';
-import { THE_HE_DEM, type CauTraRaV3 } from './xu-ly';
+import { LOGIC_V3, THE_HE_DEM, type CauTraRaV3 } from './xu-ly';
 import { PHIEN_BAN_V3 } from '.';
 import { dinhThuHoi, tongHopDinh, type CoCanCu } from '@/lib/rag/thu-hoi/cong';
 
@@ -19,6 +19,10 @@ import { dinhThuHoi, tongHopDinh, type CoCanCu } from '@/lib/rag/thu-hoi/cong';
  *
  * X3 (CELES-27): tóm lại / câu tổng quan dính mục thư viện đã thu hồi thì KHÔNG vào sổ — Hỏi Celes
  * không được nhắc lại kết luận dựa trên tri thức đã gỡ. Không truyền `thuHoi` thì tự đọc (server).
+ *
+ * CELES-32: câu viết theo bộ luật tính cũ cũng không vào sổ. Bài luận chỉ viết lại khi người đọc mở nó ra, nên
+ * sau mỗi lần sửa phép tính, sổ còn giữ kết luận của lá số tính sai; đưa vào chat là bắt Celes nói theo cái sai ấy.
+ * Kho thêm mục mới thì không sao: kết luận cũ vẫn đúng với lá số.
  */
 
 const TOI_DA = 6;
@@ -50,8 +54,9 @@ export async function soKetLuanV3(
       const r = ds.find((x) => x.khoaKy === `${tienTo}${tho}${cuoiNhom}` && Array.isArray(x.noiDung));
       return (r?.noiDung as CauTraRaV3[] | undefined) ?? [];
     };
+    const dungLuat = (x: unknown) => (x as { lg?: string } | null)?.lg === LOGIC_V3;
     const tomLai = ds
-      .filter((r) => r.khoaKy.endsWith(cuoiTom) && !Array.isArray(r.noiDung) && typeof r.noiDung?.tomLai === 'string')
+      .filter((r) => r.khoaKy.endsWith(cuoiTom) && !Array.isArray(r.noiDung) && typeof r.noiDung?.tomLai === 'string' && dungLuat(r.noiDung))
       .filter((r) => {
         const tho = r.khoaKy.slice(tienTo.length, r.khoaKy.length - cuoiTom.length);
         return !tongHopDinh(r.noiDung as { dauTV?: unknown }, () => cauCuaNhom(tho), tap);
@@ -59,7 +64,7 @@ export async function soKetLuanV3(
       .map((r) => cauDau((r.noiDung as { tomLai: string }).tomLai));
     const tq = ds.find((r) => r.khoaKy === `${tienTo}tong-quan|th:${THE_HE_DEM}` && Array.isArray(r.noiDung));
     const yTongQuan = ((tq?.noiDung as CauTraRaV3[] | undefined) ?? [])
-      .filter((c) => !c.chuaViet && !dinhThuHoi(c, tap))
+      .filter((c) => !c.chuaViet && dungLuat(c) && !dinhThuHoi(c, tap))
       .map((c) => c.yChinh?.[0] ?? (c.luanGiai ? cauDau(c.luanGiai) : ''));
     return [...tomLai, ...yTongQuan].filter((x) => x.length > 20).slice(0, TOI_DA);
   } catch {

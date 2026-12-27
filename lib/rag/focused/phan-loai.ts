@@ -164,10 +164,10 @@ const THOAT_XAU = '(?:hết|thoát|đỡ|khỏi|bớt) (?:nghèo|khổ|ế|lận
 const THOAT_XAU_KD = '(?:het|thoat|khoi) (?:ngheo|kho|e|lan dan|co don)|het no|tra no|tra het no|khoi benh|qua khoi|thoat no|het xui|vuot qua';
 // "Số tôi có nghèo không", "có muộn chồng không": đáp "có" là báo tin xấu, nên cũng là chuyện không mong
 const XAU =
-  'tai nạn|bệnh|ốm|xui|hạn|nghèo|(?<!khuôn )khổ|lận đận|cô đơn(?! hàng)|cô độc|ế|hiếm muộn|vô sinh|muộn (?:vợ|chồng|con|màng)|(?:lấy|cưới|kết hôn|lập gia đình|có con|sinh con)(?: \\S+){0,2} muộn';
+  'hao tài|hao tiền|hao của|tốn tiền|tai nạn|bệnh|ốm|xui|hạn|nghèo|(?<!khuôn )khổ|lận đận|cô đơn(?! hàng)|cô độc|ế|hiếm muộn|vô sinh|muộn (?:vợ|chồng|con|màng)|(?:lấy|cưới|kết hôn|lập gia đình|có con|sinh con)(?: \\S+){0,2} muộn';
 const XAU_KD = [
   'ly hon', 'ly di', 'chia tay', 'mat viec', 'that nghiep', 'pha san', 'bi lua', 'bi duoi', 'ngoai tinh',
-  'cam sung', 'vo no', 'thua lo', 'lo von', 'mat tien', 'no nan', 'co bi', 'se bi', 'nghi viec',
+  'cam sung', 'hao tai', 'hao tien', 'ton tien', 'vo no', 'thua lo', 'lo von', 'mat tien', 'no nan', 'co bi', 'se bi', 'nghi viec',
   'bo viec', 'tai nan', 'benh', 'om', 'xui', 'ngheo', 'lan dan', 'co doc', 'hiem muon', 'vo sinh',
   '(?:lay|cuoi) (?:chong|vo) muon',
 ].join('|');
@@ -380,8 +380,10 @@ export function boiCanhThoiGian(vao: {
   keHoach: Pick<KeHoachTruyVan, 'phamViThoiGian' | 'namMucTieu' | 'thangMucTieu'>;
   namXem: number;
   bayGio: ThoiDiemAm;
+  /** Hỏi "tháng nào": tháng dương mã đã chọn (`quet-thang.ts`), đọc như thể người dùng hỏi thẳng tháng ấy */
+  thangChon?: { nam: number; thang: number };
 }): BoiCanhThoiGian {
-  const { cauHoi, keHoach, namXem, bayGio } = vao;
+  const { cauHoi, keHoach, namXem, bayGio, thangChon } = vao;
   const homNay = ngayDuongCua(bayGio);
   const namDuongNay = homNay.getUTCFullYear();
   const s = goiThangTheoSo(cauHoi).toLowerCase();
@@ -397,7 +399,9 @@ export function boiCanhThoiGian(vao: {
     en.nam = namCuaThangTran(s, en.thang, thangNay, namDuongNay);
   }
 
-  if (goiDichDanh && (AM.test(s) || NHUAN.test(s))) {
+  if (thangChon) {
+    muc = { loai: 'thang-duong', nam: thangChon.nam, thang: thangChon.thang };
+  } else if (goiDichDanh && (AM.test(s) || NHUAN.test(s))) {
     // Tháng âm nói rõ: một cửa sổ là cả tháng âm. Hỏi nhuận mà năm không có → tháng thường.
     const namAm = keHoach.namMucTieu ?? namCuaThangTran(s, t, bayGio.thang, namXem);
     const hoiNhuan = NHUAN.test(s);
