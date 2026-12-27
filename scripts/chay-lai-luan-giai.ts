@@ -70,7 +70,7 @@ async function main() {
   console.log(`Phạm vi đệm: ${pv.phamViDem}${pv.moiTruong === 'production' ? '  ← GHI ĐỆM PRODUCTION' : ''}`);
   const { taoSupabaseAdmin } = await import('../lib/supabase/admin');
   const { lapLaSo, cungDaiVan } = await import('../lib/tuvi/ansao');
-  const { luanHan } = await import('../lib/tuvi/luan-han');
+  const { luanHanTheoLop } = await import('../lib/rag/luan-han-theo-lop');
   const { tuoiAmTaiNam } = await import('../lib/tuvi/hanh-trinh');
   const { namAmHienTai, thangAmHienTai } = await import('../lib/tuvi/bay-gio');
   const { bamLaSo } = await import('../lib/rag/nhat-ky');
@@ -166,7 +166,7 @@ async function main() {
     ];
 
     for (const { cap, khoaKy } of caps) {
-      const bai = luanHan(laSo, cap, namXem, thangXem, 'vi');
+      const bai = luanHanTheoLop(laSo, cap, namXem, thangXem, 'vi');
       const kq = await layHoacSinh(
         { chartHash, beMat: 'luan-han-chi-tiet', khoaKy, ngonNgu: 'vi' },
         async () => {
@@ -181,6 +181,7 @@ async function main() {
               nhan: lv.nhan,
               cung: lv.cung,
               cham: lv.cham,
+              chieu: lv.chieu,
               thuan: lv.thuan,
               can: lv.can,
             })),

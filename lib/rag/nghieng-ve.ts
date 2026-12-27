@@ -1,5 +1,5 @@
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
-import { luanHan, type CapLuanHan } from '@/lib/tuvi/luan-han';
+import type { CapLuanHan } from '@/lib/tuvi/luan-han';
 import {
   cungDaiVan,
   cungNguyetHan,
@@ -81,7 +81,7 @@ import type { ChuDe, LopHan } from './planner';
 // CELES-72 (12/11/2026): logic đổi nhưng chủ dự án quyết KHÔNG sinh lại bài đã đệm, nên giữ số cũ.
 export const PHIEN_BAN_NGHIENG = '2026.09.2';
 /** Phép cân theo lớp hạn (CEL-200) — chỉ chạy khi cờ `CELES_LOP_HAN` bật; ghi vết riêng */
-export const PHIEN_BAN_NGHIENG_LOP_HAN = '2026.12.2';
+export const PHIEN_BAN_NGHIENG_LOP_HAN = '2026.12.3';
 
 export type HuongNghieng = 'thuan-ro' | 'thuan-nhe' | 'can-bang' | 'can-nhe' | 'can-ro';
 
@@ -496,7 +496,6 @@ export function tinhNghiengVe(vao: {
       }
     }
 
-    const bai = luanHan(vao.laSo, cap, vao.namXem, vao.thangXem, ngonNgu);
 
     return {
       huong,
@@ -507,7 +506,7 @@ export function tinhNghiengVe(vao: {
       namXem: vao.namXem,
       khoangTuoi: cungDai?.daiVan
         ? `${cungDai.daiVan.tuTuoi}–${cungDai.daiVan.denTuoi} tuổi`
-        : khoangTuoiDaiVan(bai.subline),
+        : undefined,
       // Sáu là đủ chất liệu. Nhiều hơn thì model quay ra liệt kê thay vì luận,
       // và bài thành một bảng tra cứu có dấu chấm câu.
       dauMoc: chon,
@@ -708,6 +707,14 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
 
     const tuoi = vao.namXem - vao.laSo.thongTin.amLich.nam + 1;
     const cungDai = cungDaiVan(vao.laSo, tuoi);
+    /*
+     * Hỏi cả mười năm thì sức Tuần Triệt (đổi theo tuổi) lấy ở GIỮA đại vận, không lấy theo năm
+     * đang mở: cùng một quãng mà bấm hai năm ra "thuận rõ" rồi "khá thuận" là tự nói ngược.
+     */
+    const namCan =
+      cap === 'giai-doan' && cungDai?.daiVan
+        ? vao.laSo.thongTin.amLich.nam + cungDai.daiVan.tuTuoi + 4
+        : vao.namXem;
 
     const { tamHop, xungChieu } = tamPhuongTuChinh(cung.chiIndex);
     /** 1 = đúng cung đang hỏi, hệ số tam phương = chiếu tới, 0 = không liên quan */
@@ -736,6 +743,8 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     // 1. Luật tổ hợp — chỉ ở cung hạn chạm phần đang hỏi.
     for (const kl of khopLuatToHop(vao.laSo, lh, cung.chiIndex)) {
       if (kl.cungXet === 'tieu-han' && cap === 'giai-doan') continue;
+      // Bộ chỉ thành nhờ sao lưu hay lưu hoá là chuyện của một năm, không phải của cả đại vận
+      if (cap === 'giai-doan' && kl.viTri.some((v) => !v.laGoc && v.nguonHoa !== 'dai-van')) continue;
       const hs = heSo(kl.chiIndex);
       if (!hs) continue;
       const lop: LopDauMoc = kl.cungXet === 'dai-van' ? 'dai-van' : kl.cungXet === 'nguyet-han' ? 'thang' : 'nam';
@@ -815,7 +824,7 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
           nguyetHan: cap === 'thang' ? lh.nguyetHan : null,
           tieuHan: cap === 'giai-doan' ? null : lh.tieuHan,
           daiVan: vao.lopHan.includes('dai-van') ? lh.daiVan : null,
-          namXem: vao.namXem,
+          namXem: namCan,
           ngonNgu,
         })
       : [];
@@ -846,7 +855,7 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
 
     const do_ = dauMoc.filter((d) => d.huong === 'do' && !d.haiMat).reduce((t, d) => t + d.trong, 0);
     const can = dauMoc.filter((d) => d.huong === 'can' && !d.haiMat).reduce((t, d) => t + d.trong, 0);
-    const goc = nenGocCua(vao.laSo, cung.chiIndex, vao.namXem, cacCungHan.filter((c) => c.huong).map((c) => c.chiIndex));
+    const goc = nenGocCua(vao.laSo, cung.chiIndex, namCan, cacCungHan.filter((c) => c.huong).map((c) => c.chiIndex));
     const { huong, ly: lyMuc } = chotMuc({
       huong: huongTu(do_, can),
       dauMoc,
@@ -873,7 +882,6 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
     ].slice(0, 6);
 
     const iTrung = lh.trung.find((t) => t.loai === 'tieu-han-trung-dai-van');
-    const bai = luanHan(vao.laSo, cap, vao.namXem, vao.thangXem, ngonNgu);
 
     return {
       huong,
@@ -885,7 +893,7 @@ function tinhTheoLopHan(vao: Parameters<typeof tinhNghiengVe>[0]): NghiengVe | n
       namXem: vao.namXem,
       khoangTuoi: cungDai?.daiVan
         ? `${cungDai.daiVan.tuTuoi}–${cungDai.daiVan.denTuoi} tuổi`
-        : khoangTuoiDaiVan(bai.subline),
+        : undefined,
       dauMoc: chon,
       cachCuc: nhanDangCachCuc(vao.laSo, tenCung)
         .filter((c) => c.loai !== 'han')
@@ -921,10 +929,6 @@ function nenGocCua(laSo: LaSo, chiIndex: number, namXem: number, daTinh: number[
  * engine đã dựng thay vì tự tính lại: hai chỗ cùng tính một thứ là hai chỗ sẽ
  * lệch nhau sau vài lần sửa.
  */
-function khoangTuoiDaiVan(subline: string): string | undefined {
-  return subline.match(/\d{1,2}\s*[–—-]\s*\d{1,2}\s*tuổi/)?.[0];
-}
-
 /**
  * Mô tả hướng cho model — KHÔNG phải mệnh đề để chép.
  *

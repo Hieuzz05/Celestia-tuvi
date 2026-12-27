@@ -33,6 +33,15 @@ import { chieuSao, chieuSaoLuu, chieuTuanTriet } from './chieu-sao';
 
 export type CapLuanHan = 'giai-doan' | 'nam' | 'thang';
 
+/** Chiều của một quãng, năm bậc: cùng thang với kết luận của Hỏi Celes */
+export type HuongQuang = 'thuan-ro' | 'thuan-nhe' | 'can-bang' | 'can-nhe' | 'can-ro';
+
+/**
+ * Chiều của cả quãng (`null`) hoặc của một cung trong quãng. Truyền từ ngoài vào vì phép cân nằm
+ * ở lib/rag (`luanHanTheoLop`); tệp này KHÔNG tự đếm sao ra chiều nữa (CELES-29).
+ */
+export type XetHuong = (cung: string | null) => HuongQuang | null;
+
 export interface YeuTo {
   /** Sao sinh ra dòng này */
   sao: string;
@@ -71,6 +80,8 @@ export interface LuanHan {
     cung: string;
     /** Quãng đang xét có đi qua cung đó không (tam phương tứ chính) */
     cham: boolean;
+    /** Chiều của lĩnh vực trong quãng, cùng phép cân với Hỏi Celes */
+    chieu: HuongQuang;
     thuan: string[];
     can: string[];
   }[];
@@ -201,11 +212,10 @@ function luuTinhTheoCung(namXem: number) {
   return theoCung;
 }
 
-function nhipTu(soThuan: number, soCan: number, k: KhuonChu) {
-  const lech = soThuan - soCan;
-  if (lech >= 2) return { nhan: k.luanHan.nhipTien, mo: k.luanHan.nhipTienMo };
-  if (lech <= -2) return { nhan: k.luanHan.nhipThuHep, mo: k.luanHan.nhipThuHepMo };
-  if (soCan > soThuan) return { nhan: k.luanHan.nhipRaSoat, mo: k.luanHan.nhipRaSoatMo };
+function nhipTu(huong: HuongQuang | null, k: KhuonChu) {
+  if (huong === 'thuan-ro' || huong === 'thuan-nhe') return { nhan: k.luanHan.nhipTien, mo: k.luanHan.nhipTienMo };
+  if (huong === 'can-ro') return { nhan: k.luanHan.nhipThuHep, mo: k.luanHan.nhipThuHepMo };
+  if (huong === 'can-nhe') return { nhan: k.luanHan.nhipRaSoat, mo: k.luanHan.nhipRaSoatMo };
   return { nhan: k.luanHan.nhipGiu, mo: k.luanHan.nhipGiuMo };
 }
 
@@ -215,12 +225,14 @@ function nhipTu(soThuan: number, soCan: number, k: KhuonChu) {
  * @param cap  đang xem quãng dài, một năm, hay một tháng
  * @param nam  năm đang xem (âm lịch, cùng hệ với engine)
  * @param thang tháng đang xem — chỉ dùng khi cap = 'thang'
+ * @param xetHuong phép cân ra chiều; gọi qua `luanHanTheoLop`, đừng tự chế ở chỗ gọi
  */
 export function luanHan(
   laSo: LaSo,
   cap: CapLuanHan,
   nam: number,
   thang: number,
+  xetHuong: XetHuong,
   ngonNgu: NgonNguDoc = 'vi'
 ): LuanHan {
   const k = KHUON[ngonNgu];
@@ -240,7 +252,8 @@ export function luanHan(
       den: cungDai.daiVan?.denTuoi ?? '',
       cung: tenCung(cungDai, k),
     }),
-    dien(k.luanHan.lopNam, { nam, cung: tenCung(cungNam, k) }),
+    // Trang 10 năm đệm theo khoảng tuổi: kể thêm tiểu hạn của năm đang bấm là bài cả quãng nói chuyện một năm
+    ...(cap === 'giai-doan' ? [] : [dien(k.luanHan.lopNam, { nam, cung: tenCung(cungNam, k) })]),
     ...(cap === 'thang'
       ? [dien(k.luanHan.lopThang, { thang, cung: tenCung(cungThang, k) })]
       : []),
@@ -250,12 +263,12 @@ export function luanHan(
   const gom = [
     yeuToCuaCung(laSo, cungMenh, k.luanHan.nenLop, k),
     yeuToCuaCung(laSo, cungDai, lopDangXet[0], k),
-    yeuToCuaCung(laSo, cungNam, lopDangXet[1], k),
+    ...(cap === 'giai-doan' ? [] : [yeuToCuaCung(laSo, cungNam, lopDangXet[1], k)]),
     ...(cap === 'thang' ? [yeuToCuaCung(laSo, cungThang, lopDangXet[2], k)] : []),
   ];
 
   // Lưu tinh của năm đang xem, chỉ lấy những sao rơi đúng vào cung trọng tâm
-  const luu = luuTinhTheoCung(nam).get(trongTam.chiIndex) ?? [];
+  const luu = cap === 'giai-doan' ? [] : (luuTinhTheoCung(nam).get(trongTam.chiIndex) ?? []);
   const thuanLuu: YeuTo[] = [];
   const canLuu: YeuTo[] = [];
   for (const s of luu) {
@@ -289,11 +302,7 @@ export function luanHan(
   const tanDung = xenKe([...gom.map((g) => g.thuan), thuanLuu], 3);
   const luuY = xenKe([...gom.map((g) => g.can), canLuu], 3);
 
-  const nhip = nhipTu(
-    gom.reduce((n, g) => n + g.thuan.length, 0) + thuanLuu.length,
-    gom.reduce((n, g) => n + g.can.length, 0) + canLuu.length,
-    k
-  );
+  const nhip = nhipTu(xetHuong(null), k);
 
   const chuDe = k.chuDeCung[trongTam.tenCung] ?? tenCung(trongTam, k);
   const tieuDe =
@@ -316,6 +325,7 @@ export function luanHan(
         cau: dien(k.luanHan.linhVucTrong, { nhan: lv.nhan }),
         cung: '',
         cham: false,
+        chieu: 'can-bang' as const,
         thuan: [],
         can: [],
       };
@@ -325,12 +335,12 @@ export function luanHan(
     // chạm vào cung đó hay không là một thông tin THÊM, không phải lý do để bỏ
     // trống: nói "không có gì nổi bật" cho năm trên sáu phần là vô dụng.
     const { thuan, can } = yeuToCuaCung(laSo, cung, lopDangXet[0], k);
-    const trangThai =
-      thuan.length > can.length
-        ? k.luanHan.trangThaiThuan
-        : can.length > thuan.length
-          ? k.luanHan.trangThaiCan
-          : k.luanHan.trangThaiCanBang;
+    const chieu = xetHuong(cung.tenCung) ?? 'can-bang';
+    const trangThai = chieu.startsWith('thuan')
+      ? k.luanHan.trangThaiThuan
+      : chieu === 'can-bang'
+        ? k.luanHan.trangThaiCanBang
+        : k.luanHan.trangThaiCan;
     return {
       id,
       nhan: lv.nhan,
@@ -347,6 +357,7 @@ export function luanHan(
       }),
       cung: tenCung(cung, k),
       cham: lienQuan.has(cung.chiIndex),
+      chieu,
       thuan: thuan.map((y) => y.cau),
       can: can.map((y) => y.cau),
     };
@@ -354,11 +365,19 @@ export function luanHan(
 
   // --- Căn cứ, gom theo nhóm chứ không đổ dữ liệu thô ---
   const saoTrongTam = trongTam.sao.filter((s) => laChinhTinh(s) || s.loai === 'phu-tinh').slice(0, 6);
-  const tuHoa = [cungMenh, cungDai, cungNam, cungThang].flatMap((c) =>
+  const cungDangXet = [
+    ...new Set([
+      cungMenh,
+      cungDai,
+      ...(cap === 'giai-doan' ? [] : [cungNam]),
+      ...(cap === 'thang' ? [cungThang] : []),
+    ]),
+  ];
+  const tuHoa = cungDangXet.flatMap((c) =>
     c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => `${s.ten} tại ${tenCung(c, k)}`)
   );
   const vongSao = [
-    ...[cungMenh, cungDai, cungNam, cungThang]
+    ...cungDangXet
       .filter((c) => c.coTuan || c.coTriet)
       .map(
         (c) =>
