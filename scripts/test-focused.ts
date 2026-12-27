@@ -16,6 +16,7 @@ import { lapLaSo, type LaSo } from '../lib/tuvi/ansao';
 import { PHUONG_PHAP } from '../lib/tuvi/phuong-phap';
 import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
 import { tinhNghiengVe, khoiNghiengVe, PHIEN_BAN_NGHIENG } from '../lib/rag/nghieng-ve';
+import { PHIEN_BAN_NHIP } from '../lib/rag/luan-han-theo-lop';
 import { lapKeHoach, PHIEN_BAN_PLANNER } from '../lib/rag/planner';
 import { tenBiaChan } from '../lib/rag/thuc-the';
 import { DAU_VAO_PHIEN_BAN_CHU, PHIEN_BAN_CHU, XA_DEM_CO_CHU_DICH } from '../lib/rag/phien-ban-chu';
@@ -127,6 +128,7 @@ const dungLai = createHash('sha1')
       PHUONG_PHAP.phienBan,
       PHIEN_BAN_CACH_CUC,
       PHIEN_BAN_NGHIENG,
+      PHIEN_BAN_NHIP,
       PHIEN_BAN_TRUY_HOI,
       PHIEN_BAN_UU_TIEN,
       PHIEN_BAN_DO_NOI_BAT,

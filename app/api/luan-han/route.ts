@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { canDangNhap } from '@/lib/auth/cong';
 import { moDuoc, quyenHienTai } from '@/lib/support/entitlements';
 import { cungDaiVan, lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
-import { luanHan, type CapLuanHan } from '@/lib/tuvi/luan-han';
+import type { CapLuanHan } from '@/lib/tuvi/luan-han';
+import { luanHanTheoLop } from '@/lib/rag/luan-han-theo-lop';
 import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
 import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/be-mat-ngan';
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
 
   const quyen = await quyenHienTai();
   const day = moDuoc(quyen, 'journeyDetail');
-  const bai = luanHan(laSo, cap, namXem, thangXem, ngonNgu);
+  const bai = luanHanTheoLop(laSo, cap, namXem, thangXem, ngonNgu);
 
   /*
    * Phần chữ do model viết, chỉ cho người đã mở quyền.
@@ -115,6 +116,7 @@ export async function POST(req: Request) {
               nhan: lv.nhan,
               cung: lv.cung,
               cham: lv.cham,
+              chieu: lv.chieu,
               thuan: lv.thuan,
               can: lv.can,
             })),

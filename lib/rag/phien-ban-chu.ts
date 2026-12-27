@@ -3,6 +3,7 @@ import { PHIEN_BAN_NGON_NGU } from './ngon-ngu';
 import { PHIEN_BAN_VALIDATOR } from './kiem-duyet';
 import { PHIEN_BAN_PLANNER } from './planner';
 import { PHIEN_BAN_NGHIENG } from './nghieng-ve';
+import { PHIEN_BAN_NHIP } from './luan-han-theo-lop';
 import { PHIEN_BAN_TRUY_HOI } from './truy-hoi';
 import { PHIEN_BAN_UU_TIEN } from './uu-tien-nguon';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
@@ -59,6 +60,7 @@ export const DAU_VAO_PHIEN_BAN_CHU: readonly (string | number)[] = [
   // K2: các phiên bản logic trước đây nằm ngoài khoá — sửa cách cục từng không làm bài nào đổi
   PHIEN_BAN_CACH_CUC,
   PHIEN_BAN_NGHIENG,
+  PHIEN_BAN_NHIP,
   PHIEN_BAN_TRUY_HOI,
   PHIEN_BAN_UU_TIEN,
   PHIEN_BAN_DO_NOI_BAT,

@@ -5,7 +5,8 @@ import { bamLaSo } from '@/lib/rag/nhat-ky';
 import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
 import { cungDaiVan, lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import { tuoiAmTaiNam } from '@/lib/tuvi/hanh-trinh';
-import { luanHan, type CapLuanHan } from '@/lib/tuvi/luan-han';
+import type { CapLuanHan } from '@/lib/tuvi/luan-han';
+import { luanHanTheoLop } from '@/lib/rag/luan-han-theo-lop';
 import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
 import { kyCoPhienBan } from '@/lib/rag/phien-ban-chu';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   const laSo = lapLaSo({ ngay, thang, nam, gio, gioiTinh });
 
   // Nhịp lấy từ engine tất định rồi mới đưa xuống model
-  const bai = luanHan(laSo, cap, namXem, thangXem, ngonNgu);
+  const bai = luanHanTheoLop(laSo, cap, namXem, thangXem, ngonNgu);
 
   /*
    * Khoá kỳ theo đúng thứ đang xem.

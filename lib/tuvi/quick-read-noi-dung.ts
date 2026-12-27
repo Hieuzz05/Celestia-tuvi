@@ -1,3 +1,4 @@
+import type { HuongQuang } from './luan-han';
 /**
  * Nội dung chữ cho Quick Read, tách theo ngôn ngữ.
  *
@@ -426,6 +427,7 @@ export interface KhuonChu {
     nhipRaSoat: string;
     nhipThuHep: string;
     nhipTienMo: string;
+    nhipTienNheMo: string;
     nhipGiuMo: string;
     nhipRaSoatMo: string;
     nhipThuHepMo: string;
@@ -472,9 +474,11 @@ export interface KhuonChu {
     tuanTrietTatAchCau: string;
     linhVucCo: readonly string[];
     linhVucTrong: string;
-    trangThaiThuan: string;
-    trangThaiCan: string;
-    trangThaiCanBang: string;
+    /** Câu trạng thái viết riêng cho từng lĩnh vực và từng chiều; bản không có thì dùng ba câu chung dưới */
+    trangThaiTheoLinhVuc?: Record<string, Record<HuongQuang, string>>;
+    trangThaiThuan?: string;
+    trangThaiCan?: string;
+    trangThaiCanBang?: string;
     khongThayTheYTe: string;
   };
   /** Chữ cho bảng luận giải 8 lĩnh vực của người đã đăng nhập */
@@ -1141,6 +1145,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
        */
       nhipTienMo:
         'Quãng này mở hơn là khép: việc đẩy ra thường có chỗ đi, ít gặp cửa đóng. Đẩy đúng chỗ bạn vốn mạnh thì đi được xa hơn bình thường.',
+      nhipTienNheMo:
+        'Quãng này nghiêng về mở, dù không phải chỗ nào cũng trơn. Chọn một hai việc chắc tay mà đẩy sẽ hợp hơn đẩy tất cả cùng lúc.',
       nhipGiuMo:
         'Không có chiều nào thắng hẳn chiều nào. Giữ nguyên guồng đang chạy thường có lợi hơn mở thêm một mặt trận mới.',
       nhipRaSoatMo:
@@ -1180,7 +1186,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'tinh-cam': { nhan: 'Tình cảm & quan hệ', cung: 'Phu Thê' },
         'gia-dinh': { nhan: 'Gia đình', cung: 'Phụ Mẫu' },
         'suc-khoe': { nhan: 'Sức khoẻ & năng lượng', cung: 'Tật Ách' },
-        'hoc-tap': { nhan: 'Học tập & phát triển', cung: 'Phúc Đức' },
+        'tinh-than': { nhan: 'Đời sống tinh thần', cung: 'Phúc Đức' },
       },
       taiO: 'tại',
       netThuan: [
@@ -1199,27 +1205,27 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'Trong quãng này, {chuDe} là nơi điểm mạnh dễ quay ra làm khó chính bạn: {net}.',
       ],
       chamVao: [
-        ' Quãng này chạm thẳng vào cung đó, nên phần này dễ có chuyện hơn bình thường.',
-        ' Quãng đang xét đi qua đúng cung đó, nên đây là phần đáng để tâm trước.',
-        ' Cung đó nằm trong tầm của quãng này, nên phần này khó giữ yên được lâu.',
+        ' Đây là một trong những phần có nhiều chuyển động của quãng này.',
+        ' Quãng này chạm thẳng tới đây, nên chuyện ở phần này dễ hiện ra rõ.',
+        ' Thay đổi ở phần này dễ nhận ra trong quãng này.',
       ],
       khongChamVao: [
-        ' Quãng này không chạm vào cung đó, nên phần này thường giữ nhịp cũ.',
-        ' Cung đó nằm ngoài tầm quãng đang xét, nên phần này ít biến động hơn.',
-        ' Quãng đang xét không đi qua cung đó, nên đây chưa phải chỗ cần dồn sức.',
+        ' Thay đổi ở đây thường đến từ từ, không dồn dập.',
+        ' Phần này không phải nơi xáo trộn nhiều trong quãng này.',
+        ' Đây chưa phải phần thay đổi nhiều nhất của quãng này.',
       ],
       tuanTrietCau: '{ten} đóng tại {cung} bẻ bớt phần tốt của sao sáng ở đó — {chuDe} thường chậm hiện ra đúng lúc cần',
       tuanTrietGiaiCau: '{ten} đóng tại {cung} giải bớt phần khó của sao hãm ở đó — {chuDe} nhẹ hơn mức các sao ấy báo',
       tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới, nên {chuDe} cần đi chậm và chắc',
       tuanTrietTatAchCau: '{ten} đóng tại {cung}: bệnh nặng, tai nạn lớn được giảm nhẹ. Có dấu hiệu bất thường thì vẫn nên đi khám',
       linhVucCo: [
-        'Phần {nhan} đọc từ {cung}: {trangThai}.{them}',
-        '{nhan} nhìn từ {cung} thì {trangThai}.{them}',
-        'Về {nhan}, chỗ để nhìn là {cung}, và ở đó {trangThai}.{them}',
+        '{trangThai}.{them}',
       ],
       linhVucTrong: 'Phần {nhan} không đọc được từ lá số này.',
       /*
-       * Ba câu này hiện thẳng trên màn Hành trình, mỗi lĩnh vực một câu.
+       * Những câu này hiện thẳng trên màn Hành trình, mỗi lĩnh vực một câu, dưới tên lĩnh vực.
+       * Viết riêng từng lĩnh vực: một câu chung "việc ở đây hay tắc ở đoạn giữa" đứng dưới
+       * Sức khoẻ hay Gia đình là câu vô nghĩa (CELES-29).
        *
        * Bản cũ viết "các yếu tố đang đỡ nhiều hơn cản" — người đọc không tra
        * được "yếu tố" nào và không đối chiếu được gì. Cổng ngôn ngữ giờ CHẶN
@@ -1228,9 +1234,50 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
        * Viết lại thành thứ QUAN SÁT ĐƯỢC: nói việc ở phần đó chạy ra sao, chứ
        * không nói về sổ sách của engine.
        */
-      trangThaiThuan: 'việc ở đây thường có chỗ đi, ít gặp cửa đóng',
-      trangThaiCan: 'việc ở đây hay tắc ở đoạn giữa, xong muộn hơn dự tính',
-      trangThaiCanBang: 'không chiều nào thắng hẳn, nên nó chạy theo thứ bạn dồn sức vào',
+      trangThaiTheoLinhVuc: {
+        'cong-viec': {
+          'thuan-ro': 'Công việc đang thuận: việc bạn đưa ra dễ được nhận, công bỏ ra thấy được kết quả',
+          'thuan-nhe': 'Công việc khá thuận, phần lớn việc đi đến nơi dù vẫn có đoạn phải làm lại',
+          'can-bang': 'Công việc chưa nghiêng hẳn về thuận hay vướng, kết quả tuỳ nhiều vào cách bạn làm',
+          'can-nhe': 'Công việc hơi vướng: dễ chậm hơn dự tính và hay phải sửa lại giữa chừng',
+          'can-ro': 'Công việc vướng rõ: dễ chậm, dễ bị đổi ý, nên chừa thêm thời gian cho việc quan trọng',
+        },
+        'tai-chinh': {
+          'thuan-ro': 'Tiền bạc đang thuận: tiền vào đều hơn và dễ giữ lại hơn',
+          'thuan-nhe': 'Tiền bạc khá thuận: thu chi dễ thở hơn, dù vẫn có lúc phải chi ngoài dự tính',
+          'can-bang': 'Tiền bạc chưa nghiêng hẳn về thuận hay vướng, giữ được bao nhiêu tuỳ nhiều vào cách bạn chi',
+          'can-nhe': 'Tiền bạc hơi vướng: tiền dễ về chậm hơn hẹn, hoặc vào rồi lại ra nhanh',
+          'can-ro': 'Tiền bạc vướng rõ: dễ hụt khoản đang chờ hoặc phải chi ngoài dự tính, nên giữ sẵn một khoản phòng khi cần',
+        },
+        'tinh-cam': {
+          'thuan-ro': 'Tình cảm đang thuận: dễ hiểu nhau, chuyện để lâu cũng dễ nói ra hơn',
+          'thuan-nhe': 'Tình cảm khá thuận, dễ nhường nhau hơn dù vẫn có lúc lệch ý',
+          'can-bang': 'Tình cảm chưa nghiêng hẳn về thuận hay vướng, gần hay xa tuỳ nhiều vào cách nói với nhau',
+          'can-nhe': 'Tình cảm hơi vướng: dễ hiểu lầm, chuyện nhỏ cũng có thể phải nói đi nói lại',
+          'can-ro': 'Tình cảm vướng rõ: dễ giận nhau hoặc xa cách, chuyện lớn nên nói kỹ trước khi quyết',
+        },
+        'gia-dinh': {
+          'thuan-ro': 'Chuyện cha mẹ, gia đình đang thuận: trong nhà dễ đồng lòng, lúc cần thì có người đỡ',
+          'thuan-nhe': 'Chuyện cha mẹ, gia đình khá thuận, có việc thì vẫn ngồi lại nói được với nhau',
+          'can-bang': 'Chuyện cha mẹ, gia đình chưa nghiêng hẳn về thuận hay vướng, êm hay không tuỳ nhiều vào cách mỗi người nhường nhau',
+          'can-nhe': 'Chuyện cha mẹ, gia đình hơi vướng: dễ khác ý với người lớn, hoặc có việc nhà cần bạn để tâm thêm',
+          'can-ro': 'Chuyện cha mẹ, gia đình vướng rõ: dễ bất đồng hoặc phải gánh thêm việc nhà, nên chia việc sớm với người thân',
+        },
+        'suc-khoe': {
+          'thuan-ro': 'Sức khoẻ đang ổn: ngủ nghỉ đủ là lại sức nhanh',
+          'thuan-nhe': 'Sức khoẻ khá ổn, có lúc xuống sức nhưng lấy lại được',
+          'can-bang': 'Sức khoẻ chưa nghiêng hẳn về bên nào, khoẻ hay mệt tuỳ nhiều vào giấc ngủ và giờ giấc',
+          'can-nhe': 'Sức khoẻ hơi yếu đi: dễ mệt và lâu lại sức hơn thường ngày',
+          'can-ro': 'Sức khoẻ là phần cần giữ: dễ xuống sức, thấy mệt kéo dài thì nên nghỉ sớm và đi khám',
+        },
+        'tinh-than': {
+          'thuan-ro': 'Tinh thần đang nhẹ: dễ thấy yên trong lòng, họ hàng cũng là chỗ dựa được',
+          'thuan-nhe': 'Tinh thần khá nhẹ, có lúc lo nghĩ nhưng gỡ ra được',
+          'can-bang': 'Tinh thần chưa nghiêng hẳn về bên nào, yên hay bận lòng tuỳ nhiều vào việc bạn có chừa thời gian cho mình không',
+          'can-nhe': 'Tinh thần hơi nặng: dễ lo nghĩ nhiều, khó thấy yên dù việc bên ngoài vẫn chạy',
+          'can-ro': 'Tinh thần là phần nặng rõ: dễ lo âu hoặc thấy một mình, nên có người để nói chuyện',
+        },
+      },
       khongThayTheYTe: 'Phần sức khoẻ nói về nhịp sống và mức năng lượng, không thay thế tư vấn y tế.',
     },
     luanSau: {
@@ -1506,6 +1553,8 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       nhipThuHep: 'Narrow down',
       nhipTienMo:
         'The supporting factors outweigh the resisting ones. This is a stretch you can push, as long as you push where you are already strong.',
+      nhipTienNheMo:
+        'This stretch leans open, though not everywhere. One or two things you are sure of will go further than pushing on all fronts.',
       nhipGiuMo:
         'Support and resistance are close to even. Keeping the machine you already have running usually beats opening a new front.',
       nhipRaSoatMo:
@@ -1545,7 +1594,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'tinh-cam': { nhan: 'Relationships', cung: 'Phu Thê' },
         'gia-dinh': { nhan: 'Family', cung: 'Phụ Mẫu' },
         'suc-khoe': { nhan: 'Health & energy', cung: 'Tật Ách' },
-        'hoc-tap': { nhan: 'Learning & growth', cung: 'Phúc Đức' },
+        'tinh-than': { nhan: 'Inner life', cung: 'Phúc Đức' },
       },
       taiO: 'in',
       netThuan: [
