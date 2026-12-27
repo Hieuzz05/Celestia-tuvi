@@ -7,7 +7,7 @@ import { CUM_TIENG_LONG_CAM } from './chuan-ngon-ngu';
 import { AN_DU_CAM } from './dau-an';
 import { khoaTen, quetTen } from './focused/quet-ten';
 
-export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.5';
+export const PHIEN_BAN_VALIDATOR_LOP_HAN = '2026.12.6';
 const chuan = (s: string) => s.normalize('NFC').toLowerCase().replaceAll('hoá', 'hóa');
 const thoat = (s: string) => [...s].map((c) => '.*+?^${}()|[]'.includes(c) || c.charCodeAt(0) === 92 ? String.fromCharCode(92) + c : c).join('');
 /** Lời kể về kho / tài liệu: model tự thuật tình trạng kho thay vì nói chuyện lá số (celes-domain P4, 13/12). */
@@ -154,6 +154,13 @@ const docNam = (s: string, dangDoc: readonly number[] = []) => {
   });
   return [...new Set([...trong, ...[...con.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/gu)].map((x) => +x[0])])];
 };
+/**
+ * "Thái Dương vốn có Hóa Lộc gốc, năm nay nhận thêm Hóa Kỵ": vế sau không nhắc lại sao, chữ "thêm" cho biết vẫn là
+ * sao của hoá liền trước, còn lớp thì khác lớp ấy (CELES-104). Trả lớp đọc được ở vế, không mượn lớp của hoá trước.
+ */
+const NHAN_THEM = /(?<![\p{L}\p{M}])(?:có|mang|nhận|được|gặp)\s+thêm\s+$/u;
+const lopNhanThem = (s: string): HoaHan['nguon'] | undefined =>
+  docLop(s) ?? (/mười năm (?:này|nay)/u.test(s) ? 'dai-van' : /năm (?:này|nay|ấy|đó|sau|tới|\d{4})/u.test(s) ? 'nam' : undefined);
 const catHeQua = (s: string) => s.slice(0, VE_HE_QUA.exec(s)?.index ?? s.length);
 const laSao = (s: string) => quetTen(s).filter((t) => t.loai === 'sao' && !t.ten.startsWith('Hóa '));
 /** Như laSao, thêm sao lưu của năm và Tuần, Triệt: không nhận hoá, nhưng có cung đứng riêng trong câu. */
@@ -343,6 +350,7 @@ function docHoa(cau: string, dangDoc: readonly number[] = []) {
   const qhDau = tachQuanHe(dauCau);
   let namGan = docNam(dauCau, dangDoc);
   let lopKeThua: HoaHan['nguon'] | undefined;
+  let saoLienTruoc: string | null = null;
   const ra = ds.map((m, i) => {
     const tu = m.index!;
     const den = tu + m[0].length;
@@ -381,11 +389,13 @@ function docHoa(cau: string, dangDoc: readonly number[] = []) {
     const motTruoc = saoTruocRieng.filter((t) => SAO_NHAN_HOA.has(khoaTen(t.ten)));
     const tenSau = coVao || (!quaVe && !coHoa && !tenTruocSat) ? tenKeSau : null;
     const tenTruoc = tenTruocSat ?? (coHoa ? saoTruoc.find((t) => khoaTen(t.ten) === coHoa.ten)?.ten ?? null : null);
-    const sao = tenSau ?? tenTruoc ?? (motTruoc.length === 1 ? motTruoc[0].ten : null) ?? tenKeSau;
+    const nhanThem = !!ranh[i] && !tenSau && !laSao(dan).length && NHAN_THEM.test(dan);
+    const sao: string | null = tenSau ?? tenTruoc ?? (motTruoc.length === 1 ? motTruoc[0].ten : null) ?? tenKeSau ?? (nhanThem ? saoLienTruoc : null);
+    saoLienTruoc = sao;
     // Lớp VIẾT RA: ở vế riêng, không thì ở đầu câu. Lớp chỉ kế thừa từ hoá trước trong câu không tính là viết
     // ra: kiểm vẫn đọc theo lớp ấy (người đọc cũng hiểu vậy), còn ghiLopHoa được ghi lớp đúng bảng.
     const lopViet: HoaHan['nguon'] | undefined = m[0].startsWith('lưu') || NAM_SAT.test(sau) ? 'nam' : docLop(rieng) ?? lopDau;
-    const nguon = lopViet ?? lopKeThua;
+    const nguon = lopViet ?? (nhanThem ? lopNhanThem(dan) : lopKeThua);
     if (nguon) lopKeThua = nguon;
     // Vế riêng nêu cung thì lấy cung ở đó, không thì lấy đầu câu. Bị động ("Quan Lộc bị lưu Hóa Kỵ ở Phu Thê
     // xung chiếu"): cung đứng trước là cung chịu quan hệ, cung sau "ở" mới là chỗ hoá đứng.

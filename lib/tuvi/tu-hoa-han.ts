@@ -111,6 +111,34 @@ export function tuHoaDaiVan(laSo: LaSo, tuoiAmXem: number): HoaHan[] {
   return datLenLaSo(laSo, can, 'dai-van');
 }
 
+/**
+ * Ý của một hoá theo hạn rơi đúng vào sao đã mang hoá gốc. Chỉ có dòng cho cặp sách nói thẳng
+ * (Tử Vi đẩu số tinh thành tập 2, dòng 153 và 668); cặp khác trả null, không suy thêm.
+ *
+ * Tứ Hoá Phái tập 1 (dòng 1265) không gọi Kỵ gốc gặp Kỵ hạn cùng sao là "song Kỵ" trong phái họ;
+ * theo bên tinh thành vì nói đúng ca này và nói cả chiều.
+ */
+const Y_HOA_CHONG: Partial<Record<TenHoa, Partial<Record<TenHoa, string>>>> = {
+  'Hóa Lộc': { 'Hóa Lộc': 'phần lợi sẵn có mạnh hẳn lên', 'Hóa Kỵ': 'phần lợi sẵn có kém đi, dễ từ tốt thành khó' },
+  'Hóa Khoa': { 'Hóa Kỵ': 'dễ bị chê trách, mang tiếng' },
+  'Hóa Kỵ': {
+    'Hóa Lộc': 'chỗ vốn vướng gỡ được phần nào',
+    'Hóa Khoa': 'chỗ vốn vướng gỡ được phần nào',
+    'Hóa Quyền': 'chưa chắc đã tốt, dễ sinh tranh giành',
+    'Hóa Kỵ': 'chỗ vốn vướng nặng thêm',
+  },
+};
+
+/** Các hoá của một lớp hạn chồng lên hoá gốc cùng sao, chỉ những cặp có dòng sách */
+export function hoaChongGoc(laSo: LaSo, han: readonly HoaHan[]): { sao: string; chiIndex: number; goc: TenHoa; han: TenHoa; y: string }[] {
+  const goc = tuHoaGoc(laSo);
+  return han.flatMap((h) => {
+    const g = goc.find((x) => x.sao === h.sao);
+    const y = g && Y_HOA_CHONG[g.hoa]?.[h.hoa];
+    return g && y ? [{ sao: h.sao, chiIndex: h.chiIndex, goc: g.hoa, han: h.hoa, y }] : [];
+  });
+}
+
 /** Gom mọi lớp hạn của một năm (và tháng âm, nếu có) thành một bảng */
 export function lopHan(laSo: LaSo, namXem: number, thangAm?: number): LopHan {
   const ta = tuoiAm(laSo, namXem);

@@ -534,6 +534,31 @@ async function main() {
     assert.ok(dem > 20, `mẫu quá hẹp: ${dem}`);
   }
 
+  // CELES-104: hoá của năm / đại vận rơi vào sao đã có hoá gốc. Chép nguyên câu dữ kiện vào câu trả lời
+  // thì lớp kiểm hoá không được chặn; bài dài không có câu này.
+  {
+    const cap = new Set<string>();
+    for (const { laSo } of cacLa) {
+      for (let nam = 2024; nam < 2034; nam++) {
+        const keHoach = lapKeHoach({ cauHoi: `Năm ${nam} tiền bạc của tôi thế nào?`, saoTheoCung: saoChinhTheoCung(laSo), namXem: nam, thangXem: 3 });
+        const chung = { laSo, keHoach, namXem: nam, thangXem: 3, lopHanMoi: true };
+        const goi = chonBoiCanh({ ...chung, focused: true }).duKien;
+        const bang = bangHoaChoLoi(laSo, goi, [nam]);
+        for (const d of goi) {
+          for (const m of d.noiDung.matchAll(/ ([^.]+?) vốn có (Hóa \S+) gốc, (năm này|mười năm này) nhận thêm (Hóa \S+): [^.]+\./g)) {
+            cap.add(`${m[2]}>${m[4]}`);
+            assert.equal(d.loai, m[3] === 'năm này' ? 'luu-tu-hoa' : 'tu-hoa-dai-van', d.noiDung);
+            assert.ok(d.noiDung.includes(`${m[4]} vào ${m[1]} (cung `), `hoá hạn không vào đúng sao: ${d.noiDung}`);
+            assert.ok(goi.some((x) => x.loai === 'tu-hoa-goc' && x.noiDung.includes(`${m[2]} vào ${m[1]} (cung `)), `sai hoá gốc: ${m[0]}`);
+            assert.deepEqual(cacLoiHoaLopHan(m[0].trim(), bang), [], `câu dữ kiện bị chính lớp kiểm chặn: ${m[0]}`);
+          }
+        }
+        assert.ok(!chonBoiCanh(chung).duKien.some((d) => d.noiDung.includes('nhận thêm Hóa')), 'bài dài lẫn dữ kiện hoá chồng');
+      }
+    }
+    for (const c of ['Hóa Lộc>Hóa Lộc', 'Hóa Lộc>Hóa Kỵ', 'Hóa Kỵ>Hóa Lộc', 'Hóa Kỵ>Hóa Kỵ']) assert.ok(cap.has(c), `mẫu chưa gặp cặp ${c}: ${[...cap]}`);
+  }
+
   console.log('\nTất cả đạt.');
 }
 void main();
