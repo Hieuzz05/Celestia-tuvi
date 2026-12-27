@@ -22,7 +22,7 @@ import { taoSupabaseAdmin } from '@/lib/supabase/admin';
  */
 
 export type LoaiSuCo = 'quota' | 'auth' | 'rate-limit' | 'server' | 'network';
-export type NguonSuCo = 'chat' | 'embedding' | 'kiem-tra';
+export type NguonSuCo = 'chat' | 'embedding' | 'kiem-tra' | 'truy-hoi' | 'han-muc';
 
 const NANG: LoaiSuCo[] = ['quota', 'auth'];
 const GIAN_CACH_NANG_MS = 60 * 60 * 1000;

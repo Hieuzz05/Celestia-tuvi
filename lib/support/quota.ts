@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { ghiSuCo } from '@/lib/ai/su-co';
 import { taoSupabaseAdmin } from '@/lib/supabase/admin';
 import { laAdmin, supabaseDaCauHinh } from '@/lib/supabase/config';
 import { nguoiDungHienTai } from '@/lib/supabase/server';
@@ -75,6 +76,8 @@ export async function datChoCauHoi(requestId: string): Promise<KetQuaDatCho> {
   // tính năng đang chạy được, nên cho qua và để người vận hành thấy log.
   if (error) {
     console.warn('[ung-ho] chưa đặt chỗ được, bỏ qua hạn mức:', error.message);
+    // Cho qua là đang trả lời không giới hạn: quản trị phải thấy (CELES-74 Q3)
+    void ghiSuCo({ nguon: 'han-muc', provider: 'supabase', loai: 'server', thongDiep: `Không đặt chỗ được lượt hỏi, đang cho hỏi không giới hạn: ${error.message}` });
     return CHUA_CAU_HINH;
   }
 

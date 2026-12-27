@@ -4,8 +4,7 @@ import { giaiMa } from '@/lib/ai/ma-hoa';
 import { testKetNoi } from '@/lib/ai/providers';
 import { TEN_PROVIDER, type ProviderId } from '@/lib/ai/types';
 import { LOI_CHUA_CAU_HINH, taoSupabaseAdmin } from '@/lib/supabase/admin';
-import { laAdmin, supabaseDaCauHinh } from '@/lib/supabase/config';
-import { nguoiDungHienTai } from '@/lib/supabase/server';
+import { canQuanTri } from '@/lib/rag/cong-quan-tri';
 
 export const maxDuration = 60;
 
@@ -14,12 +13,12 @@ export const maxDuration = 60;
  * cho admin khi hệ thống đã có đăng nhập. Khi chưa cấu hình Supabase (giai đoạn
  * phát triển cục bộ) thì cho phép, vì lúc đó app chưa public.
  */
-async function kiemTraQuyen(): Promise<string | null> {
-  if (!supabaseDaCauHinh) return process.env.NODE_ENV !== 'production' ? null : 'Chưa bật đăng nhập';
-  const user = await nguoiDungHienTai();
-  if (!user) return 'Cần đăng nhập để dùng chức năng này';
-  if (!laAdmin(user.email)) return 'Tài khoản của bạn không có quyền quản trị';
-  return null;
+async function chanQuyen(): Promise<NextResponse | null> {
+  const cong = await canQuanTri();
+  if (cong.duocPhep) return null;
+  // Trang gọi đọc `thongDiep`, không đọc `loi` như các route quản trị khác
+  const { loi } = (await cong.chan.json()) as { loi: string };
+  return NextResponse.json({ ok: false, thongDiep: loi }, { status: cong.chan.status });
 }
 
 async function testDongDaLuu(id: string): Promise<{ ok: boolean; thongDiep: string; doTre?: number }> {
@@ -49,8 +48,8 @@ async function testDongDaLuu(id: string): Promise<{ ok: boolean; thongDiep: stri
 }
 
 export async function POST(req: Request) {
-  const loiQuyen = await kiemTraQuyen();
-  if (loiQuyen) return NextResponse.json({ ok: false, thongDiep: loiQuyen }, { status: 403 });
+  const chan = await chanQuyen();
+  if (chan) return chan;
 
   let body: { provider?: string; model?: string; apiKey?: string; id?: string };
   try {

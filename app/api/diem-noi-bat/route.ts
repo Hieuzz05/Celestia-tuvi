@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { canDangNhap } from '@/lib/auth/cong';
 import { sinhDiemNoiBat, type DiemNoiBat } from '@/lib/rag/be-mat-ngan';
 import { docNhieuTheoTienTo, kyTheoNgay, layHoacSinh } from '@/lib/rag/noi-dung-ai';
+import { duocVietBaiNgan } from '@/lib/gioi-han-toc-do';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
 import { lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import { namAmHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
@@ -67,6 +68,7 @@ export async function POST(req: Request) {
       ngonNgu,
     },
     async () => {
+      if (cong.userId && !duocVietBaiNgan(cong.userId, kyTheoNgay())) return null;
       // Thẻ ba ngày gần nhất của lá số này: thẻ hôm nay phải nói điều khác
       const homNay = kyTheoNgay();
       const cu = (await docNhieuTheoTienTo<DiemNoiBat>({ chartHash, beMat: 'diem-noi-bat', ngonNgu }, 'ngay:'))

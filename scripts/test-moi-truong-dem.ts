@@ -28,6 +28,7 @@ import {
   layHoacSinh,
   xoaDemLaSo,
 } from '../lib/rag/noi-dung-ai';
+import { TRAN_BAI_NGAN_NGAY, duocVietBaiNgan } from '../lib/gioi-han-toc-do';
 import { xinLuotLaSoMoi } from '../lib/auth/gioi-han-khach';
 import { docCauHinhV3, luuCauHinhV3, CAU_HINH_MAC_DINH } from '../lib/rag/v3/cau-hinh';
 import { luuMauGiong } from '../lib/rag/v3/mau-giong';
@@ -248,6 +249,24 @@ async function main() {
   datEnv(PREVIEW_A);
   const r2 = await layHoacSinh(k('bang-linh-vuc', 'nam:2026'), async () => ({ noiDung: 'A-BLV' }));
   kiem('Đệm RAM tách theo môi trường', r1?.noiDung === 'PROD-BLV' && r2?.noiDung === 'A-BLV' && !r2.tuDem);
+
+  // Hai lượt mở cùng lúc: viết một lần; lần viết hỏng không giữ khoá lại
+  let soLanViet = 0;
+  const viet = async () => {
+    soLanViet++;
+    await new Promise((r) => setTimeout(r, 20));
+    return { noiDung: 'CHUNG' };
+  };
+  const doi = await Promise.all([1, 2, 3].map(() => layHoacSinh(k('bang-linh-vuc', 'nam:2031'), viet)));
+  kiem('Mở cùng lúc ba lượt chỉ viết một lần', soLanViet === 1 && doi.every((d) => d?.noiDung === 'CHUNG') && doi.filter((d) => !d!.tuDem).length === 1, `${soLanViet}`);
+  const hong = await layHoacSinh(k('bang-linh-vuc', 'nam:2032'), async () => { throw new Error('thử'); });
+  const sau = await layHoacSinh(k('bang-linh-vuc', 'nam:2032'), async () => ({ noiDung: 'LAN-HAI' }));
+  kiem('Viết hỏng rồi thì lượt sau viết lại được', hong === null && sau?.noiDung === 'LAN-HAI');
+
+  // Trần bài ngắn mỗi tài khoản mỗi ngày
+  const lan = Array.from({ length: TRAN_BAI_NGAN_NGAY + 1 }, () => duocVietBaiNgan('tk-1', '2026-12-27'));
+  kiem('Trần bài ngắn: đúng lượt cuối mới bị chặn', lan.slice(0, -1).every(Boolean) && lan.at(-1) === false);
+  kiem('Trần bài ngắn: tài khoản khác và ngày khác không bị vạ', duocVietBaiNgan('tk-2', '2026-12-27') && duocVietBaiNgan('tk-1', '2026-12-28'));
 
   // ===== 3. Giới hạn khách =====
   console.log('\n--- Giới hạn khách ---');
