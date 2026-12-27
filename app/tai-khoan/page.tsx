@@ -9,10 +9,12 @@ import { TheSupporter } from '@/components/support/TheSupporter';
 import { Shell } from '@/components/ui';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n/context';
+import { useQuyen } from '@/lib/support/useQuyen';
 import { CelesMascot } from '@/components/CelesMascot';
 
 export default function TaiKhoanPage() {
   const t = useT();
+  const { quyen } = useQuyen();
   const [taiKhoan, setTaiKhoan] = useState<HoSoTaiKhoan | null>(null);
   const [ten, setTen] = useState('');
   const [dangLuu, setDangLuu] = useState(false);
@@ -112,18 +114,20 @@ export default function TaiKhoanPage() {
         </button>
       </form>
 
-      {/* Ủng hộ Celes — spec đặt lối này ở menu tài khoản và ở đây, luôn có mặt
+      {/* Ủng hộ Celes — chỉ khi đang nhận tiền (CELES-52); lúc đó lối này luôn có mặt
           chứ không chỉ hiện khi hết lượt. */}
       <TheSupporter />
 
-      <div className="flex flex-col gap-[12px]">
-        <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
-          {t.ungHo.cong.voluntary.moTa}
-        </p>
-        <Link href="/support" className="btn-outline btn-sm self-start">
-          {t.ungHo.ten}
-        </Link>
-      </div>
+      {quyen?.cauHinh?.nhanUngHo && (
+        <div className="flex flex-col gap-[12px]">
+          <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
+            {t.ungHo.cong.voluntary.moTa}
+          </p>
+          <Link href="/support" className="btn-outline btn-sm self-start">
+            {t.ungHo.ten}
+          </Link>
+        </div>
+      )}
 
       <LichSuUngHo />
       </div>

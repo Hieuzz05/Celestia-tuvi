@@ -71,7 +71,7 @@ function chanHetLuot(hanMuc: number): NextResponse {
       },
       // Giữ cùng hình dạng lỗi với cổng Hỏi Celes để giao diện không phải học
       // thêm một dạng lỗi thứ hai
-      loi: `Hôm nay bạn đã dùng ${hanMuc} bài luận giải sâu miễn phí. Ủng hộ Celes để mở thêm.`,
+      loi: `Hôm nay bạn đã dùng ${hanMuc} bài luận giải sâu miễn phí. ${CAU_HINH_UNG_HO.nhanUngHo ? 'Ủng hộ Celes để mở thêm.' : 'Ngày mai bạn có lượt mới.'}`,
       canUngHo: true,
       lyDo: 'long_report',
     },

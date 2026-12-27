@@ -21,6 +21,14 @@ function bat(ten: string, macDinh: boolean): boolean {
 }
 
 export const CAU_HINH_UNG_HO = {
+  /**
+   * Có đang NHẬN TIỀN không (CELES-52). Mặc định TẮT: gói máy chủ miễn phí không
+   * cho dùng vào việc thương mại, mà quyền đổi lấy tiền là thương mại. Tắt thì:
+   * không tạo được đơn mới, không hiện nút trả tiền, các phần từng khoá mở cho mọi
+   * tài khoản trong lượt miễn phí của ngày. Đơn đã tạo và quyền đã mua vẫn chạy.
+   * Bật lại: HUONG-DAN mục 5b.
+   */
+  nhanUngHo: bat('SUPPORT_NHAN_TIEN', false),
   /** Số câu Hỏi Celes miễn phí mỗi ngày cho tài khoản thường */
   freeAskDailyLimit: so('FREE_ASK_DAILY_LIMIT', 5),
   /**

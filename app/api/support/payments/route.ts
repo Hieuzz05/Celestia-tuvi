@@ -17,6 +17,11 @@ function loi(code: string, message: string, status = 400) {
 }
 
 export async function POST(req: Request) {
+  // Đứng trước mọi thứ: đang tắt nhận tiền thì không ai tạo được đơn (CELES-52)
+  if (!CAU_HINH_UNG_HO.nhanUngHo) {
+    return loi('PAYMENT_CLOSED', 'Celes hiện chưa nhận ủng hộ.', 503);
+  }
+
   const user = await nguoiDungHienTai();
   if (!user) return loi('UNAUTHENTICATED', 'Phần này cần tài khoản.', 401);
 

@@ -773,7 +773,7 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 | Web trên màn hình điện thoại | Xong — không trang nào tràn ngang, vùng chạm 45px |
 | Mệnh bàn bản mobile (`apps/celes-app/app/ban-do.tsx`) | Đủ nội dung như web (28/09/2026) — lưới 4×4 một phiên bản, tứ hoá, đủ phụ tinh hai cột cát/hung, hạn, tam phương, bảng giữa, năm xem; vừa bề ngang, cuộn dọc. Chưa soát bằng mắt trên máy thật |
 | App Expo (`apps/celes-app/`) | **Tạm dừng** — chưa có dự định đẩy lên store |
-| Ủng hộ Celes (pay-what-you-want, payOS) | Xong phần sản phẩm — **cần khoá payOS mới nhận được tiền** |
+| Ủng hộ Celes (pay-what-you-want, payOS) | Xong phần sản phẩm, **đang TẮT nhận tiền từ 27/12/2026** (CELES-52), cách bật lại ở mục 5b |
 | Hạn mức Hỏi Celes + cổng ủng hộ | Xong — chặn ở máy chủ, đặt chỗ nguyên khối trong Postgres |
 | Lớp an toàn chat (CEL-180) | Xong — dò từ khoá tất định ở máy chủ, chạy TRƯỚC khi đặt chỗ hạn mức. CRITICAL: dừng luận, trả lời nhắn kèm 115, không trừ lượt, không gọi model. SENSITIVE: vẫn luận, nối lời miễn trừ tâm lý. Từ 02/10/2026: "chán sống / không thiết sống…" một mình là SENSITIVE, đi cùng "có nên tiếp tục / sống tiếp" là CRITICAL; câu hỏi tiên lượng sống chết ("bố tôi ung thư có qua khỏi không", "còn sống được bao lâu") không được luận bằng lá số — route trả lời nhắn hằng `LOI_NHAN_TIEN_LUONG` + 2 chip, không trừ lượt, không gọi model |
 | Khoá luận giải 8 lĩnh vực / Hành trình chi tiết theo bậc quyền | Xong — dựng ở máy chủ, không phải ẩn ở giao diện |
@@ -788,6 +788,15 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 ---
 
 ## 5b. Ủng hộ Celes — kết nối payOS
+
+> **Đang tắt nhận tiền từ 27/12/2026 (CELES-52).** Điều khoản gói Vercel miễn phí chỉ cho dùng cá nhân
+> hoặc phi thương mại. Khi tắt: không tạo được đơn, không nơi nào mời ủng hộ, các phần trước đây chờ ủng hộ
+> (8 lĩnh vực bản đầy đủ, chi tiết Hành trình, Mối quan hệ) mở cho mọi tài khoản trong giới hạn mỗi ngày.
+> Đơn đã trả trước đó vẫn được ghi nhận quyền.
+>
+> Muốn bật lại, làm đúng thứ tự: (1) nâng dự án lên gói Vercel Pro hoặc chuyển sang nơi cho phép thu tiền;
+> (2) khai báo khoá payOS như dưới đây; (3) đặt biến môi trường `SUPPORT_NHAN_TIEN=1`; (4) deploy lại.
+> Lý do và nguồn: `docs/chien-luoc/tat-nhan-tien-2026-12.md`.
 
 Tính năng chạy được ngay cả khi **chưa khai báo gì**: lúc đó không có hạn mức, không có cổng ủng
 hộ, sản phẩm y hệt trước. Phần dưới là cách bật nó lên thật.

@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { canDangNhap } from '@/lib/auth/cong';
+import { randomUUID } from 'node:crypto';
+import { CAU_HINH_UNG_HO } from '@/lib/support/config';
 import { moDuoc, quyenHienTai } from '@/lib/support/entitlements';
+import { chotCauHoi, datChoCauHoi, hoanCauHoi } from '@/lib/support/quota';
 import { KhongCoModelError } from '@/lib/ai/fallback';
 import { luanKetNoi } from '@/lib/ket-noi/tra-loi';
 import { laYDinhHopLe, Y_DINH_MAC_DINH, type YDinhKetNoi } from '@/lib/ket-noi/y-dinh';
@@ -104,6 +107,13 @@ export async function POST(req: Request) {
     );
   }
 
+  // Đang tắt nhận tiền thì phần này mở cho mọi tài khoản, nhưng nó vẫn gọi model:
+  // tính như một câu Hỏi Celes để không ai chạy không giới hạn (CELES-52).
+  const requestId = randomUUID();
+  const cho =
+    quyen.tier === 'free' && !CAU_HINH_UNG_HO.nhanUngHo ? await datChoCauHoi(requestId) : null;
+  if (cho && !cho.duocPhep) return cho.chan!;
+
   const laSoA = dungLaSo(body.a!);
   const laSoB = dungLaSo(body.b!);
   const soSanh = soSanhHaiLaSo(laSoA, laSoB);
@@ -118,11 +128,13 @@ export async function POST(req: Request) {
       cauHoi: cauHoi || undefined,
     });
 
+    if (cho) await chotCauHoi(requestId);
     return NextResponse.json({ soSanh, ketNoi: kq });
   } catch (e) {
     // Bảng so sánh do engine tính nên luôn trả về được, kể cả khi model hỏng —
     // người dùng vẫn nhận được phần dữ kiện thay vì một trang trắng.
     // Chi tiết lỗi (tên model, quota) chỉ ghi nhật ký máy chủ (rà soát 11/11, Q4).
+    if (cho) await hoanCauHoi(cho.nguon, requestId);
     console.error('[hop-tuoi]', e instanceof KhongCoModelError ? 'chua-cau-hinh' : '', e);
     return NextResponse.json(
       { soSanh, yDinh, loiAi: 'Celes chưa viết được phần đọc kết nối. Bảng so sánh vẫn đầy đủ, bạn thử lại sau ít phút.' },

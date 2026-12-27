@@ -20,6 +20,23 @@ export function TrangUngHo() {
   const { quyen } = useQuyen();
   const [mo, setMo] = useState(false);
 
+  // Đang tắt nhận tiền: trang vẫn mở (link cũ, đơn cũ) nhưng không mời trả tiền
+  if (!quyen?.cauHinh?.nhanUngHo) {
+    return (
+      <Section gon>
+        <Shell className="flex flex-col gap-[24px]">
+          <div>
+            <h1 className="heading-sm">{t.ungHo.chuaNhan.tieuDe}</h1>
+            <p className="body-sm mt-[10px] max-w-[620px]" style={{ color: 'var(--fg-muted)' }}>
+              {t.ungHo.chuaNhan.moTa}
+            </p>
+          </div>
+          <TheSupporter />
+        </Shell>
+      </Section>
+    );
+  }
+
   return (
     <Section gon>
       <Shell className="flex flex-col gap-[24px]">

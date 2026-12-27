@@ -8,6 +8,8 @@ import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
 import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/be-mat-ngan';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
+import { duocVietBaiNgan } from '@/lib/gioi-han-toc-do';
+import { kyTheoNgay } from '@/lib/rag/noi-dung-ai';
 import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
 import { tuoiAmTaiNam } from '@/lib/tuvi/hanh-trinh';
 import { kyCoPhienBan } from '@/lib/rag/phien-ban-chu';
@@ -103,6 +105,7 @@ export async function POST(req: Request) {
           ngonNgu,
         },
         async () => {
+          if (cong.userId && quyen.tier === 'free' && !duocVietBaiNgan(cong.userId, kyTheoNgay())) return null;
           const kq = await sinhNhipHanhTrinh({
             laSo,
             cap,

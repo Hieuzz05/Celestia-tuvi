@@ -6,6 +6,7 @@ import { CongUngHo } from '@/components/support/CongUngHo';
 import { Eyebrow, NhanPill, NutChinh, The } from '@/components/ui';
 import { ghiSuKien } from '@/lib/analytics';
 import { useT } from '@/lib/i18n/context';
+import { useQuyen } from '@/lib/support/useQuyen';
 import type { BaiLuanGiai, KhoiLuanGiai } from '@/lib/tuvi/luan-giai-sau';
 
 /**
@@ -36,6 +37,7 @@ export function BangLuanGiai({
   duongVe?: string;
 }) {
   const t = useT();
+  const { quyen } = useQuyen();
   const [moCong, setMoCong] = useState(false);
   // Chặng một mở sẵn: người dùng phải thấy ngay một phần thật, không phải bốn
   // cái tiêu đề đóng.
@@ -151,7 +153,7 @@ export function BangLuanGiai({
 
       {/* Chưa mở quyền: vẫn thấy tám câu kết luận ở trên, nên biết rõ mình đang
           đổi lấy cái gì. Ẩn sạch là mất luôn lý do để ủng hộ. */}
-      {!day && (
+      {!day && quyen?.cauHinh?.nhanUngHo && (
         <The className="flex flex-col gap-[12px]">
           <Eyebrow>{t.ungHo.ten}</Eyebrow>
           <h3 className="text-[20px] font-semibold" style={{ color: 'var(--fg)' }}>
