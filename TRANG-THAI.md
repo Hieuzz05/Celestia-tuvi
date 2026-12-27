@@ -16,7 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Hỏi Celes trả lời câu "tháng nào"; bỏ kết luận bài cũ khỏi lượt chat (CELES-118, CELES-32) | `viec/hoi-thang-nao` | lib/rag/focused/**, lib/rag/v3/so-ket-luan.ts; KHÔNG chạm apps/celes-app | 27/12 |
+| Claude (máy 1) | Độ bền tầng gọi model, quyền quản trị (CELES-74, CELES-70); sau đó gỡ bản tiếng Anh (CELES-107, 39) | `viec/ben-tang-goi`, `viec/go-tieng-anh` | lib/ai/**, lib/support/quota.ts, app/api/**, lib/i18n/**; việc 107 CÓ chạm apps/celes-app | 27/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -30,6 +30,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Hỏi Celes trả lời câu "tháng nào"; bỏ kết luận bài cũ khỏi lượt chat (CELES-118, CELES-32) | `cdce2db` | 27/12 |
 | **ĐÃ GỘP MAIN** Đổi năm xem, Luận giải sâu giữ nguyên câu không phụ thuộc năm (CELES-69) | `80b03f1` | 27/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nói rõ khi hoá của năm / đại vận rơi vào sao đã có hoá gốc (CELES-104) | `53bee07` | 27/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nhận dữ kiện lá số rõ hơn (CELES-100, 97): phụ tinh kèm mức sáng, Tuần / Triệt kèm tác dụng ở đúng cung, tam phương ghi rõ xung chiếu hay tam hợp; bỏ chữ nội bộ khỏi câu cách cục | `a605533` | 27/12 |
