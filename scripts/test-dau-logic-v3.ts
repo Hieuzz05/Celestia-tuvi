@@ -6,7 +6,10 @@
  * nhớ): dấu đúng thì trả từ đệm, khách hết lượt vẫn được bài cũ thay vì 429, tóm lại lệch dấu mà câu chưa
  * viết lại thì giữ bản cũ, và dấu không ra trình duyệt. Không chạm DB.
  */
+import { lapLaSo } from '../lib/tuvi/ansao';
 import { CAU_HOI_V3, PHIEN_BAN_V3 } from '../lib/rag/v3';
+import { dungDuKien } from '../lib/rag/v3/du-kien';
+import { khongTheoNam } from '../lib/rag/v3/khung';
 import { anNoiBo, CAU_AN_THANG, cheThangBanCu, khoaDemV3, locBaiTheHeTruoc, LOGIC_V3, xuLyLuanGiaiV3, type CauTraRaV3, type MoiTruongV3 } from '../lib/rag/v3/xu-ly';
 
 let sai = 0;
@@ -26,7 +29,9 @@ function moiTruong(o: { khach?: boolean; conLuot?: boolean } = {}) {
       doc: async <T,>(x: { chartHash: string; khoaKy: string }) => (bo.has(k(x)) ? { noiDung: bo.get(k(x)) as T, provider: null, model: null, taoLuc: '' } : null),
       luu: async (x, noiDung) => void bo.set(k(x), structuredClone(noiDung)),
       docMoiNhat: async () => null,
-      docNhieu: async () => [],
+      docNhieu: async <T,>(x: { chartHash: string }, tienTo: string, chua?: string) =>
+        [...bo].filter(([kh]) => kh.startsWith(`${x.chartHash}|${tienTo}`) && (!chua || kh.includes(chua)))
+          .map(([kh, noiDung]) => ({ khoaKy: kh.slice(x.chartHash.length + 1), noiDung: structuredClone(noiDung) as T })),
     },
     canDangNhap: async () => null,
     laKhach: async () => o.khach ?? false,
@@ -143,6 +148,37 @@ async function main() {
     const cau = ('json' in kq ? (kq.json.cau ?? []) : []) as CauTraRaV3[];
     kiem('route trả bản cũ: không còn chữ tháng', cau.length > 0 && cau.every((c) => !thang.test(c.luanGiai)), 'json' in kq ? kq.json : kq);
     kiem('route: đệm giữ nguyên bản gốc', (bo.get(k(khoaVh)) as CauTraRaV3[])[0].luanGiai === vanCu);
+  }
+
+  // CELES-69: đổi năm xem thì câu bản chất giữ nguyên bài, câu có hạn viết theo năm
+  {
+    const theoNam = CAU_HOI_V3.filter((q) => !khongTheoNam(q)).map((q) => q.id);
+    kiem('có cả hai loại câu', theoNam.length >= 14 && CAU_HOI_V3.length - theoNam.length >= 24, theoNam);
+    for (const m of [[7, 11, 1987, 18, 'nu'], [30, 1, 1999, 2, 'nam'], [19, 6, 1979, 11, 'nam']] as const) {
+      const la = lapLaSo({ ngay: m[0], thang: m[1], nam: m[2], gio: m[3], gioiTinh: m[4] });
+      const chu = (q: (typeof CAU_HOI_V3)[number], nam: number) => JSON.stringify(dungDuKien(la, q, nam, 1, true));
+      const lech = CAU_HOI_V3.filter((q) => khongTheoNam(q) && [2027, 2031].some((n) => chu(q, n) !== chu(q, 2026))).map((q) => q.id);
+      kiem(`lá ${m[2]}: dữ kiện câu bản chất không đổi theo năm xem`, !lech.length, lech);
+      const dung = CAU_HOI_V3.filter((q) => !khongTheoNam(q) && chu(q, 2027) === chu(q, 2026)).map((q) => q.id);
+      kiem(`lá ${m[2]}: dữ kiện câu có hạn đổi theo năm xem`, !dung.length, dung);
+    }
+    const banChat = idTq.filter((id) => !theoNam.includes(id));
+    const goi = async (sua: (c: CauTraRaV3) => CauTraRaV3, them: Record<string, unknown> = {}) => {
+      const { mt, bo, k, goiLuot } = moiTruong({ khach: true, conLuot: false });
+      // `cauCua` in cả dấu logic (có chữ "2026") vào thân bài: bài nhắc năm thì không được mượn, nên thay chữ.
+      bo.set(k(khoaTq), idTq.map((id) => sua({ ...cauCua(id, LOGIC_V3), luanGiai: `bài cũ ${id}` })));
+      const kq = await xuLyLuanGiaiV3({ ...laSo, namXem: 2027, nhom: 'tong-quan', chi: banChat, ...them }, mt);
+      return { kq, bo, k, goiLuot };
+    };
+    const khoa27 = khoaDemV3({ ...laSo, namXem: 2027, nhom: 'tong-quan' })!;
+    const a = await goi((c) => c);
+    const cat = a.bo.get(a.k(khoa27)) as CauTraRaV3[] | undefined;
+    kiem('đổi năm: câu bản chất lấy bài cũ, không xin lượt', st(a.kq) === 200 && a.goiLuot.n === 0, 'json' in a.kq ? a.kq.json : null);
+    kiem('đổi năm: cất dưới khoá năm mới, câu có hạn để trống', !!cat && cat.length === idTq.length && cat.every((c) => Boolean(c.chuaViet) === theoNam.includes(c.id)), cat?.map((c) => [c.id, c.chuaViet]));
+    kiem('đổi năm: câu có hạn vẫn phải viết mới', st((await goi((c) => c, { chi: theoNam.filter((id) => idTq.includes(id)) })).kq) === 429);
+    kiem('không mượn bài lệch dấu logic', st((await goi((c) => ({ ...c, lg: 'logic-cu' }))).kq) === 429);
+    kiem('không mượn bài lỡ nhắc tuổi', st((await goi((c) => ({ ...c, luanGiai: 'Ở 36 tuổi bạn khác.' }))).kq) === 429);
+    kiem('không mượn khi sang lứa tuổi khác', st((await goi((c) => c, { namXem: 2055 })).kq) === 429);
   }
 
   console.log(sai ? `\n${sai} ca SAI` : '\nTất cả đúng.');

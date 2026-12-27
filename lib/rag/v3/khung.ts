@@ -75,6 +75,13 @@ export const CHU_DE_V3: ChuDeV3[] = [
   { ma: "VH", id: "van-han", ten: "Vận hạn", cungChinh: "Cung đại vận / tiểu hạn", phuTro: [{"cung": "Nguyên cục", "vaiTro": "vận chỉ kích hoạt cái vốn có; luôn đối chiếu với cung gốc cùng chủ đề"}], saoToanCuc: "Tam phương tứ chính của cung vận; lưu Thái Tuế; lưu tứ hóa theo can năm; lưu Lộc Tồn, lưu Kình Đà; nguyệt hạn (tùy chọn)" },
 ];
 
+/**
+ * CELES-69: câu bản chất, dữ kiện không có hạn nào, nên không đổi theo năm xem. Đo trên 6 lá số, 4 năm
+ * xem: 25 câu nhóm này chỉ khác nhau đúng dòng ghi tuổi. MỘT hàm cho cả dữ kiện lẫn đệm.
+ */
+export const khongTheoNam = (q: Pick<CauHoiV3, 'thoiDiem' | 'van'>): boolean =>
+  q.thoiDiem !== 'co' && q.van.every((v) => v === 'diem');
+
 export const CAU_HOI_V3: CauHoiV3[] = [
   { id: "TQ01", thoiDiem: "khong", loai: "tong-quan", chuDe: "tong-quan", cauHoi: "Tôi là người như thế nào?", nhanDuoc: "Hai hoặc ba nét tính cách rõ nhất, mỗi nét kèm một biểu hiện cụ thể (không mở bằng một nhãn một chữ cho cả con người) + một câu về mặt bên trong", yBatBuoc: "Mệnh (chính) + tam hợp Tài Bạch, Quan Lộc + xung Thiên Di; Thân; Tật Ách, Phúc Đức cho mặt bên trong", cung: ["Mệnh", "THAN", "Tật Ách", "Phúc Đức"], yeuToThem: "", van: [], khongDuoc: "" },
   { id: "TQ02", thoiDiem: "khong", loai: "tong-quan", chuDe: "tong-quan", cauHoi: "Điểm mạnh nổi bật nhất của tôi?", nhanDuoc: "Một năng lực + một lợi thế trong đời", yBatBuoc: "Cách cục cát mạnh nhất; cung có chính tinh miếu vượng + cát tinh; vị trí Hóa Lộc / Quyền / Khoa", cung: ["Mệnh", "Quan Lộc", "Tài Bạch"], yeuToThem: "", van: ["diem"], khongDuoc: "" },

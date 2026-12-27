@@ -3,7 +3,7 @@ import { chuNguonLopHan } from '../kiem-lop-han';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { LaSo } from '@/lib/tuvi/ansao';
 import { docObjectJson } from '../doc-json';
-import { CAU_HOI_V3, CHU_DE_V3, PHIEN_BAN_KHUNG_V3, type CauHoiV3 } from './khung';
+import { CAU_HOI_V3, CHU_DE_V3, khongTheoNam, PHIEN_BAN_KHUNG_V3, type CauHoiV3 } from './khung';
 import { dungDuKien, hoiThoiDiem, maCanNhac, PHIEN_BAN_DU_KIEN_V3, saoDuocPhep, type DuKienV3 } from './du-kien';
 import { donTatDinh, kiemBai, type BaiV3, type LoiV3 } from './kiem-v3';
 import { khoiDoDai, systemLopHanV3, PHIEN_BAN_PROMPT_V3 } from './prompt-v3';
@@ -515,7 +515,7 @@ ${phamViChuyenSau(q)}`
   };
   // Năm được phép nêu: năm xem + mọi năm có trong dữ kiện và nguồn của câu này (kiem-v3 chặn năm ngoài tập)
   const namDuocNeu = new Set([
-    String(vao.namXem),
+    ...(khongTheoNam(q) ? [] : [String(vao.namXem)]),
     ...[...`${duKien.map((d) => d.noiDung).join(' ')} ${nguon.map((n) => n.noiDung).join(' ')} ${tv?.khoi ?? ''}`.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => m[0]),
   ]);
   const kiem = (b: BaiV3) => [
