@@ -91,6 +91,11 @@ jobs:
         run: npx tsx scripts/test-gan-hoa.ts
       - name: Chiều sao theo bộ (không sao nào mặc định tốt xấu)
         run: npx tsx scripts/test-chieu-sao.ts
+      - name: Bộ cắt đoạn tài liệu (không mất chữ)
+        run: npx tsx scripts/test-cat-doan.ts
+
+      - name: Công tắc nhận tiền (CELES-52)
+        run: npx tsx scripts/test-tat-nhan-tien.ts
       - name: Bài luận 12 cung
         run: npx tsx scripts/test-12-cung.ts
       - name: Bối cảnh người đọc + cấu hình luận giải

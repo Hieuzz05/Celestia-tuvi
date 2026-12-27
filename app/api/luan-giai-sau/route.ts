@@ -9,6 +9,9 @@ import {
   type KhoiAi,
 } from '@/lib/rag/bang-linh-vuc';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
+import { duocVietBaiNgan } from '@/lib/gioi-han-toc-do';
+import { kyTheoNgay } from '@/lib/rag/noi-dung-ai';
+import { nguoiDungHienTai } from '@/lib/supabase/server';
 import { layHoacSinh } from '@/lib/rag/noi-dung-ai';
 import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { khoaBangLinhVuc } from '@/lib/rag/phien-ban-chu';
@@ -119,6 +122,8 @@ export async function POST(req: Request) {
         ngonNgu,
       },
       async () => {
+        const nguoi = quyen.tier === 'free' ? await nguoiDungHienTai() : null;
+        if (nguoi && !duocVietBaiNgan(nguoi.id, kyTheoNgay())) return null;
         const kq = await sinhBangLinhVuc({ laSo, namXem, thangXem: thangAmHienTai() });
         return kq
           ? { noiDung: kq.noiDung, provider: kq.provider, model: kq.model, phienBan: kq.phienBan }

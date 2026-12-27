@@ -212,9 +212,9 @@ export function SiteNav() {
                   >
                     {[
                       { href: '/tai-khoan', nhan: t.nav.taiKhoan },
-                      // Lối ủng hộ tự nguyện: luôn có mặt, không phụ thuộc còn
+                      // Lối ủng hộ tự nguyện (chỉ khi đang nhận tiền): không phụ thuộc còn
                       // bao nhiêu lượt — spec cấm biến nó thành lời nhắc hết lượt.
-                      { href: '/support', nhan: t.ungHo.ten },
+                      ...(quyen?.cauHinh?.nhanUngHo ? [{ href: '/support', nhan: t.ungHo.ten }] : []),
                       // Quản trị chỉ hiện với tài khoản thật sự có quyền. Người
                       // dùng thường không bao giờ thấy mục này.
                       ...(quyen?.tier === 'admin'

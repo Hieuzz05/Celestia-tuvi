@@ -756,6 +756,18 @@ export const vi = {
     conCau: 'Hôm nay bạn còn {con}/{tong} câu miễn phí.',
     hetCau: 'Bạn đã dùng hết {tong} câu miễn phí hôm nay.',
 
+    // Khi Celes chưa nhận ủng hộ: hết lượt thì chỉ nói bao giờ có lại
+    hetLuot: {
+      tieuDe: 'Hôm nay bạn đã dùng hết lượt',
+      hoi: 'Mỗi ngày bạn có {tong} câu Hỏi Celes. Câu bạn vừa gõ vẫn còn trong ô nhập, ngày mai bạn hỏi tiếp được ngay.',
+      baiSau: 'Mỗi ngày bạn có lượt luận giải sâu mới. Ngày mai bạn quay lại đọc tiếp nhé.',
+      ketNoi: 'Đọc cho hai người tính như một câu Hỏi Celes, mỗi ngày bạn có {tong} câu. Ngày mai bạn quay lại nhé.',
+    },
+    chuaNhan: {
+      tieuDe: 'Celes chưa nhận ủng hộ',
+      moTa: 'Hiện mọi phần của Celes đều mở miễn phí, trong số lượt mỗi ngày. Cảm ơn bạn đã ghé.',
+    },
+
     cong: {
       ask_quota: {
         tieuDe: 'Muốn tiếp tục câu chuyện này?',

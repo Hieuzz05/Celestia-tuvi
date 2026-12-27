@@ -36,6 +36,8 @@ export interface Quyen {
   };
   /** Các con số thương mại, gửi kèm để giao diện không phải chép lại chúng */
   cauHinh: {
+    /** Có đang nhận tiền không. Tắt thì giao diện không hiện nút ủng hộ nào */
+    nhanUngHo: boolean;
     suggestedAmounts: number[];
     minAmount: number;
     maxAmount: number;
@@ -46,6 +48,7 @@ export interface Quyen {
 }
 
 const CAU_HINH_CHUNG = {
+  nhanUngHo: CAU_HINH_UNG_HO.nhanUngHo,
   suggestedAmounts: [...CAU_HINH_UNG_HO.suggestedAmounts],
   minAmount: CAU_HINH_UNG_HO.minSupportAmount,
   maxAmount: CAU_HINH_UNG_HO.maxSupportAmount,
@@ -107,6 +110,9 @@ export async function quyenHienTai(): Promise<Quyen> {
   const hetHan = data?.supporter_expires_at ?? null;
   const conSupporter = Boolean(hetHan && new Date(hetHan).getTime() > Date.now());
 
+  // Không nhận tiền thì không được khoá thứ chỉ tiền mới mở (CELES-52)
+  const moHet = conSupporter || !CAU_HINH_UNG_HO.nhanUngHo;
+
   const conMienPhi = Math.max(CAU_HINH_UNG_HO.freeAskDailyLimit - daDung, 0);
 
   return {
@@ -123,9 +129,9 @@ export async function quyenHienTai(): Promise<Quyen> {
       ? CAU_HINH_UNG_HO.profileLimitSupporter
       : CAU_HINH_UNG_HO.profileLimitFree,
     features: {
-      deepMap: conSupporter,
-      journeyDetail: conSupporter,
-      connectionFull: conSupporter,
+      deepMap: moHet,
+      journeyDetail: moHet,
+      connectionFull: moHet,
       expertExport: conSupporter,
     },
     cauHinh: CAU_HINH_CHUNG,

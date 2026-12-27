@@ -98,7 +98,26 @@ export function CongUngHo({
         className="flex w-full max-w-[520px] flex-col gap-[16px] rounded-[var(--radius-cards)] p-[28px]"
         style={{ background: 'var(--surface-card)', boxShadow: 'var(--shadow-elevated)' }}
       >
-        {buoc === 'moi' ? (
+        {!ch?.nhanUngHo ? (
+          <>
+            <h2 className="text-[22px] font-semibold" style={{ color: 'var(--fg)' }}>
+              {t.ungHo.hetLuot.tieuDe}
+            </h2>
+            <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
+              {dien(
+                lyDo === 'long_report'
+                  ? t.ungHo.hetLuot.baiSau
+                  : lyDo === 'connection_full'
+                    ? t.ungHo.hetLuot.ketNoi
+                    : t.ungHo.hetLuot.hoi,
+                { tong: ch?.freeAskDailyLimit ?? 5 }
+              )}
+            </p>
+            <NutChinh onClick={dong} className="self-start">
+              {t.ungHo.daHieu}
+            </NutChinh>
+          </>
+        ) : buoc === 'moi' ? (
           <>
             <h2 className="text-[22px] font-semibold" style={{ color: 'var(--fg)' }}>
               {chu.tieuDe}

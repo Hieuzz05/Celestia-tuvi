@@ -4,85 +4,131 @@
  * Cắt theo ranh giới tự nhiên (đề mục markdown → đoạn văn → câu) thay vì cắt
  * cứng theo số ký tự: tài liệu tử vi hay có cấu trúc "mỗi sao một mục", cắt
  * giữa chừng sẽ làm mất ngữ cảnh của sao đang nói tới.
+ *
+ * Bất biến (scripts/test-cat-doan.ts canh): không chữ nào của bản gốc biến mất,
+ * không mảnh nào vượt trần, không từ nào bị cắt đôi.
  */
 
 const KICH_THUOC_TOI_DA = 1200;
 const PHAN_CHONG_LAN = 150;
+/** Đoạn ngắn hơn mức này không đứng riêng được: nhập vào đoạn liền kề cùng đề mục */
+const DAI_TOI_THIEU = 40;
+/** Đề mục dài hơn mức này là văn bị gắn nhầm dấu "#", không ghim lên đầu mọi đoạn */
+const DE_MUC_TOI_DA = 160;
 
-function chiaTheoDoan(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((d) => d.trim())
-    .filter(Boolean);
+const soChu = (s: string) => s.replace(/\s/g, '').length;
+
+/** Đề mục là MỘT DÒNG bắt đầu bằng "#", kể cả khi dính liền đoạn văn không có dòng trống */
+function chiaKhoi(text: string): { deMuc: boolean; chu: string }[] {
+  const khoi: { deMuc: boolean; chu: string }[] = [];
+  let dong: string[] = [];
+  const day = () => {
+    const t = dong.join('\n').trim();
+    if (t) khoi.push({ deMuc: false, chu: t });
+    dong = [];
+  };
+  for (const d of text.split('\n')) {
+    const m = d.match(/^ ?#{1,6} (.+)$/);
+    if (m && m[1].trim().length <= DE_MUC_TOI_DA) {
+      day();
+      khoi.push({ deMuc: true, chu: m[1].trim() });
+    } else if (!d.trim()) day();
+    else dong.push(d);
+  }
+  day();
+  return khoi;
 }
 
-function chiaTheoCau(doan: string): string[] {
-  // Tách sau dấu kết câu; giữ lại dấu để đoạn đọc được trọn vẹn
-  return doan.split(/(?<=[.!?…])\s+/).filter(Boolean);
+/** Cắt ở khoảng trắng gần trần nhất; chỉ cắt giữa chuỗi khi cả đoạn không có khoảng trắng nào */
+function catTheoTu(chu: string, tran: number): string[] {
+  const manh: string[] = [];
+  let con = chu.trim();
+  while (con.length > tran) {
+    const cho = Math.max(con.lastIndexOf(' ', tran), con.lastIndexOf('\n', tran));
+    const vt = cho > 0 ? cho : tran;
+    manh.push(con.slice(0, vt).trim());
+    con = con.slice(vt).trim();
+  }
+  if (con) manh.push(con);
+  return manh;
+}
+
+/** Đuôi mang sang mảnh sau, luôn bắt đầu ở đầu một từ */
+function duoi(chu: string): string {
+  if (chu.length <= PHAN_CHONG_LAN) return '';
+  const d = chu.slice(-PHAN_CHONG_LAN);
+  const cho = d.search(/\s/);
+  return cho < 0 ? '' : d.slice(cho).trim();
 }
 
 /** Cắt một khối quá dài thành nhiều mảnh, có phần chồng lấn để không đứt mạch */
-function catKhoiDai(khoi: string): string[] {
-  const cau = chiaTheoCau(khoi);
+function catKhoiDai(khoi: string, tran: number): string[] {
+  // Tách sau dấu kết câu; giữ lại dấu để đoạn đọc được trọn vẹn
+  const cau = khoi.split(/(?<=[.!?…])\s+/).filter(Boolean).flatMap((c) => catTheoTu(c, tran));
   const manh: string[] = [];
   let hienTai = '';
-
   for (const c of cau) {
-    if (hienTai.length + c.length + 1 > KICH_THUOC_TOI_DA && hienTai) {
-      manh.push(hienTai.trim());
-      hienTai = hienTai.slice(-PHAN_CHONG_LAN) + ' ' + c;
-    } else {
-      hienTai += (hienTai ? ' ' : '') + c;
-    }
+    if (hienTai && hienTai.length + c.length + 1 > tran) {
+      manh.push(hienTai);
+      const noi = duoi(hienTai);
+      hienTai = noi && noi.length + c.length + 1 <= tran ? `${noi} ${c}` : c;
+    } else hienTai += (hienTai ? ' ' : '') + c;
   }
-  if (hienTai.trim()) manh.push(hienTai.trim());
-
-  // Câu đơn lẻ dài hơn cả giới hạn thì đành cắt cứng
-  return manh.flatMap((m) =>
-    m.length <= KICH_THUOC_TOI_DA * 1.5
-      ? [m]
-      : (m.match(new RegExp(`.{1,${KICH_THUOC_TOI_DA}}`, 'gs')) ?? [m])
-  );
+  if (hienTai) manh.push(hienTai);
+  return manh;
 }
 
 export function catThanhDoan(noiDung: string): string[] {
-  const sach = noiDung.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
+  const sach = noiDung.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim();
   if (!sach) return [];
 
-  const doans = chiaTheoDoan(sach);
   const ketQua: string[] = [];
   let gom = '';
   // Đề mục markdown được ghim vào các đoạn theo sau, để đoạn nào cũng biết nó
   // đang nói về mục gì khi bị tách khỏi tài liệu gốc
   let deMuc = '';
+  /** Đề mục chưa có chữ nào bên dưới (Chương ngay trước Tiết), hoặc mẩu quá ngắn: chờ ghép vào đoạn kế */
+  let cho = '';
+  let daDung = false;
 
+  const tran = () => KICH_THUOC_TOI_DA - (deMuc ? deMuc.length + 1 : 0);
+  const them = (t: string) => ketQua.push(deMuc ? `${deMuc}\n${t}` : t);
   const day = () => {
     const t = gom.trim();
-    if (t) ketQua.push(deMuc ? `${deMuc}\n${t}` : t);
     gom = '';
+    if (!t) return;
+    if (soChu(deMuc + t) < DAI_TOI_THIEU) cho = [cho, deMuc, t].filter(Boolean).join('\n');
+    else them(t);
   };
 
-  for (const doan of doans) {
-    if (/^#{1,6}\s/.test(doan)) {
+  for (const k of chiaKhoi(sach)) {
+    if (k.deMuc) {
+      const trong = !gom && deMuc && !daDung;
       day();
-      deMuc = doan.replace(/^#{1,6}\s*/, '').trim();
+      if (trong) cho = [cho, deMuc].filter(Boolean).join('\n');
+      deMuc = k.chu;
+      daDung = false;
       continue;
     }
-
-    const doDaiKhiThem = gom.length + doan.length + deMuc.length + 2;
-    if (doDaiKhiThem > KICH_THUOC_TOI_DA && gom) day();
-
-    if (doan.length + deMuc.length > KICH_THUOC_TOI_DA) {
+    daDung = true;
+    const chu = cho ? `${cho}\n${k.chu}` : k.chu;
+    cho = '';
+    if (gom && gom.length + chu.length + 2 > tran()) day();
+    if (chu.length > tran()) {
       day();
-      for (const m of catKhoiDai(doan)) {
-        ketQua.push(deMuc ? `${deMuc}\n${m}` : m);
-      }
+      catKhoiDai(chu, tran()).forEach(them);
       continue;
     }
-
-    gom += (gom ? '\n\n' : '') + doan;
+    gom += (gom ? '\n\n' : '') + chu;
   }
+  const trong = !gom && deMuc && !daDung;
   day();
-
-  return ketQua.filter((d) => d.replace(/\s/g, '').length >= 40);
+  if (trong) cho = [cho, deMuc].filter(Boolean).join('\n');
+  // Mẩu cuối tài liệu không còn đoạn kế để ghép: nối vào đoạn cuối nếu vừa, không thì đứng riêng
+  if (cho) {
+    const cuoi = ketQua.at(-1);
+    if (cuoi && cuoi.length + cho.length + 2 <= KICH_THUOC_TOI_DA) ketQua[ketQua.length - 1] = `${cuoi}\n\n${cho}`;
+    else ketQua.push(...catTheoTu(cho, KICH_THUOC_TOI_DA));
+  }
+  return ketQua;
 }
