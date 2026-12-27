@@ -109,7 +109,7 @@ const BO_CHINH_TINH: { ma: string; ten: string; sao: string[]; net: string }[] =
     ma: 'TU_PHU_VU_TUONG_LIEM',
     ten: 'Tử Phủ Vũ Tướng Liêm',
     sao: ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng', 'Liêm Trinh'],
-    net: 'bộ sao của trật tự và tích luỹ — hợp với việc dựng nền lâu dài hơn là bứt phá nhanh',
+    net: 'bộ sao của trật tự và tích luỹ — hợp với việc xây dựng lâu dài hơn là bứt phá nhanh',
   },
   {
     ma: 'SAT_PHA_THAM',

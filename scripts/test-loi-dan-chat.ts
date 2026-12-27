@@ -24,6 +24,8 @@ import { doiKyHieuSang, khoiKhuonChat, SYSTEM_CHAT, tenDauHieu } from '../lib/ra
 import { khoaTen, quetTen } from '../lib/rag/focused/quet-ten';
 import { nhomCuaHuong } from '../lib/rag/focused/chot-huong';
 import { bangHoaChoLoi, cacChuLopHan, cacLoiHoaLopHan } from '../lib/rag/kiem-lop-han';
+import { chonBoiCanh, saoChinhTheoCung } from '../lib/rag/boi-canh-la-so';
+import { lapKeHoach } from '../lib/rag/planner';
 import { duKienQuanHe } from '../lib/rag/focused/can-cu-quan-he';
 
 for (const k of Object.keys(process.env)) if (/SUPABASE|_API_KEY$|^CELES_/.test(k)) delete process.env[k];
@@ -502,6 +504,36 @@ async function main() {
   assert.equal(await coQuanHe({ CELES_CHAT_LOI_DAN: 'cu' }), 0, 'giọng cũ không được thấy khối quan hệ');
   assert.equal(await coQuanHe({ CELES_LOP_HAN: '0' }), 0, 'đường tắt lớp hạn phải giữ nguyên');
   assert.ok(!dungPromptFocused({ ...p, nghieng: null }).user.includes('KẾT LUẬN ĐÃ CHỐT'), 'không có phép cân mà vẫn in kết luận');
+
+  // CELES-100: dữ kiện Hỏi Celes tự nói mức của phụ tinh, Tuần / Triệt làm gì, cung nào xung chiếu cung nào tam hợp.
+  // Bài dài (không bật focused) không được thấy các phần này.
+  {
+    let dem = 0;
+    for (const { laSo } of cacLa) {
+      for (const cauHoi of ['Tiền bạc của tôi thế nào?', 'Năm 2027 của tôi thế nào?', 'Chuyện tình cảm của tôi ra sao?']) {
+        const keHoach = lapKeHoach({ cauHoi, saoTheoCung: saoChinhTheoCung(laSo), namXem: 2027, thangXem: 3 });
+        const chung = { laSo, keHoach, namXem: 2027, thangXem: 3 };
+        for (const d of chonBoiCanh({ ...chung, focused: true, lopHanMoi: true }).duKien) {
+          if (d.loai === 'tam-hop') {
+            assert.equal((d.noiDung.match(/\(xung chiếu\)/g) ?? []).length, 1, d.noiDung);
+            assert.equal((d.noiDung.match(/\(tam hợp\)/g) ?? []).length, 2, d.noiDung);
+          }
+          if (d.loai !== 'cung' && d.loai !== 'menh') continue;
+          assert.ok(!/gặp (Tuần|Triệt)(?=[;.])/.test(d.noiDung), `Tuần / Triệt đứng trơ: ${d.noiDung}`);
+          const cung = laSo.cungs.find((c) => c.tenCung === d.cung)!;
+          for (const s of cung.sao) {
+            if (s.loai === 'chinh-tinh' || s.loai === 'tu-hoa' || !s.doSang || !d.noiDung.includes(`${s.ten}`)) continue;
+            assert.ok(d.noiDung.includes(`${s.ten} (${s.doSang})`), `${s.ten} thiếu mức: ${d.noiDung}`);
+            dem += 1;
+          }
+        }
+        const dai = JSON.stringify(chonBoiCanh(chung).duKien.filter((d) => d.loai !== 'cach-cuc'));
+        assert.ok(!/xung chiếu\)|tam hợp\)|gặp (?:Tuần|Triệt)(?: và Triệt)?, /.test(dai), 'bài dài lẫn dữ kiện của chat');
+      }
+    }
+    assert.ok(dem > 20, `mẫu quá hẹp: ${dem}`);
+  }
+
   console.log('\nTất cả đạt.');
 }
 void main();

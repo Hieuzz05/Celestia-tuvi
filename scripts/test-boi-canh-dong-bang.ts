@@ -38,6 +38,9 @@
  *    Ách, 12 ô câu Triệt chắn ở Quan Lộc trống mà sẵn có sao xấu, 4 ô Hoả Linh thêm vế "đang ở thế khó".
  *    Cùng ngày (CELES-101): thêm ba cách Nhật chiếu lôi môn, Nhật lệ trung thiên, Nguyệt lãng thiên môn. So theo
  *    nội dung: 64 / 192 ca có thêm đúng một, hai dòng của ba cách này (80 dòng), không mất dòng nào.
+ *    Cùng ngày (CELES-100, 97): 524 ô đổi, đủ hai kiểu. Mọi ca: câu Sát Phá Tham đổi "dựng nền lâu dài" thành
+ *    "xây dựng lâu dài" (72 ô). Chỉ ca focused=true: phụ tinh kèm mức sáng, Tuần / Triệt kèm tác dụng ở cung ấy,
+ *    tam phương ghi rõ xung chiếu / tam hợp (452 ô); bỏ các phần thêm đó ra thì giống hệt ảnh cũ.
  * 2. Cờ Focused tắt: `traLoiCoCanCu` trả kết quả KHÔNG có khoá `meta` / `vetFocused`.
  *    Offline: không Supabase, model giả bằng cách chặn `fetch` — không gọi mạng thật.
  */

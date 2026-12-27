@@ -9,6 +9,7 @@ import {
 } from '@/lib/tuvi/ansao';
 import { canChiCuaNam } from '@/lib/tuvi/bay-gio';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
+import { chieuTuanTriet, loiTuanTriet } from '@/lib/tuvi/chieu-sao';
 import { PHU_TINH_TRONG_YEU } from '@/lib/tuvi/phu-tinh-trong-yeu';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
 import { khopLuatToHop } from '@/lib/tuvi/luat-to-hop';
@@ -104,8 +105,11 @@ function moTaHoaHan(ds: HoaHan[]): string {
  * `hoaGoc` (chỉ Hỏi Celes): ghi hoá gốc liền với sao nhận nó, "Thiên Đồng (hãm địa) có Hóa Quyền gốc". Bản cũ in rời
  * "Đại vận 33–42 tuổi đóng tại cung Điền Trạch có Thiên Đồng (hãm địa); Hóa Quyền", đo 27/12 model đọc thành hoá của
  * đại vận và mất cả câu trả lời. Bài dài không truyền, chữ giữ nguyên từng byte.
+ *
+ * Cùng cờ ấy (CELES-100): phụ tinh có bảng đắc hãm thì kèm mức, và Tuần / Triệt nói luôn nó làm gì ở cung này. Chỉ ghi
+ * "gặp Tuần" thì model tự đoán, khi thì giải hoạ khi thì phá cách, trái với phép cân.
  */
-function motTaCung(c: Cung, hoaGoc?: readonly HoaHan[]): string {
+function motTaCung(laSo: LaSo, c: Cung, hoaGoc?: readonly HoaHan[]): string {
   const cuaCung = hoaGoc?.filter((h) => h.chiIndex === c.chiIndex) ?? [];
   const kemHoa = (ten: string) => cuaCung.filter((h) => h.sao === ten).map((h) => ` có ${h.hoa} gốc`).join('');
   const chinh = c.sao.filter((s) => s.loai === 'chinh-tinh');
@@ -124,11 +128,17 @@ function motTaCung(c: Cung, hoaGoc?: readonly HoaHan[]): string {
       : 'vô chính diệu'
   );
   if (tuHoa.length && !hoaGoc) phan.push(`${tuHoa.map((s) => s.ten).join(', ')}`);
-  if (phu.length) phan.push(`phụ tinh ${phu.map((s) => s.ten + kemHoa(s.ten)).join(', ')}`);
+  if (phu.length) phan.push(`phụ tinh ${phu.map((s) => (hoaGoc && s.doSang ? `${s.ten} (${s.doSang})` : s.ten) + kemHoa(s.ten)).join(', ')}`);
   const sotLai = cuaCung.filter((h) => ![...chinh, ...phu].some((s) => s.ten === h.sao));
   if (sotLai.length) phan.push(sotLai.map((h) => `${h.sao} có ${h.hoa} gốc`).join(', '));
-  if (c.coTuan) phan.push('gặp Tuần');
-  if (c.coTriet) phan.push('gặp Triệt');
+  const tuanTriet = hoaGoc && (c.coTuan || c.coTriet) ? chieuTuanTriet(laSo, c) : null;
+  if (tuanTriet) {
+    const ten = c.coTuan && c.coTriet ? 'Tuần và Triệt' : c.coTuan ? 'Tuần' : 'Triệt';
+    phan.push(`gặp ${ten}, ${loiTuanTriet(c.coTriet ? 'Triệt' : 'Tuần', tuanTriet.ly)}`);
+  } else {
+    if (c.coTuan) phan.push('gặp Tuần');
+    if (c.coTriet) phan.push('gặp Triệt');
+  }
 
   return `Cung ${c.tenCung} (${c.chi}) ${phan.join('; ')}.`;
 }
@@ -205,7 +215,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
   });
 
   const cungMenh = laSo.cungs[laSo.menhIndex];
-  them({ loai: 'menh', noiDung: motTaCung(cungMenh, hoaGoc), cung: 'Mệnh', sao: cungMenh.sao.map((s) => s.ten) });
+  them({ loai: 'menh', noiDung: motTaCung(laSo, cungMenh, hoaGoc), cung: 'Mệnh', sao: cungMenh.sao.map((s) => s.ten) });
 
   /*
    * Cách cục — đặt NGAY SAU Mệnh và TRƯỚC các cung theo chủ đề.
@@ -242,7 +252,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
     if (ten === 'Mệnh') continue;
     const c = tim(ten);
     if (!c) continue;
-    them({ loai: 'cung', noiDung: motTaCung(c, hoaGoc), cung: ten, sao: c.sao.map((s) => s.ten) });
+    them({ loai: 'cung', noiDung: motTaCung(laSo, c, hoaGoc), cung: ten, sao: c.sao.map((s) => s.ten) });
   }
 
   // Tam phương tứ chính của cung chủ đề: tử vi không đọc một cung đơn lẻ, cung
@@ -257,7 +267,8 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
     const net = nhom
       .map((c) => {
         const chinh = c.sao.filter((s) => s.loai === 'chinh-tinh').map((s) => s.ten);
-        return `${c.tenCung}: ${chinh.length ? chinh.join(', ') : 'vô chính diệu'}`;
+        const vai = focused ? (c.chiIndex === xungChieu ? ' (xung chiếu)' : ' (tam hợp)') : '';
+        return `${c.tenCung}${vai}: ${chinh.length ? chinh.join(', ') : 'vô chính diệu'}`;
       })
       .join('; ');
     if (net) {
@@ -278,7 +289,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
     if (dv?.daiVan) {
       them({
         loai: 'dai-van',
-        noiDung: `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi đóng tại ${motTaCung(dv, hoaGoc).replace(/^Cung /, 'cung ')}`,
+        noiDung: `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi đóng tại ${motTaCung(laSo, dv, hoaGoc).replace(/^Cung /, 'cung ')}`,
         cung: dv.tenCung,
       });
     }
@@ -295,7 +306,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         if (!c) continue;
         them({
           loai: 'luu-nien',
-          noiDung: `Năm ${namAm} (${tuoi} tuổi âm) tiểu hạn tại ${motTaCung(c, hoaGoc).replace(/^Cung /, 'cung ')}`,
+          noiDung: `Năm ${namAm} (${tuoi} tuổi âm) tiểu hạn tại ${motTaCung(laSo, c, hoaGoc).replace(/^Cung /, 'cung ')}`,
           cung: c.tenCung,
         });
         maNam.set(namAm, duKien[duKien.length - 1].id);
@@ -308,7 +319,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
         if (c) {
           them({
             loai: 'nguyet-han',
-            noiDung: `Tháng ${w.thangAm}${w.nhuan ? ' nhuận' : ''} âm lịch năm ${canChiCuaNam(w.namAm)} (${dm(w.tuNgay)}–${dm(w.denNgay)} dương lịch): nguyệt hạn tại ${motTaCung(c, hoaGoc).replace(/^Cung /, 'cung ')}`,
+            noiDung: `Tháng ${w.thangAm}${w.nhuan ? ' nhuận' : ''} âm lịch năm ${canChiCuaNam(w.namAm)} (${dm(w.tuNgay)}–${dm(w.denNgay)} dương lịch): nguyệt hạn tại ${motTaCung(laSo, c, hoaGoc).replace(/^Cung /, 'cung ')}`,
             cung: c.tenCung,
           });
           ma.push(duKien[duKien.length - 1].id);
@@ -325,7 +336,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
       if (c) {
         them({
           loai: 'luu-nien',
-          noiDung: `Năm ${namXem} (${tuoiAm} tuổi âm) tiểu hạn tại ${motTaCung(c, hoaGoc).replace(/^Cung /, 'cung ')}`,
+          noiDung: `Năm ${namXem} (${tuoiAm} tuổi âm) tiểu hạn tại ${motTaCung(laSo, c, hoaGoc).replace(/^Cung /, 'cung ')}`,
           cung: c.tenCung,
         });
       }
@@ -337,7 +348,7 @@ export function chonBoiCanh({ laSo, keHoach, namXem, thangXem, focused, cuaSo, l
       if (c) {
         them({
           loai: 'nguyet-han',
-          noiDung: `Tháng ${thangXem}/${namXem} nguyệt hạn tại ${motTaCung(c, hoaGoc).replace(/^Cung /, 'cung ')}`,
+          noiDung: `Tháng ${thangXem}/${namXem} nguyệt hạn tại ${motTaCung(laSo, c, hoaGoc).replace(/^Cung /, 'cung ')}`,
           cung: c.tenCung,
         });
       }
