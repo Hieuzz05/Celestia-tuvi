@@ -1,4 +1,5 @@
 import { cungDaiVan, cungTieuHan, type Cung, type LaSo } from './ansao';
+import { yTuanTriet } from './chieu-sao';
 import { CHI, CHINH_TINH } from './constants';
 import { KHUON, type KhuonChu, type NgonNguDoc } from './quick-read-noi-dung';
 
@@ -74,7 +75,7 @@ function noiLietKe(items: string[], k: KhuonChu, ngonNgu: NgonNguDoc) {
   return `${sach.slice(0, -1).join(k.noiVaiVe)}${noiCuoi}${sach[sach.length - 1]}`;
 }
 
-function canCuCung(cung: Cung, nhanCung: string, k: KhuonChu): CanCu[] {
+function canCuCung(laSo: LaSo, cung: Cung, nhanCung: string, k: KhuonChu): CanCu[] {
   const ra: CanCu[] = [
     {
       nhan: dien(k.canCu.cungTai, { ten: nhanCung, chi: cung.chi }),
@@ -100,7 +101,7 @@ function canCuCung(cung: Cung, nhanCung: string, k: KhuonChu): CanCu[] {
     const ten = [cung.coTuan && 'Tuần', cung.coTriet && 'Triệt'].filter(Boolean).join(' + ');
     ra.push({
       nhan: dien(k.canCu.tuanTriet, { ten }),
-      giaiThich: dien(k.canCu.tuanTrietY, { ten }),
+      giaiThich: k === KHUON.vi ? yTuanTriet(laSo, cung) : dien(k.canCu.tuanTrietY, { ten }),
     });
   }
 
@@ -144,7 +145,7 @@ function gocNhinLinhVuc(
     noiDung: net.length
       ? dien(k.linhVuc.co, { chuDe, net: noiLietKe(net, k, ngonNgu) })
       : dien(k.linhVuc.trong, { chuDe }),
-    canCu: canCuCung(cung, k.tenCung[tenCung] ?? tenCung, k),
+    canCu: canCuCung(laSo, cung, k.tenCung[tenCung] ?? tenCung, k),
   };
 }
 
@@ -186,7 +187,7 @@ export function docNhanh(
         ? noiLietKe(netManh, k, ngonNgu)
         : `${capHoaDau(noiLietKe(netManh, k, ngonNgu))}.`
       : k.diemNoiBat.trong,
-    canCu: canCuCung(cungMenh, tenCung('Mệnh'), k),
+    canCu: canCuCung(laSo, cungMenh, tenCung('Mệnh'), k),
   });
 
   // --- 2. Điều thường cần: đọc từ cung an Thân ---
@@ -220,7 +221,7 @@ export function docNhanh(
         nhan: dien(k.canCu.thanCu, { cung: tenCung(laSo.thanCuCung) }),
         giaiThich: dien(k.canCu.thanCuY, { cung: tenCung(laSo.thanCuCung) }),
       },
-      ...canCuCung(cungThan, tenCung(cungThan.tenCung), k).slice(1),
+      ...canCuCung(laSo, cungThan, tenCung(cungThan.tenCung), k).slice(1),
     ],
   });
 
@@ -262,7 +263,7 @@ export function docNhanh(
           cung: tenCung(cungNam.tenCung),
         }),
       },
-      ...(daiVan ? canCuCung(daiVan, tenCung(daiVan.tenCung), k).slice(1, 3) : []),
+      ...(daiVan ? canCuCung(laSo, daiVan, tenCung(daiVan.tenCung), k).slice(1, 3) : []),
     ],
   });
 

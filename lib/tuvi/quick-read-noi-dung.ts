@@ -805,7 +805,7 @@ const THAI_TUE_GOC_VI: Record<string, string> = {
   'Phúc Đức': 'được việc lâu dài nhờ ăn ở tử tế, hơn là nhờ nhanh tay hay khôn khéo',
   // Thế Tuế Phá: đối lại Thái Tuế, không vừa ý với cái đang có
   'Tuế Phá': 'không chịu nổi chuyện vô lý, hay muốn làm ngược lại cái đã sắp sẵn',
-  'Điếu Khách': 'hay phải dùng lời để thuyết phục, giải thích cho phần của mình mà người nghe chưa chắc đã theo',
+  'Điếu Khách': 'hay phải giải thích, thuyết phục để giữ phần mình, mà người nghe chưa chắc đã đồng ý',
   'Tang Môn': 'hay lo xa, gánh thêm phần lo của người khác mà ít khi thấy nhẹ lòng',
   // Thế Trực Phù: làm nhiều hơn hưởng, được bù bằng chữ "đức"
   'Trực Phù': 'bỏ công nhiều hơn phần được trả, hay chịu thiệt mà không nói ra',
@@ -939,8 +939,11 @@ const NET_NGUOI: Record<string, string> = {
   'Đà La': 'hay để chuyện không vui kéo dài mà không nói thẳng',
   'Hỏa Tinh': 'nóng nhanh, dễ to tiếng vì chuyện nhỏ',
   'Linh Tinh': 'bực thì giữ trong lòng, lâu ngày mới nói ra',
-  'Địa Không': 'đến rồi đi bất chợt, chuyện hẹn với nhau dễ hụt vào phút cuối',
-  'Địa Kiếp': 'gắn với những thay đổi bất ngờ, nên chuyện tiền bạc giữa hai bên cần nói rõ từ đầu',
+  'Địa Không': 'hay đổi ý bất chợt, chuyện hẹn với nhau dễ hụt vào phút cuối',
+  'Địa Kiếp': 'gắn với những thay đổi bất ngờ, việc chung nên có sẵn đường lùi',
+  // Hai chính tinh có nét chung nói về vai trò trong nhóm; tả người nhà thì nói thẳng về người ấy
+  'Thiên Phủ': 'giữ được bình tĩnh và là chỗ người khác tìm đến khi rối',
+  'Thiên Lương': 'điềm tĩnh khi việc rối và thường là chỗ dựa cho người khác',
   'Thiên Hình': 'giữ nguyên tắc chặt, khen ít mà nhắc nhiều',
   'Thiên Riêu': 'sống tình cảm, nhạy và dễ mềm lòng',
   'Đào Hoa': 'có duyên, dễ được người khác để ý',
@@ -996,6 +999,18 @@ const NET_CUA_NGUOI_XEM = new Set(['Thiên Thương']);
 
 /** Sao này có câu viết riêng cho người thân không */
 export const coNetNguoi = (tenSao: string) => Boolean(NET_NGUOI[tenSao]);
+
+/**
+ * Sao mà lời sẵn có kể một CHUYỆN XẢY RA (ốm, hao tiền, vướng giấy tờ, được đỡ), không phải một nét người.
+ * Đổi chủ ngữ những câu ấy sang cha mẹ hay con là phán việc riêng của người vắng mặt, không sách nào cho
+ * căn cứ từ lá số người xem. Ở cung người thân chỉ nêu tên sao, không kèm nghĩa.
+ */
+const KE_CHUYEN = new Set([
+  'Thanh Long', 'Tiểu Hao', 'Đại Hao', 'Phi Liêm', 'Hỷ Thần', 'Bệnh Phù', 'Phục Binh', 'Quan Phủ',
+  'Thiên Phúc', 'Thiên Thọ', 'Thiên Trù', 'Thiên Y', 'Giải Thần', 'Thiên Giải', 'Địa Giải', 'Nguyệt Đức',
+  'Đường Phù', 'Thiên La', 'Địa Võng', 'Thiên Sứ', 'LN Văn Tinh',
+]);
+export const taDuocNguoi = (tenSao: string) => coNetNguoi(tenSao) || !KE_CHUYEN.has(tenSao);
 
 /**
  * Nét của một sao khi nó tả người thân. `net` là nét đã chọn theo chiều (`netSaoTheoChieu`) hoặc nét chính tinh;
@@ -1097,7 +1112,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       tuHoaY:
         '{sao} làm lệch cách nét trên biểu hiện ra, nên cùng một bộ sao vẫn cho ra trải nghiệm khác nhau.',
       tuanTriet: 'Có {ten} tại cung này',
-      tuanTrietY: '{ten} làm dịu cung nó đóng: điểm mạnh khó hiện ra sớm, mà chỗ khó cũng bớt nặng.',
+      tuanTrietY: '{ten} chặn bớt cung nó đóng: sao đang thuận thì giảm phần tốt, sao đang khó thì thường bớt nặng.',
       thanCu: 'Thân cư {cung}',
       thanCuY:
         'Cung Thân cho biết phần đời bạn dồn sức vào nhiều nhất, thường rõ dần từ tuổi trung niên. Của bạn rơi vào {cung}.',
@@ -1195,7 +1210,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       ],
       tuanTrietCau: '{ten} đóng tại {cung} bẻ bớt phần tốt của sao sáng ở đó — {chuDe} thường chậm hiện ra đúng lúc cần',
       tuanTrietGiaiCau: '{ten} đóng tại {cung} giải bớt phần khó của sao hãm ở đó — {chuDe} nhẹ hơn mức các sao ấy báo',
-      tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới — {chuDe} nên đi chậm và chắc',
+      tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới, nên {chuDe} cần đi chậm và chắc',
       tuanTrietTatAchCau: '{ten} đóng tại {cung}: bệnh nặng, tai nạn lớn được giảm nhẹ. Có dấu hiệu bất thường thì vẫn nên đi khám',
       linhVucCo: [
         'Phần {nhan} đọc từ {cung}: {trangThai}.{them}',
@@ -1327,7 +1342,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
           'Nhìn sang {cung} thấy {sao} chiếu về đây khá thuận, nên phần này có thêm người hoặc hoàn cảnh tiếp sức.',
         ],
         can: [
-          '{cung} chiếu sang với {sao} đang ở thế khó, nên phần này hay gánh thêm chuyện từ phía ấy, dù sao chiếu nhẹ hơn sao đóng tại chỗ.',
+          '{cung} chiếu sang với {sao} đang ở thế khó, nên phần này hay gánh thêm chuyện từ phía ấy; tuy vậy, sao chiếu tác động nhẹ hơn sao đóng tại chỗ.',
           'Từ {cung}, {sao} chiếu sang không thuận, nên chuyện ở phần này hay bị chuyện bên {cung} làm chậm lại.',
         ],
         haiMat: [
@@ -1342,13 +1357,13 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         kyNhe: 'Hóa Kỵ đóng ở {cung} và chiếu thẳng sang đây, nên chuyện bên {cung} hay làm phần này chậm lại, nhưng vẫn làm được.',
       },
       doanDoiCungTrong:
-        'Đối diện là {cung} và cũng không có sao chính nào đóng, nên phần này ít bị kéo về một hướng cố định — bạn tự do hơn, nhưng cũng ít điểm tựa hơn.',
+        'Đối diện là {cung} và cũng không có sao chính nào đóng, nên phần này ít bị kéo về một hướng cố định; bạn tự do hơn, nhưng cũng ít điểm tựa hơn.',
       doanTrangSinh: [
         'Phần này nên đọc theo quãng chứ đừng đọc theo một lát cắt, vì về nhịp thì nó {net}.',
-        'Đặt vào vòng sinh khí, đây là quãng {net}.',
-        'Chuyện nên đẩy hay nên giữ nằm ở nhịp, mà nhịp lúc này thì {net}.',
-        'Về mặt thời điểm, phần này đang ở chỗ {net}.',
-        'Nhịp của nó không đều quanh năm: hiện tại là quãng {net}.',
+        'Đặt vào vòng sinh khí, phần này {net}.',
+        'Về nhịp thì chỗ này {net}.',
+        'Xét theo thời điểm, nó {net}.',
+        'Nhịp của phần này không đều: nó {net}.',
         'Cùng một cấu trúc nhưng đọc ở hai thời điểm ra hai kết quả, và lúc này nó {net}.',
       ],
       doanGiaiDoanCham: [

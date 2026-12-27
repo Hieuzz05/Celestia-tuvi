@@ -8,6 +8,7 @@ import {
   type Cung,
   type LaSo,
 } from './ansao';
+import { yTuanTriet } from './chieu-sao';
 import { KHUON, type KhuonChu, type NgonNguDoc } from './quick-read-noi-dung';
 import type { CanCu, GocNhin } from './quick-read';
 
@@ -85,7 +86,7 @@ function chuDeCua(cung: Cung, k: KhuonChu): string {
 }
 
 /** Căn cứ chung cho mọi mốc: sao nào đóng ở cung đó, có Tuần/Triệt không */
-function canCuCung(cung: Cung, k: KhuonChu): CanCu[] {
+function canCuCung(laSo: LaSo, cung: Cung, k: KhuonChu): CanCu[] {
   const ra: CanCu[] = [];
 
   for (const s of cung.sao.filter((x) => x.loai === 'chinh-tinh').slice(0, 2)) {
@@ -104,7 +105,7 @@ function canCuCung(cung: Cung, k: KhuonChu): CanCu[] {
       .join(' + ');
     ra.push({
       nhan: dien(k.canCu.tuanTriet, { ten }),
-      giaiThich: dien(k.canCu.tuanTrietY, { ten }),
+      giaiThich: k === KHUON.vi ? yTuanTriet(laSo, cung) : dien(k.canCu.tuanTrietY, { ten }),
     });
   }
 
@@ -150,7 +151,7 @@ export function cacGiaiDoan(laSo: LaSo, namXem: number, ngonNgu: NgonNguDoc = 'v
               chi: CHI[cung.chiIndex],
             }),
           },
-          ...canCuCung(cung, k),
+          ...canCuCung(laSo, cung, k),
         ],
       };
     });
@@ -188,7 +189,7 @@ export function cacNam(
           nhan: dien(k.canCu.namUngVao, { nam, cung: tenCung(cung, k) }),
           giaiThich: dien(k.canCu.namUngVaoY, { nam, tuoi, cung: tenCung(cung, k) }),
         },
-        ...canCuCung(cung, k),
+        ...canCuCung(laSo, cung, k),
       ],
     };
   });
@@ -219,7 +220,7 @@ export function cacThang(
           nhan: dien(k.canCu.thangUngVao, { thang, cung: tenCung(cung, k) }),
           giaiThich: dien(k.canCu.thangUngVaoY, { thang, nam, cung: tenCung(cung, k) }),
         },
-        ...canCuCung(cung, k),
+        ...canCuCung(laSo, cung, k),
       ],
     };
   });

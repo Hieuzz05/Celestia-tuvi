@@ -11,7 +11,7 @@ import {
   type KhuonChu,
   type NgonNguDoc,
 } from './quick-read-noi-dung';
-import { chieuCungDoi, chieuSao, chieuTuanTriet } from './chieu-sao';
+import { chieuCungDoi, chieuSao, chieuTuanTriet, yTuanTriet } from './chieu-sao';
 import {
   CHANG,
   CHANG_CUA_MUC,
@@ -150,10 +150,10 @@ function boChuNgu(cau: string, ngonNgu: NgonNguDoc) {
  * tự xoay xở" (CELES-76). Vế nào tự nó đã có dấu phẩy hay gạch ngang thì nối bằng chấm phẩy, để người đọc
  * còn biết đâu là hết một nét.
  */
-export function noiLietKe(items: string[], ngonNgu: NgonNguDoc) {
+export function noiLietKe(items: string[], ngonNgu: NgonNguDoc, dt?: string) {
   const sach = items.map((v, i) => (i === 0 ? v : boChuNgu(v, ngonNgu)));
   if (sach.length <= 1) return sach[0] ?? '';
-  if (sach.some((v) => /[,;—]/.test(v))) return sach.join('; ');
+  if (sach.some((v) => /[,;—]/.test(v))) return sach.join(dt ? `; ${dt} ` : '; ');
   return `${sach.slice(0, -1).join(', ')} ${ngonNgu === 'vi' ? 'và' : 'and'} ${sach[sach.length - 1]}`;
 }
 
@@ -205,7 +205,7 @@ function canCuCua(cung: Cung, laSo: LaSo, k: KhuonChu): CanCu[] {
       .join(' + ');
     ra.push({
       nhan: dien(k.canCu.tuanTriet, { ten }),
-      giaiThich: dien(k.canCu.tuanTrietY, { ten }),
+      giaiThich: k === KHUON.vi ? yTuanTriet(laSo, cung) : dien(k.canCu.tuanTrietY, { ten }),
     });
   }
 
@@ -312,7 +312,7 @@ function khoiTheoCung(
     // nguyên văn dòng ngay phía trên.
     doanCauTruc.push(
       capHoaDau(
-        dien(khuon(goi ? CHU_NGUOI.net : k.luanSau.doanNet), { ...goi, net: noiLietKe(net.slice(1), ngonNgu) })
+        dien(khuon(goi ? CHU_NGUOI.net : k.luanSau.doanNet), { ...goi, net: noiLietKe(net.slice(1), ngonNgu, goi?.dt) })
       )
     );
   }
@@ -323,7 +323,10 @@ function khoiTheoCung(
     const mau = goi
       ? khuon(ro ? CHU_NGUOI.sangRo : CHU_NGUOI.sangKim)
       : khuon(ro ? k.luanSau.doanSangRo : k.luanSau.doanSangKim);
-    doanCauTruc.push(dien(mau, { sang: k.doSang[doSang] ?? doSang }));
+    const cauSang = dien(mau, { sang: k.doSang[doSang] ?? doSang });
+    // "nét ấy" là nét ở câu kết luận: với cung người thân, đặt ngay sau câu đó, trước nét của sao thứ hai
+    if (goi) doanCauTruc.unshift(cauSang);
+    else doanCauTruc.push(cauSang);
   }
 
   const tuHoa = cung.sao.filter((x) => x.loai === 'tu-hoa');
@@ -404,7 +407,7 @@ function khoiTheoCung(
   if (phuCan.length) {
     doanLienKet.push(
       capHoaDau(
-        dien(khuon(goi ? CHU_NGUOI.phuTinh : k.luanSau.doanPhuTinh), { ...goi, net: noiLietKe(phuCan, ngonNgu) })
+        dien(khuon(goi ? CHU_NGUOI.phuTinh : k.luanSau.doanPhuTinh), { ...goi, net: noiLietKe(phuCan, ngonNgu, goi?.dt) })
       )
     );
   }
@@ -429,7 +432,7 @@ function khoiTheoCung(
       capHoaDau(
         dien(chonBienThe(goi ? CHU_NGUOI.phuTinh : k.luanSau.doanPhuTinh, hat + 1), {
           ...goi,
-          net: noiLietKe(phuDo, ngonNgu),
+          net: noiLietKe(phuDo, ngonNgu, goi?.dt),
         })
       )
     );
@@ -501,7 +504,8 @@ function khoiTheoCung(
       ? [chonBienThe(CAU_PHAN_MO[ngonNgu], hat), ...doan.slice(0, 2)]
       : doan,
     ketLuan,
-    diem.diem
+    diem.diem,
+    demTu(chu.cauHoi)
   );
 
   return {
@@ -540,8 +544,14 @@ function demTu(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function catChoVua(doan: string[], ketLuan: string, diem: number): string[] {
-  const tran = diem >= NGUONG_NOI ? 216 : diem <= NGUONG_MO ? 144 : 180;
+/** Trần cứng của một phần, tính CẢ câu hỏi cuối (câu hỏi không bao giờ bị cắt). */
+const TRAN_CUNG = 220;
+
+function catChoVua(doan: string[], ketLuan: string, diem: number, tuCauHoi: number): string[] {
+  const tran = Math.min(
+    diem >= NGUONG_NOI ? 216 : diem <= NGUONG_MO ? 144 : 180,
+    TRAN_CUNG - tuCauHoi
+  );
   const ra = [...doan];
   let tong = demTu(ketLuan) + ra.reduce((t, d) => t + demTu(d), 0);
 

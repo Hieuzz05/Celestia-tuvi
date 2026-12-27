@@ -662,7 +662,8 @@ function coSatHam(cung: Cung): boolean {
  *
  * HS:4255 và KL:2012 nói cung trống gặp Tuần Triệt là hay, vì chúng che cái xấu từ NGOÀI chiếu
  * vào. CK:1238 nói thẳng ca sát tinh đã ở TRONG cung: "gặp Tuần thì hay… gặp Triệt thì tối nguy,
- * tựa như cái cửa chắn cả ngoài lẫn trong". Hai sách nói hai ca khác nhau, không ngược nhau.
+ * tựa như cái cửa chắn cả ngoài lẫn trong". Dòng CK viết cho Phúc Đức cư Thân; mình áp cơ chế ấy cho mọi
+ * cung trừ Tật Ách, đó là suy rộng của mình. HS:4255 cũng ghi cung trống "chỉ Nhất Không thì kém".
  */
 function laTrietChan(cung: Cung): boolean {
   return cung.coTriet && !cung.coTuan && !cung.sao.some((s) => CHINH.has(s.ten)) && coSatHam(cung);
@@ -874,4 +875,20 @@ export function phiaCuaChieu(c: Chieu): 'do' | 'can' | null {
   if (c === 'thuan') return 'do';
   if (c === 'can') return 'can';
   return null;
+}
+
+/**
+ * Câu căn cứ cho Tuần / Triệt đóng tại một cung, theo đúng ca của cung ấy. Câu chung "chỗ khó cũng bớt nặng"
+ * sai ở cung trống có sao xấu gặp Triệt, vì ở đó Triệt chắn luôn điều tốt.
+ */
+export function yTuanTriet(laSo: LaSo, cung: Cung): string {
+  const ly = chieuTuanTriet(laSo, cung)?.ly;
+  if (!ly) return '';
+  const cau = (ten: 'Tuần' | 'Triệt') => loiTuanTriet(ten, ly);
+  if (cung.coTuan && cung.coTriet) {
+    return cau('Tuần') === cau('Triệt')
+      ? `Tuần và Triệt cùng đóng ở đây: ${cau('Tuần')}.`
+      : `Tuần đóng ở đây: ${cau('Tuần')}. Triệt đóng ở đây: ${cau('Triệt')}.`;
+  }
+  return `${cung.coTuan ? 'Tuần' : 'Triệt'} đóng ở đây: ${cau(cung.coTuan ? 'Tuần' : 'Triệt')}.`;
 }

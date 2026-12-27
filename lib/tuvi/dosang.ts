@@ -57,8 +57,8 @@ const CHINH_TINH_DO_SANG: Record<string, BangDoSang> = {
  *  - Thiên Hình: Dần Mão Thân Dậu (Khảo luận 1655, 2639); Ảo bí 2091 và Nghiệm lý 405 chép Tuất thay
  *    Thân. Hai bên ngang nhau nên giữ như cũ.
  *  - Thiên Riêu: Dần Mão Dậu Tuất, "theo các sách cổ đã ghi" (Khảo luận 1707, 1713; Hàm số 4032 và
- *    Tổng hợp 1682 nêu Mão Dậu). Trước 27/12/2026 bảng ghi Thân thay Tuất, là ý riêng của tác giả
- *    Khảo luận 1713, không sách nào khác theo.
+ *    Tổng hợp 1682 nêu Mão Dậu). Bên kia ghi Thân thay Tuất: Nghiệm lý toàn thư 423, 426, 443 và
+ *    ý riêng của tác giả Khảo luận 1713. Nghiêng bên Tuất vì nhiều sách hơn (đổi 27/12/2026).
  *  - Đại, Tiểu Hao: Mão Dậu (Ảo bí 4976, Tổng hợp 2802); Dần Thân chưa thấy dòng nào, giữ như cũ vì
  *    cũng không sách nào nói ngược.
  *  - Khốc, Hư: xem ghi chú trong bảng.

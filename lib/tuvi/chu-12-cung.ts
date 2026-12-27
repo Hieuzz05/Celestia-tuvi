@@ -350,11 +350,11 @@ export const MO_DAU: Record<NgonNguDoc, Record<KieuMo, readonly string[]>> = {
       'Ở {chuDe}, thứ đáng nói trước tiên là {net}.',
     ],
     'tinh-huong': [
-      'Có những lúc {net} — và đó là chỗ {chuDe} lộ rõ nhất.',
-      'Đặt bạn vào một tình huống phải quyết nhanh: {net}.',
+      'Có những lúc bạn {net}, và đó là chỗ {chuDe} lộ rõ nhất.',
+      'Gặp chuyện phải quyết nhanh, bạn {net}.',
     ],
     'doi-lap': [
-      '{netHoa} — nhưng đúng chỗ ấy cũng là chỗ bạn dễ hụt nhất.',
+      '{netHoa}, nhưng đúng chỗ ấy cũng là chỗ bạn dễ hụt nhất.',
       '{netHoa}, và cái giá của nó nằm ngay trong chính nét đó.',
     ],
     'cau-hoi': [
@@ -413,9 +413,9 @@ export const MO_DAU_TRONG: Record<NgonNguDoc, readonly string[]> = {
 /** Câu thành thật cho phần lá số gần như không nói gì — spec mục 5.2 */
 export const CAU_PHAN_MO: Record<NgonNguDoc, readonly string[]> = {
   vi: [
-    'Phần này ở lá số bạn không có tín hiệu nổi bật — đó cũng là một thông tin: đây không phải khu vực đời sống hay tạo biến động cho bạn.',
-    'Lá số gần như im lặng ở đây. Im lặng cũng nói được một điều: chỗ này hiếm khi là nơi sinh chuyện với bạn.',
-    'Không có gì đủ mạnh ở phần này để nói thành một nhận định chắc. Đọc nó như một nền phẳng, không phải một chỗ cần canh.',
+    'Phần này ở lá số bạn không có nét nào nổi hẳn lên, nên chỉ nên đọc như vài nét phụ.',
+    'Lá số nói khá ít ở đây, nên những điều dưới đây chỉ ở mức vừa phải.',
+    'Không có gì đủ mạnh ở phần này để nói thành một nhận định chắc.',
   ],
   en: [
     'This part shows no strong signal in your chart — which is itself information: this is not an area that tends to create turbulence for you.',
@@ -518,8 +518,8 @@ export const CHU_NGUOI = {
       'Nói tới {nguoi}, điều đáng kể trước tiên là {net}.',
     ],
     'tinh-huong': [
-      'Có việc cần tới nhau mới thấy rõ: {nguoi} {net}.',
-      'Gặp chuyện phải quyết nhanh là thấy ngay: {nguoi} {net}.',
+      'Có việc cần tới nhau mới thấy rõ một nét ở {nguoi}: {net}.',
+      'Gặp chuyện phải quyết nhanh là thấy ngay một nét ở {nguoi}: {net}.',
     ],
     'doi-lap': [
       '{Nguoi} {net}. Ở gần lâu mới thấy hết mặt được lẫn mặt khó của nét ấy.',
@@ -543,10 +543,10 @@ export const CHU_NGUOI = {
     'Muốn gần nhau dễ hơn, nhớ điều {dt} cần: {can}.',
   ],
   phuTinh: [
-    'Cùng chỗ đó, {dt} {net}.',
-    'Thực tế hơn: {dt} {net}.',
-    'Đi liền với nó, {dt} {net}.',
-    'Nhìn kỹ hơn, {dt} {net}.',
+    'Ngoài ra, {dt} {net}.',
+    'Bên cạnh đó, {dt} {net}.',
+    '{Dt} còn {net}.',
+    'Thêm một nét nữa: {dt} {net}.',
   ],
   tuHoa: 'Có {sao} rơi vào đây: {dt} {net}.',
   sangRo: [
@@ -556,8 +556,8 @@ export const CHU_NGUOI = {
   ],
   sangKim: [
     'Chỉ ở mức {sang} nên nét ấy có thật mà không phải lúc nào cũng hiện ra.',
-    'Ở mức {sang}, nét ấy cần đúng hoàn cảnh mới lộ, nên đôi khi bạn thấy điều ngược lại.',
-    'Độ sáng {sang} làm nét ấy yếu đi, nhiều lúc chỉ còn mặt khó của nó.',
+    'Ở mức {sang}, nét ấy cần đúng hoàn cảnh mới lộ.',
+    'Độ sáng {sang} làm nét ấy không đậm, tuỳ lúc mới thấy rõ.',
   ],
   trong: [
     'Vì mượn nét từ cung đối diện nên {nguoi} khó gói vào một chữ, mỗi hoàn cảnh thấy một khác.',
@@ -566,7 +566,7 @@ export const CHU_NGUOI = {
   ],
   tuanTrietBe: [
     'Có {ten} đóng ở đây, bẻ bớt phần tốt của các sao đang thuận, nên phần được nhờ ở {nguoi} hay đến muộn hoặc không trọn.',
-    'Có {ten} đóng ở đây làm phần tốt giảm đi, trông vào {nguoi} thì nên trừ hao một chút.',
-    'Có {ten} chặn bớt các sao đang thuận, nên {nguoi} giúp được bạn ít hơn vẻ ngoài.',
+    'Có {ten} đóng ở đây làm phần tốt ở {nguoi} giảm đi, nên đừng đặt hết trông đợi vào một phía.',
+    'Có {ten} chặn bớt các sao đang thuận, nên điều tốt từ {nguoi} đến chậm hơn.',
   ],
 } as const;

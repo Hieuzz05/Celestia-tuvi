@@ -12,7 +12,7 @@ import { canCuaNam, luuTuHoaTheoNam, tuHoaDaiVan, type HoaHan } from '@/lib/tuvi
 import { chieuSao, chieuTuanTriet, loiTuanTriet, xetVoChinhDieu, type Chieu } from '@/lib/tuvi/chieu-sao';
 import type { Sao } from '@/lib/tuvi/constants';
 import { CHINH_TINH as DS_CHINH_TINH, TU_HOA } from '@/lib/tuvi/constants';
-import { KHUON, netNguoi, netSaoTheoChieu } from '@/lib/tuvi/quick-read-noi-dung';
+import { KHUON, netNguoi, netSaoTheoChieu, taDuocNguoi } from '@/lib/tuvi/quick-read-noi-dung';
 import { nhanDangThucThe } from '../thuc-the';
 import { CHU_DE_V3, type CauHoiV3, type ChuDeV3 } from './khung';
 import { dongTrangThaiDuyen } from './trang-thai-duyen';
@@ -479,7 +479,8 @@ function moTaCung(
         // lấy lời của lưu Thái Tuế, nên bài luận cả đời nói thành chuyện "năm nay".
         const { chieu } = chieuSao(laSo, c, s);
         const net = KHUON.vi.netPhuTinh[s.ten] ? netSaoTheoChieu(KHUON.vi, s.ten, chieu) : undefined;
-        if (!net) return '';
+        // Sao kể chuyện xảy ra (ốm, hao, giấy tờ) thì không phán cho người thân: chỉ nêu tên
+        if (!net || (taNguoi && !taDuocNguoi(s.ten))) return '';
         return `${s.ten}${dauSangPhu(laSo, c, s)}: ${taNguoi ? netNguoi(c.tenCung, s.ten, net, chieu) : net}`;
       })
       .filter(Boolean);

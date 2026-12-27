@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { lapLaSo, tamPhuongTuChinh, type Cung, type LaSo } from '../lib/tuvi/ansao';
 import { chuDeCua, dungDuKien, laSaoNang } from '../lib/rag/v3/du-kien';
 import { CAU_HOI_V3 } from '../lib/rag/v3/khung';
-import { KHUON, NGUOI_CUA_CUNG, netNguoi } from '../lib/tuvi/quick-read-noi-dung';
+import { KHUON, NGUOI_CUA_CUNG, netNguoi, taDuocNguoi } from '../lib/tuvi/quick-read-noi-dung';
 
 const mau = JSON.parse(readFileSync(join(__dirname, 'mau-ansao.json'), 'utf8')).mau as Record<string, string>;
 const dsLaSo: LaSo[] = Object.keys(mau).map((k) => {
@@ -70,7 +70,9 @@ for (const laSo of dsLaSo) {
         const nhom = s.loai === 'chinh-tinh' ? 'chính tinh' : s.loai === 'tu-hoa' ? 'tứ hóa' : laSaoNang(s) ? 'phụ tinh nặng' : 'sao nhẹ';
         cong(`${che} · có mặt · ${nhom}`, f.noiDung.includes(s.ten));
         const canNghia = che === 'chinh' ? true : che === 'xung' ? nhom !== 'sao nhẹ' : false;
-        if (canNghia && nghia(s.ten)) {
+        // Sao chỉ có lời kể chuyện xảy ra: ở cung người thân cố ý không cấp nghĩa, nên không tính vào độ phủ
+        const boNghia = che === 'chinh' && !!NGUOI_CUA_CUNG[c.tenCung] && !taDuocNguoi(s.ten);
+        if (canNghia && !boNghia && nghia(s.ten)) {
           // Chính tinh ở Mệnh / Thân-được-hỏi đi qua Nghĩa nền (manhCau), không qua "Tên: nét"
           const quaNen = che === 'chinh' && s.loai === 'chinh-tinh' && f.noiDung.includes('Nghĩa nền') && f.noiDung.includes(`${s.ten}: `);
           const dat = quaNen || coNghia(f.noiDung, s.ten, c, che);

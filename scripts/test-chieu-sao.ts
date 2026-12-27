@@ -29,6 +29,7 @@ import {
   chieuTuHoaHan,
   loiTuanTriet,
   phiaCuaChieu,
+  yTuanTriet,
   SAT_TINH,
   xetVoChinhDieu,
   type Chieu,
@@ -41,6 +42,7 @@ import {
   netNguoi,
   netSaoGoc,
   NGUOI_CUA_CUNG,
+  taDuocNguoi,
 } from '../lib/tuvi/quick-read-noi-dung';
 import { dungDuKien } from '../lib/rag/v3/du-kien';
 import { CAU_HOI_V3 } from '../lib/rag/v3/khung';
@@ -548,6 +550,7 @@ console.log('\n8. Lời của sao gốc: cả đời, không phải "năm nay"; 
   const NAM_NAY_GOC = /(?:^|— )(?!Lưu)([^:]+): [^;]*năm nay/;
   const loiNam: string[] = [];
   const nhamNguoi: string[] = [];
+  const chuyenRieng: string[] = [];
   const nhanCu: string[] = [];
   let manhDoc = 0;
   for (const [ngay, thang, nam, gio, gioiTinh] of [
@@ -572,6 +575,7 @@ console.log('\n8. Lời của sao gốc: cả đời, không phải "năm nay"; 
           const ten = m[1].trim();
           if (!CHINH_TINH.includes(ten as never) && !KHUON.vi.netPhuTinh[ten]) continue;
           manhDoc += 1;
+          if (!CHINH_TINH.includes(ten as never) && !taDuocNguoi(ten)) chuyenRieng.push(`${d.cung}: ${ten}`);
           if (ten === 'Thiên Thương' || coNetNguoi(ten)) continue;
           if (/(?<!kết )(?<![\p{L}])bạn(?![\p{L}])(?! (?:bè|đời|thân|học))/u.test(m[2])) nhamNguoi.push(`${d.cung}: ${manh.slice(0, 120)}`);
         }
@@ -581,7 +585,29 @@ console.log('\n8. Lời của sao gốc: cả đời, không phải "năm nay"; 
   kiem('Dữ kiện bài dài: sao gốc không mang lời "năm nay"', loiNam.length === 0, loiNam.slice(0, 3));
   kiem('Có đọc thật các nét ở cung người thân', manhDoc > 200, manhDoc);
   kiem('Nét ở cung người thân không tả người xem', nhamNguoi.length === 0, nhamNguoi.slice(0, 3));
+  kiem('Không phán chuyện ốm, hao, giấy tờ cho người thân', chuyenRieng.length === 0, chuyenRieng.slice(0, 3));
   kiem('Không còn nhờ model tự đọc "bạn" thành người khác', nhanCu.length === 0, nhanCu.slice(0, 2));
+}
+
+// Câu căn cứ Tuần Triệt phải theo đúng ca của cung: ca "chắn" không được nói "bớt nặng"
+{
+  const lech: string[] = [];
+  let soChan = 0;
+  for (let i = 0; i < 400; i++) {
+    const laSo = lapLaSo({ ngay: 1 + (i % 28), thang: 1 + (i % 12), nam: 1950 + (i % 61), gio: (i * 5) % 24, gioiTinh: i % 2 ? 'nam' : 'nu' });
+    for (const c of laSo.cungs) {
+      if (!c.coTuan && !c.coTriet) continue;
+      const cau = yTuanTriet(laSo, c);
+      const ly = chieuTuanTriet(laSo, c)?.ly;
+      if (!cau.endsWith('.')) lech.push(`${c.tenCung}: trống`);
+      if (ly === 'chan') {
+        soChan += 1;
+        if (!/chắn luôn điều tốt/.test(cau) || /bớt nặng|gỡ phần khó|làm nhẹ/.test(cau)) lech.push(cau);
+      }
+    }
+  }
+  kiem('Có gặp ca Triệt chắn trong mẫu', soChan > 0, soChan);
+  kiem('Câu căn cứ Tuần Triệt đúng ca', lech.length === 0, lech.slice(0, 3));
 }
 
 console.log(sai ? `\n${sai} SAI` : '\nTất cả ĐẠT');
