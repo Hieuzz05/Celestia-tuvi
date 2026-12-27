@@ -159,7 +159,7 @@ export const vi = {
     homNay: 'Hôm nay',
     hanhTrinh: 'Hành trình',
     laSo: 'Lá số',
-    celes: 'Celes',
+    celes: 'Hỏi Celes',
     ketNoi: 'Mối quan hệ',
     toi: 'Tài khoản',
     moTaiKhoan: 'Tài khoản của tôi',

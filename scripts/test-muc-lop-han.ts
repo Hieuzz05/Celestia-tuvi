@@ -146,13 +146,6 @@ console.log('== A. Chốt mức ==');
 /* ------------------------------------------------ B. netHan phủ đủ */
 console.log('== B. Câu căn cứ phủ đủ sao, cung, chiều ==');
 const LA_MAU = lapLaSo({ ngay: 24, thang: 8, nam: 2000, gio: 20, phut: 30, gioiTinh: 'nam' });
-/** Tên sao, tên cung, Tuần Triệt, tên chi: phần được phép là chữ Việt trong câu tiếng Anh */
-const boTen = (s: string) =>
-  quetTen(s)
-    .map((t) => t.ten)
-    .concat(['Tuần', 'Triệt', 'Tuyệt', 'Lưu Hà', 'Kỵ', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'])
-    .sort((a, b) => b.length - a.length)
-    .reduce((x, t) => x.split(t).join(''), s);
 {
   const CHIEU: { chieu: Chieu; ly: LyDo[] }[] = [
     { chieu: 'thuan', ly: [] },

@@ -28,7 +28,7 @@ function TuHoaBadge({ sao }: { sao: Sao }) {
   const mau = MAU_TU_HOA[sao.ten] ?? 'var(--fg-body)';
   return (
     <span
-      className="rounded-full px-[7px] py-[1px] text-[10px] font-semibold uppercase tracking-wide"
+      className="rounded-full px-[7px] py-[1px] text-[10px] font-semibold"
       style={{ color: mau, border: `1px solid ${mau}`, lineHeight: 1.5 }}
     >
       {sao.ten.replace('Hóa ', '')}
@@ -219,7 +219,7 @@ export function PalaceCell({
             </span>
             {cung.laCungThan && (
               <span
-                className="rounded-full px-[4px] text-[8px] font-semibold uppercase"
+                className="rounded-full px-[4px] text-[8px] font-semibold"
                 style={{ color: 'var(--chart-tot)', border: '1px solid var(--chart-tot)' }}
               >
                 Thân
@@ -241,7 +241,7 @@ export function PalaceCell({
             </span>
             {cung.laCungThan && (
               <span
-                className="rounded-full px-[6px] text-[9px] font-semibold uppercase"
+                className="rounded-full px-[6px] text-[9px] font-semibold"
                 style={{ color: 'var(--chart-tot)', border: '1px solid var(--chart-tot)' }}
               >
                 Thân

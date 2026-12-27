@@ -361,7 +361,27 @@ for (const m of MAY) {
     await c.goi('Page.navigate', { url: GOC + t });
     // Chờ mệnh bàn dựng xong và ResizeObserver chạy một vòng
     await new Promise((r) => setTimeout(r, 2500));
+    /*
+     * Mệnh bàn nằm trong tab "Lá số", mở trang ra thì nó đang ẨN: mọi số đo đều
+     * là 0 và mọi phép kiểm "không tràn" đều đạt giả (CELES-18). Bấm mở tab rồi
+     * mới đo mệnh bàn; phần còn lại của trang vẫn đo ở tab mặc định bên dưới.
+     */
     const d = await danhGia(c, DO);
+    // CLS đọc TRƯỚC khi bấm tab: cú bấm bằng mã không được tính là thao tác của người dùng
+    const { cls, nguon } = await danhGia(c, CLS);
+    if (d.rongMenhBan === 0) {
+      await danhGia(c, `[...document.querySelectorAll('[role="tab"]')].at(-1)?.click()`);
+      await new Promise((r) => setTimeout(r, 700));
+      const mo = await danhGia(c, DO);
+      for (const k of ['rongMenhBan', 'traiMenhBan', 'phaiMenhBan', 'soOCung', 'oTran', 'tenGay', 'soCoSaoNho', 'coSaoNho'])
+        d[k] = mo[k];
+      d.scrollNgang = Math.max(d.scrollNgang, mo.scrollNgang);
+      d.thoRa = [...(d.thoRa ?? []), ...(mo.thoRa ?? [])];
+      if (m.mobile) d.vungChamMenhBan = await danhGia(c, VUNG_CHAM());
+      await chup(c, m, `${m.rong}-menh-ban.png`);
+      await danhGia(c, `document.querySelector('[role="tab"]')?.click()`);
+      await new Promise((r) => setTimeout(r, 300));
+    }
     console.log(`  ${t}`);
 
     // Kiểm lại ở mỗi trang: một lần đăng nhập giữa chừng không được lẫn vào số đo
@@ -387,6 +407,8 @@ for (const m of MAY) {
     }
     if (d.rongMenhBan !== undefined) {
       // Cũng so với bề ngang máy, không so với innerWidth — cùng lý do ở trên
+      kiem('Mệnh bàn đang hiện thật (bề ngang > 0)', d.rongMenhBan > 0, `${d.rongMenhBan}px`);
+      if (d.vungChamMenhBan) kiemVungCham(d.vungChamMenhBan);
       kiem('Mệnh bàn nằm trọn trong khung nhìn', d.phaiMenhBan <= m.rong + 1, `mép phải ${d.phaiMenhBan} / ${m.rong}`);
       kiem('Đủ 12 cung', d.soOCung === 12, d.soOCung);
       kiem('Không ô cung nào bị tràn chữ', d.oTran === 0, `${d.oTran}/12 ô`);
@@ -394,8 +416,6 @@ for (const m of MAY) {
       kiem('Mọi sao nhỏ cùng một cỡ chữ', d.soCoSaoNho === 1, d.coSaoNho);
     }
 
-    // CLS đo TRƯỚC mọi thao tác và trước khi chụp: chụp toàn trang có thể tự làm dịch bố cục
-    const { cls, nguon } = await danhGia(c, CLS);
     kiem('CLS (cửa sổ phiên lớn nhất) ≤ 0,1', cls <= 0.1, `${cls.toFixed(3)}${nguon ? `, dịch nhiều nhất: ${nguon}` : ''}`);
 
     if (m.mobile) {

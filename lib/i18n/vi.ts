@@ -811,7 +811,7 @@ export const vi = {
     nhan: [
       'Quyền Supporter trong 24 giờ',
       'Thêm lượt Hỏi Celes',
-      'Mở luận giải đầy đủ, Hành trình chi tiết và Kết nối',
+      'Mở luận giải đầy đủ, Hành trình chi tiết và Mối quan hệ',
       'Một báo cáo chuyên sâu nếu còn lượt',
     ],
     tiepTucThanhToan: 'Tiếp tục thanh toán',
@@ -865,7 +865,7 @@ export const vi = {
       ask_quota: 'Hỏi Celes',
       deep_map: 'Luận giải đầy đủ',
       journey_detail: 'Hành trình chi tiết',
-      connection_full: 'Kết nối',
+      connection_full: 'Mối quan hệ',
       long_report: 'Báo cáo chuyên sâu',
       profile_limit: 'Thêm lá số',
       voluntary: 'Tự nguyện',
@@ -883,7 +883,7 @@ export const vi = {
     hoiDap: 'Về Hỏi Celes',
     hanhTrinh: 'Về Hành trình',
     hoSo: 'Về danh sách lá số',
-    hopTuoi: 'Về Kết nối',
+    hopTuoi: 'Về Mối quan hệ',
   },
   formSinh: {
     hoTen: 'Họ tên',

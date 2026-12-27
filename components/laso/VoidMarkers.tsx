@@ -41,7 +41,7 @@ function Marker({ marker }: { marker: VoidMarker }) {
         }
       >
         <span
-          className="whitespace-nowrap px-[6px] py-[2px] text-[9px] font-semibold tracking-[0.08em]"
+          className="whitespace-nowrap px-[6px] py-[2px] text-[9px] font-semibold"
           style={{
             color: mau,
             border: `1px solid ${mau}`,

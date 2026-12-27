@@ -139,7 +139,7 @@ export function SiteNav() {
       >
         <Shell>
           <nav className="flex items-center justify-between gap-[16px] py-[16px]">
-            <Link href="/" aria-label="Celestia" style={{ color: 'var(--fg)' }}>
+            <Link href="/" aria-label="Celestia" className="flex min-h-[44px] items-center" style={{ color: 'var(--fg)' }}>
               <Logo />
             </Link>
             <div className="flex items-center gap-[12px]">
@@ -163,6 +163,7 @@ export function SiteNav() {
           <Link
             href={daDangNhap ? '/home' : '/'}
             aria-label="Celestia"
+            className="flex min-h-[44px] items-center"
             style={{ color: 'var(--fg)' }}
           >
             <Logo />

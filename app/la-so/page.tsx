@@ -714,9 +714,12 @@ function TrangLaSo() {
         <div className="flex flex-wrap items-end justify-between gap-[16px]">
           <div>
             <h1 className="heading-sm">
-              {form.hoTen?.trim()
-                ? dien(t.quickRead.tieuDeCoTen, { ten: form.hoTen.trim() })
-                : t.quickRead.tieuDeChinh}
+              {/* Tên đã là "Lá số mẫu" thì in nguyên, không thành "Lá số của Lá số mẫu" */}
+              {!form.hoTen?.trim()
+                ? t.quickRead.tieuDeChinh
+                : /^lá số/i.test(form.hoTen.trim())
+                  ? form.hoTen.trim()
+                  : dien(t.quickRead.tieuDeCoTen, { ten: form.hoTen.trim() })}
             </h1>
             <p className="body-sm mt-[6px]" style={{ color: 'var(--fg-muted)' }}>
               {t.quickRead.moTa}

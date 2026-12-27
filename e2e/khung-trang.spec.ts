@@ -1,6 +1,5 @@
 import { test, expect, moTrang, khongCuonNgang, ROUTE_AI } from './co-so';
 import { vi } from '../lib/i18n/vi';
-import { en } from '../lib/i18n/en';
 
 test.describe('Khung trang công khai', () => {
   test('trang chủ hiện tiêu đề chính', async ({ page, apiDaGoi }) => {
@@ -18,20 +17,6 @@ test.describe('Khung trang công khai', () => {
       await khongCuonNgang(page);
     });
   }
-
-  test('đổi sang tiếng Anh và giữ sau khi tải lại', async ({ page, isMobile }) => {
-    await moTrang(page, '/');
-    // Màn hẹp: bộ chuyển nằm trong menu
-    if (isMobile) await page.getByRole('button', { name: vi.chung.menu, exact: true }).click();
-    await page.getByRole('button', { name: `VI · ${vi.nav.ngonNgu}` }).filter({ visible: true }).first().click();
-    await page.getByRole('menuitemradio', { name: 'English' }).click();
-
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.landing.tieuDe);
-
-    await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.landing.tieuDe);
-  });
 
   test('đổi chế độ sáng/tối và giữ sau khi tải lại', async ({ page, isMobile }) => {
     await moTrang(page, '/');

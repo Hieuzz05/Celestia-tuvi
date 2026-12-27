@@ -38,7 +38,7 @@ export const ROUTE_AI = /^\/api\/(diem-noi-bat|luan-giai|hoi-dap|nhip|hop-tuoi)/
  */
 export async function moTrang(page: Page, duong: string) {
   await page.goto(duong);
-  await expect(page.locator('html')).toHaveAttribute('lang', /^(vi|en)$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await page.waitForLoadState('networkidle');
 }
 
