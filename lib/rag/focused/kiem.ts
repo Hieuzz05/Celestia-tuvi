@@ -256,6 +256,8 @@ export function tinhMocHopLe(v: {
   thoiGian: BoiCanhThoiGian;
   namSinh: number[];
   vanGoi: string[];
+  /** Các tháng dương đã chấm khi hỏi "tháng nào" */
+  thangThem?: readonly { nam: number; thang: number }[];
 }): { answer: MocHopLe; chip: MocHopLe } {
   const nam = new Set<number>([v.thoiGian.namHieuLuc, ...v.namSinh]);
   const thang = new Set<number>();
@@ -278,6 +280,11 @@ export function tinhMocHopLe(v: {
         thang.add(Number(iso.slice(5, 7)));
       }
     }
+  }
+
+  for (const x of v.thangThem ?? []) {
+    nam.add(x.nam);
+    thang.add(x.thang);
   }
 
   const namChip = new Set(nam).add(v.thoiGian.namHieuLuc + 1);

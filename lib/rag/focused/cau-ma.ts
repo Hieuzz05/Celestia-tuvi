@@ -105,6 +105,36 @@ export function hoiLaiVanRieng(cauHoi: string, dt: DoiTuongCauHoi, nn: NgonNgu =
   };
 }
 
+/* ------------------------------------------- câu chưa có gì để xem */
+
+const CHAO =
+  /(?<![\p{L}\p{M}])(?:xin chào|chào|hello|hi|hey|helo|alo|a lô|alô|celes|celestia|bạn|em|chị|anh|ơi|nhé|nha|ạ|à|test|thử|ok|oke|okay|xin chao|chao|ban|oi|nhe|a)(?![\p{L}\p{M}])/giu;
+
+/**
+ * Lời chào, dấu câu, một chữ gõ vu vơ: chưa có chuyện gì để xem. Trả lời luôn là đoán hộ một câu hỏi rồi trừ
+ * lượt của người ta (CELES-118). Người gọi chỉ hỏi hàm này khi planner cũng không thấy chủ đề nào.
+ */
+export function cauChuaRo(cauHoi: string): boolean {
+  if (/(?<!\d)(?:19|20)\d{2}(?!\d)/.test(cauHoi)) return false;
+  const con = cauHoi.normalize('NFC').replace(CHAO, ' ').match(/[\p{L}\p{M}]+/gu) ?? [];
+  return con.length <= 1;
+}
+
+export const hoiLaiChuaRo = (nn: NgonNgu = 'vi'): CauMa =>
+  nn === 'en'
+    ? {
+        cau: 'What would you like to ask? Tell me what is on your mind, and when, if it has a time.',
+        chip: ['How is my work this year?', 'How is my money this year?', 'What stands out in my character?'],
+        loiDi: [],
+        goiModel: false,
+      }
+    : {
+        cau: 'Mình đây. Bạn đang bận tâm chuyện gì? Cứ hỏi thẳng việc đó, có mốc thời gian thì nói luôn, mình xem đúng phần ấy trong lá số.',
+        chip: ['Công việc năm nay của tôi thế nào?', 'Tiền bạc năm nay của tôi ra sao?', 'Tính tôi có gì nổi bật?'],
+        loiDi: [],
+        goiModel: false,
+      };
+
 /* ------------------------------------------------------- tháng nhuận */
 
 /** Năm khác năm đang chạy thì chip phải mang năm, không thì bấm vào đọc nhầm năm. */
