@@ -16,6 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
+| Claude, máy 1 | Hỏi Celes: làm lại phần luận hạn (đọc bằng Tứ Hoá của năm, tháng, đại vận) và lời văn có tính cách (CELES-120, P0) | `viec/luan-han-tu-hoa` | `lib/tuvi/` (tệp mới), `lib/rag/nghieng-ve.ts`, `lib/rag/net-lop-han.ts`, `lib/rag/kiem-lop-han.ts`, `lib/rag/focused/**`, bài kiểm liên quan | 28/12 |
 
 ## Đang vướng — đừng đụng vào
 
