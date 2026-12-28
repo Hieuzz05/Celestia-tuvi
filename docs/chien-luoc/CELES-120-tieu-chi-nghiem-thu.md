@@ -51,7 +51,7 @@ Bộ câu hỏi nghiệm thu: 40 câu, một nửa hỏi hạn (tháng, năm, m�
 | Số câu trượt (không nói được hoặc không kể lại được) | dưới 5% | **79%** | 7% |
 | Bài nghe như người thật nói | trên 90% | **0 / 10 bài** | 8 / 8 bài |
 | Chuyện cụ thể mỗi bài | ít nhất 2 | 1,2 | 3,4 |
-| Bài có chữ nhãn ("vướng", "ở mức ngang", "điểm gỡ"…) | 0 | **19 / 20 bài** | 1 / 8 bài |
+| Bài có chữ nhãn ("vướng", "ở mức ngang", "điểm gỡ"…) | 0 | **19 / 20 bài** | **0 / 8 bài** |
 | Câu đầu trả lời luôn | 100% | 9 / 10 bài | 6 / 8 bài |
 | Sai dữ kiện lá số | 0 | chưa đo trong đợt này | chưa đo trong đợt này |
 | Câu hỏi hạn trả lời bằng hạn | 100% | chưa đạt: tứ hoá của tháng chưa được tính | đề viết tay |
