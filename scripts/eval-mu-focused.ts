@@ -264,7 +264,35 @@ async function chayDoGiong() {
   console.log(`${ban}: ${Object.keys(bai).length}/${CAU_GIONG.length} câu · tiền đã tính $${tienDaTinh().toFixed(4)} / $${process.env.AI_TRAN_USD}${dung ? ` · ${dung}` : ''}`);
 }
 
-(process.argv.includes('--giong') ? chayDoGiong() : main()).catch((e) => {
+/**
+ * Thử một prompt VIẾT TAY trước khi sửa mã: `--prompt-tay <tep.json> --ra <tep-ra.json>`.
+ * Tệp vào là mảng `{ id, system, user }`; mỗi mục gọi model đúng một lần, ghi nguyên văn trả về. Không đi qua
+ * bộ kiểm hay kho nào. Dùng để biết một cách soạn dữ kiện có đáng viết thành mã không (CELES-120).
+ */
+async function chayPromptTay() {
+  const vao = arg('--prompt-tay');
+  const ra = arg('--ra');
+  if (!vao || !existsSync(vao) || !ra) {
+    console.error('Cần --prompt-tay <tệp JSON có sẵn> và --ra <tệp ra>.');
+    process.exit(2);
+  }
+  const { goiVoiFallback, tienDaTinh } = await import('../lib/ai/fallback');
+  const viec = JSON.parse(readFileSync(vao, 'utf-8')) as { id: string; system: string; user: string }[];
+  const bai: Record<string, unknown> = existsSync(ra) ? JSON.parse(readFileSync(ra, 'utf-8')) : {};
+  const hangDoi = viec.filter((v) => !bai[v.id]);
+  const tho = async () => {
+    for (let v = hangDoi.shift(); v; v = hangDoi.shift()) {
+      const kq = await goiVoiFallback({ system: v.system, user: v.user, maxTokens: 6000 });
+      bai[v.id] = { van: kq.text };
+      writeFileSync(ra, JSON.stringify(bai, null, 1));
+    }
+  };
+  await Promise.all([tho(), tho(), tho(), tho()]);
+  console.log(`Xong ${viec.length} mục · ${tienDaTinh().toFixed(4)} USD`);
+}
+
+const viecChay = process.argv.includes('--prompt-tay') ? chayPromptTay : process.argv.includes('--giong') ? chayDoGiong : main;
+viecChay().catch((e) => {
   console.error(e);
   process.exit(1);
 });
