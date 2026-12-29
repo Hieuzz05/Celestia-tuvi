@@ -18,8 +18,9 @@ import {
   type ChamGom,
   type DocCung,
   type Lop,
+  hangCua,
 } from '@/lib/tuvi/tu-hoa-lop';
-import { cauTraLoi, chuyenCua, CUNG_CUA_NHOM, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
+import { cauTraLoi, chuyenCua, CUNG_CUA_NHOM, NHOM_CHUYEN, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { ChuDe } from '../planner';
 import type { VaiNguoi } from './doi-tuong';
@@ -118,7 +119,7 @@ function tenCungGoc(laSo: LaSo, chi: number): string {
   return laSo.cungs.find((c) => c.chiIndex === chi)?.tenCung ?? '';
 }
 
-function cuaLop(c: ChamGom, b: BanLop, mocThang: string): string {
+function cuaLop(c: Pick<ChamGom, 'lop'>, b: BanLop, mocThang: string): string {
   if (c.lop === 'goc') return 'gốc trong lá số';
   if (c.lop === 'dai-van') return b.daiVan ? `của vận ${b.daiVan.tuTuoi}-${b.daiVan.denTuoi} tuổi` : 'của vận này';
   return c.lop === 'nam' ? `của năm ${b.namXem}` : `của ${mocThang}`;
@@ -143,7 +144,15 @@ function keChuyen(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang:
     const chuyen = chuyenCua(c.sao, c.hoa, nhom);
     if (!chuyen) return [];
     return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau: `${c.sao} mang ${c.hoa} ${cuaLop(c, b, mocThang)}, ${roiVao(c, laSo, nhom)}: ${chuyen}.` }];
-  });
+  }).concat(keXungMenh(d, b, mocThang, nhom, toiDa));
+}
+
+/** Kết luận bị kéo xuống vì Hoá Kỵ xung cung Mệnh thì phải kể đúng Hoá Kỵ ấy, trừ khi nó đã có mặt trong chuyện */
+function keXungMenh(d: DocCung, b: BanLop, mocThang: string, nhom: NhomChuyen, toiDa: number): ChuyenKe[] {
+  const x = d.xungMenh;
+  if (!x || nhom === 'minh' || toiDa < 2 || PHIA[d.ma] > 0 || d.cham.some((c) => c.sao === x.sao && c.lop === x.lop && c.chinh.quanHe !== 'tam-hop')) return [];
+  const chuyen = chuyenCua(x.sao, x.hoa, 'minh');
+  return chuyen ? [{ sao: x.sao, hoa: x.hoa, lop: x.lop, nhom: 'minh', cau: `${x.sao} mang ${x.hoa} ${cuaLop(x, b, mocThang)}, chiếu thẳng vào ${TEN_CHUYEN.minh}: ${chuyen}.` }] : [];
 }
 
 /** Một nét của người hỏi, từ sao chính ở cung Mệnh; mượn sao cung đối thì bỏ qua cho khỏi phải giải thích */
@@ -156,14 +165,20 @@ function netNguoi(laSo: LaSo): string | null {
   return null;
 }
 
-const diemRong = (d: DocCung) => d.loc - d.ky;
+
 
 function docChung(b: BanLop, cap: CapHoi) {
-  const ds = NHOM_HOI_CHUNG.map((nhom) => ({ nhom, d: docCungTheoLop(b, cap, CUNG_CUA_NHOM[nhom]) }));
-  const xep = [...ds].sort((x, y) => diemRong(y.d) - diemRong(x.d));
-  const dau = xep[0];
+  const doc = (nhom: NhomChuyen) => ({ nhom, d: docCungTheoLop(b, cap, CUNG_CUA_NHOM[nhom]) });
+  const ds = NHOM_HOI_CHUNG.map(doc);
+  const xep = [...ds].sort((x, y) => hangCua(y.d) - hangCua(x.d));
   const cuoi = xep[xep.length - 1];
-  return { tot: PHIA[dau.d.ma] > 0 ? dau : null, xau: PHIA[cuoi.d.ma] < 0 ? cuoi : null, dau };
+  // Chuyện nổi nhất: chỗ bị chạm nặng nhất và có câu để kể, bất kể tốt xấu
+  const nang = (x: (typeof ds)[number]) => chonChuyen(x.d, 1).reduce((t, c) => t + (chuyenCua(c.sao, c.hoa, x.nhom) ? c.diem : 0), 0);
+  const nhat = (xs: typeof ds) => [...xs].sort((x, y) => nang(y) - nang(x))[0];
+  const chung = nhat(ds);
+  // Các chuyện hay hỏi đều không bị chạm thì tìm sang những chuyện còn lại
+  const dau = nang(chung) > 0 ? chung : nhat([chung, ...NHOM_CHUYEN.filter((n) => !NHOM_HOI_CHUNG.includes(n)).map(doc)]);
+  return { tot: PHIA[xep[0].d.ma] > 0 ? xep[0] : null, xau: PHIA[cuoi.d.ma] < 0 ? cuoi : null, dau };
 }
 
 /** Đề kể cho một quãng; null khi không có gì để kể (đường cũ trả lời) */
@@ -210,9 +225,10 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
       chuyen.push(...keChuyen(x.d, ban[i], laSo, x.nhom, mocThang, tot && xau ? 1 : 2));
     }
     if (!ma.length) {
+      // Chỉ nói không có chuyện gì lớn khi thật sự không hoá nào chạm tới (tập 1, dòng 8466)
       ma.push(dau.d.ma);
-      traLoi.push(cauTraLoi('minh', 'khong-dong', moc));
-      chuyen.push(...keChuyen(dau.d, ban[i], laSo, dau.nhom, mocThang, 1));
+      traLoi.push(dau.d.ma === 'khong-dong' ? cauTraLoi('minh', 'khong-dong', moc) : cauTraLoi(dau.nhom, dau.d.ma, moc));
+      chuyen.push(...keChuyen(dau.d, ban[i], laSo, dau.nhom, mocThang, 2));
     }
   }
 

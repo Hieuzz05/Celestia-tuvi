@@ -5,7 +5,7 @@
  */
 import { lapLaSo } from '../lib/tuvi/ansao';
 import {
-  MUOI_HAI_CUNG, NGUONG, PHIA, chonChuyen, docCungTheoLop, dungBanLop, menhCuaNam, tenCungTrenBan, viTriCung,
+  MUOI_HAI_CUNG, PHIA, chonChuyen, docCungTheoLop, dungBanLop, menhCuaNam, tenCungTrenBan, viTriCung,
   type CapHoi, type TenCungLop,
 } from '../lib/tuvi/tu-hoa-lop';
 
@@ -20,8 +20,8 @@ const la = (ngay: number, thang: number, nam: number, gio: number, gioiTinh: 'na
 // ----- 1. Ba ca tính tay
 const CA: { ten: string; l: ReturnType<typeof la>; nam: number; thang?: number; cap: CapHoi; cung: TenCungLop; ma: string; dau: string }[] = [
   { ten: 'nữ 1994, tháng 11 âm 2026, Điền Trạch', l: la(12, 4, 1994, 7, 'nu'), nam: 2026, thang: 11, cap: 'thang', cung: 'Điền Trạch', ma: 'xau', dau: 'Thiên Đồng Hóa Kỵ thang' },
-  { ten: 'nam 1999, năm 2027, Tài Bạch', l: la(30, 1, 1999, 2, 'nam'), nam: 2027, cap: 'nam', cung: 'Tài Bạch', ma: 'tot', dau: 'Thái Âm Hóa Lộc nam' },
-  { ten: 'nữ 1987, năm 2027, Phu Thê', l: la(7, 11, 1987, 18, 'nu'), nam: 2027, cap: 'nam', cung: 'Phu Thê', ma: 'tot', dau: 'Thái Âm Hóa Lộc nam' },
+  { ten: 'nam 1999, năm 2027, Tài Bạch', l: la(30, 1, 1999, 2, 'nam'), nam: 2027, cap: 'nam', cung: 'Tài Bạch', ma: 'hai-mat', dau: 'Thái Âm Hóa Lộc nam' },
+  { ten: 'nữ 1987, năm 2027, Phu Thê', l: la(7, 11, 1987, 18, 'nu'), nam: 2027, cap: 'nam', cung: 'Phu Thê', ma: 'hai-mat', dau: 'Thái Âm Hóa Lộc nam' },
 ];
 for (const c of CA) {
   const d = docCungTheoLop(dungBanLop(c.l, c.nam, c.thang), c.cap, c.cung);
@@ -53,17 +53,19 @@ for (const [i, l] of mau.entries()) for (const nam of [2026, 2027]) for (const t
     const d = docCungTheoLop(b, cap, cung);
     tong++;
     dem[d.ma] = (dem[d.ma] ?? 0) + 1;
-    const lech = d.loc - d.ky;
-    if ((PHIA[d.ma] > 0 && lech < NGUONG.lech) || (PHIA[d.ma] < 0 && -lech < NGUONG.lech)) loi.ma.push(`${nhan} ${cung} ${d.ma} ${lech}`);
+    const co = (hoa: string) => d.cham.some((x) => x.hoa === hoa && x.chinh.quanHe !== 'tam-hop');
+    if (PHIA[d.ma] > 0 && (co('Hóa Kỵ') || !co('Hóa Lộc'))) loi.ma.push(`${nhan} ${cung} ${d.ma}`);
+    if (PHIA[d.ma] < 0 && !co('Hóa Kỵ') && !d.xungMenh && !(cung === 'Tật Ách' && co('Hóa Quyền'))) loi.ma.push(`${nhan} ${cung} ${d.ma}`);
+    if (d.ma === 'khong-dong' && ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'].some(co)) loi.ma.push(`${nhan} ${cung} có hoá mà bảo không có gì`);
     const k = chonChuyen(d);
     if (k.length > 3 || k.some((x) => x.chinh.quanHe === 'tam-hop')) loi.chon.push(`${nhan} ${cung}`);
-    if (k.length && PHIA[d.ma] < 0 && k[0].hoa !== 'Hóa Kỵ') loi.chon.push(`${nhan} ${cung} đầu ${k[0].hoa}`);
+    if (k.length && PHIA[d.ma] < 0 && k[0].hoa !== 'Hóa Kỵ' && k.some((x) => x.hoa === 'Hóa Kỵ')) loi.chon.push(`${nhan} ${cung} đầu ${k[0].hoa}`);
     // hỏi tháng thì lý do phải là tứ hoá của tháng hoặc của năm, hỏi năm thì của năm hoặc của vận: không phải sao gốc
     if (k.some((x) => x.lop === 'goc' || (cap === 'thang' && x.lop === 'dai-van') || (cap === 'nam' && x.lop === 'thang'))) loi.lop.push(`${nhan} ${cung}`);
     if (new Set(k.map((x) => `${x.sao}${x.hoa}${x.lop}`)).size !== k.length) loi.lap.push(`${nhan} ${cung}`);
   }
 }
-dat('kết luận cùng phía với chênh lệch Lộc và Kỵ', loi.ma);
+dat('kết luận tốt phải có Lộc và không có Kỵ, kết luận xấu phải có Kỵ, có hoá thì không được bảo là không có gì', loi.ma);
 dat('bàn của năm đặt Mệnh ở chi của năm, đủ mười hai cung', loi.ban);
 dat('không kể quá ba chuyện, không lấy tam hợp làm lý do, kết luận xấu thì kể Hoá Kỵ trước', loi.chon);
 dat('lý do của tháng, của năm là tứ hoá của hạn, không phải tứ hoá gốc', loi.lop);

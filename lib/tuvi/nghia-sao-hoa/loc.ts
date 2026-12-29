@@ -4,7 +4,7 @@ import type { BangHoa } from './kieu';
 
 export const CHUYEN_LOC: BangHoa = {
   'Liêm Trinh': {
-    minh: 'bạn xông xáo hơn thường ngày, đi tới đâu cũng có người để ý và muốn rủ làm cùng',
+    minh: 'bạn làm việc cẩn thận, thích giữ cách quen tay hơn là thử cách mới, và được người ta quý',
     viec: 'giấy tờ, thủ tục chạy nhanh hơn mọi khi, và bạn được giao phần việc có tiếng nói',
     hoc: 'học những môn có quy tắc rõ như luật, kế toán, ngoại ngữ thì vào nhanh, hồ sơ nộp đi cũng sớm có trả lời',
     tien: 'tiền tới cùng lúc với việc mới, có khi từ một mối quan hệ mới quen',

@@ -72,11 +72,8 @@ export interface DocCung {
   cung: TenCungLop;
   cap: CapHoi;
   ma: MaHan;
-  loc: number;
-  quyen: number;
-  khoa: number;
-  /** Đã trừ phần Khoa làm nhẹ */
-  ky: number;
+  /** Hoá Kỵ của lớp đang hỏi xung cung Mệnh của lớp trên, làm mọi chuyện khó hơn một bậc */
+  xungMenh: HoaLop | null;
   cham: ChamGom[];
 }
 
@@ -144,23 +141,42 @@ export function viTriCung(b: BanLop, lop: Lop, cung: TenCungLop): number | null 
   return m === null ? null : mod(m + MUOI_HAI_CUNG.indexOf(cung), 12);
 }
 
-/** Hoá lớp nào được xét và nặng bao nhiêu; đọc trên bàn nào và nặng bao nhiêu (tập 1, dòng 9070) */
-const CACH_DOC: Record<CapHoi, { hoa: Partial<Record<Lop, number>>; ban: Partial<Record<Lop, number>> }> = {
-  thang: { hoa: { thang: 1, nam: 0.5 }, ban: { nam: 3, goc: 2, thang: 1 } },
-  nam: { hoa: { nam: 1, 'dai-van': 0.5 }, ban: { 'dai-van': 3, goc: 2, nam: 1 } },
-  'dai-van': { hoa: { 'dai-van': 1, goc: 0.5 }, ban: { goc: 3, 'dai-van': 2 } },
+/**
+ * Mỗi câu hỏi xét đúng hai lớp hoá: lớp đang hỏi (`duoi`) và lớp chứa nó (`tren`). Đọc trên bàn của lớp trên
+ * trước (tập 1, dòng 9070). Bàn phụ chỉ tính khi hoá lớp trên đã chạm cung ấy trên chính bàn đó; ba bàn
+ * không bao giờ cộng vào nhau (tập 1, dòng 8697).
+ */
+const CACH_DOC: Record<CapHoi, { duoi: Lop; tren: Lop; banChinh: Lop; banPhu?: Lop }> = {
+  thang: { duoi: 'thang', tren: 'nam', banChinh: 'nam', banPhu: 'dai-van' },
+  nam: { duoi: 'nam', tren: 'dai-van', banChinh: 'dai-van', banPhu: 'goc' },
+  'dai-van': { duoi: 'dai-van', tren: 'goc', banChinh: 'goc' },
 };
 
-/** Kỵ xung từ cung đối nặng hơn Kỵ nằm ngay trong cung (tập 1, dòng 8960-8964 và 9110) */
+/** Chỉ để xếp chuyện nào kể trước, không tham gia kết luận. Kỵ xung nặng nhất (tập 1, dòng 9110) */
 const DO_NANG: Record<QuanHe, { ky: number; khac: number }> = {
   'ngay-cung': { ky: 1, khac: 1 },
   'doi-cung': { ky: 1.15, khac: 0.7 },
   'tam-hop': { ky: 0.25, khac: 0.25 },
 };
+const NANG_LOP = { duoi: 1, tren: 0.8, banPhu: 0.6 } as const;
 
-/** Khoa chỉ làm nhẹ Kỵ, không xoá được Kỵ */
-const KHOA_GIAM_TOI_DA = 0.3;
-export const NGUONG = { dangKe: 1.5, lech: 0.75, ro: 2.5 } as const;
+/** Bậc sao để so Khoa với Kỵ (tập 1, dòng 953 và 1011): Khoa ở sao bậc cao hơn thì gỡ được một bậc */
+const BAC_SAO: Record<string, number> = {
+  'Tử Vi': 6, 'Thiên Phủ': 6, 'Thái Dương': 5, 'Thái Âm': 5, 'Vũ Khúc': 4, 'Thất Sát': 3, 'Phá Quân': 3, 'Tham Lang': 3,
+  'Thiên Cơ': 2, 'Liêm Trinh': 2, 'Thiên Lương': 2, 'Thiên Đồng': 2, 'Thiên Tướng': 2, 'Cự Môn': 2,
+  'Văn Xương': 1, 'Văn Khúc': 1, 'Tả Phù': 1, 'Hữu Bật': 1,
+};
+const bac = (sao: string) => BAC_SAO[sao] ?? 0;
+
+/** Quyền của ba sao này nằm ở Tật Ách là dấu xấu cho sức khoẻ (tập 2, dòng 6024, 6049, 6188) */
+const QUYEN_HAI_SUC_KHOE = ['Vũ Khúc', 'Thiên Đồng', 'Tham Lang'];
+
+const THANG_BAC: MaHan[] = ['xau-ro', 'xau', 'hai-mat', 'tot', 'tot-ro'];
+/** Nhích kết luận một bậc; kết luận không thuộc thang tốt xấu thì giữ nguyên */
+function nhich(ma: MaHan, buoc: 1 | -1): MaHan {
+  const i = THANG_BAC.indexOf(ma);
+  return i < 0 ? ma : THANG_BAC[Math.min(4, Math.max(0, i + buoc))];
+}
 
 function quanHeVoi(chiSao: number, chiCung: number): QuanHe | null {
   const d = mod(chiSao - chiCung, 12);
@@ -182,44 +198,75 @@ function gom(cham: Cham[]): ChamGom[] {
     .sort((a, b) => b.diem - a.diem);
 }
 
-function maCua(loc: number, ky: number, quyen: number, khoa: number): MaHan {
-  const hon = loc - ky;
-  if (Math.max(loc, ky) < NGUONG.dangKe) {
-    if (quyen >= NGUONG.dangKe && quyen >= khoa) return 'tu-lam';
-    return khoa >= NGUONG.dangKe ? 'co-nguoi-giup' : 'khong-dong';
+/** Xét theo CẶP hai lớp (tập 1, dòng 8748-8750, 9098, 9108; Tinh thành tập 2, dòng 119), không trừ điểm. `chong`: hai lớp chồng
+ * lên nhau trên CÙNG bàn chính thì mới được nói mức mạnh nhất. */
+function maCua(co: (hoa: TenHoa, o: 'duoi' | 'tren') => boolean, chong: (a: TenHoa, b: TenHoa) => boolean): MaHan {
+  const ky = { duoi: co('Hóa Kỵ', 'duoi'), tren: co('Hóa Kỵ', 'tren') };
+  const loc = { duoi: co('Hóa Lộc', 'duoi'), tren: co('Hóa Lộc', 'tren') };
+  const quyen = { duoi: co('Hóa Quyền', 'duoi'), tren: co('Hóa Quyền', 'tren') };
+  const khoa = { duoi: co('Hóa Khoa', 'duoi'), tren: co('Hóa Khoa', 'tren') };
+  if (ky.duoi && ky.tren) return loc.duoi && loc.tren ? 'hai-mat' : loc.duoi || loc.tren || !chong('Hóa Kỵ', 'Hóa Kỵ') ? 'xau' : 'xau-ro';
+  if (ky.duoi) return loc.duoi ? 'hai-mat' : 'xau';
+  if (ky.tren) {
+    if (loc.duoi || loc.tren) return 'hai-mat';
+    return quyen.duoi ? 'tu-lam' : khoa.duoi ? 'co-nguoi-giup' : 'xau';
   }
-  if (Math.abs(hon) < NGUONG.lech) return 'hai-mat';
-  if (hon > 0) return hon >= NGUONG.ro ? 'tot-ro' : 'tot';
-  return -hon >= NGUONG.ro ? 'xau-ro' : 'xau';
+  if (loc.duoi || loc.tren) return chong('Hóa Lộc', 'Hóa Lộc') || chong('Hóa Lộc', 'Hóa Quyền') || chong('Hóa Quyền', 'Hóa Lộc') ? 'tot-ro' : 'tot';
+  if (quyen.duoi || quyen.tren) return khoa.duoi && !quyen.duoi ? 'co-nguoi-giup' : 'tu-lam';
+  return khoa.duoi || khoa.tren ? 'co-nguoi-giup' : 'khong-dong';
 }
 
 /** Đọc một cung ở một quãng thời gian */
 export function docCungTheoLop(b: BanLop, cap: CapHoi, cung: TenCungLop): DocCung {
-  const { hoa, ban } = CACH_DOC[cap];
+  const { duoi, tren, banChinh, banPhu } = CACH_DOC[cap];
   // Trẻ chưa vào vận đầu: không có bàn mười năm, bàn gốc thay chỗ của nó.
-  const banDung = Object.entries(ban).filter(([lop]) => b.menh[lop as Lop] !== null) as [Lop, number][];
-  const cham: Cham[] = b.hoa.flatMap((h) => {
-    const heHoa = hoa[h.lop];
-    if (!heHoa) return [];
-    return banDung.flatMap(([lop, heBan]) => {
-      const quanHe = quanHeVoi(h.chiIndex, viTriCung(b, lop, cung)!);
+  const chinhDung = b.menh[banChinh] !== null ? banChinh : 'goc';
+  const tamHoa = b.hoa.filter((h) => h.lop === duoi || h.lop === tren);
+  const heTren = (h: HoaLop, lop: Lop) => quanHeVoi(h.chiIndex, viTriCung(b, lop, cung)!);
+  const thang = (q: QuanHe | null) => q === 'ngay-cung' || q === 'doi-cung';
+  const dungPhu = !!banPhu && banPhu !== chinhDung && b.menh[banPhu] !== null && tamHoa.some((h) => h.lop === tren && thang(heTren(h, banPhu)));
+  const banDung: Lop[] = dungPhu ? [chinhDung, banPhu!] : [chinhDung];
+  const chamCa: Cham[] = tamHoa.flatMap((h) =>
+    banDung.flatMap((lop) => {
+      const quanHe = heTren(h, lop);
       if (!quanHe) return [];
       const nang = DO_NANG[quanHe][h.hoa === 'Hóa Kỵ' ? 'ky' : 'khac'];
-      return [{ ...h, ban: lop, quanHe, diem: heBan * nang * heHoa }];
-    });
-  });
-  // Tam hợp chỉ cộng thêm cho một hoá đã chạm thẳng (ngay cung hoặc đối cung). Một mình nó không quyết được
-  // gì, nếu không thì có kết luận mà không có chuyện nào để kể.
-  const tong = (t: TenHoa) => {
-    const cua = cham.filter((c) => c.hoa === t);
-    return cua.some((c) => c.quanHe !== 'tam-hop') ? cua.reduce((s, c) => s + c.diem, 0) : 0;
-  };
-  const loc = tong('Hóa Lộc');
-  const quyen = tong('Hóa Quyền');
-  const khoa = tong('Hóa Khoa');
-  const kyGoc = tong('Hóa Kỵ');
-  const ky = kyGoc - KHOA_GIAM_TOI_DA * Math.min(kyGoc, khoa);
-  return { cung, cap, ma: maCua(loc, ky, quyen, khoa), loc, quyen, khoa, ky, cham: gom(cham) };
+      return [{ ...h, ban: lop, quanHe, diem: nang * (h.lop === duoi ? NANG_LOP.duoi : NANG_LOP.tren) * (lop === chinhDung ? 1 : NANG_LOP.banPhu) }];
+    }),
+  );
+  // Hỏi mười năm mà hoá của vận không chạm thẳng vào cung thì hoá gốc cũng không tự làm nên chuyện:
+  // nó có sẵn cả đời, chỉ nặng nhẹ thêm khi vận gọi tới (tập 1, dòng 9104).
+  const chiCoGoc = cap === 'dai-van' && b.menh['dai-van'] !== null && !chamCa.some((c) => c.lop === duoi && thang(c.quanHe));
+  const cham = chiCoGoc ? chamCa.filter((c) => c.lop === duoi) : chamCa;
+  // Tam hợp một mình không quyết được gì (tập 1, dòng 9033): chỉ chạm thẳng mới vào kết luận
+  const chamThang = cham.filter((c) => thang(c.quanHe));
+  const cua = (hoa: TenHoa) => chamThang.filter((c) => c.hoa === hoa);
+  const oBanChinh = (hoa: TenHoa, lop: Lop) => cua(hoa).some((c) => c.lop === lop && c.ban === chinhDung);
+  let ma = maCua((hoa, o) => cua(hoa).some((c) => c.lop === (o === 'duoi' ? duoi : tren)), (a, b2) => oBanChinh(a, duoi) && oBanChinh(b2, tren));
+
+  // Kỵ đứng yên trong Điền Trạch, không kèm hoá nào khác: tiền dồn vào nhà cửa, chưa phải chuyện xấu
+  // (tập 1, dòng 1076-1077; tập 2, dòng 7387). Thái Âm Kỵ ở đây thì hao thật (tập 2, dòng 6151).
+  if (cung === 'Điền Trạch' && ma === 'xau' && chamThang.every((c) => c.hoa === 'Hóa Kỵ' && c.quanHe === 'ngay-cung' && c.sao !== 'Thái Âm')) ma = 'hai-mat';
+  if (cung === 'Tật Ách' && ma === 'tu-lam' && cua('Hóa Quyền').some((c) => c.quanHe === 'ngay-cung' && QUYEN_HAI_SUC_KHOE.includes(c.sao))) ma = 'xau';
+  // Tử Vi Hóa Khoa ở Phu Thê: giữ thể diện với nhau chứ không hoà thuận hơn (tập 2, dòng 5941)
+  if (cung === 'Phu Thê' && ma === 'co-nguoi-giup' && cua('Hóa Khoa').every((c) => c.sao === 'Tử Vi')) ma = 'khong-dong';
+
+  // Khoa chỉ gỡ nổi MỘT Hoá Kỵ; hai Hoá Kỵ cùng vào thì không gỡ
+  const bacKy = Math.max(0, ...cua('Hóa Kỵ').map((c) => bac(c.sao)));
+  if (PHIA[ma] < 0 && new Set(cua('Hóa Kỵ').map((c) => c.lop)).size === 1 && cua('Hóa Khoa').some((c) => bac(c.sao) > bacKy)) ma = nhich(ma, 1);
+
+  // Kỵ của lớp đang hỏi xung thẳng cung Mệnh của lớp trên: chuyện nào cũng khó hơn một bậc (tập 1, dòng 9091)
+  const xungMenh = tamHoa.find((h) => h.lop === duoi && h.hoa === 'Hóa Kỵ' && quanHeVoi(h.chiIndex, b.menh[chinhDung]!) === 'doi-cung') ?? null;
+  if (xungMenh && cung !== 'Mệnh') ma = nhich(ma, -1);
+
+  return { cung, cap, ma, xungMenh: cung === 'Mệnh' ? null : xungMenh, cham: gom(cham) };
+}
+
+/** Thứ hạng để so các chuyện với nhau khi người ta hỏi chung: bậc kết luận trước, chỗ chạm nặng sau */
+export function hangCua(d: DocCung): number {
+  const i = THANG_BAC.indexOf(d.ma);
+  const nang = d.cham.reduce((t, c) => t + (c.chinh.quanHe === 'tam-hop' ? 0 : c.hoa === 'Hóa Kỵ' ? -c.diem : c.hoa === 'Hóa Lộc' ? c.diem : 0), 0);
+  return (i < 0 ? 0 : i - 2) * 10 + nang;
 }
 
 export const PHIA: Record<MaHan, 1 | 0 | -1> = {
@@ -235,9 +282,17 @@ export function chonChuyen(d: DocCung, toiDa = 3): ChamGom[] {
   if (!ke.length) return [];
   const phia = PHIA[d.ma];
   const cungPhia = (c: ChamGom) => (phia < 0 ? c.hoa === 'Hóa Kỵ' : c.hoa !== 'Hóa Kỵ');
-  if (phia === 0) return ke.slice(0, toiDa);
   const dau = ke.filter(cungPhia);
+  // Hai Hoá Kỵ cùng vào một chỗ thì cả hai phải được kể (tập 1, dòng 9098)
+  const songKy = ke.filter((c) => c.hoa === 'Hóa Kỵ');
+  if (toiDa > 1 && songKy.length > 1 && phia <= 0) return [...songKy, ...ke.filter((c) => c.hoa !== 'Hóa Kỵ')].slice(0, toiDa);
   const kia = ke.filter((c) => !cungPhia(c));
+  if (phia === 0) {
+    // Vừa được vừa mất thì mỗi bên phải có một chuyện
+    const loc = ke.find((c) => c.hoa === 'Hóa Lộc');
+    const hai = d.ma === 'hai-mat' && toiDa > 1 && loc && songKy.length ? [loc, songKy[0]].sort((a, b) => b.diem - a.diem) : [];
+    return [...hai, ...ke.filter((c) => !hai.includes(c))].slice(0, toiDa);
+  }
   if (!dau.length) return ke.slice(0, toiDa);
   // Chỉ kể một chuyện thì phải là chuyện sinh ra kết luận, không phải chuyện phía bên kia
   if (toiDa === 1) return [dau[0]];

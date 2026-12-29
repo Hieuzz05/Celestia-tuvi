@@ -24,7 +24,7 @@ export const CHUYEN_KY: BangHoa = {
   },
   'Thái Âm': {
     minh: 'bạn hay nghĩ ngợi một mình, ai hỏi cũng bảo không sao',
-    viec: 'dễ mệt vì chuyện với một người phụ nữ ở chỗ làm',
+    viec: 'việc đang làm dễ bị kéo dài, hẹn xong rồi lại phải chờ thêm',
     hoc: 'thức khuya học mà vào chậm, sáng dậy lại quên',
     tien: 'để dành được bao nhiêu thì có việc phải rút ra bấy nhiêu',
     tinh: 'giận thì im, người kia không biết là đang có chuyện',
@@ -181,7 +181,7 @@ export const CHUYEN_KY: BangHoa = {
     tien: 'tiêu vì vui, vì tình, hoặc vì một món tưởng lời',
     tinh: 'một người bạn khác giới làm hai người cãi nhau, dù chưa có gì',
     duyen: 'người thích bạn thì bạn không thích, người bạn thích thì có người khác giành',
-    nha: 'mua sắm theo hứng, hoặc bị giành mất căn mình ưng',
+    nha: 'dễ phải dời chỗ ở hoặc sửa nhà một lần lớn, tiền sửa thường nhiều hơn dự tính',
     khoe: 'ăn nhậu, thức khuya nhiều nên dễ ốm vặt',
     chaMe: 'cha mẹ trách bạn ham chơi, tiêu hoang',
     sep: 'sếp thấy bạn ôm nhiều mối quá, sợ bạn không tập trung',
