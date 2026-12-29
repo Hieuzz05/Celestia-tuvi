@@ -26,6 +26,7 @@ const n = (ten: string, than: string): NhanNoiBo => ({ ten, re: new RegExp(T + t
 export const NHAN_NOI_BO: NhanNoiBo[] = [
   // "vướng giấy tờ", "vướng con nhỏ" là lời thường; "hơi vướng", "cái vướng", "chỗ vướng" là nhãn.
   n('vướng', 'vướng(?! (?:víu|bận|(?:ở |vì |về )?giấy|(?:ở |vì |về )?thủ tục|quy định|luật|hồ sơ|lịch|chuyện|nợ|con|gia đình|việc nhà|vào|mắc|chân))'),
+  n('hai bên ngang nhau', '(?:hai (?:bên|phía) (?:gần như )?ngang (?:nhau|bằng)|gần như ngang nhau)'),
   n('điểm gỡ / đỡ / thuận…', '(?:điểm|phần|mặt|chỗ|cái) (?:gỡ|đỡ|cản|nghẽn|thuận|thông|kẹt|sáng|tối|kìm|cần tháo|cần gỡ)'),
   n('thuận / cản như thang điểm', '(?:nghiêng (?:hẳn )?(?:về )?|có |phía |chiều |bớt |rất |khá |hơi )(?:thuận|cản)(?! (?:lợi|tiện|tay|ý|hoà|hòa|đường|buồm))'),
   n('thuận hay / và cản', 'thuận (?:nhẹ|rõ|hay|và|lẫn)(?! (?:lợi|tiện))'),

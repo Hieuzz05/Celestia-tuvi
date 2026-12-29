@@ -299,6 +299,8 @@ const LECH_THANG: Record<string, number> = { 'thang nay': 0, 'thang toi': 1, 'th
 
 /** Năm viết bằng số. "sinh năm 1990" là năm sinh, không phải năm được hỏi. */
 const LA_NAM_SO = /^(?:19|20)\d\d$/;
+/** "ba" (cha), "sáu" (sau), "năm" bỏ dấu là chữ khác nên chỉ nhận chữ số và "hai" */
+const SO_NHIEU_THANG = /^(?:[2-9]|1[0-2]|hai)$/;
 
 /**
  * Năm số đứng trần (không có chữ "năm" trước) thường là năm sinh: "Tôi 1995",
@@ -356,6 +358,12 @@ function doanPhamViThoiGian(
       gap.add('thang');
       thangMucTieu ??= Number(tu[i + 1]);
       i += 2;
+      continue;
+    }
+    // "6 tháng tới" là một quãng gần, không phải "tháng tới"
+    if (SO_NHIEU_THANG.test(tu[i]) && tu[i + 1] === 'thang' && ['toi', 'nua', 'sau', 'sap'].includes(tu[i + 2] ?? '')) {
+      gap.add('gan');
+      i += 3;
       continue;
     }
     let khop = 0;

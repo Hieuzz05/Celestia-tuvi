@@ -88,6 +88,7 @@ async function chay() {
   const hoaKhac = c0.hoa === 'Hóa Lộc' ? 'Hóa Kỵ' : 'Hóa Lộc';
   kiem('bắt gắn nhầm hoá', soatBaiKe(`${san} Vì ${c0.sao} mang ${hoaKhac}.`, de, v).includes('hoa-sai'));
   kiem('bắt năm bịa', soatBaiKe(`${san} Tới năm 2041 sẽ khác.`, de, v).includes('nam-la'));
+  kiem('khối JSON không phải câu trả lời', soatBaiKe(JSON.stringify({ answer: san, claims: [] }), de, v).join() === 'rong');
   kiem('bắt chữ nước ngoài', soatBaiKe(`${san} Подожди.`, de, v).includes('tieng-la'));
   kiem('gạch dài thành dấu phẩy, khoảng số giữ nguyên', chuotBaiKe('Tiền có — nhưng ít, vận 33–42 tuổi.', de) === 'Tiền có, nhưng ít, vận 33–42 tuổi.', chuotBaiKe('Tiền có — nhưng ít, vận 33–42 tuổi.', de));
 

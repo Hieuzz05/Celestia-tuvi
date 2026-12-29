@@ -144,7 +144,9 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     : [{ claim: 'Người chắc chắn.', evidenceIds: [duKien[0]?.id ?? 'F001'], direction: 'thuan' }];
   // Lời nhắc "năm mới tính từ mùng 1 Tết" cũng do máy đưa: chép nguyên văn thì phải qua
   const nhac = /^Năm \d{4} \([^)]*\) tính từ mùng 1 Tết; từ nay tới Tết vẫn còn trong năm cũ\./m.exec(user)?.[0];
-  const text = JSON.stringify({ answer: nhac ? `${doan}\n\n${nhac}` : doan, claims, suggestedQuestions: [] });
+  // Đường kể chuyện hạn nhận văn xuôi: model làm đúng thì nói lại những câu máy đã đưa
+  const ke = user.split('Mình đã xem lá số:\n')[1]?.split('\n\n')[0].replace(/^- /gm, '').replace(/\n/g, ' ');
+  const text = ke ?? JSON.stringify({ answer: nhac ? `${doan}\n\n${nhac}` : doan, claims, suggestedQuestions: [] });
   return new Response(
     JSON.stringify({ choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }),
     { status: 200, headers: { 'content-type': 'application/json' } }

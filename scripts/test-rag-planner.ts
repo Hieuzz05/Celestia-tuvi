@@ -549,6 +549,9 @@ const PHAM_VI: [string, string, number | undefined][] = [
   ['Việt Nam năm tới kinh tế thế nào', 'nam', 2027],
   ['tương lai gần công việc có khá hơn không?', 'gan', undefined],
   ['vài tháng tới có tiền không', 'gan', undefined],
+  // "6 tháng tới" là cả nửa năm, không phải tháng kế tiếp
+  ['6 tháng tới công việc ra sao', 'gan', undefined],
+  ['trong 3 tháng nữa có nên đổi việc không', 'gan', undefined],
   ['thời gian tới tôi có đổi việc không', 'gan', undefined],
   ['tháng này tiền bạc có ổn không', 'thang', undefined],
   ['tháng 3 năm 2028 có cưới không', 'thang', 2028],

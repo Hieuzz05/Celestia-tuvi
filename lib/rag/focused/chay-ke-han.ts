@@ -5,6 +5,9 @@
  * Trả cùng hình với `chayFocused` để sổ kết luận, vết và giao diện dùng chung.
  */
 
+import { quetKeNam, quetKeThang } from './quet-ke';
+import { cuaSoAmCuaThangDuong } from './thang-am';
+import type { KetQuaThang } from './quet-thang';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { VuotNganSachError } from '@/lib/ai/ngan-sach-thu';
 import { CUNG_CUA_NHOM, KHO, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
@@ -63,6 +66,8 @@ export function quangCua(c: ChangDoc, cauHoi: string, namNay: number): Pick<DauV
 export function xetKeHan(v: {
   laSo: LaSo;
   cauHoi: string;
+  /** Câu mang chủ đề khi lượt này chỉ hỏi "vì sao" */
+  cauChuDe?: string;
   lichSu: readonly TinNhan[];
   khuon: Khuon;
   keHoach: { chuDe: ChuDe; lopHan: readonly string[] };
@@ -78,35 +83,43 @@ export function xetKeHan(v: {
   /** Hỏi nhiều năm, không phải lượt chấm từng năm */
   nhieuNam?: ChangDoc | null;
   haiVe?: [string, string];
+  /** Các tháng đã chấm khi hỏi "tháng nào" */
+  thangQuet?: KetQuaThang | null;
 }): DauVaoKeHan | null {
-  // D hỏi "bao giờ", G hỏi việc ngoài lá số: hai kiểu này trả lời theo cách khác
-  if (['D', 'G'].includes(v.khuon) || v.doiTuong?.loai === 'van-rieng') return null;
+  // D hỏi "bao giờ" mà không có mốc nào được chấm, G hỏi việc ngoài lá số: trả lời theo cách khác
+  const quet = v.thangQuet ? quetKeThang(v.thangQuet, Number(v.homNay.slice(0, 4))) : v.nhieuNam?.quet ? quetKeNam(v.nhieuNam.quet) : null;
+  if ((v.khuon === 'D' && !quet && !v.thoiGian.thang) || v.khuon === 'G' || v.doiTuong?.loai === 'van-rieng') return null;
   const lop = v.keHoach.lopHan.filter((l) => l !== 'ban-menh');
   if (!lop.length) return null;
 
-  const thang = v.thoiGian.thang;
-  const nhieu = v.nhieuNam && !thang ? quangCua(v.nhieuNam, cauCoQuang(v.cauHoi, v.lichSu), v.namNay) : null;
-  const cap = nhieu ? v.nhieuNam!.cap : thang ? 'thang' : lop.every((l) => l === 'dai-van') ? 'dai-van' : 'nam';
+  const thang = quet ? undefined : v.thoiGian.thang;
+  const chonThang = v.thangQuet?.chon;
+  const nhieu = v.nhieuNam && !quet && !thang ? quangCua(v.nhieuNam, cauCoQuang(v.cauHoi, v.lichSu), v.namNay) : null;
+  const cap = quet ? (chonThang ? 'thang' : 'nam') : nhieu ? v.nhieuNam!.cap : thang ? 'thang' : lop.every((l) => l === 'dai-van') ? 'dai-van' : 'nam';
   const kemNam = (nam: number) => (nam === v.namNay ? '' : ` năm ${nam}`);
-  const moc = nhieu ? nhieu.cacQuang[0].moc : !thang
+  const moc = quet ? quet.chon.ten : nhieu ? nhieu.cacQuang[0].moc : !thang
     ? cap === 'dai-van' ? 'mười năm này' : v.namXem === v.namNay ? 'năm nay' : `năm ${v.namXem}`
     : thang.trangThai === 'dang' ? 'tháng này'
     : thang.muc.loai === 'thang-duong' ? `tháng ${thang.muc.thang}${kemNam(thang.muc.nam)}`
     : `tháng ${thang.muc.thangAm} âm${kemNam(thang.muc.namAm)}`;
-  const chu = { cauHoi: v.cauHoi, vai: v.doiTuong?.vai, chuDe: v.keHoach.chuDe };
-  const phu = v.doiTuong ? undefined : timLinhVuc(v.cauHoi, v.keHoach.chuDe)?.phu[0];
+  const cauChuDe = v.cauChuDe ?? v.cauHoi;
+  const chu = { cauHoi: cauChuDe, vai: v.doiTuong?.vai, chuDe: v.keHoach.chuDe };
+  const phu = v.doiTuong ? undefined : timLinhVuc(cauChuDe, v.keHoach.chuDe)?.phu[0];
   return {
     laSo: v.laSo,
     cauHoi: v.cauHoi,
+    cauChuDe,
     gioiTinh: v.laSo.thongTin.gioiTinh === 'nam' ? 'nam' : 'nữ',
     nhom: nhomCuaCau({ ...chu, maViec: v.maViec }),
     nhomKem: phu ? nhomCuaCau({ ...chu, maViec: phu.ma }) : null,
     cap,
-    namXem: nhieu ? v.nhieuNam!.nay : v.namXem,
+    namXem: chonThang ? chonThang.nam : quet ? v.nhieuNam!.quet!.chon.nam : nhieu ? v.nhieuNam!.nay : v.namXem,
     ...(nhieu ?? {}),
     ...(thang ? { cuaSo: thang.cuaSo, daQua: thang.trangThai === 'da-qua', homNay: v.homNay } : {}),
-    ...(v.haiVe && !nhieu ? { haiVe: v.haiVe } : {}),
-    ...(!nhieu && !thang && cap === 'nam' && v.chuaTet && v.namXem === v.namNay ? { chuaTet: true } : {}),
+    ...(quet ? { quet } : {}),
+    ...(chonThang ? { cuaSo: cuaSoAmCuaThangDuong(chonThang.nam, chonThang.thang, new Date(v.homNay)), homNay: v.homNay } : {}),
+    ...(v.haiVe && !nhieu && !quet ? { haiVe: v.haiVe } : {}),
+    ...(!nhieu && !thang && cap === 'nam' && v.chuaTet && (quet ? v.nhieuNam!.quet!.chon.nam : v.namXem) === v.namNay ? { chuaTet: true } : {}),
     moc,
     nang: v.mucAnToan === 'SENSITIVE',
     lichSu: v.lichSu,
@@ -121,7 +134,8 @@ export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la';
 
 /** Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài */
 export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
-  if (van.trim().length < 60) return ['rong'];
+  // Model trả nguyên khối JSON của đường cũ thì cũng như chưa có câu trả lời
+  if (van.trim().length < 60 || /^\s*(?:```|[{[])|"answer"\s*:/u.test(van)) return ['rong'];
   const loi = new Set<LoiKe>();
   const duoc = new Set(de.chuyen.map((c) => c.sao));
   const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung)].join('\n');
@@ -144,7 +158,7 @@ export function chuotBaiKe(van: string, de: DeKeHan): string {
   ra = ra.replace(/\s*\n+\s*/g, ' ').trim();
   for (const c of de.chuyen) {
     const cung = CUNG_CUA_NHOM[c.nhom];
-    if (c.cau.includes(`cung ${cung}`)) continue;
+    if (de.chuyen.some((x) => x.sao === c.sao && x.cau.includes(`cung ${cung}`))) continue;
     ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(?:ngay |đúng )?(?:vào )?cung ${cung}(?![\\p{L}])`, 'gu'), `$1vào ${TEN_CHUYEN[c.nhom]}`).replace(/vào vào/g, 'vào');
   }
   // Lời nhắc này không được phép rơi mất: thiếu là người hỏi tưởng năm mới đã tính từ 1/1
