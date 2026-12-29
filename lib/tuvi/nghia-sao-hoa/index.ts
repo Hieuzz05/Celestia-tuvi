@@ -13,6 +13,7 @@ import { CHUYEN_KY } from './ky';
 export { NHOM_CHUYEN } from './kieu';
 export type { NhomChuyen, ChuyenSaoHoa, DongSach } from './kieu';
 export { TRA_LOI, cauTraLoi } from './tra-loi';
+export { TRA_LOI_KHAC } from './tra-loi-khac';
 
 export const KHO: KhoChuyen = {
   'Hóa Lộc': CHUYEN_LOC,

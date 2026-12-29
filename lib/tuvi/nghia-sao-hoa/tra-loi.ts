@@ -8,6 +8,7 @@
 
 import type { MaHan } from '../tu-hoa-lop';
 import type { NhomChuyen } from './kieu';
+import { TRA_LOI_KHAC } from './tra-loi-khac';
 
 export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   minh: {
@@ -172,8 +173,13 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
 };
 
-/** Câu đầu của câu trả lời, đã có mốc và dấu chấm. `moc` viết như trong câu: "năm 2027", "tháng này". */
+/**
+ * Câu đầu của câu trả lời, đã có mốc và dấu chấm. `moc` viết như trong câu: "năm 2027", "tháng này".
+ * Hai cách nói thay nhau theo mốc: năm liền nhau, tháng liền nhau không gặp lại cùng một câu, mà hỏi lại
+ * đúng mốc cũ thì vẫn ra câu cũ.
+ */
 export function cauTraLoi(nhom: NhomChuyen, ma: MaHan, moc: string): string {
-  const cau = TRA_LOI[nhom][ma].replace('{moc}', moc);
+  const tong = [...moc].reduce((t, c) => t + c.codePointAt(0)!, 0);
+  const cau = (tong % 2 ? TRA_LOI : TRA_LOI_KHAC)[nhom][ma].replace('{moc}', moc);
   return `${cau[0].toUpperCase()}${cau.slice(1)}.`;
 }

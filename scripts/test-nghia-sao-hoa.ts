@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TU_HOA } from '../lib/tuvi/constants';
 import { THU_TU_HOA } from '../lib/tuvi/tu-hoa-han';
-import { KHO, NHOM_CHUYEN, TRA_LOI } from '../lib/tuvi/nghia-sao-hoa';
+import { KHO, NHOM_CHUYEN, TRA_LOI, TRA_LOI_KHAC, cauTraLoi } from '../lib/tuvi/nghia-sao-hoa';
 import { demAmTiet, timNhan } from './cham/loi-celes';
 
 let loi = 0;
@@ -28,9 +28,11 @@ const O = [
     Object.entries(KHO[hoa]).flatMap(([sao, c]) => NHOM_CHUYEN.map((nhom) => ({ ma: `${sao} ${hoa} ${nhom}`, chu: c?.[nhom] ?? '' }))),
   ),
   // câu trả lời đầu: bỏ chỗ điền mốc rồi soi như một ô
-  ...NHOM_CHUYEN.flatMap((nhom) => Object.entries(TRA_LOI[nhom]).map(([ma, c]) => ({ ma: `trả lời ${nhom} ${ma}`, chu: c.replace(/^\{moc\} /, '') }))),
+  ...[TRA_LOI, TRA_LOI_KHAC].flatMap((bang, i) => NHOM_CHUYEN.flatMap((nhom) => Object.entries(bang[nhom]).map(([ma, c]) => ({ ma: `trả lời ${i + 1} ${nhom} ${ma}`, chu: c.replace(/^\{moc\} /, '') })))),
 ];
-const thieuMoc = NHOM_CHUYEN.flatMap((nhom) => Object.entries(TRA_LOI[nhom]).filter(([, c]) => !c.startsWith('{moc} ')).map(([ma]) => `${nhom} ${ma}`));
+const thieuMoc = [TRA_LOI, TRA_LOI_KHAC].flatMap((bang) => NHOM_CHUYEN.flatMap((nhom) => Object.entries(bang[nhom]).filter(([, c]) => !c.startsWith('{moc} ')).map(([ma]) => `${nhom} ${ma}`)));
+const haiNam = NHOM_CHUYEN.filter((nhom) => cauTraLoi(nhom, 'xau', 'năm 2027').slice(9) === cauTraLoi(nhom, 'xau', 'năm 2028').slice(9));
+dat('hai năm liền nhau không gặp lại cùng một câu', haiNam);
 dat('câu trả lời đầu nào cũng mở bằng mốc', thieuMoc);
 const loc = (sai: (chu: string) => boolean) => O.filter((o) => sai(o.chu)).map((o) => `${o.ma}: ${o.chu}`);
 
