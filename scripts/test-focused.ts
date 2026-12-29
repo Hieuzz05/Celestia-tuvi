@@ -1706,7 +1706,7 @@ async function kiemNoi() {
         const r2 = await traLoiFocused({ ...vaoGoc, cauHoi: `Năm nay công việc của tôi ra sao? ${DAU_HOI}` }, phienBanHienTai, async () => [], bayGio);
         kiem(r2.van === r.van, 'cờ vết làm đổi văn trả lời');
 
-        kiem(thanGui.includes('bằng một hoặc hai căn cứ đứng đầu danh sách') && !thanGui.includes('HAI THÓI QUEN VIẾT'), 'lời dặn gửi model không phải bản đang chạy');
+        kiem(thanGui.includes('Mình đã xem lá số:') && thanGui.includes('Vài lần Celes đã trả lời người khác') && !thanGui.includes('HAI THÓI QUEN VIẾT'), 'lời dặn gửi model không phải bản đang chạy');
       } finally {
         delete process.env.CELES_FOCUSED_TRACE;
         globalThis.fetch = fetchCu;

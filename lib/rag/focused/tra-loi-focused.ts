@@ -39,6 +39,7 @@ import { docQuetThang, quetThang, vetQuetThang, type KetQuaThang } from './quet-
 import { docLaGoc, duKienNetGoc } from './la-goc';
 import { quangDocLuot, type QuangDocLuot } from './quang-doc';
 import { chipHaiVe, cauNhuanChuaTach, cauChuaRo, chipCuoiNam, hoiLaiChuaRo, hoiLaiVanRieng, type CauMa } from './cau-ma';
+import { chayKeHan, xetKeHan } from './chay-ke-han';
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
 import type { DoiTuongCauHoi } from './doi-tuong';
@@ -72,13 +73,13 @@ import { docChieu, gopHuongThang, nhomCuaHuong, type HuongThang, type NhomHuong 
 import { boiCanhThoiGian, phanKhuon, type BoiCanhThoiGian, type PhanLoai } from './phan-loai';
 import { tenDuocGoiTrongLuot, type MocTinhSan } from './prompt';
 import { goiCoPhucDuc } from './quet-ten';
-import { namDuongCua } from './thang-am';
+import { namDuongCua, ngayDuongCua } from './thang-am';
 import { demAmTiet, kiemDuyetFocused, usdUocTinh, type ThoiGianVet, type VetPreview } from './vet';
 import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
 import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
 
 /** Ghi vào `phienBan` của vết, KHÔNG vào khoá đệm nào (mục 8). 10.16 = CEL-191 (hiểu câu theo trường, validator ba tầng); 10.22 = K3 (tháng nói theo độ tin, THANG_CHAC_CAO). */
-export const PHIEN_BAN_FOCUSED = 'focused-2026.10.22';
+export const PHIEN_BAN_FOCUSED = 'focused-2026.12.29';
 
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
@@ -781,7 +782,28 @@ export async function traLoiFocused(
   };
 
   const truocModel = Date.now();
-  const kq = await chayFocused({
+  // CELES-120: câu hỏi về một năm, một tháng, một vận thì mã đọc trước kết quả, Celes chỉ kể lại
+  const deKe =
+    coLopHan && nn === 'vi' && !docGoc && !nhieuNam && !thangQuet && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi'
+      ? xetKeHan({
+          laSo: vao.laSo, cauHoi, lichSu, khuon: phanLoai.khuon, keHoach, maViec: linhVuc?.ma, doiTuong, thoiGian,
+          namXem: namDoc, namNay, homNay: ngayDuongCua(bayGio).toISOString().slice(0, 10), chuaTet: namNay === bayGio.nam + 1, mucAnToan,
+        })
+      : null;
+  const kqKe = deKe
+    ? await chayKeHan({
+        dauVao: deKe,
+        mucAnToan,
+        namNay,
+        maCanCu: (sao, hoa) => {
+          const co = goi.duKien.filter((d) => d.noiDung.includes(sao));
+          const dung = co.filter((d) => d.noiDung.includes(hoa));
+          return (dung.length ? dung : co).slice(0, 2).map((d) => d.id);
+        },
+        batDau,
+      })
+    : null;
+  const kq = kqKe ?? await chayFocused({
     prompt: {
       goi,
       cauHoiGoc: cauHoi,

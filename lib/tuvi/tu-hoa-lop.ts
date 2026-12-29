@@ -239,6 +239,8 @@ export function chonChuyen(d: DocCung, toiDa = 3): ChamGom[] {
   const dau = ke.filter(cungPhia);
   const kia = ke.filter((c) => !cungPhia(c));
   if (!dau.length) return ke.slice(0, toiDa);
+  // Chỉ kể một chuyện thì phải là chuyện sinh ra kết luận, không phải chuyện phía bên kia
+  if (toiDa === 1) return [dau[0]];
   const kem = kia.filter((c) => c.diem >= 0.4 * dau[0].diem).slice(0, 1);
   return [...dau.slice(0, toiDa - kem.length), ...kem].sort((a, b) => (a === dau[0] ? -1 : b === dau[0] ? 1 : b.diem - a.diem));
 }

@@ -356,7 +356,7 @@ async function luotThat() {
     // Hỏi chung thì vẫn phải có một kết luận, đọc ở cung Mệnh
     traLoiGia = () => 'Năm nay của bạn có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách sống của bạn.';
     const chung = await luot(laSo, 'Năm nay của tôi thế nào?');
-    kiem(/"direction" của claims\[0\] là "/.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
+    kiem(/Mình đã xem lá số:\n(?:\p{Lu}.*\n){1,3}- /u.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
   }
 }
 

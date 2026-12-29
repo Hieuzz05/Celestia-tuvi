@@ -1,0 +1,198 @@
+/**
+ * Chạy đường kể chuyện hạn (CELES-120): gọi model một lần, soát dữ kiện, sai thì gọi lại một lần, vẫn sai
+ * hoặc model hỏng thì trả bài ghép từ chính các câu đã viết sẵn. Người hỏi luôn có câu trả lời đúng.
+ *
+ * Trả cùng hình với `chayFocused` để sổ kết luận, vết và giao diện dùng chung.
+ */
+
+import { goiVoiFallback } from '@/lib/ai/fallback';
+import { VuotNganSachError } from '@/lib/ai/ngan-sach-thu';
+import { CUNG_CUA_NHOM, KHO, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
+import type { TinNhan } from '@/lib/ai/prompt';
+import type { LaSo } from '@/lib/tuvi/ansao';
+import { datMienTruTamLy, type MucAnToan } from '../an-toan';
+import type { ChuDe } from '../planner';
+import { boMarkdown } from '../sua-chua';
+import { HAN_CHOT_LUOT_MS, type KetQuaChayFocused, type VetFocused } from './chay';
+import type { DoiTuongCauHoi } from './doi-tuong';
+import { dungDeKeHan, baiGhepSan, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
+import type { BoiCanhThoiGian, Khuon } from './phan-loai';
+import { timLinhVuc } from './linh-vuc';
+import { NET_CHINH_TINH } from './net-chinh-tinh';
+import type { LanGoiVet } from './vet';
+
+const MAX_TOKENS_KE = 2500;
+const TOI_THIEU_GOI_LAI_MS = 8_000;
+
+/** Lượt nào đi đường kể chuyện hạn. Trả null là lượt ấy vẫn đi đường cũ */
+export function xetKeHan(v: {
+  laSo: LaSo;
+  cauHoi: string;
+  lichSu: readonly TinNhan[];
+  khuon: Khuon;
+  keHoach: { chuDe: ChuDe; lopHan: readonly string[] };
+  maViec?: string;
+  doiTuong: DoiTuongCauHoi | null;
+  thoiGian: BoiCanhThoiGian;
+  namXem: number;
+  namNay: number;
+  homNay: string;
+  /** Đang ở quãng từ 1/1 tới Tết */
+  chuaTet: boolean;
+  mucAnToan: MucAnToan;
+}): DauVaoKeHan | null {
+  // D hỏi "bao giờ", E chọn một trong hai, G hỏi việc ngoài lá số: ba kiểu này trả lời theo cách khác
+  if (['D', 'E', 'G'].includes(v.khuon) || v.doiTuong?.loai === 'van-rieng') return null;
+  const lop = v.keHoach.lopHan.filter((l) => l !== 'ban-menh');
+  if (!lop.length) return null;
+
+  const thang = v.thoiGian.thang;
+  const cap = thang ? 'thang' : lop.every((l) => l === 'dai-van') ? 'dai-van' : 'nam';
+  const kemNam = (nam: number) => (nam === v.namNay ? '' : ` năm ${nam}`);
+  const moc = !thang
+    ? cap === 'dai-van' ? 'mười năm này' : v.namXem === v.namNay ? 'năm nay' : `năm ${v.namXem}`
+    : thang.trangThai === 'dang' ? 'tháng này'
+    : thang.muc.loai === 'thang-duong' ? `tháng ${thang.muc.thang}${kemNam(thang.muc.nam)}`
+    : `tháng ${thang.muc.thangAm} âm${kemNam(thang.muc.namAm)}`;
+  const chu = { cauHoi: v.cauHoi, vai: v.doiTuong?.vai, chuDe: v.keHoach.chuDe };
+  const phu = v.doiTuong ? undefined : timLinhVuc(v.cauHoi, v.keHoach.chuDe)?.phu[0];
+  return {
+    laSo: v.laSo,
+    cauHoi: v.cauHoi,
+    gioiTinh: v.laSo.thongTin.gioiTinh === 'nam' ? 'nam' : 'nữ',
+    nhom: nhomCuaCau({ ...chu, maViec: v.maViec }),
+    nhomKem: phu ? nhomCuaCau({ ...chu, maViec: phu.ma }) : null,
+    cap,
+    namXem: v.namXem,
+    ...(thang ? { cuaSo: thang.cuaSo, daQua: thang.trangThai === 'da-qua', homNay: v.homNay } : {}),
+    ...(!thang && cap === 'nam' && v.chuaTet && v.namXem === v.namNay ? { chuaTet: true } : {}),
+    moc,
+    nang: v.mucAnToan === 'SENSITIVE',
+    lichSu: v.lichSu,
+  };
+}
+
+/** Mọi tên sao có thể lọt vào câu trả lời; dài trước ngắn để "Thiên Phủ" không bị đọc thành "Phủ" */
+const TEN_SAO = [...new Set([...Object.keys(NET_CHINH_TINH), ...Object.values(KHO).flatMap((k) => Object.keys(k)), 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Mã', 'Lộc Tồn', 'Thái Tuế', 'Bạch Hổ', 'Tang Môn', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Thiên Khôi', 'Thiên Việt'])]
+  .sort((a, b) => b.length - a.length);
+
+export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la';
+
+/** Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài */
+export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
+  if (van.trim().length < 60) return ['rong'];
+  const loi = new Set<LoiKe>();
+  const duoc = new Set(de.chuyen.map((c) => c.sao));
+  const biet = [...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung)].join('\n');
+  for (const s of TEN_SAO) if (van.includes(s) && !duoc.has(s) && !biet.includes(s)) loi.add('sao-la');
+
+  const hop = new Set(de.chuyen.map((c) => `${c.sao}|${c.hoa}`));
+  const saoRe = new RegExp(`(${TEN_SAO.join('|')})\\s+(?:lại\\s+|còn\\s+|cũng\\s+|đang\\s+)?(?:mang\\s+)?(?:Hóa|Hoá)\\s+(Lộc|Quyền|Khoa|Kỵ)`, 'gu');
+  for (const m of van.matchAll(saoRe)) {
+    if (!hop.has(`${m[1]}|Hóa ${m[2]}`) && !new RegExp(`${m[1]} (?:mang )?H[óo][aá] ${m[2]}`, 'u').test(biet)) loi.add('hoa-sai');
+  }
+  const namBiet = new Set(`${v.cauHoi} ${de.nguoiHoi} ${v.moc} ${biet}`.match(/(?:19|20)\d{2}/g) ?? []);
+  for (const n of van.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) ?? []) if (!namBiet.has(n)) loi.add('nam-la');
+  if (/[\p{Script=Han}\p{Script=Cyrillic}\p{Script=Hangul}\p{Script=Hiragana}]/u.test(van)) loi.add('tieng-la');
+  return [...loi];
+}
+
+/** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, và gọi tên cung khi sao không nằm ở cung gốc ấy */
+export function chuotBaiKe(van: string, de: DeKeHan): string {
+  let ra = boMarkdown(van).replace(/^\s*Celes(?: nhắn)?:\s*/u, '').replace(/\s*[—–]\s*(?=\p{L})/gu, (m, vi: number, ca: string) => (/\d\s*$/.test(ca.slice(0, vi)) ? m : ', '));
+  ra = ra.replace(/\s*\n+\s*/g, ' ').trim();
+  for (const c of de.chuyen) {
+    const cung = CUNG_CUA_NHOM[c.nhom];
+    if (c.cau.includes(`cung ${cung}`)) continue;
+    ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(?:ngay |đúng )?(?:vào )?cung ${cung}(?![\\p{L}])`, 'gu'), `$1vào ${TEN_CHUYEN[c.nhom]}`).replace(/vào vào/g, 'vào');
+  }
+  // Lời nhắc này không được phép rơi mất: thiếu là người hỏi tưởng năm mới đã tính từ 1/1
+  return de.nhacTet && !ra.includes('Tết') ? `${ra} ${de.nhacTet}` : ra;
+}
+
+const KE_BEN: Record<NhomChuyen, NhomChuyen[]> = {
+  minh: ['viec', 'tinh'], viec: ['tien', 'sep'], hoc: ['viec', 'long'], tien: ['viec', 'nha'], tinh: ['con', 'nha'], duyen: ['viec', 'ban'],
+  nha: ['tien', 'tinh'], khoe: ['long', 'viec'], chaMe: ['khoe', 'nha'], sep: ['viec', 'ban'], con: ['tinh', 'nha'], hun: ['tien', 'ban'],
+  ban: ['viec', 'sep'], anhEm: ['nha', 'chaMe'], di: ['viec', 'khoe'], long: ['khoe', 'tinh'],
+};
+
+const HOI: Record<NhomChuyen, string> = {
+  minh: 'mình', viec: 'công việc của mình', hoc: 'chuyện học của mình', tien: 'tiền bạc của mình', tinh: 'chuyện tình cảm của mình',
+  duyen: 'chuyện tình duyên của mình', nha: 'chuyện nhà cửa của mình', khoe: 'sức khoẻ của mình', chaMe: 'chuyện với bố mẹ', sep: 'chuyện với sếp',
+  con: 'chuyện con cái', hun: 'chuyện hùn vốn', ban: 'chuyện bạn bè, đồng nghiệp', anhEm: 'chuyện anh chị em', di: 'chuyện đi xa', long: 'tinh thần của mình',
+};
+
+/** Câu gợi hỏi tiếp, viết sẵn: cùng chuyện ở quãng khác, rồi chuyện kế bên ở cùng quãng */
+export function chipKeHan(de: DeKeHan, v: DauVaoKeHan, namNay: number): string[] {
+  const dau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  const n = de.nhom ?? de.chuyen[0]?.nhom ?? 'viec';
+  const quangKhac = v.cap === 'thang' ? (v.namXem === namNay ? 'cả năm nay' : `cả năm ${v.namXem}`) : `năm ${v.namXem + 1}`;
+  const da = new Set(v.lichSu.map((t) => t.noiDung.trim()));
+  return [`${dau(quangKhac)} ${HOI[n]} thế nào?`, ...KE_BEN[n].map((k) => `${dau(v.moc)} ${HOI[k]} ra sao?`)]
+    .filter((c) => !da.has(c) && c !== v.cauHoi)
+    .slice(0, 3);
+}
+
+export async function chayKeHan(v: {
+  dauVao: DauVaoKeHan;
+  de?: DeKeHan;
+  mucAnToan: MucAnToan;
+  namNay: number;
+  /** Mã dữ kiện của lượt cho sổ căn cứ: mã đi kèm tên sao trong đề */
+  maCanCu: (sao: string, hoa: string) => string[];
+  batDau?: number;
+  goi?: typeof goiVoiFallback;
+}): Promise<KetQuaChayFocused | null> {
+  const de = v.de ?? dungDeKeHan(v.dauVao);
+  if (!de) return null;
+  const goi = v.goi ?? goiVoiFallback;
+  const batDau = v.batDau ?? Date.now();
+  const vet: VetFocused = { lanGoi: 0, thuLai: null, loi: [], diemC: [], lan: [] };
+  const loi = loiGoiKeHan(de, v.dauVao);
+
+  let van = '';
+  let provider = '';
+  let model = '';
+  for (let k = 0; k < 2 && !van; k += 1) {
+    const hanMs = batDau + HAN_CHOT_LUOT_MS - Date.now();
+    if (k > 0 && hanMs < TOI_THIEU_GOI_LAI_MS) break;
+    const t0 = Date.now();
+    vet.lanGoi += 1;
+    try {
+      const kq = await goi({ ...loi, maxTokens: MAX_TOKENS_KE, hanMs }, undefined, Math.max(hanMs, 1));
+      const lan: LanGoiVet = { stt: k + 1, viec: k ? 'viet-lai' : 'viet', ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
+      vet.lan.push(lan);
+      ({ provider, model } = kq);
+      const bai = chuotBaiKe(kq.text, de);
+      const sai = soatBaiKe(bai, de, v.dauVao);
+      if (sai.length) vet.thuLai = [vet.thuLai, ...sai].filter(Boolean).join(',');
+      else van = bai;
+    } catch (e) {
+      if (e instanceof VuotNganSachError) throw e;
+      vet.thuLai = [vet.thuLai, 'goi-hong'].filter(Boolean).join(',');
+    }
+  }
+  if (!van) {
+    van = baiGhepSan(de);
+    vet.ghepSan = true;
+  }
+
+  const huong = de.phia > 0 ? 'thuan' : de.phia < 0 ? 'vuong' : 'ngang';
+  const chip = chipKeHan(de, v.dauVao, v.namNay);
+  return {
+    van: v.mucAnToan === 'SENSITIVE' ? datMienTruTamLy(van) : van,
+    chip,
+    banNhap: {
+      answer: van,
+      claims: [
+        { claim: de.traLoi.join(' ').slice(0, 200), evidenceIds: [...new Set(de.chuyen.flatMap((c) => v.maCanCu(c.sao, c.hoa)))], direction: huong },
+        ...de.chuyen.map((c) => ({ claim: c.cau.slice(0, 200), evidenceIds: v.maCanCu(c.sao, c.hoa) })),
+      ],
+      suggestedQuestions: chip,
+    },
+    provider,
+    model,
+    doTreMs: Date.now() - batDau,
+    vet,
+  };
+}
