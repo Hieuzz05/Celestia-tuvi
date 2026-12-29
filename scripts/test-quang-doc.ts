@@ -10,6 +10,7 @@
  *   C. Quãng nhiều năm: quét 40 lá, mọi tuổi, mọi độ dài quãng.
  *   D. Lượt thật với model giả: dữ kiện đưa cho Celes, câu "vì sao" ngay sau đó, năm được phép nói.
  */
+import { quangCua } from '../lib/rag/focused/chay-ke-han';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -218,14 +219,14 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 type Vao = Parameters<typeof traLoiFocused>[0];
 const HOM_NAY = bayGioAm(new Date('2026-12-26T05:00:00Z'));
 
-async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}) {
+async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}, boKeHan = false) {
   loiNhac = [];
   const r = await traLoiFocused(
     { laSo, namXem: 2026, thangXem: 11, ghiNhatKy: false, dungModelPhanLoai: false, cauHoi, chartHashLaSo: 'la-thu', userId: 'nguoi-thu', ...them } as Vao,
     phienBanHienTai,
     async () => [],
     HOM_NAY,
-    { truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
+    { boKeHan, truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
   );
   return { r: r as { van?: string; loi?: string; meta?: MetaLuot }, nhac: loiNhac };
 }
@@ -263,7 +264,7 @@ async function luotThat() {
         c.cap === 'nam' ? `Năm ${x.tuNam} công việc có việc để làm.` : `Quãng ${x.ten.replace('đại vận ', '')}, từ năm ${x.tuNam} tới năm ${x.denNam}, công việc có việc để làm.`
       );
       traLoiGia = () => noi.join(' ');
-      const a = await luot(laSo, cau);
+      const a = await luot(laSo, cau, {}, true);
       kiem(a.nhac.length === 1 && !a.r.loi, `sinh ${sinh} «${cau}»: câu nói đúng năm của quãng bị trả về (${a.nhac.length} lượt gọi, ${a.r.loi ?? ''})`);
       const nhac = a.nhac[0] ?? '';
       kiem(nhac.includes(`Đang đọc: ${c.chinh.ten}`), `sinh ${sinh} «${cau}»: không ghi đang đọc ${c.chinh.ten}`);
@@ -274,15 +275,30 @@ async function luotThat() {
       } else {
         for (const x of [c.chinh, c.khac!]) kiem(duKien(nhac).some((d) => d.includes(`Năm ${x.tuNam}`)), `sinh ${sinh} «${cau}»: không có dữ kiện năm ${x.tuNam}`);
       }
-      await viSao(laSo, cau, a);
+      await viSao(laSo, cau, a, true);
 
       traLoiGia = () => `Công việc có việc để làm. Tới năm ${c.chinh.denNam + 31} thì khác hẳn.`;
-      const sai = await luot(laSo, cau);
+      const sai = await luot(laSo, cau, {}, true);
       kiem(sai.nhac.length > 1, `sinh ${sinh} «${cau}»: nói năm ${c.chinh.denNam + 31} mà vẫn cho qua`);
+
+      // Đường kể chuyện hạn: đề phải gọi tên đúng mọi quãng, và "vì sao" ngay sau đó vẫn đọc đúng các quãng ấy
+      const { cacQuang, mocChung } = quangCua(c, cau, HOM_NAY.nam);
+      // Mọi quãng cùng một kết luận thì gộp thành một câu với tên chung ("hai năm tới")
+      const goiTen = (chu: string, moc: string) => chu.toLowerCase().includes(moc) || (!!mocChung && chu.toLowerCase().includes(`${mocChung} `));
+      const ke = await luot(laSo, cau);
+      kiem(ke.nhac.length > 1, `sinh ${sinh} «${cau}»: đường kể hạn cho qua năm ${c.chinh.denNam + 31}`);
+      const de = ke.nhac[0] ?? '';
+      kiem(/^Mình đã xem lá số:/mu.test(de), `sinh ${sinh} «${cau}»: không đi đường kể hạn`);
+      for (const q of cacQuang) kiem(goiTen(de.split('Mình đã xem lá số:')[1] ?? '', q.moc), `sinh ${sinh} «${cau}»: đề không nhắc ${q.moc}`);
+      const tiep = await luot(laSo, 'Vì sao lại vậy?', {
+        luotTruoc: ke.r.meta,
+        lichSu: [{ vaiTro: 'nguoi-dung', noiDung: cau }, { vaiTro: 'tro-ly', noiDung: ke.r.van ?? '' }],
+      } as Partial<Vao>);
+      for (const q of cacQuang) kiem(goiTen((tiep.nhac[0] ?? '').split('Mình đã xem lá số:')[1] ?? '', q.moc), `sinh ${sinh} «${cau}» rồi "vì sao": đề không nhắc ${q.moc}`);
     }
   }
 
-  async function viSao(laSo: LaSo, cau: string, a: Awaited<ReturnType<typeof luot>>) {
+  async function viSao(laSo: LaSo, cau: string, a: Awaited<ReturnType<typeof luot>>, boKeHan = false) {
     if (!a.r.meta || !a.r.van) {
       loi.push(`«${cau}»: lượt đầu không có dấu ký để hỏi tiếp`);
       return;
@@ -294,7 +310,7 @@ async function luotThat() {
         { vaiTro: 'nguoi-dung', noiDung: cau },
         { vaiTro: 'tro-ly', noiDung: a.r.van },
       ],
-    } as Partial<Vao>);
+    } as Partial<Vao>, boKeHan);
     const doc = (user: string) => /^Đang đọc: ([^\n]+)$/mu.exec(user)?.[1];
     const truoc = new Set(duKien(a.nhac[0] ?? '').map((d) => d.slice(6)));
     const la = duKien(b.nhac[0] ?? '').filter((d) => !truoc.has(d.slice(6)));

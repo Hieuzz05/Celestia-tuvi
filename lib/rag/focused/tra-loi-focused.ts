@@ -156,6 +156,8 @@ export type KetQuaFocused = KetQuaTraLoi & {
 /** Phụ thuộc tiêm được — chỉ test thay (truy hồi, lấy lại đoạn theo id) */
 export interface PhuThuocFocused {
   truyHoi?: typeof truyHoi;
+  /** Bỏ đường kể chuyện hạn để soát khối kết luận của đường cũ (câu "bao giờ", việc ngoài lá số vẫn dùng) */
+  boKeHan?: boolean;
   /** Phân loại bằng model (CEL-191) — test tiêm vào để không gọi model. */
   phanLoai?: typeof phanLoaiFocused;
   layDoanTheoId?: typeof layDoanTheoId;
@@ -784,10 +786,11 @@ export async function traLoiFocused(
   const truocModel = Date.now();
   // CELES-120: câu hỏi về một năm, một tháng, một vận thì mã đọc trước kết quả, Celes chỉ kể lại
   const deKe =
-    coLopHan && nn === 'vi' && !docGoc && !nhieuNam && !thangQuet && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi'
+    !pt.boKeHan && coLopHan && nn === 'vi' && !docGoc && !nhieuNam?.quet && !thangQuet && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi'
       ? xetKeHan({
           laSo: vao.laSo, cauHoi, lichSu, khuon: phanLoai.khuon, keHoach, maViec: linhVuc?.ma, doiTuong, thoiGian,
           namXem: namDoc, namNay, homNay: ngayDuongCua(bayGio).toISOString().slice(0, 10), chuaTet: namNay === bayGio.nam + 1, mucAnToan,
+          nhieuNam, haiVe: phanLoai.haiVe,
         })
       : null;
   const kqKe = deKe

@@ -10,7 +10,8 @@ import { lapLaSo } from '../lib/tuvi/ansao';
 import { NHOM_CHUYEN } from '../lib/tuvi/nghia-sao-hoa';
 import { cuaSoAmCuaThangDuong } from '../lib/rag/focused/thang-am';
 import { baiGhepSan, dungDeKeHan, loiGoiKeHan, type DauVaoKeHan, type DeKeHan } from '../lib/rag/focused/ke-han';
-import { chayKeHan, chipKeHan, chuotBaiKe, soatBaiKe } from '../lib/rag/focused/chay-ke-han';
+import { chayKeHan, chipKeHan, chuotBaiKe, soatBaiKe, quangCua } from '../lib/rag/focused/chay-ke-han';
+import { chonChang, type QuangNam } from '../lib/rag/focused/chang-van';
 import { MAU_KE } from '../lib/rag/focused/giong-ke-han';
 import { timNhan } from './cham/loi-celes';
 
@@ -29,12 +30,19 @@ const sach = (ten: string, chu: string) => {
   kiem(`${ten}: không chữ trống`, !/undefined|null|\{moc\}|NaN|\[object/.test(chu));
 };
 
+const QUANG = [{ so: 2, quet: false }, { so: -2, quet: false }, { so: 5, quet: false }, { so: 10, quet: false }, { so: -5, quet: false }, { so: 10, quet: false, vanSau: true }] as unknown as QuangNam[];
+const HAI_VE: [string, string][] = [
+  ['ở lại chỗ cũ', 'chuyển việc'], ['vay tiền', 'để dành tiền'], ['mua nhà', 'thuê nhà'], ['ở nhà', 'đi nước ngoài'], ['cưới', 'chia tay'], ['mở quán', 'đi làm thuê'],
+];
+
 async function chay() {
   for (const m of MAU_KE) sach(`mẫu "${m.hoi}"`, `${m.hoi}\n${m.dap}`);
 
   const cau = ['Năm nay của tôi thế nào?', 'Tôi có nên làm chuyện này không?', 'Có chuyện gì xấu không?'];
   let mot: { v: DauVaoKeHan; de: DeKeHan } | null = null;
   let khongDe = 0;
+  let soNhieu = 0;
+  let soHaiVe = 0;
   let tong = 0;
   const mo = new Map<string, number>();
   for (let i = 0; i < 100; i += 1) {
@@ -42,10 +50,16 @@ async function chay() {
     for (const [k, nhom] of [...NHOM_CHUYEN, null].entries()) {
       const kieu = (i + k) % 3;
       const cuaSo = kieu === 0 ? cuaSoAmCuaThangDuong(2027, 1 + ((i + k) % 12), new Date(Date.UTC(2026, 11, 29))) : undefined;
+      // Một phần ba số lá hỏi nhiều năm, một phần ba hỏi chọn một trong hai
+      const chang = i % 3 === 1 && kieu !== 0 ? chonChang(laSo, 2026, QUANG[(i + k) % QUANG.length]) : null;
+      const nhieu = chang ? quangCua(chang, cau[(i + k * 2) % 3], 2026) : null;
+      const haiVe = i % 3 === 2 && nhom ? HAI_VE[(i + k) % HAI_VE.length] : undefined;
+      if (nhieu) soNhieu += 1;
+      if (haiVe) soHaiVe += 1;
       const v: DauVaoKeHan = {
         laSo, cauHoi: cau[(i + k * 2) % 3], gioiTinh: i % 2 ? 'nam' : 'nữ', nhom, cap: kieu === 0 ? 'thang' : kieu === 1 ? 'nam' : 'dai-van',
         namXem: kieu === 0 ? 2027 : 2026, cuaSo, homNay: '2026-12-29', moc: kieu === 0 ? `tháng ${1 + ((i + k) % 12)} năm 2027` : kieu === 1 ? 'năm nay' : 'mười năm này',
-        nang: i % 9 === 0, lichSu: [],
+        nang: i % 9 === 0, lichSu: [], ...(nhieu ? { ...nhieu, cap: chang!.cap, moc: nhieu.cacQuang[0].moc } : {}), ...(haiVe && !nhieu ? { haiVe } : {}),
       };
       tong += 1;
       const de = dungDeKeHan(v);
@@ -57,13 +71,14 @@ async function chay() {
       const san = baiGhepSan(de);
       sach(`ghép sẵn ${i}/${nhom ?? 'chung'}`, san);
       kiem(`ghép sẵn ${i}/${nhom ?? 'chung'}: tự qua được bài soát`, !soatBaiKe(san, de, v).length, soatBaiKe(san, de, v).join());
-      kiem(`đề ${i}/${nhom ?? 'chung'}: có chuyện để kể`, de.chuyen.length > 0 && de.chuyen.length <= 4, String(de.chuyen.length));
+      kiem(`đề ${i}/${nhom ?? 'chung'}: có chuyện để kể`, de.chuyen.length > 0 && de.chuyen.length <= 5, String(de.chuyen.length));
       for (const c of chipKeHan(de, v, 2026)) sach(`chip ${i}`, c);
       const dau = de.traLoi[0];
       mo.set(dau, (mo.get(dau) ?? 0) + 1);
     }
   }
   kiem('hầu hết câu hỏi dựng được đề', khongDe / tong < 0.05, `${khongDe}/${tong}`);
+  kiem('có đủ đề nhiều năm và đề hai lựa chọn', soNhieu > 200 && soHaiVe > 200, `${soNhieu}, ${soHaiVe}`);
   console.log(`${tong} đề, ${mo.size} câu mở đầu khác nhau, không dựng được ${khongDe}`);
 
   const { v, de } = mot!;

@@ -8,6 +8,7 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { VuotNganSachError } from '@/lib/ai/ngan-sach-thu';
 import { CUNG_CUA_NHOM, KHO, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
+import type { ChangDoc } from './chang-van';
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { LaSo } from '@/lib/tuvi/ansao';
 import { datMienTruTamLy, type MucAnToan } from '../an-toan';
@@ -23,6 +24,40 @@ import type { LanGoiVet } from './vet';
 
 const MAX_TOKENS_KE = 2500;
 const TOI_THIEU_GOI_LAI_MS = 8_000;
+
+const QUA_KHU = /(?<![\p{L}])(?:năm nay|vừa qua|vừa rồi|gần đây|trước giờ)(?![\p{L}])/iu;
+const VE_SAU = /(?<![\p{L}])(?:tới|sau này|về sau|tương lai|sắp tới)(?![\p{L}])/iu;
+
+/** "Vì sao lại vậy?" không nói quãng nào: lấy câu hỏi gần nhất có nói */
+const cauCoQuang = (cauHoi: string, lichSu: readonly TinNhan[]) =>
+  [cauHoi, ...lichSu.filter((t) => t.vaiTro === 'nguoi-dung').map((t) => t.noiDung).reverse()].find((c) => QUA_KHU.test(c) || VE_SAU.test(c)) ?? cauHoi;
+
+/** Gọi tên từng quãng bằng lời thường: "từ giờ tới năm 2031", "từ năm 2032 trở đi" */
+export function quangCua(c: ChangDoc, cauHoi: string, namNay: number): Pick<DauVaoKeHan, 'cacQuang' | 'mocChung'> & { cacQuang: { namXem: number; moc: string }[] } {
+  const { chinh, khac } = c;
+  if (c.cap === 'nam') {
+    const goi = (n: number) => (n === namNay ? 'năm nay' : `năm ${n}`);
+    return {
+      cacQuang: [{ namXem: c.namDoc, moc: goi(c.namDoc) }, ...(khac ? [{ namXem: khac.tuNam, moc: goi(khac.tuNam) }] : [])],
+      mocChung: khac?.viTri === 'truoc' ? 'hai năm nay' : 'hai năm tới',
+    };
+  }
+  if (chinh.denNam < c.nay) {
+    return {
+      cacQuang: [{ namXem: c.namDoc, moc: `tới hết năm ${chinh.denNam}` }, ...(khac ? [{ namXem: c.nay, moc: `từ năm ${khac.tuNam} tới giờ` }] : [])],
+      mocChung: 'mấy năm nay',
+    };
+  }
+  if (khac?.viTri === 'truoc') {
+    return { cacQuang: [{ namXem: c.namDoc, moc: `từ năm ${chinh.tuNam} tới giờ` }, { namXem: khac.denNam, moc: `trước năm ${chinh.tuNam}` }], mocChung: 'mấy năm nay' };
+  }
+  if (c.hetNam) return { cacQuang: [{ namXem: c.namDoc, moc: `từ năm ${chinh.tuNam} trở đi` }] };
+  if (khac) {
+    const chu = /(?<![\p{L}\d])((?:\d{1,2}|mười|chục|vài|mấy|ba|bốn|năm|sáu|bảy|tám|chín) năm (?:tới|nữa))(?![\p{L}])/iu.exec(cauHoi)?.[1].toLowerCase().replace('nữa', 'tới');
+    return { cacQuang: [{ namXem: c.namDoc, moc: `từ giờ tới năm ${chinh.denNam}` }, { namXem: khac.tuNam, moc: `từ năm ${khac.tuNam} trở đi` }], mocChung: chu ?? 'mười năm tới' };
+  }
+  return { cacQuang: [{ namXem: c.namDoc, moc: QUA_KHU.test(cauHoi) ? 'mấy năm nay' : VE_SAU.test(cauHoi) ? `từ giờ tới năm ${chinh.denNam}` : 'mười năm này' }] };
+}
 
 /** Lượt nào đi đường kể chuyện hạn. Trả null là lượt ấy vẫn đi đường cũ */
 export function xetKeHan(v: {
@@ -40,16 +75,20 @@ export function xetKeHan(v: {
   /** Đang ở quãng từ 1/1 tới Tết */
   chuaTet: boolean;
   mucAnToan: MucAnToan;
+  /** Hỏi nhiều năm, không phải lượt chấm từng năm */
+  nhieuNam?: ChangDoc | null;
+  haiVe?: [string, string];
 }): DauVaoKeHan | null {
-  // D hỏi "bao giờ", E chọn một trong hai, G hỏi việc ngoài lá số: ba kiểu này trả lời theo cách khác
-  if (['D', 'E', 'G'].includes(v.khuon) || v.doiTuong?.loai === 'van-rieng') return null;
+  // D hỏi "bao giờ", G hỏi việc ngoài lá số: hai kiểu này trả lời theo cách khác
+  if (['D', 'G'].includes(v.khuon) || v.doiTuong?.loai === 'van-rieng') return null;
   const lop = v.keHoach.lopHan.filter((l) => l !== 'ban-menh');
   if (!lop.length) return null;
 
   const thang = v.thoiGian.thang;
-  const cap = thang ? 'thang' : lop.every((l) => l === 'dai-van') ? 'dai-van' : 'nam';
+  const nhieu = v.nhieuNam && !thang ? quangCua(v.nhieuNam, cauCoQuang(v.cauHoi, v.lichSu), v.namNay) : null;
+  const cap = nhieu ? v.nhieuNam!.cap : thang ? 'thang' : lop.every((l) => l === 'dai-van') ? 'dai-van' : 'nam';
   const kemNam = (nam: number) => (nam === v.namNay ? '' : ` năm ${nam}`);
-  const moc = !thang
+  const moc = nhieu ? nhieu.cacQuang[0].moc : !thang
     ? cap === 'dai-van' ? 'mười năm này' : v.namXem === v.namNay ? 'năm nay' : `năm ${v.namXem}`
     : thang.trangThai === 'dang' ? 'tháng này'
     : thang.muc.loai === 'thang-duong' ? `tháng ${thang.muc.thang}${kemNam(thang.muc.nam)}`
@@ -63,9 +102,11 @@ export function xetKeHan(v: {
     nhom: nhomCuaCau({ ...chu, maViec: v.maViec }),
     nhomKem: phu ? nhomCuaCau({ ...chu, maViec: phu.ma }) : null,
     cap,
-    namXem: v.namXem,
+    namXem: nhieu ? v.nhieuNam!.nay : v.namXem,
+    ...(nhieu ?? {}),
     ...(thang ? { cuaSo: thang.cuaSo, daQua: thang.trangThai === 'da-qua', homNay: v.homNay } : {}),
-    ...(!thang && cap === 'nam' && v.chuaTet && v.namXem === v.namNay ? { chuaTet: true } : {}),
+    ...(v.haiVe && !nhieu ? { haiVe: v.haiVe } : {}),
+    ...(!nhieu && !thang && cap === 'nam' && v.chuaTet && v.namXem === v.namNay ? { chuaTet: true } : {}),
     moc,
     nang: v.mucAnToan === 'SENSITIVE',
     lichSu: v.lichSu,
@@ -83,7 +124,7 @@ export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
   if (van.trim().length < 60) return ['rong'];
   const loi = new Set<LoiKe>();
   const duoc = new Set(de.chuyen.map((c) => c.sao));
-  const biet = [...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung)].join('\n');
+  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung)].join('\n');
   for (const s of TEN_SAO) if (van.includes(s) && !duoc.has(s) && !biet.includes(s)) loi.add('sao-la');
 
   const hop = new Set(de.chuyen.map((c) => `${c.sao}|${c.hoa}`));

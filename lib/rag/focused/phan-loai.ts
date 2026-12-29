@@ -97,7 +97,7 @@ export function laHoiKhiNao(cauHoi: string): boolean {
 const DONG_TU = [
   'ở lại', 'học tiếp', 'đi làm', 'kinh doanh', 'khởi nghiệp', 'chia tay', 'quay lại', 'đầu tư',
   'du học', 'ra riêng', 'tiếp tục', 'từ chối', 'nghỉ việc', 'chuyển việc', 'đổi việc', 'mua nhà',
-  'thuê nhà', 'bán nhà', 'cưới', 'lấy', 'chuyển', 'nghỉ', 'đổi', 'mua', 'thuê', 'bán', 'giữ',
+  'thuê nhà', 'bán nhà', 'cưới', 'lấy', 'chuyển', 'nghỉ', 'đổi', 'mua', 'thuê', 'bán', 'giữ', 'để dành', 'tiết kiệm',
   'chờ', 'đợi', 'học', 'làm', 'nhận', 'mở', 'vay', 'gửi', 'xây', 'thi', 'dừng', 'bỏ', 'về', 'đi',
 ];
 const DONG_TU_KHONG_DAU = DONG_TU.map(boDau);

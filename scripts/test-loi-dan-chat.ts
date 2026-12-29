@@ -30,7 +30,7 @@ import { lapKeHoach } from '../lib/rag/planner';
 for (const k of Object.keys(process.env)) if (/SUPABASE|_API_KEY$|^CELES_/.test(k)) delete process.env[k];
 process.env.CELES_FOCUSED_CHAT = '1';
 process.env.GROQ_API_KEY = 'khoa-gia-test';
-const CAU: { cau: string; quang: 'nam' | 'thang' | 'dai-van' | 'goc' }[] = [
+const CAU: { cau: string; quang: 'nam' | 'thang' | 'dai-van' | 'goc'; cu?: true }[] = [
   { cau: 'Năm nay công việc của tôi thế nào?', quang: 'nam' },
   { cau: 'Năm nay tiền bạc của tôi ra sao?', quang: 'nam' },
   { cau: 'Năm nay chuyện tình cảm của tôi thế nào?', quang: 'nam' },
@@ -38,11 +38,15 @@ const CAU: { cau: string; quang: 'nam' | 'thang' | 'dai-van' | 'goc' }[] = [
   { cau: 'Tôi có nên chuyển việc trong năm nay không?', quang: 'nam' },
   { cau: 'Tháng này công việc của tôi thế nào?', quang: 'thang' },
   { cau: 'Mười năm này công việc của tôi thế nào?', quang: 'dai-van' },
-  // Câu chọn một trong hai còn đi đường cũ, giữ để khối kết luận vẫn được soát
+  // `cu`: chạy đường cũ để khối kết luận vẫn được soát
+  { cau: 'Năm nay tôi nên ở lại chỗ cũ hay chuyển việc?', quang: 'nam', cu: true },
+  { cau: 'Năm nay tôi nên vay tiền hay để dành tiền?', quang: 'nam', cu: true },
+  { cau: 'Tháng này tôi nên ở lại chỗ cũ hay chuyển việc?', quang: 'thang', cu: true },
+  { cau: 'Năm nay tôi nên mua nhà hay thuê nhà?', quang: 'nam', cu: true },
+  { cau: 'Năm nay sức khoẻ của tôi thế nào?', quang: 'nam', cu: true },
+  { cau: 'Tháng này công việc của tôi thế nào?', quang: 'thang', cu: true },
+  { cau: 'Mười năm này công việc của tôi thế nào?', quang: 'dai-van', cu: true },
   { cau: 'Năm nay tôi nên ở lại chỗ cũ hay chuyển việc?', quang: 'nam' },
-  { cau: 'Năm nay tôi nên vay tiền hay để dành tiền?', quang: 'nam' },
-  { cau: 'Tháng này tôi nên ở lại chỗ cũ hay chuyển việc?', quang: 'thang' },
-  { cau: 'Năm nay tôi nên mua nhà hay thuê nhà?', quang: 'nam' },
   { cau: 'Tháng này tôi nên vay tiền hay để dành tiền?', quang: 'thang' },
   { cau: 'Tính cách của tôi thế nào?', quang: 'goc' },
 ];
@@ -204,18 +208,18 @@ const HOM_NAY = bayGioAm(new Date(2026, 11, 26, 12));
 const SAT_TET = bayGioAm(new Date(2027, 1, 2, 12));
 const SAU_NAM_DUONG = bayGioAm(new Date(2027, 0, 10, 12));
 
-const hoi = (laSo: LaSo, cauHoi: string, bayGio: ThoiDiemAm) =>
+const hoi = (laSo: LaSo, cauHoi: string, bayGio: ThoiDiemAm, boKeHan = false) =>
   traLoiFocused(
     { laSo, namXem: bayGio.nam, thangXem: bayGio.thang, ghiNhatKy: false, dungModelPhanLoai: false, cauHoi },
     phienBanHienTai,
     async () => [],
     bayGio,
-    { truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
+    { boKeHan, truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
   );
 
 async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = HOM_NAY) {
   goi = [];
-  const r = await hoi(laSo, c.cau, bayGio);
+  const r = await hoi(laSo, c.cau, bayGio, c.cu);
   dem.luot++;
   const vet = r.vetFocused;
   // Lá số trẻ nhỏ: câu hỏi về việc người lớn do máy trả lời thẳng, không có prompt để soát
@@ -237,7 +241,7 @@ async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = 
   // CELES-120: câu hỏi về hạn đi đường kể chuyện, đề chỉ có kết quả đọc sẵn và chuyện (nội dung: test-ke-han)
   if (c.quang !== 'goc' && user.includes('Mình đã xem lá số:')) {
     dem.ke++;
-    if (!/Mình đã xem lá số:\n(?:\p{Lu}.*\n){1,3}- /u.test(user)) ghi(k, c.cau, 'đề kể thiếu kết quả hoặc thiếu chuyện');
+    if (!/Mình đã xem lá số:\n(?:\p{Lu}.*\n){1,4}- /u.test(user)) ghi(k, c.cau, 'đề kể thiếu kết quả hoặc thiếu chuyện');
     return;
   }
   const khoi = docKhoi(user);
@@ -365,7 +369,7 @@ async function main() {
   const batDau = Date.now();
   for (const { k, laSo } of cacLa) for (const c of CAU) await motLuot(k, laSo, c);
   // Câu tháng đi đường cũ: đề kể của đường mới không in dữ kiện đánh mã nên không đếm được năm ở đây
-  const thang = CAU.find((c) => c.quang === 'thang' && c.cau.includes(' hay '))!;
+  const thang = CAU.find((c) => c.quang === 'thang' && c.cu)!;
   for (const { k, laSo } of cacLa) {
     await motLuot(`${k} (sát Tết)`, laSo, thang, SAT_TET);
     const nam = new Set([...(goi[0]?.user ?? '').matchAll(/^F\d{3}\. Tháng \d+(?: nhuận)? âm lịch năm ([^(\n]+) \(/gm)].map((m) => m[1]));
@@ -396,7 +400,7 @@ async function main() {
 
   /* 3. Khối rỗng khi không có phép cân; bản viết lại mang đủ lỗi và bài cũ */
   const p = await (async () => {
-    const r = await hoi(cacLa[0].laSo, CAU.find((c) => c.cau.includes(' hay '))!.cau, HOM_NAY);
+    const r = await hoi(cacLa[0].laSo, CAU.find((c) => c.cu)!.cau, HOM_NAY, true);
     return r.vetFocused!.dauVaoPrompt as DauVaoPromptFocused;
   })();
   assert.ok(khoiKetLuanLuot(p.nghieng, p as never).includes('KẾT LUẬN ĐÃ CHỐT'));
