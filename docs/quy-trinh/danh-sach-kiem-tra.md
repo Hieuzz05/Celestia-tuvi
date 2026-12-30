@@ -27,6 +27,7 @@ npx tsx scripts/test-cham-loi.ts  # máy chấm lời Celes (CELES-120): 0 câu 
 npx tsx scripts/test-tu-hoa-lop.ts    # đọc hạn bằng Tứ Hoá theo lớp (CELES-120): ba ca tính tay, 60 lá số; lý do của hạn là tứ hoá của hạn (offline)
 npx tsx scripts/test-nghia-sao-hoa.ts # kho chuyện 39 sao và hoá × 16 lĩnh vực + 128 câu trả lời đầu (CELES-120): không nhãn, không trùng, không doạ; có KHO_SACH_TUVI thì đối chiếu nguyên văn sách (offline)
 npx tsx scripts/test-ke-han.ts         # đề kể chuyện hạn: 100 lá x 17 nhóm, không lọt nhãn nội bộ, bản ghép sẵn và chip cũng vậy
+npx tsx scripts/test-ke-goc.ts         # câu hỏi về lá số gốc: hỏi gì đọc cung ấy, câu nghĩa sao có nguyên văn trong sách, không lọt nhãn nội bộ
 npx tsx scripts/test-hanh-trinh.ts     # trang Hành trình: chiều khớp chat, căn cứ là hoá của hạn, mốc và đề không lọt nhãn nội bộ, bài sai sao bị bỏ
 npx tsx scripts/test-nam-nay.ts       # "năm nay", "ra Tết", "tháng Giêng" trong quãng 1/1 tới Tết (CELES-102): năm nay = năm trên tờ lịch, câu trả lời nói rõ năm nào; ngày máy chủ lấy theo giờ Việt Nam; cửa chat không tin năm tháng trình duyệt gửi — offline
 npx tsx scripts/test-quang-doc.ts     # câu hỏi đọc đúng phần của lá số (CELES-102): tính cách / nghề hợp / "số tôi có" chỉ đọc lá số gốc, nhiều năm đọc đại vận phủ quãng ấy, hai năm đọc từng năm; quét 40 lá × mọi tuổi; "vì sao" ngay sau đó đọc lại đúng chỗ; câu dẫn sách của 14 chính tinh đúng nguyên văn (không có kho sách thì bỏ qua phần này)

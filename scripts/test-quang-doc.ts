@@ -199,7 +199,8 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const msgs = (JSON.parse(String(init?.body ?? '{}')).messages ?? []) as { role: string; content: string }[];
   const user = msgs.filter((m) => m.role === 'user').pop()?.content ?? '';
   loiNhac.push(user);
-  const noiDung = JSON.stringify({
+  // Đường kể chuyện nhận chữ trơn; đường cũ nhận khối JSON
+  const noiDung = user.includes('Mình đã xem lá số:') ? traLoiGia(user) : JSON.stringify({
     answer: traLoiGia(user),
     claims: [
       {
@@ -234,6 +235,12 @@ async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}, boKeHan
 const duKien = (user: string): string[] => user.split('\n').filter((d) => /^F\d{3}\. /.test(d));
 const CO_HAN = /đại vận|tiểu hạn|lưu tinh|lưu tứ hoá|Năm \d{4}/iu;
 
+/** Phần đề của đường kể chuyện: từ "Mình đã xem lá số:" tới trước lời nhắn. */
+const phanDe = (user: string) => (user.split('Mình đã xem lá số:')[1] ?? '').split('Celes nhắn:')[0];
+const chuyenCuaDe = (user: string) => phanDe(user).split('\n').map((d) => d.replace(/^- /, '').trim()).filter((d) => d && !d.startsWith('Những điều vừa nói ở trên'));
+/** Model giả ngoan: chép lại câu trả lời và hai ý đầu của đề. */
+const nhaiDe = (user: string) => chuyenCuaDe(user).slice(0, 3).join(' ');
+
 async function luotThat() {
   const cacLa = [LA_THU, CAC_LA[3], CAC_LA[8], CAC_LA[17]];
   const thuong = 'Phần này có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách sống của bạn.';
@@ -244,11 +251,24 @@ async function luotThat() {
     // Lá số gốc: không dòng dữ kiện nào nói tới năm hay đại vận, và "vì sao" ngay sau đó đọc lại đúng chỗ ấy
     for (const cau of ['Tính cách của tôi thế nào?', 'Tôi hợp nghề gì?', 'Số tôi có giữ được tiền không?']) {
       traLoiGia = () => thuong;
-      const a = await luot(laSo, cau);
+      const a = await luot(laSo, cau, {}, true);
       const lech = duKien(a.nhac[0] ?? '').filter((d) => CO_HAN.test(d));
       kiem(a.nhac.length === 1 && !!a.r.meta?.goc, `sinh ${sinh} «${cau}»: ${a.nhac.length} lượt gọi, ${a.r.loi ?? 'không ghi là đọc lá số gốc'}`);
       kiem(!lech.length, `sinh ${sinh} «${cau}»: dữ kiện vẫn có hạn: ${lech[0]?.slice(0, 90)}`);
-      await viSao(laSo, cau, a);
+      await viSao(laSo, cau, a, true);
+
+      // Đường kể chuyện: một lượt gọi, ghi là đọc lá số gốc, và "vì sao" vẫn kể đúng các chuyện vừa kể
+      traLoiGia = nhaiDe;
+      const ke = await luot(laSo, cau);
+      kiem(ke.nhac.length === 1 && !!ke.r.meta?.goc && !ke.r.loi, `sinh ${sinh} «${cau}» đường kể: ${ke.nhac.length} lượt gọi, ${ke.r.loi ?? 'không ghi là đọc lá số gốc'}`);
+      kiem(!CO_HAN.test(phanDe(ke.nhac[0] ?? '')), `sinh ${sinh} «${cau}» đường kể: đề vẫn có hạn`);
+      const tiep = await luot(laSo, 'Vì sao lại vậy?', {
+        luotTruoc: ke.r.meta,
+        lichSu: [{ vaiTro: 'nguoi-dung', noiDung: cau }, { vaiTro: 'tro-ly', noiDung: ke.r.van ?? '' }],
+      } as Partial<Vao>);
+      const cu = new Set(chuyenCuaDe(ke.nhac[0] ?? ''));
+      const moi = chuyenCuaDe(tiep.nhac[0] ?? '');
+      kiem(moi.length > 0 && moi.every((x) => cu.has(x)), `sinh ${sinh} «${cau}» đường kể rồi "vì sao": kể chuyện khác: ${moi.find((x) => !cu.has(x))?.slice(0, 90) ?? 'không có chuyện nào'}`);
     }
 
     // Nhiều năm: nói tuổi và năm của mọi quãng đã đọc thì qua, nói năm ngoài quãng thì phải viết lại

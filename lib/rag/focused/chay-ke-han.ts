@@ -173,13 +173,13 @@ export function chuotBaiKe(van: string, de: DeKeHan): string {
   return de.nhacTet && !ra.includes('Tết') ? `${ra} ${de.nhacTet}` : ra;
 }
 
-const KE_BEN: Record<NhomChuyen, NhomChuyen[]> = {
+export const KE_BEN: Record<NhomChuyen, NhomChuyen[]> = {
   minh: ['viec', 'tinh'], viec: ['tien', 'sep'], hoc: ['viec', 'long'], tien: ['viec', 'nha'], tinh: ['con', 'nha'], duyen: ['viec', 'ban'],
   nha: ['tien', 'tinh'], khoe: ['long', 'viec'], chaMe: ['khoe', 'nha'], sep: ['viec', 'ban'], con: ['tinh', 'nha'], hun: ['tien', 'ban'],
   ban: ['viec', 'sep'], anhEm: ['nha', 'chaMe'], di: ['viec', 'khoe'], long: ['khoe', 'tinh'],
 };
 
-const HOI: Record<NhomChuyen, string> = {
+export const HOI: Record<NhomChuyen, string> = {
   minh: 'mình', viec: 'công việc của mình', hoc: 'chuyện học của mình', tien: 'tiền bạc của mình', tinh: 'chuyện tình cảm của mình',
   duyen: 'chuyện tình duyên của mình', nha: 'chuyện nhà cửa của mình', khoe: 'sức khoẻ của mình', chaMe: 'chuyện với bố mẹ', sep: 'chuyện với sếp',
   con: 'chuyện con cái', hun: 'chuyện hùn vốn', ban: 'chuyện bạn bè, đồng nghiệp', anhEm: 'chuyện anh chị em', di: 'chuyện đi xa', long: 'tinh thần của mình',
@@ -187,6 +187,7 @@ const HOI: Record<NhomChuyen, string> = {
 
 /** Câu gợi hỏi tiếp, viết sẵn: cùng chuyện ở quãng khác, rồi chuyện kế bên ở cùng quãng */
 export function chipKeHan(de: DeKeHan, v: DauVaoKeHan, namNay: number): string[] {
+  if (de.chip) return de.chip;
   const dau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const n = de.nhom ?? de.chuyen[0]?.nhom ?? 'viec';
   const quangKhac = v.cap === 'thang' ? (v.namXem === namNay ? 'cả năm nay' : `cả năm ${v.namXem}`) : `năm ${v.namXem + 1}`;
@@ -195,6 +196,8 @@ export function chipKeHan(de: DeKeHan, v: DauVaoKeHan, namNay: number): string[]
     .filter((c) => !da.has(c) && c !== v.cauHoi)
     .slice(0, 3);
 }
+
+const saoTrongCau = (cau: string) => Object.keys(NET_CHINH_TINH).filter((s) => cau.includes(s));
 
 export async function chayKeHan(v: {
   dauVao: DauVaoKeHan;
@@ -248,7 +251,7 @@ export async function chayKeHan(v: {
     banNhap: {
       answer: van,
       claims: [
-        { claim: de.traLoi.join(' ').slice(0, 200), evidenceIds: [...new Set(de.chuyen.flatMap((c) => v.maCanCu(c.sao, c.hoa)))], direction: huong },
+        { claim: de.traLoi.join(' ').slice(0, 200), evidenceIds: [...new Set([...saoTrongCau(de.traLoi.join(' ')).flatMap((s) => v.maCanCu(s, '')), ...de.chuyen.flatMap((c) => v.maCanCu(c.sao, c.hoa))])], direction: huong },
         ...de.chuyen.map((c) => ({ claim: c.cau.slice(0, 200), evidenceIds: v.maCanCu(c.sao, c.hoa) })),
       ],
       suggestedQuestions: chip,

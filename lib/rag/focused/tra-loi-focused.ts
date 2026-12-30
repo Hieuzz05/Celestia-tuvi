@@ -39,7 +39,8 @@ import { docQuetThang, quetThang, vetQuetThang, type KetQuaThang, type QuangThan
 import { docLaGoc, duKienNetGoc } from './la-goc';
 import { quangDocLuot, type QuangDocLuot } from './quang-doc';
 import { chipHaiVe, cauNhuanChuaTach, cauChuaRo, chipCuoiNam, hoiLaiChuaRo, hoiLaiVanRieng, type CauMa } from './cau-ma';
-import { chayKeHan, xetKeHan } from './chay-ke-han';
+import { chayKeHan, HOI, KE_BEN, xetKeHan } from './chay-ke-han';
+import { dungDeKeGoc } from './ke-goc';
 import { HOI_VI_SAO, nhomCuaCau } from './ke-han';
 import { chamQuetCua } from './quet-ke';
 import { chayFocused, type VetFocused } from './chay';
@@ -81,7 +82,7 @@ import { chonNghiemLy, vetNghiemLy } from './nghiem-ly-luot';
 import { batNghiemLyFocused, docNghiemLyDaDuyet } from '../thu-vien/nghiem-ly';
 
 /** Ghi vào `phienBan` của vết, KHÔNG vào khoá đệm nào (mục 8). 10.16 = CEL-191 (hiểu câu theo trường, validator ba tầng); 10.22 = K3 (tháng nói theo độ tin, THANG_CHAC_CAO). */
-export const PHIEN_BAN_FOCUSED = 'focused-2026.12.29';
+export const PHIEN_BAN_FOCUSED = 'focused-2026.12.31';
 
 export const focusedBat = () => process.env.CELES_FOCUSED_CHAT === '1';
 
@@ -554,7 +555,7 @@ export async function traLoiFocused(
         ? mGT.goc
           ? { tang: 'goc', loiGoc: mGT.goc.loi, viec: mGT.goc.viec }
           : { tang: 'giu' }
-        : quangDocLuot({ cauHoi, khuon: phanLoai.khuon, keHoach: keHoachGoc, coThang: !!thoiGian.thang, linhVuc });
+        : quangDocLuot({ cauHoi, khuon: phanLoai.khuon, keHoach: keHoachGoc, coThang: !!thoiGian.thang, linhVuc, nguoi: doiTuong });
   const docGoc =
     quang.tang === 'goc'
       ? docLaGoc({ laSo: vao.laSo, loi: quang.loiGoc, viec: quang.viec, namXem: thoiGian.namHieuLuc, coKhong: phanLoai.khuon === 'A' })
@@ -804,17 +805,26 @@ export async function traLoiFocused(
 
   const truocModel = Date.now();
   // CELES-120: câu hỏi về một năm, một tháng, một vận thì mã đọc trước kết quả, Celes chỉ kể lại
+  const duocKe = !pt.boKeHan && nn === 'vi' && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi';
+  const keGoc = duocKe && docGoc
+    ? dungDeKeGoc({
+        laSo: vao.laSo, doc: docGoc, cauHoi, maViec: linhVuc?.ma, vai: doiTuong?.vai ?? null, namNay, nang: mucAnToan === 'SENSITIVE', lichSu,
+        keBen: KE_BEN, hoiNamNay: HOI,
+      })
+    : null;
   const deKe =
-    !pt.boKeHan && coLopHan && nn === 'vi' && !docGoc && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi'
+    duocKe && coLopHan && !docGoc
       ? xetKeHan({
           laSo: vao.laSo, cauHoi, cauChuDe, lichSu, khuon: phanLoai.khuon, keHoach, maViec: linhVuc?.ma, doiTuong, thoiGian,
           namXem: namDoc, namNay, homNay: ngayDuongCua(bayGio).toISOString().slice(0, 10), chuaTet: namNay === bayGio.nam + 1, mucAnToan,
           nhieuNam, haiVe: phanLoai.haiVe, thangQuet,
         })
       : null;
-  const kqKe = deKe
+  const dauVaoKe = keGoc?.dauVao ?? deKe;
+  const kqKe = dauVaoKe
     ? await chayKeHan({
-        dauVao: deKe,
+        dauVao: dauVaoKe,
+        ...(keGoc ? { de: keGoc.de } : {}),
         mucAnToan,
         namNay,
         maCanCu: (sao, hoa) => {

@@ -24,7 +24,7 @@ import { cauTraLoi, chuyenCua, CUNG_CUA_NHOM, NHOM_CHUYEN, type NhomChuyen } fro
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { ChuDe } from '../planner';
 import type { VaiNguoi } from './doi-tuong';
-import { chonMau, kieuHoi, LOI_DAN_KE_HAN } from './giong-ke-han';
+import { chonMau, kieuHoi, LOI_DAN_KE_HAN, type MauKe } from './giong-ke-han';
 import { netCuaSao } from './net-chinh-tinh';
 import { cauQuetKe, dauHieuCuoi, laHoiCuoi, type QuetKe } from './quet-ke';
 import type { CuaSoAm } from './thang-am';
@@ -123,6 +123,9 @@ export interface DeKeHan {
   /** Hỏi "vì sao" về câu vừa trả lời */
   hoiVi: boolean;
   nguoiHoi: string;
+  /** Mẫu lời và câu gợi hỏi tiếp riêng của đề; thiếu thì lấy theo chuyện và quãng đang hỏi */
+  mau?: MauKe[];
+  chip?: string[];
 }
 
 const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -397,7 +400,7 @@ export function baiGhepSan(de: DeKeHan): string {
 
 /** Lời gửi model: giọng và hai mẫu ở `system`, đề kể ở `user` */
 export function loiGoiKeHan(de: DeKeHan, v: DauVaoKeHan): { system: string; user: string } {
-  const mau = chonMau(de.nhom, v.cauHoi).map((m) => `Người ta hỏi: ${m.hoi}\nCeles nhắn: ${m.dap}`);
+  const mau = (de.mau ?? chonMau(de.nhom, v.cauHoi)).map((m) => `Người ta hỏi: ${m.hoi}\nCeles nhắn: ${m.dap}`);
   const truoc = v.lichSu.slice(-3).map((t) => `${t.vaiTro === 'tro-ly' ? 'Celes' : 'Người hỏi'}: ${t.noiDung.slice(0, 500)}`);
   const user = [
     ...(truoc.length ? [`Vừa nói với nhau:\n${truoc.join('\n')}\n`] : []),
