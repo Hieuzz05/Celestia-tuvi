@@ -72,10 +72,12 @@ export function keThuaVanHan(
   keHoach: KeHoachTruyVan,
   cauHoi: string,
   lichSu: readonly TinNhan[],
-  lapLai: (cau: string) => KeHoachTruyVan
+  lapLai: (cau: string) => KeHoachTruyVan,
+  /** Câu ngắn đã nhận chủ đề của câu trước ("Vậy tôi phải làm gì?") thì nhận luôn cả năm của nó */
+  daNoiChuDe = false
 ): KeHoachTruyVan {
   // Cờ tắt khẩn cấp (CELES_LOP_HAN=0) thì trả đúng đường cũ
-  if (!lopHanBat() || coTinHieuThoiGian(keHoach) || !laCauNoiRo(cauHoi)) return keHoach;
+  if (!lopHanBat() || coTinHieuThoiGian(keHoach) || !(daNoiChuDe || laCauNoiRo(cauHoi))) return keHoach;
   // "Vậy còn tính cách tôi thì sao?" sau câu 2027: bản tính không mang năm
   if (keHoach.chuDe === 'tong-quan' || HOI_BAN_TINH.test(cauHoi)) return keHoach;
 

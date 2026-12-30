@@ -209,6 +209,11 @@ export function quangDocLuot(v: {
   ) {
     return { tang: 'goc', loiGoc: 'chieu', viec: { ma: 'phan-doi', ten: `chuyện với ${v.nguoi.nhan}`, cung: [v.nguoi.cung, 'Mệnh'], chuDe: keHoach.chuDe } };
   }
+  // "Hợp làm sếp hay làm nhân viên?": hai vế nhưng hỏi nết làm việc cả đời, không phải chọn cho năm nay
+  if (khuon === 'E' && !v.coThang && !nhieuNam && keHoach.namMucTieu === undefined && !['gan', 'nam', 'thang'].includes(keHoach.phamViThoiGian ?? '')) {
+    const nghe = VIEC.find((x) => x.ma === 'nghe');
+    if (nghe && khopCum(cauHoi, nghe.coDau, nghe.khongDau) && !khopCum(cauHoi, HIEN_TAI, HIEN_TAI_KD)) return { tang: 'goc', loiGoc: 'chan-dung', viec: viecCua(nghe) };
+  }
   if (khuon !== 'A' && khuon !== 'G') return GIU;
   if (v.coThang || keHoach.namMucTieu !== undefined) return GIU;
   if (['gan', 'nam', 'thang'].includes(keHoach.phamViThoiGian ?? '')) return GIU;

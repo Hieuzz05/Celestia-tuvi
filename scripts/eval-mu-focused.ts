@@ -194,7 +194,8 @@ const LA_GIONG: Record<string, () => LaSo> = {
   'mu-d': () => lapLaSo({ ngay: 12, thang: 4, nam: 1994, gio: 7, gioiTinh: 'nu' }),
   'mu-e': () => lapLaSo({ ngay: 25, thang: 9, nam: 1990, gio: 21, gioiTinh: 'nam' }),
 };
-const CAU_GIONG: [string, string][] = [
+/** Phần tử thứ ba: câu hỏi và câu trả lời ngay trước đó, để thử câu hỏi nối (CELES-120) */
+const CAU_GIONG: [string, string, [string, string]?][] = [
   ['mu-a', 'Năm nay của tôi thế nào?'],
   ['mu-b', 'Năm 2027 tiền bạc của tôi có khá hơn không?'],
   ['mu-d', 'Bao giờ tôi lấy được chồng?'],
@@ -215,6 +216,26 @@ const CAU_GIONG: [string, string][] = [
   ['mu-e', 'Mười năm tới của tôi ra sao?'],
   ['mu-d', 'Sếp không ưa tôi, nên ở lại hay đi?'],
   ['mu-c', 'Nói thẳng đi, sang năm tôi có gì xấu không?'],
+  ['mu-b', 'Tháng 1 này công việc của tôi thế nào?'],
+  ['mu-e', 'Tháng sau tôi có nên đổi việc không?'],
+  ['mu-a', 'Năm 2027 sức khoẻ của tôi ra sao?'],
+  ['mu-c', 'Vận mười năm này tiền bạc của tôi thế nào?'],
+  ['mu-d', 'Năm sau tình cảm của tôi có gì mới không?'],
+  ['mu-e', '3 năm tới năm nào làm ăn tốt nhất?'],
+  ['mu-b', 'Tháng nào năm 2027 tôi nên cẩn thận tiền nong?'],
+  ['mu-a', 'Năm 2028 tôi có nên mua nhà không?'],
+  ['mu-c', 'Năm nay tôi thi chứng chỉ có đỗ không?'],
+  ['mu-d', 'Tháng 3 tôi định đi công tác xa, có ổn không?'],
+  ['mu-e', 'Vợ tôi là người thế nào?'],
+  ['mu-d', 'Tôi hợp làm sếp hay làm nhân viên?'],
+  ['mu-c', 'Tôi có số giàu không, giàu nhờ cái gì?'],
+  ['mu-b', 'Sao tôi khó giữ tiền vậy?'],
+  ['mu-a', 'Sao lại thế?', ['Năm 2027 công việc của tôi thế nào?', 'Năm 2027 công việc của bạn bận hơn, việc nào cũng tới tay bạn.']],
+  ['mu-b', 'Thế còn tình cảm thì sao?', ['Năm 2027 tiền bạc của tôi có khá hơn không?', 'Năm 2027 tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó.']],
+  ['mu-c', 'Vậy tôi phải làm gì?', ['Năm 2027 tôi có nên mở quán không?', 'Năm 2027 bạn chưa nên mở quán, vì vốn dễ bị kẹt.']],
+  ['mu-d', 'Còn năm sau nữa thì sao?', ['Năm 2027 công việc của tôi thế nào?', 'Năm 2027 bạn có việc mới để làm, nhưng phải bỏ công trước.']],
+  ['mu-e', 'Tháng này tôi hay cãi nhau với vợ, có qua được không?'],
+  ['mu-a', 'Tôi vừa mất việc, năm sau có tìm được việc không?'],
 ];
 async function chayDoGiong() {
   const ban = arg('--giong') ?? '';
@@ -236,11 +257,11 @@ async function chayDoGiong() {
   let dung = '';
   const tho = async () => {
     for (let n = hangDoi.shift(); n !== undefined && !dung; n = hangDoi.shift()) {
-      const [la, cauHoi] = CAU_GIONG[n - 1];
+      const [la, cauHoi, truoc] = CAU_GIONG[n - 1];
       const t = Date.now();
       try {
         const kq = await traLoiFocused(
-          { laSo: LA_GIONG[la](), cauHoi, namXem: homNay.nam, thangXem: homNay.thang, ghiNhatKy: false, lichSu: [] },
+          { laSo: LA_GIONG[la](), cauHoi, namXem: homNay.nam, thangXem: homNay.thang, ghiNhatKy: false, lichSu: truoc ? [{ vaiTro: 'nguoi-dung', noiDung: truoc[0] }, { vaiTro: 'tro-ly', noiDung: truoc[1] }] : [] },
           phienBanHienTai,
           async () => [],
           homNay

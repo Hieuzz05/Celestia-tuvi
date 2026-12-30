@@ -568,6 +568,17 @@ const SO_CHU: Record<string, number> = {
 /** "Vài", "mấy", "những"… không có con số: đọc như năm năm */
 const SO_NAM_KHONG_RO = 5;
 
+/**
+ * "Năm sau nữa" là qua thêm một năm; "năm tiếp theo", "năm sau đó" là năm liền sau năm vừa nói.
+ * Câu so hai năm ("sang năm hay năm sau nữa") có cách đọc riêng, không tính ở đây.
+ */
+export function kieuNamKeTiep(cauHoi: string): 'nua' | 'lien-sau' | null {
+  const s = cauHoi.normalize('NFC');
+  if (/(?<![\p{L}])hay(?![\p{L}])/iu.test(s) || soNamDuocHoi(s) !== null) return null;
+  if (/(?<![\p{L}])năm (?:sau|tới) nữa(?![\p{L}])/iu.test(s)) return 'nua';
+  return /(?<![\p{L}])năm (?:sau đó|tiếp theo|kế tiếp)(?![\p{L}])/iu.test(s) ? 'lien-sau' : null;
+}
+
 /** Quãng nhiều năm trong câu dài mấy năm: dương là phía trước, âm là tới giờ, `null` khi câu không nói quãng nào */
 export function soNamDuocHoi(cauHoi: string): number | null {
   const thay: number[] = [];

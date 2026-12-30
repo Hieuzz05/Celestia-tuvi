@@ -160,10 +160,24 @@ export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
   return soatChuyenKe(van, { chuyen: de.chuyen, biet });
 }
 
-/** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, và gọi tên cung khi sao không nằm ở cung gốc ấy */
+/** Tên cung giữ nguyên như trên lá số; model hay dịch luôn cả tên ("cung Cha Mẹ") */
+const TEN_CUNG_BI_DICH: [RegExp, string][] = [
+  [/cung (?:Cha Mẹ|Bố Mẹ)(?!\p{L})/giu, 'cung Phụ Mẫu'],
+  [/cung (?:Vợ Chồng|Hôn Nhân)(?!\p{L})/giu, 'cung Phu Thê'],
+  [/cung Con Cái(?!\p{L})/giu, 'cung Tử Tức'],
+  [/cung (?:Sự Nghiệp|Công Việc)(?!\p{L})/giu, 'cung Quan Lộc'],
+  [/cung (?:Tiền Bạc|Tài Chính)(?!\p{L})/giu, 'cung Tài Bạch'],
+  [/cung (?:Nhà Cửa|Nhà Đất)(?!\p{L})/giu, 'cung Điền Trạch'],
+  [/cung Sức Kho(?:ẻ|ẻ|ỏe)(?!\p{L})/giu, 'cung Tật Ách'],
+  [/cung Anh (?:Chị )?Em(?!\p{L})/giu, 'cung Huynh Đệ'],
+  [/cung (?:Bạn Bè|Bằng Hữu)(?!\p{L})/giu, 'cung Nô Bộc'],
+];
+
+/** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, tên cung bị dịch, và gọi tên cung khi sao không nằm ở cung gốc ấy */
 export function chuotBaiKe(van: string, de: DeKeHan): string {
   let ra = boMarkdown(van).replace(/^\s*Celes(?: nhắn)?:\s*/u, '').replace(/\s*[—–]\s*(?=\p{L})/gu, (m, vi: number, ca: string) => (/\d\s*$/.test(ca.slice(0, vi)) ? m : ', '));
   ra = ra.replace(/\s*\n+\s*/g, ' ').trim();
+  for (const [dich, ten] of TEN_CUNG_BI_DICH) ra = ra.replace(dich, ten);
   for (const c of de.chuyen) {
     const cung = CUNG_CUA_NHOM[c.nhom];
     if (de.chuyen.some((x) => x.sao === c.sao && x.cau.includes(`cung ${cung}`))) continue;

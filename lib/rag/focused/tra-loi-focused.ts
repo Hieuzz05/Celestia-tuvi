@@ -28,7 +28,7 @@ import { chonBoiCanh, saoChinhTheoCung, tenCachCucCho } from '../boi-canh-la-so'
 import { loiDiTiep } from '../hinh-dang-tra-loi';
 import { tinhNghiengVe, type NghiengVe } from '../nghieng-ve';
 import { ghiLanTruyHoi } from '../nhat-ky';
-import { lapKeHoach, lapKeHoachVoiChuDe, type ChuDe, type KeHoachTruyVan, type LopHan } from '../planner';
+import { kieuNamKeTiep, lapKeHoach, lapKeHoachVoiChuDe, soNamDuocHoi, type ChuDe, type KeHoachTruyVan, type LopHan } from '../planner';
 import { canGoiModel, gopTheoTruong, phanLoaiFocused, type KetQuaGop } from './hieu-cau-truong';
 import { layDoanTheoId, truyHoi } from '../truy-hoi';
 import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
@@ -48,7 +48,7 @@ import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
 import type { DoiTuongCauHoi } from './doi-tuong';
 import { docViec, lapKeHoachFocused, type KetQuaKeThua } from './ke-thua';
 import { linhVucTheoMa, type LinhVuc } from './linh-vuc';
-import { keThuaVanHan } from '../van-han-qua-luot';
+import { coTinHieuThoiGian, keThuaVanHan } from '../van-han-qua-luot';
 import {
   bamTraLoi,
   cauLaSoNguoiDuocHoi,
@@ -271,10 +271,19 @@ export async function traLoiFocused(
   };
 
   // Câu nối không mốc nhận trục thời gian của câu gốc — xem van-han-qua-luot.ts.
-  const keThuaHan = (k: KetQuaKeThua): KetQuaKeThua => ({
-    ...k,
-    keHoach: keThuaVanHan(k.keHoach, cauHoi, lichSu, (cau) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem, namNay })),
-  });
+  const lapLaiCau = (cau: string) => lapKeHoach({ cauHoi: cau, saoTheoCung, namXem: vao.namXem, thangXem: vao.thangXem, namNay });
+  /** "Còn năm sau nữa?" sau câu hỏi 2027 là 2028: đếm tiếp từ năm vừa hỏi, không đếm lại từ năm nay */
+  const namKeTiep = (() => {
+    const kieu = kieuNamKeTiep(cauHoi);
+    if (!kieu || !coLopHan) return undefined;
+    const cauTruoc = lichSu.filter((t) => t.vaiTro === 'nguoi-dung' && t.noiDung.trim() !== cauHoi.trim()).at(-1)?.noiDung;
+    const namTruoc = (cauTruoc ? lapLaiCau(cauTruoc).namMucTieu : undefined) ?? vao.namXem;
+    return (kieu === 'nua' ? Math.max(namTruoc, vao.namXem + 1) : namTruoc) + 1;
+  })();
+  const keThuaHan = (k: KetQuaKeThua): KetQuaKeThua => {
+    const keHoach = keThuaVanHan(k.keHoach, cauHoi, lichSu, lapLaiCau, !!k.keThuaTu);
+    return { ...k, keHoach: namKeTiep === undefined ? keHoach : { ...keHoach, namMucTieu: namKeTiep, phamViThoiGian: 'nam' } };
+  };
 
   // Lượt một: chỉ luật, đủ để phân khuôn và bắt F2 trước mọi việc tốn kém.
   const so = keThuaHan(apHoiLai(lapKeHoachFocused(dauVaoKeHoach)));
@@ -428,7 +437,7 @@ export async function traLoiFocused(
   // CELES-120: "bao giờ", "tháng nào" chấm bằng đúng cách đọc mà đường kể chuyện hạn sẽ kể lại
   const keDuoc = !pt.boKeHan && laSoCuaAi === 'nguoi-hoi';
   /** "Vì sao lại vậy?" không mang chủ đề: đọc theo câu hỏi trước đó */
-  const cauChuDe = (mGT && [...lichSu].reverse().find((t) => t.vaiTro === 'nguoi-dung' && !HOI_VI_SAO.test(t.noiDung))?.noiDung) || cauHoi;
+  const cauChuDe = ((mGT || (so.keThuaTu && HOI_VI_SAO.test(cauHoi))) && [...lichSu].reverse().find((t) => t.vaiTro === 'nguoi-dung' && !HOI_VI_SAO.test(t.noiDung))?.noiDung) || cauHoi;
   const chamKe = (chuDe: ChuDe) => chamQuetCua(vao.laSo, nhomCuaCau({ cauHoi: cauChuDe, vai: doiTuong?.vai, chuDe, maViec: linhVuc?.ma }), cauChuDe);
   const chamThang = (q: QuangThang, kh: KeHoachTruyVan) => {
     const cung = doiTuong?.cung ?? cungViec;
@@ -563,6 +572,13 @@ export async function traLoiFocused(
   // Tả nét thì không có chiều (G); còn lại phải có kết luận đi kèm, nên G thành B
   if (docGoc?.loi === 'chan-dung') phanLoai = { ...phanLoai, khuon: 'G' };
   else if (quang.tang !== 'giu' && phanLoai.khuon === 'G') phanLoai = { ...phanLoai, khuon: 'B' };
+  // "Sao hai năm nay làm gì cũng hỏng?" là hỏi vận của mình, không phải nhờ giảng một khái niệm
+  else if (
+    coLopHan && !mGT && phanLoai.khuon === 'G' && keHoachGoc.yDinh === 'giai-thich' &&
+    !keHoachGoc.thucThe.some((t) => ['STAR', 'FORMATION', 'TRANSFORMATION', 'MARKER'].includes(t.loai)) &&
+    (coTinHieuThoiGian(keHoachGoc) || soNamDuocHoi(cauHoi) !== null)
+  )
+    phanLoai = { ...phanLoai, khuon: 'B' };
   const keHoachThang = themLopChoThang(keHoachGoc);
   const keHoachLuot: KeHoachTruyVan = docGoc
     ? {

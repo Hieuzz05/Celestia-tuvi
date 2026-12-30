@@ -326,6 +326,25 @@ const HOI_SAO_HAY = /(?<![\p{L}])(?:vì sao|tại sao|sao) .{0,12}(?:hay|cứ|to
 const HOI_NGUOI_AY = /người (?:như )?(?:thế nào|ra sao|kiểu gì)|tính (?:tình |cách |nết )/iu;
 const HOI_CHO_YEU = /(?<![\p{L}])(?:yếu|dở|kém|nhược điểm|tật xấu|khuyết điểm|tệ nhất|cần sửa|nên sửa)(?![\p{L}])/iu;
 
+/**
+ * Hỏi chọn giữa đứng đầu và làm chuyên môn: xem sao ở Mệnh. Nhóm Tử Phủ Vũ Tướng, Sát Phá Tham chủ động và muốn
+ * dẫn dắt; nhóm Cơ Nguyệt Đồng Lương nghĩ kỹ, ngại gánh quyền (Tứ Hoá phái tập 2, dòng 3941 tới 3943; Khảo luận 648).
+ * Nhật sáng vẫn hợp vị trí có quyền nên xếp cùng nhóm đầu.
+ */
+const SAO_DUNG_DAU = new Set(['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng', 'Liêm Trinh', 'Thất Sát', 'Phá Quân', 'Tham Lang']);
+const HOI_LAM_CHU = /(?<![\p{L}])(?:làm chủ|tự làm|làm riêng|kinh doanh|buôn bán)(?![\p{L}]).*(?:làm thuê|làm công|nhân viên|đi làm)|(?:làm thuê|làm công|nhân viên|đi làm).*(?:làm chủ|tự làm|làm riêng|kinh doanh|buôn bán)/iu;
+const HOI_LAM_SEP = /(?:sếp|quản lý|lãnh đạo).*(?:nhân viên|chuyên môn|làm lính)|(?:nhân viên|chuyên môn|làm lính).*(?:sếp|quản lý|lãnh đạo)/iu;
+
+function cauChonVai(cauHoi: string, sao: SaoDoc): string[] {
+  const chu = HOI_LAM_CHU.test(cauHoi);
+  if (!chu && !HOI_LAM_SEP.test(cauHoi)) return [];
+  const dungDau = SAO_DUNG_DAU.has(sao.ten) || (sao.ten === 'Thái Dương' && sao.doSang !== 'H');
+  const noi = `${sao.ten} ở cung ${sao.muon ? `${sao.muon} chiếu sang Mệnh` : 'Mệnh'}`;
+  return dungDau
+    ? [chu ? 'Bạn hợp tự làm chủ hơn đi làm thuê.' : 'Bạn hợp làm sếp hơn làm nhân viên.', `Có ${noi}, bạn thích tự quyết và khó chịu khi phải làm theo ý người khác.`]
+    : [chu ? 'Bạn hợp đi làm cho nơi ổn định hơn tự ra làm chủ.' : 'Bạn hợp làm chuyên môn hơn làm sếp.', `Có ${noi}, bạn nghĩ kỹ rồi mới làm và không ham chuyện cầm quyền.`];
+}
+
 /** Tả người: nét ở Mệnh, nghề hợp ở Quan Lộc, người hợp ở Phu Thê */
 function keChanDung(laSo: LaSo, doc: DocGoc, cauHoi: string): { traLoi: string[]; chuyen: ChuyenKe[]; nhom: NhomChuyen } | null {
   const menh = saoChinh(laSo, 'Mệnh');
@@ -342,7 +361,7 @@ function keChanDung(laSo: LaSo, doc: DocGoc, cauHoi: string): { traLoi: string[]
       : `Người đi được lâu với bạn thường ${n.net}.`;
     const noi = s.muon ? `Cung ${cung} của bạn không có sao chính, phải nhờ ${s.ten} ở cung ${s.muon} đối diện.` : `Cung ${cung} của bạn có ${s.ten} nên mới nói vậy.`;
     const nhom = cung === 'Quan Lộc' ? 'viec' : 'tinh';
-    return { traLoi: [dau, noi, ...cauSaoKem(laSo, cung, []).map((k) => k.cau), nguon[0]], chuyen: keHoaGoc(laSo, cung, nhom), nhom };
+    return { traLoi: [...(cung === 'Quan Lộc' ? cauChonVai(cauHoi, menh[0]) : []), dau, noi, ...cauSaoKem(laSo, cung, []).map((k) => k.cau), nguon[0]], chuyen: keHoaGoc(laSo, cung, nhom), nhom };
   }
   const kho = net.find((n) => n.kho);
   const cauKho = kho ? `Chỗ hay làm bạn mệt: ${kho.kho}.` : null;

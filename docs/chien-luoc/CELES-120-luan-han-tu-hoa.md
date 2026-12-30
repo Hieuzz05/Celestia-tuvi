@@ -39,26 +39,28 @@ Máy chọn hai, ba câu đúng với lá số rồi đưa cho AI. AI chỉ còn
 
 ## 3. Trước và sau
 
+Cột "bản mới" là câu trả lời thật từ mã trên nhánh, cùng model rẻ đang chạy trên production.
+
 **Hỏi: "Năm 2027 tiền bạc của tôi có khá hơn không?"**
 
-> **Đang chạy:** Chưa, năm 2027 tiền bạc chưa thật sự khá hơn; vẫn làm được nhưng tốn sức và dễ bị kẹt hơn bình thường. … Điểm gỡ là Thiên Đồng lưu Hóa Quyền tại cung Phúc Đức chiếu Tài Bạch, nên bạn vẫn giữ được thế chủ động…; tiền có xu hướng sáng hơn khi công việc hoặc cách làm có sự dịch chuyển…
+> **Đang chạy:** Chưa, năm 2027 tiền bạc chưa thật sự khá hơn; vẫn làm được nhưng tốn sức và dễ bị kẹt hơn bình thường. … Điểm gỡ là Thiên Đồng lưu Hóa Quyền tại cung Phúc Đức chiếu Tài Bạch, nên bạn vẫn giữ được thế chủ động…
 
-> **Bản thử:** Có, năm 2027 tiền bạc của bạn khá hơn, chủ yếu là tiền về đều và tích được từng khoản chứ không phải trúng một cú lớn. … Cái dễ làm bạn hụt là Cự Môn Hóa Kỵ ở chỗ bạn bè, đồng nghiệp: góp chung, cho vay, hoặc chỉ nói miệng "để tính sau" rồi cuối cùng tính bằng tình bạn.
+> **Bản mới:** Năm 2027 tiền bạc của bạn khá hơn, tiền về đều và để dành được chứ không phải trúng một cú lớn. Thái Âm Hóa Lộc nằm đúng cung tiền bạc, nên làm ra tới đâu thấy tới đó… Nhưng Thái Dương Hóa Kỵ của vận này khiến bạn dễ tốn tiền vì sĩ diện, đãi người ngoài rộng tay còn mình thì ngồi tính tiền ăn sáng.
 
 Hai bản trả lời ngược nhau. Bản đang chạy bỏ sót việc Hóa Lộc của năm rơi đúng cung tiền của vận mười năm.
 
-**Hỏi: "Tháng này tôi có nên ký hợp đồng mua đất không?"**
+**Hỏi: "Sau này con cái có hiếu với tôi không?"** (câu hỏi cả đời)
 
-> **Đang chạy:** Từ nay đến hết tháng, lá số chưa nghiêng hẳn về thuận hay vướng cho việc ký hợp đồng mua đất; phần này chỉ ở mức cân nhắc được, chưa phải quãng ký là yên ngay. …
+> **Đang chạy:** trả lời bằng chuyện của năm 2026 và của vận hiện tại, kèm các chữ "hơi vướng", "khá thuận".
 
-> **Bản thử:** Tháng này chưa nên ký hợp đồng mua đất, vì Thiên Đồng mang Hóa Kỵ của tháng chiếu thẳng cung Điền Trạch: chuyện đang êm vẫn có thể khựng, người bán lùi hẹn hoặc lòi ra khoản tiền chưa ai nói. … Nếu đã gặp mảnh ưng ý thì cứ giữ mối, nhưng nhờ người rành soi giấy tờ trước.
+> **Bản mới:** Con bạn có hiếu, nhưng không phải kiểu ngoan ngoãn nghe lời mọi chuyện. Cự Môn ở cung Tử Tức khiến con hay cãi, bạn nói một câu nó nói ba câu… Tuần giúp chuyện khó nhẹ đi, nên càng lớn con càng biết thương và lo cho mẹ, chỉ là miệng vẫn không mềm.
 
-Cùng một model rẻ đang dùng, chi phí mỗi câu bằng khoảng một phần mười.
+Chi phí mỗi câu bằng khoảng một phần mười bản đang chạy.
 
 ## 4. Chưa làm được gì
 
 - Kho câu do AI viết từ sách, chuyên gia (AI) soát. Chưa có người thật xem lá số nhiều năm đọc lại.
-- Đổi cách đọc hạn thì có tháng, có năm sẽ **đổi từ tốt sang xấu hoặc ngược lại** so với bản đang chạy, cả ở trang Hành trình. Đo trên 150 lá số: khoảng một phần tư số tháng đổi hẳn chiều.
+- Đổi cách đọc hạn thì có tháng, có năm sẽ **đổi từ tốt sang xấu hoặc ngược lại** so với bản đang chạy, cả ở trang Hành trình. Đo trên 150 lá số: hỏi năm thì 8% đổi hẳn chiều, hỏi tháng thì 29%, hỏi mười năm thì 21%. Số còn lại giữ nguyên hoặc lệch một nấc.
 - Chưa dùng tới phép "phi hoá" từ can của từng cung. Đó là bước sâu hơn, làm sau khi phần này đứng vững.
 
 ---
@@ -98,29 +100,40 @@ T1:9070: lưu niên nhận hoá của đại vận và của năm rồi **tìm �
 | Năm | năm (×1), mười năm (×0,5) | mười năm | gốc | năm |
 | Mười năm | mười năm (×1), gốc (×0,5) | gốc (×3) | | mười năm (×2) |
 
-### B3. Chấm một cung X
+### B3. Kết luận cho một cung
 
-Với mỗi hoá, trên mỗi bàn, xem sao nhận hoá đứng đâu so với cung X của bàn đó:
+Không cộng điểm nữa. Bản đầu cộng trọng số, chuyên gia bác vì sách xét từng cặp hoá với nhau.
 
-| | ngay cung X | cung đối (xung, chiếu) | tam hợp |
-|---|---|---|---|
-| Lộc, Quyền, Khoa | 1 | 0,7 | 0,25 |
-| Kỵ | 1 | 1,15 | 0,25 |
+1. Chỉ nhìn hai lớp: lớp đang hỏi và lớp chứa nó (hỏi năm: năm + vận; hỏi tháng: tháng + năm). Đọc trên bàn của lớp chứa (T1:9070).
+2. Chỉ hoá nằm ngay cung ấy hoặc ở cung đối mới vào kết luận. Tam hợp đứng một mình không quyết được gì (T1:9033).
+3. Xét theo cặp (T1:8748-8750, 9098, 9108; TT2:119):
 
-Kỵ xung nặng hơn Kỵ nhập: T1:8960-8964 (dụng xung thể), 9110. Khoa trừ bớt Kỵ, tối đa 30%.
+| Lớp đang hỏi | Lớp chứa nó | Mã |
+|---|---|---|
+| Kỵ | Kỵ | `xau-ro` khi trùng đúng bàn, còn lại `xau`; cả hai lớp đều có thêm Lộc thì `hai-mat` |
+| Kỵ | không có Kỵ | `xau`; nếu lớp đang hỏi có thêm Lộc thì `hai-mat` |
+| không có Kỵ | Kỵ | có Lộc ở lớp nào thì `hai-mat`; có Quyền thì `tu-lam`; có Khoa thì `co-nguoi-giup`; không có gì đỡ thì `xau` |
+| Lộc (một hoặc cả hai lớp), không có Kỵ | | `tot`; lớp kia có Lộc hoặc Quyền trùng đúng bàn thì `tot-ro` |
+| chỉ có Quyền / Khoa | | `tu-lam` / `co-nguoi-giup` |
+| không hoá nào chạm | | `khong-dong` |
 
-Kết quả là **mã**, không phải chữ:
+4. Khoa gỡ được một Hoá Kỵ, không gỡ được hai. Khoa ở sao bậc cao hơn thì gỡ thêm một bậc (T1:953, 1011).
+5. Kỵ của lớp đang hỏi xung thẳng Mệnh của lớp trên thì mọi chuyện khó thêm một bậc (T1:9091).
+6. Ngoại lệ có sách: Kỵ một mình trong Điền Trạch là tiền dồn vào nhà cửa, chưa phải xấu (T1:1076); Thái Âm Kỵ ở đó thì hao thật (T2:6151); Tử Vi Khoa ở Phu Thê là giữ thể diện, không phải hoà thuận hơn (T2:5941).
 
-| Mã | Điều kiện |
+Trang Hành trình, nhịp tháng và app vẫn nhận năm mức cũ, đổi như sau:
+
+| Mã | Mức trên trang |
 |---|---|
-| `tot-ro`, `tot` | Lộc hơn Kỵ từ 2,5 · từ 0,75 |
-| `xau`, `xau-ro` | Kỵ hơn Lộc từ 0,75 · từ 2,5 |
-| `hai-mat` | cả hai đều đáng kể (từ 1,5), hơn nhau dưới 0,75 |
-| `tu-lam` | Lộc và Kỵ đều nhẹ, Quyền đáng kể |
-| `co-nguoi-giup` | Lộc và Kỵ đều nhẹ, Khoa đáng kể |
-| `khong-dong` | không hoá nào chạm đáng kể. T1:8466-8467: cung hạn không có tứ hoá thì ít xảy ra sự kiện đặc biệt |
+| `tot-ro` | thuận rõ |
+| `tot` | thuận nhẹ |
+| `hai-mat`, `tu-lam`, `co-nguoi-giup`, `khong-dong` | cân bằng |
+| `xau` | cản nhẹ |
+| `xau-ro` | cản rõ |
 
-Phân bố thử trên 150 lá số × 5 cung × 3 năm, trước khi tách `tu-lam` và `co-nguoi-giup`: không động 24%, tốt 32%, xấu 32%, hai mặt 11%. Hỏi tháng: 28%, 30%, 30%, 12%.
+Tên mức ở cột phải là mã trong máy, không hiện thành chữ cho người đọc.
+
+So với cách đọc cũ, 150 lá số, xem năm 2027: hỏi năm giữ nguyên 62, lệch một nấc 76, đổi chiều 12; hỏi tháng 43 / 64 / 43; hỏi vận 55 / 64 / 31. Số lần ra "tốt rõ" ở mức cả năm là 0, vì cả năm lấy chung nhiều cung.
 
 ### B4. Những thứ đi kèm
 
@@ -131,43 +144,34 @@ Phân bố thử trên 150 lá số × 5 cung × 3 năm, trước khi tách `tu-
 - **Hỏi chung chung** ("Năm nay của tôi thế nào?"): chấm đủ các cung, lấy chuyện tốt nhất và chuyện xấu nhất, kể cả hai.
 - **Hỏi "bao giờ", "năm nào", "tháng nào"**: quét từng năm hoặc từng tháng bằng chính bộ chấm này.
 
-### B5. Ba ca đã tính bằng máy
+### B5. Ba ca đã tính bằng máy (nay là bài kiểm cố định)
 
-1. Nam sinh 30/1/1999, giờ Sửu, hỏi tiền 2027: Hóa Lộc của năm (Thái Âm) ở Tuất, là Tài Bạch của vận mười năm. Hóa Kỵ của vận (Thái Dương) ở Thìn, chiếu thẳng vào đó. Hóa Kỵ của năm (Cự Môn) ở cung bạn bè của năm. Lộc 3,1, Kỵ 2,1 → `tot`.
-2. Nữ sinh 12/4/1994, giờ Thìn, hỏi mua đất tháng 11 âm 2026: Thiên Đồng ở Dậu, là Điền Trạch của năm và của tháng, mang Lộc năm và Kỵ tháng cùng lúc, chiếu thẳng Điền Trạch gốc ở Mão. Thái Âm mang Khoa ở ngay Điền Trạch gốc. Lộc 3,2, Kỵ 4,9, Khoa 4,8 → `xau`.
-3. Nữ sinh 7/11/1987, giờ Dậu, hỏi vợ chồng 2027: Lộc 2,2, Kỵ 0,8, Khoa 3,3 → `tot`.
+1. Nam sinh 30/1/1999, giờ Sửu, hỏi tiền 2027: Hóa Lộc của năm (Thái Âm) ở Tuất, là Tài Bạch của vận mười năm. Hóa Kỵ của vận (Thái Dương) ở Thìn, chiếu thẳng vào đó. Hóa Kỵ của năm (Cự Môn) ở cung bạn bè của năm. → `hai-mat`, nghiêng tốt: tiền có vào, riêng chuyện hùn vốn thì nên tránh.
+2. Nữ sinh 12/4/1994, giờ Thìn, hỏi mua đất tháng 11 âm 2026: Thiên Đồng ở Dậu, là Điền Trạch của năm và của tháng, mang Lộc năm và Kỵ tháng cùng lúc, chiếu thẳng Điền Trạch gốc ở Mão. Thái Âm mang Khoa ở ngay Điền Trạch gốc. → `xau`: tháng này chưa nên ký; cả năm cẩn thận giấy tờ.
+3. Nữ sinh 7/11/1987, giờ Dậu, hỏi vợ chồng 2027 → `hai-mat`, nghiêng tốt.
 
-## C. Kho câu (`lib/tuvi/nghia-sao-hoa.ts`)
+## C. Kho câu (`lib/tuvi/nghia-sao-hoa/`)
 
 ### C1. Câu trả lời thẳng: mã × chuyện
 
-Mỗi ô có bản cho hạn và bản cho cả đời (câu hỏi về lá số gốc). Ví dụ chuyện tiền, bản cho hạn:
+16 nhóm chuyện × 8 mã, mỗi ô ít nhất hai cách nói để hai người cùng kết quả không nhận cùng một câu. Ví dụ chuyện tiền:
 
 | Mã | Câu |
 |---|---|
-| `tot-ro` | {Năm 2027} tiền bạc của bạn khá hơn rõ, tiền về đều và giữ lại được. |
-| `tot` | {Năm 2027} tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó. |
-| `hai-mat` | {Năm 2027} tiền vào được mà ra cũng nhanh, cuối năm đếm lại chưa chắc dư hơn. |
-| `tu-lam` | {Năm 2027} bạn kiếm được, nhưng phải tự tay làm nhiều hơn mới có. |
-| `co-nguoi-giup` | {Năm 2027} tiền bạc của bạn vừa đủ, lúc kẹt thì có người để hỏi. |
-| `xau` | {Năm 2027} tiền bạc chưa khá lên, sẽ có khoản phải chi ngoài tính toán. |
-| `xau-ro` | {Năm 2027} bạn dễ hao tiền, nên giữ nhiều hơn là bỏ ra làm cái mới. |
-| `khong-dong` | {Năm 2027} tiền bạc của bạn giống năm ngoái, không có khoản lớn vào mà cũng không có khoản lớn phải lo. |
+| `tot-ro` | Năm 2027 tiền bạc của bạn khá lên thấy rõ, kiếm được nhiều hơn trước. |
+| `tot` | Năm 2027 tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó. |
+| `hai-mat` | Năm 2027 tiền vào được mà ra cũng nhanh, đếm lại chưa chắc đã dư hơn. |
+| `tu-lam` | Năm 2027 bạn kiếm được, nhưng phải tự tay làm nhiều hơn mới có. |
+| `co-nguoi-giup` | Năm 2027 tiền bạc của bạn vừa đủ, lúc kẹt thì có người để hỏi. |
+| `khong-dong` | Năm 2027 tiền bạc của bạn không có khoản lớn nào vào, mà cũng không có khoản lớn nào phải lo. |
+| `xau` | Năm 2027 tiền bạc của bạn chưa khá lên, có khoản phải chi ngoài tính toán. |
+| `xau-ro` | Năm 2027 bạn dễ hao tiền, có khoản đi ra rồi khó lấy lại. |
 
-Công việc:
-
-| Mã | Câu |
-|---|---|
-| `tot-ro` | {Năm nay} công việc của bạn đi lên, có việc mới hoặc vị trí mới tới tay. |
-| `hai-mat` | {Năm nay} có cơ hội mới trong công việc, nhưng nhận thì phải bỏ lại một thứ đang có. |
-| `tu-lam` | {Năm nay} việc của bạn nhiều lên, và phần lớn là việc bạn phải tự quyết. |
-| `xau` | {Năm nay} công việc của bạn dễ có chuyện, hay bị hỏi lại hoặc phải làm lại. |
-| `xau-ro` | {Năm nay} công việc của bạn dễ có thay đổi ngoài ý muốn: đổi người quản lý, đổi chỗ làm hoặc mất một việc đang làm. |
-| `khong-dong` | {Năm nay} công việc của bạn cứ đều đều như năm trước, không có chuyện lớn. |
+Câu hỏi "có nên", "có hơn không", "vì sao" có câu mở riêng, không dùng chung một câu. Toàn bộ câu nằm trong mã, bảng này chỉ là mẫu.
 
 ### C2. Chuyện cụ thể: sao × hoá × chuyện
 
-39 cặp sao và hoá trong bảng tứ hoá của engine × 9 nhóm chuyện. Mỗi câu có dòng sách đi kèm trong mã. Ví dụ để soát:
+39 cặp sao và hoá trong bảng tứ hoá của engine × 16 nhóm chuyện. Mỗi câu có dòng sách đi kèm trong mã. Ví dụ để soát:
 
 | Sao · Hoá | Công việc | Tiền | Nhà đất | Dòng sách |
 |---|---|---|---|---|
@@ -193,48 +197,55 @@ Lời dẫn ngắn cho AI (khoảng 800 ký tự) kèm hai bài mẫu cùng dạ
 ## D. Đề bài đưa cho AI
 
 ```
-Người hỏi: nam, năm 2027 là 30 tuổi (tuổi ta), năm thứ bảy của vận 24-33 tuổi.
+Người hỏi: nam, 30 tuổi (tuổi ta).
 Câu hỏi: Năm 2027 tiền bạc của tôi có khá hơn không?
-Trả lời: Có, năm 2027 tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó.
-Vì sao:
-- Thái Âm mang Hóa Lộc của năm 2027, rơi đúng vào chuyện tiền của vận mười năm này: tiền về đều và để dành được, chứ không phải trúng một cú lớn.
-- Cự Môn mang Hóa Kỵ của năm 2027, rơi vào chuyện bạn bè, đồng nghiệp: cho vay hay góp chung mà chỉ nói miệng thì sau này khó đòi.
-Riêng bạn: …một câu về mức độ, khi sao gốc làm đổi mức.
+
+Mình đã xem lá số:
+Có, năm 2027 tiền bạc của bạn dễ thở hơn, tiền vào đều hơn năm trước.
+- Thái Âm mang Hóa Lộc của năm 2027, vào đúng chuyện tiền: tiền về đều và để dành được, chứ không phải trúng một cú lớn.
+- Thái Dương mang Hóa Kỵ của vận này: dễ tốn vì sĩ diện, chi cho người ngoài nhiều hơn cho mình.
+
+Celes nhắn:
 ```
 
-- Hai hoặc ba chuyện, không hơn. Ở bản thử, đưa bốn thì AI kể đủ bốn.
-- Hỏi tiếp ("vì sao", "nói rõ hơn"): giữ câu trả lời, đưa những chuyện chưa kể.
-- Bỏ khỏi đề bài của câu hỏi hạn: nhãn chiều, danh sách sao gốc, tên cách cục, đoạn trích sách.
-- AI hỏng hoặc bị chặn: ghép câu trả lời với hai chuyện thành bài. Vì mọi mảnh đều là câu nói được, bài ghép vẫn đọc được.
-- Đường cũ giữ làm dự phòng khi bộ đọc hạn báo lỗi.
+- Hai hoặc ba chuyện, không hơn. Hỏi tiếp thì đưa những chuyện chưa kể.
+- Không đưa: nhãn tốt xấu, danh sách sao gốc, tên cách cục, đoạn trích sách.
+- Bài AI viết chỉ bị trả lại khi có sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài hoặc trả về rỗng. Trả lại một lần; vẫn hỏng thì mã ghép câu trả lời với hai chuyện thành bài.
 
-## E. Hai nhóm câu còn lại cũng đang có chữ nhãn
+**Hai luật cũ bị đổi, nói rõ để không ai sửa ngược lại:**
 
-Câu về lá số gốc (tính cách, hợp nghề gì, số giàu nghèo) và câu hỏi thời điểm đi đường khác nhưng dùng chung `KET_LUAN` và các bảng nhãn. Làm liền sau phần hạn, cùng một cách: mã kết quả → câu trong kho (bản cho cả đời) → đề bài ngắn.
+1. "Không dùng văn dự phòng của mã" (`chay.ts`). Luật ấy có vì câu dự phòng cũ là câu khuôn. Nay mọi mảnh ghép đều là câu nói trọn vẹn, nên ghép được.
+2. "Không nói nên / đừng". Nay được nói khi lời khuyên suy ra từ chuyện vừa kể ("chưa nên ký, vì…"). Vẫn cấm khuyên suông, cấm quyết hộ việc trọng đại không kèm lý do.
+
+**Luật soát của đường cũ xử lý ra sao:** giữ kiểm sao / hoá / năm bịa / chữ nước ngoài; bỏ yêu cầu phải có "điểm gỡ", phải nhắc đủ hai chiều, phải trích mã dữ kiện trong bài, vì chính các yêu cầu ấy ép ra câu gượng. Đường cũ vẫn dùng bộ soát cũ.
+
+## E. Câu hỏi về lá số gốc và câu hỏi "bao giờ"
+
+- **Lá số gốc** (tính cách, nghề hợp, tiền, nhà, sức khoẻ, hôn nhân, con cái, đi xa): câu trả lời thẳng, rồi sao chính của đúng cung ấy, sao đi kèm, Tuần / Triệt, hoá lúc sinh. Cung không có sao chính thì mượn cung đối và nói rõ là mượn. Mỗi câu về sao dẫn được dòng sách.
+- **Người thân, chuyện cả đời** ("con có hiếu không", "chồng là người thế nào"): đọc cung của người ấy ở lá số gốc. Không đếm số đời vợ chồng.
+- **"Bao giờ", "năm nào", "tháng nào"**: chấm từng năm hoặc từng tháng bằng chính bộ đọc hạn, kể mốc tốt nhất kèm lý do.
+- **Còn đi đường cũ:** xem hộ lá số người khác, và câu mã không dựng được đề.
 
 ## F. Chạm tới đâu
 
 | Phần | Thay đổi |
 |---|---|
-| `lib/tuvi/` | thêm hai tệp mới, `tu-hoa-han.ts` thêm tứ hoá tháng. An sao không đổi. |
-| `lib/rag/nghieng-ve.ts` | bước chấm tứ hoá và bước chấm sao gốc của cung hạn. Kiểu dữ liệu trả ra giữ nguyên nên Hành trình, nhịp, app cùng đổi theo. |
-| `lib/rag/focused/` | thêm đường đề bài ngắn, sửa hai máy canh đang chặn nhầm "Hóa Kỵ của tháng" (`kiem-lop-han.ts:612`). |
+| `lib/tuvi/` | thêm bộ đọc hạn, kho câu theo sao và hoá, kho nghĩa sao theo cung. An sao không đổi. |
+| `lib/rag/focused/` | thêm đường đề bài ngắn cho câu hỏi hạn, lá số gốc, "bao giờ". |
+| Hành trình, chữ cạnh mốc thời gian, app | đọc hạn cùng một phép với chat; chữ cạnh mốc do mã ghép, bớt một lượt gọi AI. |
 | Bộ đệm | tăng phiên bản, bài cũ tự viết lại khi có người mở. |
 | Chi phí | mỗi câu chat giảm khoảng mười lần. |
 
 ## G. Chứng minh thế nào
 
-1. Ba ca ở B5 thành bài kiểm cố định.
-2. Máy dựng đề bài cho 100 lá số, có một chữ nhãn là báo đỏ. Kho câu và bài mẫu cũng phải qua máy đó.
-3. Đổi lá số thì chuyện kể phải đổi. Cùng lá số, khác tuổi thì kết quả giữ nguyên, cách nói đổi.
-4. 40 câu hỏi, ít nhất nửa hỏi hạn, từ 5 lá số trở lên; ba người chấm đã qua bài thi chấm mù, xen lẫn bản đang chạy.
+1. Ba ca ở B5 là bài kiểm cố định.
+2. Mỗi lần đẩy mã, máy dựng đề cho khoảng 100 lá số ở cả hạn, lá số gốc và Hành trình; có một chữ nhãn là báo đỏ.
+3. Đổi lá số thì chuyện kể phải đổi. Đo tỉ lệ câu trùng nhau giữa các lá số.
+4. 40 câu hỏi, ít nhất nửa hỏi hạn, từ 5 lá số trở lên, có câu hỏi nối và có tháng dương vắt qua hai tháng âm. Người chấm mù phải qua bài thi trước.
 5. Đạt mọi ngưỡng trong tệp tiêu chí mới gộp.
 
-## H. Câu hỏi cho người soát
+## H. Chuyên gia soát đã trả lời gì
 
-1. Lấy cung Thái Tuế làm Mệnh của năm và Đẩu Quân cho tháng trong phần chat, trong khi mệnh bàn vẫn hiện tiểu hạn và nguyệt hạn tính từ tiểu hạn: có chỗ nào mâu thuẫn người dùng nhìn thấy không?
-2. Trọng số 3/2/1 và 0,5 cho lớp cha có đi ngược sách không? Khi hai bàn trùng một cung thì cộng cả hai có đúng không, vì T1:8693-8697 dặn không dùng cả ba cung cùng tên một lúc?
-3. Bỏ hẳn sao gốc của cung hạn khỏi chiều có mất gì không?
-4. Lộc rơi vào cung của người khác (bạn bè, con, vợ chồng) có phải trừ đi khi hỏi tiền không (T1:8796-8839)?
-5. Ngôi sao chủ một chuyện mà nhận hoá ở cung khác có tính cho chuyện đó không (vd Liêm Trinh mang Kỵ, T2:6090 nói chuyện sự nghiệp dù ở Phu Thê, Điền Trạch)?
-6. Các ô ví dụ ở C2 có ô nào sai nghĩa sao không?
+- Đồng ý: tứ hoá quyết tốt xấu, sao và cung quyết chuyện gì; Thái Tuế làm Mệnh của năm, Đẩu Quân cho tháng; bỏ sao gốc của cung hạn khỏi chiều.
+- Bác và đã sửa: cộng trọng số, thay bằng xét cặp.
+- Để lại làm sau: tách "kiếm được" với "giữ được" (T2:7380); câu nối hai chuyện cho các cặp sách có nói (Liêm Trinh Kỵ ở Phu Thê thì ảnh hưởng công việc, T2:6090).

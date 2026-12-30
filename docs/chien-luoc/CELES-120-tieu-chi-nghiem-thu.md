@@ -38,6 +38,9 @@ Cả bài chấm thêm ba điều:
 - **Máy** đếm những thứ đếm được: chữ nhãn, sai dữ kiện, câu quá dài, thiếu tứ hoá của hạn.
 - **Ba người chấm độc lập** (ba phiên AI riêng, không biết bài nào của bản nào) trả lời hai câu hỏi ở mục 1 cho từng câu, lấy theo số đông.
 - **Người chấm phải thi đậu trước khi được chấm.** Đề thi là những câu bạn từng duyệt, từng chê và câu cài lỗi sẵn. Bắt được dưới 90% câu hỏng, hoặc chê nhầm quá 10% câu bạn đã duyệt, thì kết quả chấm bỏ đi.
+- **Mỗi vòng cài thêm 5 câu hỏng và lặp lại 5 câu** mà không báo trước. Người chấm bỏ lọt câu hỏng, hoặc chấm hai lần ra hai kết quả, thì bỏ phần chấm của người đó.
+- **Người chấm chỉ có quyền đánh trượt.** Họ đều là AI cùng một hãng, nên cùng khen một bài chưa chứng minh được bài đó hay. Quyền duyệt là của bạn.
+- **Đúng sai của lá số do mã so, không hỏi người chấm.**
 - **Bạn là người chốt cuối**: đọc khoảng 10 bài. Câu nào bạn chê sẽ vào đề thi, để lần sau người chấm phải bắt được.
 
 Kết quả thi ngày 29/12: ba người bắt được 17, 16 và 16 trên 17 câu hỏng, không chê nhầm câu nào trong 15 câu đạt. Họ giống nhau 83% tới 95% số câu.
@@ -55,7 +58,11 @@ Bộ câu hỏi nghiệm thu: 40 câu, một nửa hỏi hạn (tháng, năm, m�
 | Câu đầu trả lời luôn | 100% | 9 / 10 bài | 6 / 8 bài |
 | Sai dữ kiện lá số | 0 | chưa đo trong đợt này | chưa đo trong đợt này |
 | Câu hỏi hạn trả lời bằng hạn | 100% | chưa đạt: tứ hoá của tháng chưa được tính | đề viết tay |
-| Bạn đọc và thấy được | 9 / 10 bài trở lên | | |
+| Chuyện kể đúng sao, hoá và lĩnh vực | 100%, máy so với kho câu | chưa đo | chưa đo |
+| Hai lá số khác nhau, cùng câu hỏi: số câu trùng nguyên văn | dưới 20% | chưa đo | chưa đo |
+| Mốc bịa, hoặc quyết hộ mà không nêu lý do | 0 | chưa đo | chưa đo |
+| Khẳng định chuyện trong lòng người hỏi như thể biết chắc | 0 | chưa đo | chưa đo |
+| Bạn đọc và thấy được | 9 / 10 bài trở lên, bài lấy từ mã thật | | |
 
 Bản thử dùng đúng model rẻ đang chạy trên production. Chỉ thay phần dữ kiện đưa cho nó: thay nhãn và bảng sao gốc bằng vài chuyện cụ thể của hạn, viết sẵn bằng lời thường. Mới thử 8 bài, đề bài viết tay, nên con số này cho biết hướng đi đúng, chưa phải kết quả nghiệm thu.
 
@@ -69,7 +76,7 @@ Bản thử dùng đúng model rẻ đang chạy trên production. Chỉ thay ph
 ## 6. Làm sao để chữ nhãn không quay lại
 
 1. Trong mã, kết quả tính chỉ là mã số cho máy, không phải chữ. Không chữ nào của nó đi vào đề bài gửi model.
-2. Mọi câu gửi cho model là câu nói hoàn chỉnh do người viết sẵn, và phải qua đúng hai câu hỏi ở mục 1 trước khi vào kho.
+2. Mọi câu gửi cho model là câu nói hoàn chỉnh, AI viết sẵn từ sách và được soát trước, và phải qua đúng hai câu hỏi ở mục 1 trước khi vào kho.
 3. Mỗi lần đẩy mã, máy dựng đề bài cho khoảng 100 lá số. Thấy một chữ nhãn trong đề là báo đỏ, không gộp được.
 4. Việc này kiểm ở đề bài, không chặn câu trả lời lúc người dùng đang hỏi, nên không làm mất câu trả lời của ai.
 

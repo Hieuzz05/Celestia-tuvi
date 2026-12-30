@@ -92,6 +92,8 @@ async function chay() {
   kiem('bắt chữ nước ngoài', soatBaiKe(`${san} Подожди.`, de, v).includes('tieng-la'));
   kiem('gạch dài thành dấu phẩy, khoảng số giữ nguyên', chuotBaiKe('Tiền có — nhưng ít, vận 33–42 tuổi.', de) === 'Tiền có, nhưng ít, vận 33–42 tuổi.', chuotBaiKe('Tiền có — nhưng ít, vận 33–42 tuổi.', de));
 
+  kiem('tên cung bị dịch thì trả về tên thật', chuotBaiKe('Cự Môn ở cung Cha Mẹ, Thái Âm ở cung Tiền Bạc.', de) === 'Cự Môn ở cung Phụ Mẫu, Thái Âm ở cung Tài Bạch.', chuotBaiKe('Cự Môn ở cung Cha Mẹ, Thái Âm ở cung Tiền Bạc.', de));
+
   const tet = { ...v, cap: 'nam' as const, cuaSo: undefined, moc: 'năm nay', namXem: 2027, chuaTet: true };
   const deTet = dungDeKeHan(tet)!;
   const nhac = 'Năm Đinh Mùi qua Tết mới bắt đầu';

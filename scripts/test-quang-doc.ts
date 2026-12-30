@@ -339,7 +339,41 @@ async function luotThat() {
   }
 }
 
+/** Năm lượt từng lệch ngày 31/12: câu nối quên năm, câu "sao…" rơi về đường giảng khái niệm, câu hỏi nghề hai vế */
+async function luotTungLech() {
+  const hoi = async (sinh: Parameters<typeof lapLaSo>[0], cau: string, truoc?: string) => {
+    const lichSu = truoc ? [{ vaiTro: 'nguoi-dung', noiDung: truoc }, { vaiTro: 'tro-ly', noiDung: 'Năm 2027 có người đỡ, nhưng giấy tờ dễ kẹt.' }] : [];
+    traLoiGia = () => 'Năm này bạn làm được việc, chỉ mệt vì phải giải thích nhiều lần với người ngoài.';
+    const o = await luot(lapLaSo(sinh), cau, { lichSu } as Partial<Vao>);
+    const de = o.nhac.at(-1) ?? '';
+    return { de, ke: de.includes('Mình đã xem lá số:'), nam: Number(/năm (20\d\d) là \d+ tuổi/u.exec(de)?.[1] ?? 0) };
+  };
+  const nu94 = { ngay: 12, thang: 4, nam: 1994, gio: 7, gioiTinh: 'nu' } as const;
+  const nam90 = { ngay: 25, thang: 9, nam: 1990, gio: 21, gioiTinh: 'nam' } as const;
+  const viec27 = 'Năm 2027 công việc của tôi thế nào?';
+  for (const [sinh, cau, truoc, nam] of [
+    [nam90, 'Sao hai năm nay tôi làm gì cũng hỏng?', undefined, 2026],
+    [nu94, 'Sao lại thế?', viec27, 2027],
+    [nu94, 'Vậy tôi phải làm gì?', viec27, 2027],
+    [nu94, 'Còn năm sau nữa thì sao?', viec27, 2028],
+    [nu94, 'Năm tiếp theo thì sao?', viec27, 2028],
+    [nu94, 'Còn năm sau nữa thì sao?', 'Năm nay công việc của tôi thế nào?', 2028],
+  ] as const) {
+    const o = await hoi(sinh, cau, truoc);
+    kiem(o.ke && o.nam === nam, `«${cau}» sau «${truoc ?? 'không câu nào'}»: phải kể hạn năm ${nam}, ra ke=${o.ke} năm ${o.nam}`);
+  }
+  for (const [cau, dau] of [
+    ['Tôi hợp làm sếp hay làm nhân viên?', /Bạn hợp làm sếp hơn làm nhân viên\./u],
+    ['Tôi hợp làm chủ hay làm thuê?', /Bạn hợp tự làm chủ hơn đi làm thuê\./u],
+  ] as const) {
+    const o = await hoi(nu94, cau);
+    kiem(o.ke && dau.test(o.de), `«${cau}» phải chọn hẳn một bên`);
+  }
+  for (const cau of ['Hoá Kỵ nghĩa là gì?', 'Vì sao Tử Vi ở Ngọ lại tốt?']) kiem(!(await hoi(nu94, cau)).ke, `«${cau}» là câu giảng, không kể hạn`);
+}
+
 luotThat()
+  .then(luotTungLech)
   .then(() => {
     if (loi.length) {
       console.log(`TRƯỢT ${loi.length}:`);
