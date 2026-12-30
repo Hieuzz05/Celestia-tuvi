@@ -43,23 +43,19 @@ const RA_LENH = /(?:hãy|bạn nên|cần phải|nên dành|đừng quên)/i;
 async function main() {
   const uuTien = process.argv[2];
   const { lapLaSo } = await import('../lib/tuvi/ansao');
-  const { cacGiaiDoan, cacThang } = await import('../lib/tuvi/hanh-trinh');
-  const { KHUON } = await import('../lib/tuvi/quick-read-noi-dung');
-  const { CHI, CHINH_TINH } = await import('../lib/tuvi/constants');
   const { namAmHienTai, thangAmHienTai, khoangDuongCuaThangAm } = await import('../lib/tuvi/bay-gio');
-  const { sinhDiemNoiBat, sinhNhipHanhTrinh } = await import('../lib/rag/be-mat-ngan');
+  const { sinhDiemNoiBat } = await import('../lib/rag/be-mat-ngan');
+  const { sinhNhipHanhTrinh } = await import('../lib/rag/viet-hanh-trinh');
   const { sinhBangLinhVuc } = await import('../lib/rag/bang-linh-vuc');
   // Đếm lớp sửa — phép đo bắt buộc cho A5, xem DEM_SUA trong sua-chua.ts
   const { DEM_SUA, datLaiDemSua } = await import('../lib/rag/sua-chua');
   datLaiDemSua();
-  const { sinhMocHanhTrinh } = await import('../lib/rag/moc-hanh-trinh');
 
   if (uuTien) process.env.AI_UU_TIEN_TEST = uuTien;
 
   const laSo = lapLaSo({ ngay: 12, thang: 5, nam: 1990, gio: 10, gioiTinh: 'nam' });
   const namXem = namAmHienTai();
   const thangXem = thangAmHienTai();
-  const k = KHUON.vi;
 
   console.log(`\nHôm nay theo lá số: tháng ${thangXem} âm năm ${namXem} (${khoangDuongCuaThangAm(namXem, thangXem)} dương)\n`);
 
@@ -195,7 +191,7 @@ async function main() {
 
   // ---------------------------------------------------------- Nhịp Hành trình
   console.log('\n== ĐIỀU ĐANG CHUYỂN ĐỘNG (§11.4) ==\n');
-  const nhip = await sinhNhipHanhTrinh({ laSo, cap: 'nam', namXem, thangXem, nhip: 'Giữ' });
+  const nhip = await sinhNhipHanhTrinh({ laSo, cap: 'nam', namXem, thangXem });
   kiem('Sinh được', nhip !== null);
   if (nhip) {
     console.log(`  ${nhip.provider}/${nhip.model}`);
@@ -208,41 +204,6 @@ async function main() {
     }
     kiem('Có đủ ba chuyển động', Boolean(nhip.noiDung.dangMo && nhip.noiDung.dangCang && nhip.noiDung.canCho));
     kiem('Có đoạn ghép lại', nhip.noiDung.ghepLai.length > 40);
-  }
-
-  // ---------------------------------------------------------- Mốc dòng thời gian
-  console.log('\n== MỐC DÒNG THỜI GIAN ==\n');
-  const doi = (ds: ReturnType<typeof cacGiaiDoan>) =>
-    ds.map((m) => ({
-      id: m.id,
-      nhan: m.nhan,
-      tenCung: m.cung.tenCung,
-      chi: CHI[m.cung.chiIndex],
-      sao: m.cung.sao
-        .filter((s) => (CHINH_TINH as readonly string[]).includes(s.ten))
-        .slice(0, 2)
-        .map((s) => (s.doSang ? `${s.ten} (${k.doSang[s.doSang] ?? s.doSang})` : s.ten))
-        .join(', '),
-      vong: [m.cung.coTuan ? 'Tuần' : null, m.cung.coTriet ? 'Triệt' : null].filter(Boolean).join(' + '),
-    }));
-
-  for (const [loai, ds] of [
-    ['giai-doan', cacGiaiDoan(laSo, namXem, 'vi')],
-    ['thang', cacThang(laSo, namXem, null, 'vi')],
-  ] as const) {
-    const r = await sinhMocHanhTrinh({ laSo, loai, moc: doi(ds), namXem, thangXem });
-    kiem(`[${loai}] sinh được`, r !== null);
-    if (!r) continue;
-    const cau = Object.values(r.noiDung);
-    console.log(`  ${loai}: ${cau.length}/${ds.length} mốc`);
-    for (const c of cau.slice(0, 3)) console.log(`    ${c}`);
-    kiem(`[${loai}] phủ được ít nhất 3/4 số mốc`, cau.length >= Math.ceil((ds.length * 3) / 4), cau.length);
-    kiem(`[${loai}] không câu nào ra lệnh`, !cau.some((c) => RA_LENH.test(c)));
-    const trung = soMoTrung(cau);
-    // Ngưỡng đặt ở dưới một nửa: gpt-4o-mini không giữ được mức chặt hơn,
-    // mà bài kiểm đỏ lúc được lúc không thì không ai còn đọc nó nữa.
-    const tranTrung = Math.floor(ds.length / 2);
-    kiem(`[${loai}] dưới ${tranTrung} mốc mở giống nhau`, trung < tranTrung, trung);
   }
 
   console.log(

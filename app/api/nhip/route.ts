@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { canDangNhap } from '@/lib/auth/cong';
-import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/be-mat-ngan';
+import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/viet-hanh-trinh';
 import { bamLaSo } from '@/lib/rag/nhat-ky';
 import { duocVietBaiNgan } from '@/lib/gioi-han-toc-do';
 import { kyTheoNgay, layHoacSinh } from '@/lib/rag/noi-dung-ai';
@@ -15,11 +15,9 @@ import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 /**
  * "Điều đang chuyển động" — phần chữ của Hành trình, do model viết.
  *
- * Nhịp hành động (Tiến / Giữ / Rà soát / Thu hẹp) KHÔNG do model chọn. Nó đếm
- * được từ tương quan cát/hung sau khi trừ Tuần/Triệt, nên để luật quyết và đưa
- * xuống cho model như một ràng buộc. Model chỉ viết ba chuyển động quanh nó.
- * Để model tự chọn nhịp là mở đường cho hai lần đọc ra hai kết luận trái nhau
- * trên cùng một lá số.
+ * Tốt hay khó KHÔNG do model chọn: `docQuang` đọc từ Tứ Hoá của quãng, cùng phép
+ * mà chat dùng, rồi đưa cho model những câu đã thành lời. Để model tự chọn là mở
+ * đường cho hai lần đọc ra hai kết luận trái nhau trên cùng một lá số.
  *
  * Khoá đệm đổi theo đúng cấp đang xem, nên "Điều đang chuyển động" của trang
  * chính tự nhảy sang bài mới khi sang tháng âm lịch kế tiếp, còn trong tháng thì
@@ -97,7 +95,6 @@ export async function POST(req: Request) {
         cap,
         namXem,
         thangXem,
-        nhip: bai.nhip.nhan,
       });
       return kq ? { noiDung: kq.noiDung, provider: kq.provider, model: kq.model, phienBan: kq.phienBan } : null;
     }

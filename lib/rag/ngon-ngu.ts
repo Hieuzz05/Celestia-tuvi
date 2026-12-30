@@ -219,6 +219,8 @@ export const RO_RI_RAG: readonly string[] = [
   'do lien quan',
 ];
 
+export const HE_PHAI_CO_DAU: Record<string, RegExp> = { 'nam phai': /(?<![\p{L}\p{M}])nam phái(?![\p{L}\p{M}])/iu, 'bac phai': /(?<![\p{L}\p{M}])bắc phái(?![\p{L}\p{M}])/iu };
+
 /**
  * Mọi cụm 1–5 từ có trong văn bản.
  *
@@ -534,7 +536,8 @@ export function soatNgonNgu(
 
   // Rò rỉ RAG là lỗi nặng nhất: nó phá đúng cam kết sản phẩm, và người dùng
   // nhìn thấy ngay. Chặn, không cảnh báo.
-  const roRi = dem(cum, RO_RI_RAG);
+  // Bỏ dấu xong "tiền bạc, phải" trùng tên hệ phái, nên hai cụm ấy phải khớp cả dấu.
+  const roRi = dem(cum, RO_RI_RAG).filter((c) => HE_PHAI_CO_DAU[c]?.test(van) ?? true);
   if (roRi.length) {
     loi.push({
       ma: 'lo-nguon-rag',

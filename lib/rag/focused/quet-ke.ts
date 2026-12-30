@@ -25,7 +25,7 @@ export interface DiemQuet {
 
 export type ChamQuet = (nam: number, thangAm?: number) => DiemQuet;
 
-const HUONG_CUA_MA: Record<MaHan, HuongNghieng> = {
+export const HUONG_CUA_MA: Record<MaHan, HuongNghieng> = {
   'tot-ro': 'thuan-ro', tot: 'thuan-nhe', 'hai-mat': 'can-bang', 'tu-lam': 'can-bang', 'co-nguoi-giup': 'can-bang',
   'khong-dong': 'can-bang', xau: 'can-nhe', 'xau-ro': 'can-ro',
 };

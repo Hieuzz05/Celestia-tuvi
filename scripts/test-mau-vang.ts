@@ -87,7 +87,6 @@ console.log('\n== SÁU BỀ MẶT ĐỀU CÓ CHỖ CẮM ==\n');
     ['bai-dai', 'lib/rag/bai-dai.ts'],
     ['bang-linh-vuc', 'lib/rag/bang-linh-vuc.ts'],
     ['be-mat-ngan', 'lib/rag/be-mat-ngan.ts'],
-    ['moc-hanh-trinh', 'lib/rag/moc-hanh-trinh.ts'],
     ['chat', 'lib/rag/prompt-co-can-cu.ts'],
   ];
   for (const [ten, tep] of TEP) {

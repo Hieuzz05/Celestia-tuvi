@@ -132,24 +132,32 @@ const TEN_SAO = [...new Set([...Object.keys(NET_CHINH_TINH), ...Object.values(KH
 
 export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la';
 
-/** Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài */
-export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
-  // Model trả nguyên khối JSON của đường cũ thì cũng như chưa có câu trả lời
-  if (van.trim().length < 60 || /^\s*(?:```|[{[])|"answer"\s*:/u.test(van)) return ['rong'];
+/**
+ * Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài.
+ * Chat và trang Hành trình dùng chung; `biet` là mọi chữ đã đưa cho model.
+ */
+export function soatChuyenKe(van: string, kho: { chuyen: readonly { sao: string; hoa: string }[]; biet: string }): LoiKe[] {
+  const { chuyen, biet } = kho;
   const loi = new Set<LoiKe>();
-  const duoc = new Set(de.chuyen.map((c) => c.sao));
-  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung)].join('\n');
+  const duoc = new Set(chuyen.map((c) => c.sao));
   for (const s of TEN_SAO) if (van.includes(s) && !duoc.has(s) && !biet.includes(s)) loi.add('sao-la');
 
-  const hop = new Set(de.chuyen.map((c) => `${c.sao}|${c.hoa}`));
+  const hop = new Set(chuyen.map((c) => `${c.sao}|${c.hoa}`));
   const saoRe = new RegExp(`(${TEN_SAO.join('|')})\\s+(?:lại\\s+|còn\\s+|cũng\\s+|đang\\s+)?(?:mang\\s+)?(?:Hóa|Hoá)\\s+(Lộc|Quyền|Khoa|Kỵ)`, 'gu');
   for (const m of van.matchAll(saoRe)) {
     if (!hop.has(`${m[1]}|Hóa ${m[2]}`) && !new RegExp(`${m[1]} (?:mang )?H[óo][aá] ${m[2]}`, 'u').test(biet)) loi.add('hoa-sai');
   }
-  const namBiet = new Set(`${v.cauHoi} ${de.nguoiHoi} ${v.moc} ${biet}`.match(/(?:19|20)\d{2}/g) ?? []);
+  const namBiet = new Set(biet.match(/(?:19|20)\d{2}/g) ?? []);
   for (const n of van.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) ?? []) if (!namBiet.has(n)) loi.add('nam-la');
   if (/[\p{Script=Han}\p{Script=Cyrillic}\p{Script=Hangul}\p{Script=Hiragana}]/u.test(van)) loi.add('tieng-la');
   return [...loi];
+}
+
+export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
+  // Model trả nguyên khối JSON của đường cũ thì cũng như chưa có câu trả lời
+  if (van.trim().length < 60 || /^\s*(?:```|[{[])|"answer"\s*:/u.test(van)) return ['rong'];
+  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung), v.cauHoi, de.nguoiHoi, v.moc].join('\n');
+  return soatChuyenKe(van, { chuyen: de.chuyen, biet });
 }
 
 /** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, và gọi tên cung khi sao không nằm ở cung gốc ấy */

@@ -83,6 +83,8 @@ jobs:
         run: npx tsx scripts/test-nghia-sao-hoa.ts
       - name: De ke chuyen han - khong nhan noi bo, moi cau la cau noi
         run: npx tsx scripts/test-ke-han.ts
+      - name: Hanh trinh khop chat, loi thuong (CELES-120)
+        run: npx tsx scripts/test-hanh-trinh.ts
       - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)
         run: npx tsx scripts/test-nam-nay.ts
       - name: Câu hỏi đọc đúng phần của lá số (tính cách đọc lá số gốc, nhiều năm đọc đại vận, hai năm đọc từng năm)

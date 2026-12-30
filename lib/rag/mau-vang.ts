@@ -41,7 +41,6 @@ export type BeMatMau =
   | 'bai-dai'
   | 'bang-linh-vuc'
   | 'be-mat-ngan'
-  | 'moc-hanh-trinh'
   | 'chat';
 
 /**

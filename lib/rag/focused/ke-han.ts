@@ -152,7 +152,7 @@ function roiVao(c: ChamGom, laSo: LaSo, nhom: NhomChuyen): string {
   return c.chinh.quanHe === 'ngay-cung' ? `rơi đúng vào ${TEN_CHUYEN[nhom]}` : `chiếu thẳng vào ${TEN_CHUYEN[nhom]}`;
 }
 
-function keChuyen(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string, toiDa: number): ChuyenKe[] {
+export function keChuyen(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string, toiDa: number): ChuyenKe[] {
   const daKe = new Set<string>();
   return chonChuyen(d, toiDa).flatMap((c) => {
     const chuyen = chuyenCua(c.sao, c.hoa, nhom);
@@ -198,9 +198,18 @@ function netNguoi(laSo: LaSo): string | null {
 
 
 
-function docChung(b: BanLop, cap: CapHoi) {
+/** Trẻ con chưa có việc làm, tiền riêng hay chuyện vợ chồng, đọc những chuyện ấy ra là nói sai người */
+const NHOM_TRE_EM: NhomChuyen[] = ['hoc', 'khoe', 'chaMe', 'ban', 'long'];
+
+export function laTreEm(b: BanLop, cap: CapHoi): boolean {
+  return cap === 'dai-van' ? (b.daiVan?.tuTuoi ?? 99) < 12 : b.tuoiAm < 16;
+}
+
+/** Hỏi chung về một quãng: chuyện tốt nhất và chuyện khó nhất. Trang Hành trình đọc cùng hàm này. */
+export function docChung(b: BanLop, cap: CapHoi) {
   const doc = (nhom: NhomChuyen) => ({ nhom, d: docCungTheoLop(b, cap, CUNG_CUA_NHOM[nhom]) });
-  const ds = NHOM_HOI_CHUNG.map(doc);
+  const tre = laTreEm(b, cap);
+  const ds = (tre ? NHOM_TRE_EM : NHOM_HOI_CHUNG).map(doc);
   const xep = [...ds].sort((x, y) => hangCua(y.d) - hangCua(x.d));
   const cuoi = xep[xep.length - 1];
   // Chuyện nổi nhất: chỗ bị chạm nặng nhất và có câu để kể, bất kể tốt xấu
@@ -208,7 +217,7 @@ function docChung(b: BanLop, cap: CapHoi) {
   const nhat = (xs: typeof ds) => [...xs].sort((x, y) => nang(y) - nang(x))[0];
   const chung = nhat(ds);
   // Các chuyện hay hỏi đều không bị chạm thì tìm sang những chuyện còn lại
-  const dau = nang(chung) > 0 ? chung : nhat([chung, ...NHOM_CHUYEN.filter((n) => !NHOM_HOI_CHUNG.includes(n)).map(doc)]);
+  const dau = nang(chung) > 0 || tre ? chung : nhat([chung, ...NHOM_CHUYEN.filter((n) => !NHOM_HOI_CHUNG.includes(n)).map(doc)]);
   return { cuoi, tot: PHIA[xep[0].d.ma] > 0 ? xep[0] : null, xau: PHIA[cuoi.d.ma] < 0 ? cuoi : null, dau };
 }
 

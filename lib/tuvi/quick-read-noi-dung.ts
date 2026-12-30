@@ -1,4 +1,3 @@
-import type { HuongQuang } from './luan-han';
 /**
  * Nội dung chữ cho Quick Read, tách theo ngôn ngữ.
  *
@@ -269,27 +268,14 @@ export interface KhuonChu {
   };
   /** Chữ cho màn luận hạn chi tiết của Hành trình */
   luanHan: {
-    nhipTien: string;
-    nhipGiu: string;
-    nhipRaSoat: string;
-    nhipThuHep: string;
-    nhipTienMo: string;
-    nhipTienNheMo: string;
-    nhipGiuMo: string;
-    nhipRaSoatMo: string;
-    nhipThuHepMo: string;
     nhipHanhDong: string;
     nhomTongHop: string;
     chuDeChinh: string;
-    tieuDeGiaiDoan: string;
-    tieuDeNam: string;
-    tieuDeThang: string;
     subline: string;
     tanDung: string;
     luuY: string;
     tanDungTrong: string;
     luuYTrong: string;
-    nenLop: string;
     lopDaiVan: string;
     lopNam: string;
     lopThang: string;
@@ -302,30 +288,6 @@ export interface KhuonChu {
     nhomQuyTac: string;
     quyTacMo: string;
     linhVuc: Record<string, { nhan: string; cung: string }>;
-    taiO: string;
-    /** Dòng "nên tận dụng" — nói nét sao tạo ra gì, thay vì đọc tên sao */
-    netThuan: readonly string[];
-    /** Dòng "nên lưu ý" cho sao vốn mang lực cản */
-    netCan: readonly string[];
-    /** Dòng "nên lưu ý" cho CHÍNH TINH: nét của nó là điểm mạnh, chỗ vướng nằm ở lúc nó quá tay */
-    netCanChinh: readonly string[];
-    chamVao: readonly string[];
-    khongChamVao: readonly string[];
-    /** Tuần / Triệt bẻ bớt phần tốt của sao sáng — nhóm lưu ý */
-    tuanTrietCau: string;
-    /** Tuần / Triệt giải bớt phần xấu của sao hãm — nhóm thuận (HS:4252, KL:1163) */
-    tuanTrietGiaiCau: string;
-    /** Triệt trên cung trống đang có sát tinh: chắn luôn điều tốt từ ngoài */
-    tuanTrietChanCau: string;
-    /** Tuần / Triệt ở cung Tật Ách */
-    tuanTrietTatAchCau: string;
-    linhVucCo: readonly string[];
-    linhVucTrong: string;
-    /** Câu trạng thái viết riêng cho từng lĩnh vực và từng chiều; bản không có thì dùng ba câu chung dưới */
-    trangThaiTheoLinhVuc?: Record<string, Record<HuongQuang, string>>;
-    trangThaiThuan?: string;
-    trangThaiCan?: string;
-    trangThaiCanBang?: string;
     khongThayTheYTe: string;
   };
   /** Chữ cho bảng luận giải 8 lĩnh vực của người đã đăng nhập */
@@ -383,7 +345,6 @@ export interface KhuonChu {
     chuDeCo: readonly string[];
     chuDeTrong: string;
     /** Câu thứ hai của một mốc: nét dùng được ở quãng đó, để mười mốc không giống hệt nhau */
-    chuDeNet: readonly string[];
     nhipNhom: string;
     nhipTieuDe: string;
     nhipGiaiDoan: string;
@@ -825,43 +786,17 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'Trong một năm, mỗi tháng lại ứng vào một cung. Tháng {thang} năm {nam} rơi vào cung {cung}, nên chuyện của cung đó dễ nổi lên trong khoảng thời gian ngắn này.',
     },
     luanHan: {
-      nhipTien: 'Tiến',
-      nhipGiu: 'Giữ nhịp',
-      nhipRaSoat: 'Rà soát',
-      nhipThuHep: 'Thu hẹp',
-      /*
-       * Bốn câu này người dùng đọc thẳng trên màn Hành trình, nên chúng phải là
-       * tiếng Việt chứ không phải sổ sách của engine.
-       *
-       * Bản cũ viết "các yếu tố thuận đang nhiều hơn yếu tố cản" — đúng về mặt
-       * kế toán và vô nghĩa với người đọc: "yếu tố" là yếu tố nào, và họ tra ở
-       * đâu? Cùng một lỗi đã rò ra mặt trước ở khối chat, và nó có gốc ở đây.
-       */
-      nhipTienMo:
-        'Quãng này mở hơn là khép: việc đẩy ra thường có chỗ đi, ít gặp cửa đóng. Đẩy đúng chỗ bạn vốn mạnh thì đi được xa hơn bình thường.',
-      nhipTienNheMo:
-        'Quãng này nghiêng về mở, dù không phải chỗ nào cũng trơn. Chọn một hai việc chắc tay mà đẩy sẽ hợp hơn đẩy tất cả cùng lúc.',
-      nhipGiuMo:
-        'Không có chiều nào thắng hẳn chiều nào. Giữ nguyên guồng đang chạy thường có lợi hơn mở thêm một mặt trận mới.',
-      nhipRaSoatMo:
-        'Có vài chỗ cần kiểm lại trước khi đi tiếp. Không phải dừng, mà là xem lại thứ mình đang dựa vào.',
-      nhipThuHepMo:
-        'Quãng này khép hơn là mở: việc dễ tắc ở đoạn giữa, và thứ đang dàn mỏng là thứ tốn sức nhất. Thu gọn lại thường đỡ mệt hơn cố giữ hết.',
       chuDeChinh: 'Chủ đề chính',
-      tieuDeGiaiDoan: 'Một quãng dài nghiêng về {chuDe}',
-      tieuDeNam: 'Năm {nam}: {chuDe} là thứ dễ nổi lên',
-      tieuDeThang: 'Tháng {thang}/{nam}: nhịp ngắn xoay quanh {chuDe}',
       subline:
-        'Dưới đây là điều đáng chú ý trong quãng này, và những gì đã dẫn Celes tới nhận định đó.',
+        'Những chuyện đáng chú ý nhất, kèm lý do Celes nghĩ vậy.',
       tanDung: 'Nên tận dụng',
       luuY: 'Nên lưu ý',
       tanDungTrong:
-        'Quãng này không có chỗ dựa nào nổi hẳn lên — thường là lúc kết quả đến từ việc làm đều, không từ cơ hội bất ngờ.',
+        'Không có cơ hội nào đặc biệt để tranh thủ. Việc gì đang làm thì cứ làm đều.',
       luuYTrong:
-        'Không có chỗ vướng nào nổi hẳn lên. Điều dễ hỏng nhất trong một quãng như vậy lại là chủ quan.',
-      nhipHanhDong: 'Nhịp hành động',
+        'Không thấy chuyện gì phải lo.',
+      nhipHanhDong: 'Nói gọn là',
       nhomTongHop: 'Nếu ghép lại',
-      nenLop: 'Nền của quãng này',
       lopDaiVan: 'Quãng {tu}–{den} tuổi tại {cung}',
       lopNam: 'Năm {nam} tại {cung}',
       lopThang: 'Tháng {thang} tại {cung}',
@@ -882,97 +817,7 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
         'suc-khoe': { nhan: 'Sức khoẻ & năng lượng', cung: 'Tật Ách' },
         'tinh-than': { nhan: 'Đời sống tinh thần', cung: 'Phúc Đức' },
       },
-      taiO: 'tại',
-      netThuan: [
-        'Ở phần {chuDe}, thứ đang đỡ bạn là chuyện {net}.',
-        'Phần {chuDe} đang có chỗ dựa: {net}.',
-        'Cái chạy thuận trong quãng này nằm ở {chuDe}, cụ thể là {net}.',
-      ],
-      netCan: [
-        'Ở phần {chuDe}, chỗ dễ vướng là chuyện {net}.',
-        'Phần {chuDe} là nơi phải giữ ý: {net}.',
-        'Chỗ tiêu sức trong quãng này nằm ở {chuDe}, cụ thể là {net}.',
-      ],
-      netCanChinh: [
-        'Ở phần {chuDe}, chỗ cần canh là lúc quá tay với nét {net}.',
-        'Phần {chuDe} vướng không phải vì thiếu sức, mà vì dùng quá liều cái nết {net}.',
-        'Trong quãng này, {chuDe} là nơi điểm mạnh dễ quay ra làm khó chính bạn: {net}.',
-      ],
-      chamVao: [
-        ' Đây là một trong những phần có nhiều chuyển động của quãng này.',
-        ' Quãng này chạm thẳng tới đây, nên chuyện ở phần này dễ hiện ra rõ.',
-        ' Thay đổi ở phần này dễ nhận ra trong quãng này.',
-      ],
-      khongChamVao: [
-        ' Thay đổi ở đây thường đến từ từ, không dồn dập.',
-        ' Phần này không phải nơi xáo trộn nhiều trong quãng này.',
-        ' Đây chưa phải phần thay đổi nhiều nhất của quãng này.',
-      ],
-      tuanTrietCau: '{ten} đóng tại {cung} bẻ bớt phần tốt của sao sáng ở đó — {chuDe} thường chậm hiện ra đúng lúc cần',
-      tuanTrietGiaiCau: '{ten} đóng tại {cung} giải bớt phần khó của sao hãm ở đó — {chuDe} nhẹ hơn mức các sao ấy báo',
-      tuanTrietChanCau: '{ten} đóng tại {cung} chắn luôn điều tốt từ ngoài tới, nên {chuDe} cần đi chậm và chắc',
-      tuanTrietTatAchCau: '{ten} đóng tại {cung}: bệnh nặng, tai nạn lớn được giảm nhẹ. Có dấu hiệu bất thường thì vẫn nên đi khám',
-      linhVucCo: [
-        '{trangThai}.{them}',
-      ],
-      linhVucTrong: 'Phần {nhan} không đọc được từ lá số này.',
-      /*
-       * Những câu này hiện thẳng trên màn Hành trình, mỗi lĩnh vực một câu, dưới tên lĩnh vực.
-       * Viết riêng từng lĩnh vực: một câu chung "việc ở đây hay tắc ở đoạn giữa" đứng dưới
-       * Sức khoẻ hay Gia đình là câu vô nghĩa (CELES-29).
-       *
-       * Bản cũ viết "các yếu tố đang đỡ nhiều hơn cản" — người đọc không tra
-       * được "yếu tố" nào và không đối chiếu được gì. Cổng ngôn ngữ giờ CHẶN
-       * đúng cách nói ấy, và bộ kiểm bắt được nó ở chính đây.
-       *
-       * Viết lại thành thứ QUAN SÁT ĐƯỢC: nói việc ở phần đó chạy ra sao, chứ
-       * không nói về sổ sách của engine.
-       */
-      trangThaiTheoLinhVuc: {
-        'cong-viec': {
-          'thuan-ro': 'Công việc đang thuận: việc bạn đưa ra dễ được nhận, công bỏ ra thấy được kết quả',
-          'thuan-nhe': 'Công việc khá thuận, phần lớn việc đi đến nơi dù vẫn có đoạn phải làm lại',
-          'can-bang': 'Công việc chưa nghiêng hẳn về thuận hay vướng, kết quả tuỳ nhiều vào cách bạn làm',
-          'can-nhe': 'Công việc hơi vướng: dễ chậm hơn dự tính và hay phải sửa lại giữa chừng',
-          'can-ro': 'Công việc vướng rõ: dễ chậm, dễ bị đổi ý, nên chừa thêm thời gian cho việc quan trọng',
-        },
-        'tai-chinh': {
-          'thuan-ro': 'Tiền bạc đang thuận: tiền vào đều hơn và dễ giữ lại hơn',
-          'thuan-nhe': 'Tiền bạc khá thuận: thu chi dễ thở hơn, dù vẫn có lúc phải chi ngoài dự tính',
-          'can-bang': 'Tiền bạc chưa nghiêng hẳn về thuận hay vướng, giữ được bao nhiêu tuỳ nhiều vào cách bạn chi',
-          'can-nhe': 'Tiền bạc hơi vướng: tiền dễ về chậm hơn hẹn, hoặc vào rồi lại ra nhanh',
-          'can-ro': 'Tiền bạc vướng rõ: dễ hụt khoản đang chờ hoặc phải chi ngoài dự tính, nên giữ sẵn một khoản phòng khi cần',
-        },
-        'tinh-cam': {
-          'thuan-ro': 'Tình cảm đang thuận: dễ hiểu nhau, chuyện để lâu cũng dễ nói ra hơn',
-          'thuan-nhe': 'Tình cảm khá thuận, dễ nhường nhau hơn dù vẫn có lúc lệch ý',
-          'can-bang': 'Tình cảm chưa nghiêng hẳn về thuận hay vướng, gần hay xa tuỳ nhiều vào cách nói với nhau',
-          'can-nhe': 'Tình cảm hơi vướng: dễ hiểu lầm, chuyện nhỏ cũng có thể phải nói đi nói lại',
-          'can-ro': 'Tình cảm vướng rõ: dễ giận nhau hoặc xa cách, chuyện lớn nên nói kỹ trước khi quyết',
-        },
-        'gia-dinh': {
-          'thuan-ro': 'Chuyện cha mẹ, gia đình đang thuận: trong nhà dễ đồng lòng, lúc cần thì có người đỡ',
-          'thuan-nhe': 'Chuyện cha mẹ, gia đình khá thuận, có việc thì vẫn ngồi lại nói được với nhau',
-          'can-bang': 'Chuyện cha mẹ, gia đình chưa nghiêng hẳn về thuận hay vướng, êm hay không tuỳ nhiều vào cách mỗi người nhường nhau',
-          'can-nhe': 'Chuyện cha mẹ, gia đình hơi vướng: dễ khác ý với người lớn, hoặc có việc nhà cần bạn để tâm thêm',
-          'can-ro': 'Chuyện cha mẹ, gia đình vướng rõ: dễ bất đồng hoặc phải gánh thêm việc nhà, nên chia việc sớm với người thân',
-        },
-        'suc-khoe': {
-          'thuan-ro': 'Sức khoẻ đang ổn: ngủ nghỉ đủ là lại sức nhanh',
-          'thuan-nhe': 'Sức khoẻ khá ổn, có lúc xuống sức nhưng lấy lại được',
-          'can-bang': 'Sức khoẻ chưa nghiêng hẳn về bên nào, khoẻ hay mệt tuỳ nhiều vào giấc ngủ và giờ giấc',
-          'can-nhe': 'Sức khoẻ hơi yếu đi: dễ mệt và lâu lại sức hơn thường ngày',
-          'can-ro': 'Sức khoẻ là phần cần giữ: dễ xuống sức, thấy mệt kéo dài thì nên nghỉ sớm và đi khám',
-        },
-        'tinh-than': {
-          'thuan-ro': 'Tinh thần đang nhẹ: dễ thấy yên trong lòng, họ hàng cũng là chỗ dựa được',
-          'thuan-nhe': 'Tinh thần khá nhẹ, có lúc lo nghĩ nhưng gỡ ra được',
-          'can-bang': 'Tinh thần chưa nghiêng hẳn về bên nào, yên hay bận lòng tuỳ nhiều vào việc bạn có chừa thời gian cho mình không',
-          'can-nhe': 'Tinh thần hơi nặng: dễ lo nghĩ nhiều, khó thấy yên dù việc bên ngoài vẫn chạy',
-          'can-ro': 'Tinh thần là phần nặng rõ: dễ lo âu hoặc thấy một mình, nên có người để nói chuyện',
-        },
-      },
-      khongThayTheYTe: 'Phần sức khoẻ nói về nhịp sống và mức năng lượng, không thay thế tư vấn y tế.',
+      khongThayTheYTe: 'Phần sức khoẻ chỉ để bạn để ý hơn tới người mình, không thay cho lời bác sĩ.',
     },
     luanSau: {
       linhVuc: {
@@ -1145,21 +990,16 @@ export const KHUON: Record<NgonNguDoc, KhuonChu> = {
       thangNhan: 'Tháng {thang} âm',
       tuoiAm: 'tuổi âm {tuoi}',
       chuDeCo: [
-        'Nghiêng về {chuDe}.',
-        'Trọng tâm rơi vào {chuDe}.',
-        'Quãng này xoay quanh {chuDe}.',
+        'Bạn để tâm nhiều tới {chuDe}.',
+        'Chuyện chiếm nhiều tâm trí bạn là {chuDe}.',
+        'Bạn hay phải nghĩ về {chuDe}.',
       ],
-      chuDeNet: [
-        'Nét dùng được nhất ở đây là {net}.',
-        'Thứ đỡ bạn trong quãng đó thường là {net}.',
-        'Phần này hay bật lên qua chuyện {net}.',
-      ],
-      chuDeTrong: 'Quãng này không có chủ đề nào nổi hẳn lên — thường là lúc mọi thứ giữ nhịp cũ.',
-      nhipNhom: 'Điều đang chuyển động',
+      chuDeTrong: 'Không có chuyện gì lớn hơn hẳn những chuyện khác.',
+      nhipNhom: 'Bạn đang ở đâu',
       nhipTieuDe: 'Tháng {thang} âm lịch năm {nam} của bạn',
-      nhipGiaiDoan: 'Bạn đang trong quãng {tu}–{den} tuổi, trọng tâm nghiêng về {chuDe}.',
-      nhipNam: 'Riêng năm {nam}, chủ đề dễ nổi lên là {chuDe}.',
-      nhipThang: 'Trong tháng {thang} âm ({khoang} dương lịch), phần dễ được nhắc tới là {chuDe}.',
+      nhipGiaiDoan: 'Từ {tu} tới {den} tuổi, bạn để tâm nhiều nhất tới {chuDe}.',
+      nhipNam: 'Riêng năm {nam}, bạn hay phải nghĩ về {chuDe}.',
+      nhipThang: 'Tháng {thang} âm ({khoang} dương lịch) thì tới lượt {chuDe}.',
     },
     tenCung: TEN_CUNG_VI,
   },

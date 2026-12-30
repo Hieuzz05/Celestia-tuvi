@@ -12,7 +12,7 @@ import { cacChuLopHan, cacLoiHoaLopHan, loiChuLopHan, type BangHoaLoi } from '..
  * `chonChip` lọc chip (không đụng `answer`).
  */
 
-import { RO_RI_RAG } from '../ngon-ngu';
+import { HE_PHAI_CO_DAU, RO_RI_RAG } from '../ngon-ngu';
 import { rapManh, tachManh, type ManhVanBan } from '../sua-chua';
 import { boDau, tenBiaChan } from '../thuc-the';
 import type { NghiengVe } from '../nghieng-ve';
@@ -84,12 +84,6 @@ export interface NguCanhKiem {
 export const soAmTiet = (s: string) => s.split(/[^\p{L}\p{M}\d]+/u).filter(Boolean).length;
 
 const re = (mau: string, co = 'iu') => new RegExp(`(?<![\\p{L}\\p{M}])(?:${mau})(?![\\p{L}\\p{M}])`, co);
-
-/**
- * Hai cụm hệ phái của `RO_RI_RAG` bỏ dấu xong trùng chữ thường: "tiền bạc phải" → "bac phai",
- * "năm phải" → "nam phai" (eval I: bắt nhầm, phải viết lại). Ở Focused chỉ tính khi văn có dấu đúng.
- */
-const HE_PHAI_CO_DAU: Record<string, RegExp> = { 'nam phai': re('nam phái'), 'bac phai': re('bắc phái') };
 
 /** Mọi cụm 1–5 từ của chuỗi đã bỏ dấu — khớp theo TỪ, như `ngon-ngu.ts`. */
 function cumTu(s: string): Set<string> {
