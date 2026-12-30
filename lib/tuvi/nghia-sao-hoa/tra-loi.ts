@@ -13,7 +13,7 @@ import { TRA_LOI_KHAC } from './tra-loi-khac';
 export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   minh: {
     'tot-ro': '{moc} bạn được nhiều hơn mất: việc tới đúng lúc, và có người sẵn lòng đứng về phía bạn',
-    tot: '{moc} mọi chuyện của bạn dễ chịu hơn, chuyện mình muốn làm thì làm được',
+    tot: '{moc} mọi chuyện của bạn dễ chịu, chuyện mình muốn làm thì làm được',
     'hai-mat': '{moc} bạn được một chuyện và phải trả giá ở một chuyện khác, khó mà có cả hai',
     'tu-lam': '{moc} bạn bận hơn và phải tự quyết nhiều chuyện hơn',
     'co-nguoi-giup': '{moc} bạn không có chuyện gì quá lớn, mà lúc cần thì có người giúp',
@@ -42,7 +42,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
     'xau-ro': '{moc} chuyện học thi của bạn dễ không như ý, có thể phải làm lại một lần',
   },
   tien: {
-    'tot-ro': '{moc} tiền bạc của bạn khá lên thấy rõ, kiếm được nhiều hơn trước',
+    'tot-ro': '{moc} bạn kiếm tiền tốt, làm tới đâu thấy tiền tới đó',
     tot: '{moc} tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó',
     'hai-mat': '{moc} tiền vào được mà ra cũng nhanh, đếm lại chưa chắc đã dư hơn',
     'tu-lam': '{moc} bạn kiếm được, nhưng phải tự tay làm nhiều hơn mới có',
@@ -53,7 +53,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   tinh: {
     'tot-ro': '{moc} hai người gần nhau hơn hẳn, chuyện lớn cũng ngồi xuống tính được với nhau',
-    tot: '{moc} chuyện hai người dễ chịu hơn, nói với nhau được nhiều hơn',
+    tot: '{moc} chuyện hai người dễ chịu, có gì cũng nói được với nhau',
     'hai-mat': '{moc} hai người thương nhau thật mà cãi nhau cũng thật, vui đó rồi giận đó',
     'tu-lam': '{moc} người ấy muốn việc gì cũng theo ý mình, nên hai người dễ cãi nhau chuyện ai quyết',
     'co-nguoi-giup': '{moc} hai người có giận cũng mau làm lành, vì còn nói chuyện tử tế được với nhau',
@@ -83,7 +83,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   khoe: {
     'tot-ro': '{moc} người bạn khoẻ ra, ăn ngủ được và làm việc có sức',
-    tot: '{moc} sức khoẻ của bạn khá hơn, có mệt thì nghỉ một hôm là lại',
+    tot: '{moc} sức khoẻ của bạn ổn, có mệt thì nghỉ một hôm là lại',
     'hai-mat': '{moc} bạn khoẻ đủ để làm nhiều, và cũng vì làm nhiều quá nên hay mệt',
     'tu-lam': '{moc} bạn dễ làm quá sức, tới lúc người mệt mới chịu dừng',
     'co-nguoi-giup': '{moc} bạn có ốm vặt thì cũng tìm ra nguyên nhân sớm và chữa được',
@@ -93,7 +93,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   chaMe: {
     'tot-ro': '{moc} cha mẹ bạn có chuyện vui, và cha mẹ với bạn cũng gần nhau hơn',
-    tot: '{moc} chuyện cha mẹ dễ chịu hơn, nói với nhau được nhiều hơn',
+    tot: '{moc} chuyện cha mẹ dễ chịu, trong nhà có gì cũng nói được với nhau',
     'hai-mat': '{moc} cha mẹ giúp bạn được việc này, đổi lại bạn phải nghe theo ở việc khác',
     'tu-lam': '{moc} cha mẹ muốn bạn làm theo ý cha mẹ, nói qua nói lại là dễ căng',
     'co-nguoi-giup': '{moc} chuyện cha mẹ có người cùng lo với bạn, nên bạn đỡ phải chạy một mình',
@@ -113,7 +113,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   con: {
     'tot-ro': '{moc} con cái cho bạn nhiều chuyện vui, con khá lên thấy rõ',
-    tot: '{moc} chuyện con cái dễ chịu hơn, con chịu nghe và chịu nói',
+    tot: '{moc} chuyện con cái dễ chịu, con chịu nghe và chịu nói',
     'hai-mat': '{moc} con làm bạn vui mà cũng làm bạn tốn công tốn của',
     'tu-lam': '{moc} con có ý riêng và muốn tự quyết, bạn càng ép thì con càng cãi',
     'co-nguoi-giup': '{moc} chuyện con cái có người phụ bạn, con cũng ngoan',
@@ -163,7 +163,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   long: {
     'tot-ro': '{moc} trong lòng bạn nhẹ hơn nhiều, có thời gian cho thứ mình thích',
-    tot: '{moc} bạn thấy dễ chịu hơn, ngủ được và bớt lo vặt',
+    tot: '{moc} bạn thấy dễ chịu, ngủ được và ít lo vặt',
     'hai-mat': '{moc} bạn có chuyện vui mà đầu óc vẫn chưa chịu nghỉ',
     'tu-lam': '{moc} bạn tự đặt cho mình nhiều việc quá, nên khó mà ngồi không',
     'co-nguoi-giup': '{moc} bạn có người để nói chuyện, nên buồn cũng không buồn lâu',

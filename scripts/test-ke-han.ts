@@ -7,6 +7,7 @@
  * Chạy: npx tsx scripts/test-ke-han.ts
  */
 import { lapLaSo } from '../lib/tuvi/ansao';
+import { canhCuaCau, cauTheoCanh, laCaiNhau, TRA_LOI_THEO_CANH, type Canh } from '../lib/rag/focused/cau-theo-canh';
 import { NHOM_CHUYEN } from '../lib/tuvi/nghia-sao-hoa';
 import { cuaSoAmCuaThangDuong } from '../lib/rag/focused/thang-am';
 import { baiGhepSan, dungDeKeHan, loiGoiKeHan, type DauVaoKeHan, type DeKeHan } from '../lib/rag/focused/ke-han';
@@ -71,6 +72,8 @@ async function chay() {
       const san = baiGhepSan(de);
       sach(`ghép sẵn ${i}/${nhom ?? 'chung'}`, san);
       kiem(`ghép sẵn ${i}/${nhom ?? 'chung'}: tự qua được bài soát`, !soatBaiKe(san, de, v).length, soatBaiKe(san, de, v).join());
+      const cacCau = de.chuyen.map((x) => x.cau);
+      kiem(`đề ${i}/${nhom ?? 'chung'}: không kể một chuyện hai lần`, new Set(cacCau).size === cacCau.length, cacCau.join(' / '));
       kiem(`đề ${i}/${nhom ?? 'chung'}: có chuyện để kể`, de.chuyen.length > 0 && de.chuyen.length <= 5, String(de.chuyen.length));
       for (const c of chipKeHan(de, v, 2026)) sach(`chip ${i}`, c);
       const dau = de.traLoi[0];
@@ -99,6 +102,22 @@ async function chay() {
   const nhac = 'Năm Đinh Mùi qua Tết mới bắt đầu';
   kiem('từ 1/1 tới Tết: đề có lời nhắc năm mới chưa bắt đầu', loiGoiKeHan(deTet, tet).user.includes(`- ${nhac}`) && baiGhepSan(deTet).includes(nhac));
   kiem('model quên lời nhắc Tết thì mã thêm vào', chuotBaiKe('Năm nay việc đổi nhiều.', deTet).includes(nhac) && chuotBaiKe('Qua Tết mới tính.', deTet) === 'Qua Tết mới tính.');
+
+  for (const [ten, bai, ma] of [
+    ['hứa chắc', `${san} Chắc chắn 100% bạn sẽ được.`, 'qua-chac'],
+    ['lộ mã nội bộ', `${san} Theo F001 thì đúng vậy.`, 'lo-ma'],
+  ] as const) kiem(`bắt bài ${ten}`, soatBaiKe(bai, de, v).includes(ma), soatBaiKe(bai, de, v).join());
+
+  for (const canh of Object.keys(TRA_LOI_THEO_CANH) as Canh[])
+    for (const ma of Object.keys(TRA_LOI_THEO_CANH[canh]) as (keyof (typeof TRA_LOI_THEO_CANH)[Canh])[]) sach(`cảnh ${canh}/${ma}`, cauTheoCanh(canh, ma, 'năm 2027'));
+  for (const [hoi, nhom, canh] of [
+    ['Tôi vừa mất việc, năm sau có tìm được việc không?', 'viec', 'mat-viec'],
+    ['Tôi có nên nghỉ việc ra mở quán riêng không?', 'viec', 'ra-rieng'],
+    ['Tôi có nên mở quán riêng không?', 'tinh', null],
+    ['Năm sau công việc của tôi thế nào?', 'viec', null],
+  ] as const) kiem(`"${hoi}" nhận cảnh ${canh}`, canhCuaCau(hoi, nhom) === canh, String(canhCuaCau(hoi, nhom)));
+  kiem('cãi nhau với vợ là chuyện hai người', laCaiNhau('Tháng này tôi hay cãi nhau với vợ, có qua được không?'));
+  kiem('cãi nhau với sếp không phải chuyện vợ chồng', !laCaiNhau('Tháng này tôi hay cãi nhau với sếp, có sao không?'));
 
   let lan = 0;
   const hongHet = await chayKeHan({ dauVao: v, mucAnToan: 'NORMAL', namNay: 2026, maCanCu: () => ['F1'], goi: async () => { lan += 1; throw new Error('x'); } });

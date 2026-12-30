@@ -6,7 +6,7 @@ import { docObjectJson } from './doc-json';
 import { soatChuyenKe } from './focused/chay-ke-han';
 import { docQuang, type ChuyenQuang, type DocChuyen, type DocQuang } from './focused/doc-han-cap';
 import { TEN_CHUYEN } from './focused/ke-han';
-import { PHIEN_BAN_NHIP } from './luan-han-theo-lop';
+import { PHIEN_BAN_KE_HAN } from './luan-han-theo-lop';
 
 /**
  * Phần chữ do model viết trên trang Hành trình (CELES-120).
@@ -223,7 +223,7 @@ export async function sinhNhipHanhTrinh(vao: {
       console.warn('[nhip-hanh-trinh] bài model viết không dùng được, trang giữ chữ viết sẵn');
       return null;
     }
-    return { noiDung, provider: kq.provider, model: kq.model, phienBan: { nhip: PHIEN_BAN_NHIP, phuongPhap: PHUONG_PHAP.phienBan } };
+    return { noiDung, provider: kq.provider, model: kq.model, phienBan: { nhip: PHIEN_BAN_KE_HAN, phuongPhap: PHUONG_PHAP.phienBan } };
   } catch (e) {
     console.warn('[nhip-hanh-trinh] gọi model hỏng', e instanceof Error ? e.name : 'loi');
     return null;

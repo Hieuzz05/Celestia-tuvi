@@ -188,6 +188,16 @@ function cauTheoMoc(q: QuetKe, nhomHoi: NhomChuyen | null, tenChuyen: string): s
     return [dau, ketQua(chon, `${loai} đó`), ...(honNua ? [`Đợi được tới ${honNua.ten} thì còn dễ hơn nữa.`] : truoc), ...het];
   }
 
+  // Quãng ít khó nhất lại là quãng không có gì xảy ra: khen nó "đỡ khó" là chưa nói cho người ta biết phải làm sao
+  const trong = TU_CHON.has(nhom) && chon.ma.every((m) => m === 'khong-dong');
+  if (trong) {
+    return [
+      `${khoang(q.tu, q.den)} mình chưa thấy ${loai} nào dễ ${cho}.`,
+      ...(xa ? [`Phải tới ${xa.ten}${tuoi(xa)} mới dễ hơn.`] : []),
+      `Nếu cần làm sớm thì chọn ${chon.ten}: ${loai} đó không có gì cản, nhưng cũng không có ai đỡ, bạn phải tự lo đủ.`,
+      ...het,
+    ];
+  }
   return [
     `${khoang(q.tu, q.den)} mình chưa thấy ${loai} nào dễ ${cho}.`,
     ...(xa ? [`Phải tới ${xa.ten}${tuoi(xa)} mới dễ hơn.`] : []),

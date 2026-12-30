@@ -41,7 +41,7 @@ export const TRA_LOI_KHAC: Record<NhomChuyen, Record<MaHan, string>> = {
   },
   tien: {
     'tot-ro': '{moc} bạn kiếm tiền dễ hơn hẳn, có khoản vào đáng kể',
-    tot: '{moc} bạn đỡ phải lo tiền hơn, làm việc nào cũng có tiền về việc đó',
+    tot: '{moc} bạn không phải lo tiền nhiều, làm ra là có tiền về',
     'hai-mat': '{moc} bạn có thêm tiền, nhưng cũng có thêm chỗ phải tiêu, nên giữ lại không được bao nhiêu',
     'tu-lam': '{moc} tiền của bạn là tiền công sức, làm nhiều thì có nhiều, nghỉ tay là hết',
     'co-nguoi-giup': '{moc} bạn không dư nhiều nhưng cũng không thiếu, cần tính chuyện tiền thì có người góp ý',
@@ -80,14 +80,14 @@ export const TRA_LOI_KHAC: Record<NhomChuyen, Record<MaHan, string>> = {
     'xau-ro': '{moc} chưa phải lúc dễ cho chuyện nhà cửa của bạn, ký vội là dễ thiệt',
   },
   khoe: {
-    'tot-ro': '{moc} bạn thấy trong người khoẻ hơn hẳn, làm cả ngày vẫn còn sức',
+    'tot-ro': '{moc} bạn thấy trong người khoẻ, làm cả ngày vẫn còn sức',
     tot: '{moc} bạn ít ốm hơn, có mệt cũng mau lại sức',
     'hai-mat': '{moc} bạn có sức để làm việc, nhưng cứ làm quá là người lại rã ra',
     'tu-lam': '{moc} bạn hay cố thêm một chút nữa, cố nhiều lần là người đuối',
     'co-nguoi-giup': '{moc} bạn có khó chịu trong người thì đi khám là gặp đúng thầy đúng thuốc',
     'khong-dong': '{moc} người bạn vẫn như trước giờ, chưa có gì phải lo thêm',
     xau: '{moc} người bạn dễ uể oải, thức khuya một hôm là mệt mấy hôm',
-    'xau-ro': '{moc} bạn dễ đau ốm hơn trước, đừng ráng chịu, đi khám sớm cho nhẹ đầu',
+    'xau-ro': '{moc} bạn dễ đau ốm, đừng ráng chịu, đi khám sớm cho nhẹ đầu',
   },
   chaMe: {
     'tot-ro': '{moc} nhà bạn có chuyện mừng về cha mẹ, con cái về nhà cũng vui hơn',

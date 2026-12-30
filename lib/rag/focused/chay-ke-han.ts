@@ -17,6 +17,7 @@ import type { LaSo } from '@/lib/tuvi/ansao';
 import { datMienTruTamLy, type MucAnToan } from '../an-toan';
 import type { ChuDe } from '../planner';
 import { boMarkdown } from '../sua-chua';
+import { chacChanGia, chacThang, cumLoMa, cumLoNguon, PHAN_TRAM } from './kiem';
 import { HAN_CHOT_LUOT_MS, type KetQuaChayFocused, type VetFocused } from './chay';
 import type { DoiTuongCauHoi } from './doi-tuong';
 import { dungDeKeHan, baiGhepSan, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
@@ -130,7 +131,7 @@ export function xetKeHan(v: {
 const TEN_SAO = [...new Set([...Object.keys(NET_CHINH_TINH), ...Object.values(KHO).flatMap((k) => Object.keys(k)), 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Mã', 'Lộc Tồn', 'Thái Tuế', 'Bạch Hổ', 'Tang Môn', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Thiên Khôi', 'Thiên Việt'])]
   .sort((a, b) => b.length - a.length);
 
-export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la';
+export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la' | 'thang-la' | 'qua-chac' | 'lo-nguon' | 'lo-ma';
 
 /**
  * Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài.
@@ -156,8 +157,16 @@ export function soatChuyenKe(van: string, kho: { chuyen: readonly { sao: string;
 export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
   // Model trả nguyên khối JSON của đường cũ thì cũng như chưa có câu trả lời
   if (van.trim().length < 60 || /^\s*(?:```|[{[])|"answer"\s*:/u.test(van)) return ['rong'];
-  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung), v.cauHoi, de.nguoiHoi, v.moc].join('\n');
-  return soatChuyenKe(van, { chuyen: de.chuyen, biet });
+  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung), v.cauHoi, de.nguoiHoi, v.moc, de.nhacTet ?? ''].join('\n');
+  const loi = soatChuyenKe(van, { chuyen: de.chuyen, biet });
+  // Tháng, ngày cụ thể mà đề không đưa là mốc model tự nghĩ ra
+  const mocCua = (s: string) => [...s.matchAll(/(?<![\p{L}])tháng (\d{1,2})(?!\d)|(?<!\d)(\d{1,2}\/\d{1,2})(?!\d)/giu)].map((m) => m[1] ?? m[2]);
+  const mocBiet = new Set(mocCua(biet));
+  if (mocCua(van).some((m) => !mocBiet.has(m))) loi.push('thang-la');
+  if ((v.cap === 'thang' ? chacThang(van) : chacChanGia(van)) || PHAN_TRAM.test(van)) loi.push('qua-chac');
+  if (van.split(/(?<=[.!?])\s+/u).some((c) => cumLoNguon(c))) loi.push('lo-nguon');
+  if (cumLoMa(van, {})) loi.push('lo-ma');
+  return loi;
 }
 
 /** Tên cung giữ nguyên như trên lá số; model hay dịch luôn cả tên ("cung Cha Mẹ") */

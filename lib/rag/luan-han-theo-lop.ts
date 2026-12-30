@@ -14,8 +14,10 @@ import type { KeHoachTruyVan, LopHan } from './planner';
  * chat không thể nói hai đằng về cùng một năm. Khung trang (căn cứ, câu hỏi gợi ý) vẫn do `khungLuanHan` dựng.
  */
 
-/** Tăng khi cách tính nhịp / chiều lĩnh vực đổi: bài đã đệm của hai trang nhịp viết lại khi mở */
-export const PHIEN_BAN_NHIP = '2026.12.31';
+/** Nằm trong khoá đệm của MỌI bề mặt viết chữ (`phien-ban-chu.ts`): chỉ tăng khi cách tính chung đổi */
+export const PHIEN_BAN_NHIP = '2026.12.1';
+/** Riêng hai trang nhịp (`/api/nhip`, `/api/luan-han`): tăng khi cách đọc hạn hay chuyện kể đổi, bài luận sâu không phải viết lại */
+export const PHIEN_BAN_KE_HAN = '2026.12.31';
 
 /** Các lớp hạn mà một trang nhịp được đọc; trang 10 năm không đọc năm hay tháng nào */
 export const LOP_THEO_CAP: Record<CapLuanHan, LopHan[]> = {

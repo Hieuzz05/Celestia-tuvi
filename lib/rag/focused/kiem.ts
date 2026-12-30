@@ -136,7 +136,7 @@ const PHU_DINH_VE = re('(?:không|chưa|chẳng) (?:có )?(?:phải|hẳn|(?:đ�
 /** Vế câu ngay trước một cụm (sau dấu , ; : hay "mà", "nhưng" gần nhất). */
 const veTruoc = (truoc: string) => truoc.split(/[,;:]| mà | nhưng /u).pop() ?? '';
 const thaChacChanGia = (truoc: string) => PHU_DINH_VE.test(veTruoc(truoc));
-function chacChanGia(s: string): RegExpExecArray | null {
+export function chacChanGia(s: string): RegExpExecArray | null {
   CHAC_CHAN_GIA.lastIndex = 0;
   for (let m = CHAC_CHAN_GIA.exec(s); m; m = CHAC_CHAN_GIA.exec(s)) {
     if (!thaChacChanGia(s.slice(0, m.index))) return m;
@@ -322,7 +322,7 @@ export const laMaHopLe = (m: string, ctx: NguCanhKiem): boolean =>
   ctx.maHopLe.has(m) || ctx.maNguonHopLe.has(m) || !!ctx.maNghiemLyHopLe?.has(m);
 
 /** Mã máy lộ ra văn, chỗ đầu tiên. */
-export const cumLoMa = (van: string, ctx: NguCanhKiem): RegExpExecArray | null =>
+export const cumLoMa = (van: string, ctx: Pick<NguCanhKiem, 'maNghiemLyHopLe'>): RegExpExecArray | null =>
   MA_MAY.exec(van) ?? (ctx.maNghiemLyHopLe ? MA_NGHIEM_LY_MAY.exec(van) : null);
 
 /** Cụm nhắc nguồn trong một câu ("theo tài liệu"), viết không dấu. */

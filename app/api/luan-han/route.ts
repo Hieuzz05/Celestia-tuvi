@@ -3,7 +3,7 @@ import { canDangNhap } from '@/lib/auth/cong';
 import { moDuoc, quyenHienTai } from '@/lib/support/entitlements';
 import { cungDaiVan, lapLaSo, type GioiTinh } from '@/lib/tuvi/ansao';
 import type { CapLuanHan } from '@/lib/tuvi/luan-han';
-import { luanHanTheoLop } from '@/lib/rag/luan-han-theo-lop';
+import { luanHanTheoLop, PHIEN_BAN_KE_HAN } from '@/lib/rag/luan-han-theo-lop';
 import type { NgonNguDoc } from '@/lib/tuvi/quick-read-noi-dung';
 import { namDuongHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 import { sinhNhipHanhTrinh, type NhipHanhTrinh } from '@/lib/rag/viet-hanh-trinh';
@@ -82,13 +82,13 @@ export async function POST(req: Request) {
    * Không có nó thì trang vẫn đủ dùng — các lớp tất định bên dưới vẫn nguyên.
    */
   const giaiDoan = cungDaiVan(laSo, tuoiAmTaiNam(laSo, namXem));
-  const khoaKy = kyCoPhienBan(
+  const khoaKy = `${kyCoPhienBan(
     cap === 'giai-doan'
       ? `giai-doan:${giaiDoan?.daiVan?.tuTuoi ?? '?'}-${giaiDoan?.daiVan?.denTuoi ?? '?'}`
       : cap === 'nam'
         ? `nam:${namXem}`
         : `thang:${namXem}-${String(thangXem).padStart(2, '0')}`
-  );
+  )}|${PHIEN_BAN_KE_HAN}`;
 
   const ai = day
     ? await layHoacSinh<NhipHanhTrinh>(

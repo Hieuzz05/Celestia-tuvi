@@ -97,6 +97,15 @@ for (const [cau, cung, mo] of BANG) {
 for (const cau of ['Năm nay con cái tôi thế nào?', 'Dạo này chồng tôi sao vậy?', 'Tháng này bố mẹ tôi có giúp được tôi không?'])
   kiem(`"${cau}" không đọc lá số gốc`, doc(THU_NHAT, cau).tang !== 'goc');
 
+/* Hỏi người bạn đời mà bài lại tả người hỏi; nói chưa giàu rồi lại "giàu nhờ" */
+for (let i = 0; i < 60; i += 1) {
+  const laSo = lapLaSo({ ngay: 1 + ((i * 7) % 28), thang: 1 + ((i * 5) % 12), nam: 1958 + ((i * 11) % 47), gio: (i * 5) % 24, gioiTinh: i % 2 ? 'nam' : 'nu' });
+  const vo = doc(laSo, 'Vợ tôi là người thế nào?');
+  kiem(`lá ${i}: tả người ấy, không chuyển sang tả người hỏi`, !!vo.r && !vo.r.de.veNguoi && !vo.r.de.chuyen.some((x) => x.cau.includes('chuyện hay gặp là bạn ')));
+  const giau = doc(laSo, 'Tôi có số giàu không, giàu nhờ cái gì?');
+  kiem(`lá ${i}: tính người gắn với chuyện làm ra tiền`, !!giau.r && (!giau.r.de.veNguoi || giau.r.de.veNguoi.startsWith('Bạn làm ra tiền')), giau.r?.de.veNguoi ?? '');
+}
+
 /* ---- 3. Nhiều lá số, nhiều câu */
 let de = 0;
 let khong = 0;

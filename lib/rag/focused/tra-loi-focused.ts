@@ -1003,6 +1003,8 @@ export async function traLoiFocused(
     vetFocused: kq.vet,
     vetPreview,
     ...(ban ? { banNhap: ban } : {}),
+    // Model không trả lời được, bài do mã ghép: người hỏi vẫn có câu trả lời nhưng không mất lượt
+    ...(kq.vet.ghepSan ? { khongTinhLuot: true } : {}),
     ...(nghieng ? { huongEngine: nhomCuaHuong(nghieng.huong) } : {}),
     ...(meta ? { meta } : {}),
   };

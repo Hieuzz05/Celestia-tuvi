@@ -29,7 +29,7 @@ export const TRA_LOI_GOC: Record<ChuyenGoc, [string, string, string, string, str
   giau: [
     'Số bạn khá giả, sống bằng tiền mình làm ra mà vẫn dư.',
     'Số bạn không nghèo, đủ tiêu và có để dành, nhưng giàu lớn thì phải lâu.',
-    'Bạn đủ ăn đủ tiêu, lúc dư lúc thiếu, chưa tới mức giàu.',
+    'Bạn đủ ăn đủ tiêu, chưa tới mức giàu.',
     'Tiền với bạn không dễ: làm ra được nhưng khó dư.',
     'Chuyện tiền của bạn vất vả, kiếm được đồng nào cũng mất công, mà giữ lại được thì ít.',
   ],
@@ -361,7 +361,9 @@ function keChanDung(laSo: LaSo, doc: DocGoc, cauHoi: string): { traLoi: string[]
       : `Người đi được lâu với bạn thường ${n.net}.`;
     const noi = s.muon ? `Cung ${cung} của bạn không có sao chính, phải nhờ ${s.ten} ở cung ${s.muon} đối diện.` : `Cung ${cung} của bạn có ${s.ten} nên mới nói vậy.`;
     const nhom = cung === 'Quan Lộc' ? 'viec' : 'tinh';
-    return { traLoi: [...(cung === 'Quan Lộc' ? cauChonVai(cauHoi, menh[0]) : []), dau, noi, ...cauSaoKem(laSo, cung, []).map((k) => k.cau), nguon[0]], chuyen: keHoaGoc(laSo, cung, nhom), nhom };
+    // Chọn nghề xem cả cung Mệnh: sao ở Quan Lộc nói việc hay làm, sao ở Mệnh nói việc hợp tính
+    const hopTinh = nhom === 'viec' && !menh[0].muon && menh[0].ten !== s.ten ? [`${menh[0].ten} ở cung Mệnh thì hợp thêm ${net[0].viec}.`] : [];
+    return { traLoi: [...(cung === 'Quan Lộc' ? cauChonVai(cauHoi, menh[0]) : []), dau, noi, ...hopTinh, ...cauSaoKem(laSo, cung, []).map((k) => k.cau), nguon[0]], chuyen: keHoaGoc(laSo, cung, nhom), nhom };
   }
   const kho = net.find((n) => n.kho);
   const cauKho = kho ? `Chỗ hay làm bạn mệt: ${kho.kho}.` : null;
@@ -436,13 +438,17 @@ export function dungDeKeGoc(v: VaoKeGoc): { de: DeKeHan & { mau: MauKe[]; chip: 
       ...nguoc.map((k) => `${bac < 2 ? 'Nhưng' : 'Bù lại'} ${k.cau.charAt(0)}${k.cau.slice(1)}`),
     ];
     // "Chồng mình là người thế nào?": tả người ấy trước, chuyện hai bên với nhau nói sau
-    if (v.vai && HOI_NGUOI_AY.test(v.cauHoi)) {
+    const taNguoiAy = !!v.vai && HOI_NGUOI_AY.test(v.cauHoi);
+    if (taNguoiAy) {
       const ta = traLoi.findIndex((c) => c.includes(NGUOI_CUA_CUNG[cung] ?? ' '));
       if (ta > 0) traLoi.unshift(...traLoi.splice(ta, 1));
     }
     const dua = doc.cungDoc[doc.cungDoc.length - 1];
-    if (dua !== cung) veNguoi = cauSaoChinh(laSo, dua, false)[0] ?? null;
-    chuyen = keHoaGoc(laSo, cung, nhom);
+    // Đang tả người kia mà chen thêm tính của người hỏi thì hai người lẫn vào nhau
+    if (dua !== cung && !taNguoiAy) veNguoi = cauSaoChinh(laSo, dua, false)[0] ?? null;
+    // Hỏi tiền của mình từ đâu ra: nối tính người với tiền, không để câu nói tính đứng rời
+    if (c === 'giau' && veNguoi) veNguoi = `Bạn làm ra tiền theo đúng tính của mình. ${veNguoi}`;
+    chuyen = keHoaGoc(laSo, cung, nhom).filter((x) => !taNguoiAy || !x.cau.includes('chuyện hay gặp là bạn '));
   }
 
   const gioiTinh = laSo.thongTin.gioiTinh === 'nam' ? 'nam' : 'nữ';

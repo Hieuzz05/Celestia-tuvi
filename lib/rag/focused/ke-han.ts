@@ -24,6 +24,7 @@ import { cauTraLoi, chuyenCua, CUNG_CUA_NHOM, NHOM_CHUYEN, type NhomChuyen } fro
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { ChuDe } from '../planner';
 import type { VaiNguoi } from './doi-tuong';
+import { canhCuaCau, cauTheoCanh, laCaiNhau } from './cau-theo-canh';
 import { chonMau, kieuHoi, LOI_DAN_KE_HAN, type MauKe } from './giong-ke-han';
 import { netCuaSao } from './net-chinh-tinh';
 import { cauQuetKe, dauHieuCuoi, laHoiCuoi, type QuetKe } from './quet-ke';
@@ -59,6 +60,7 @@ export const TEN_CHUYEN: Record<NhomChuyen, string> = {
 };
 
 export function nhomCuaCau(v: { cauHoi: string; maViec?: string; vai?: VaiNguoi | null; chuDe: ChuDe }): NhomChuyen | null {
+  if (laCaiNhau(v.cauHoi)) return 'tinh';
   const n = (v.vai ? NHOM_CUA_VAI[v.vai] : null) ?? (v.maViec ? NHOM_CUA_VIEC[v.maViec] : null) ?? NHOM_CUA_CHU_DE[v.chuDe];
   return n === 'tinh' && !v.vai && CON_MOT_MINH.test(v.cauHoi) ? 'duyen' : (n ?? null);
 }
@@ -156,14 +158,53 @@ function roiVao(c: ChamGom, laSo: LaSo, nhom: NhomChuyen): string {
 }
 
 export function keChuyen(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string, toiDa: number): ChuyenKe[] {
+  return keCacCham(chonChuyen(d, toiDa), b, laSo, nhom, mocThang).concat(keXungMenh(d, b, mocThang, nhom, toiDa));
+}
+
+/** Chuyện đứng cùng phía với kết luận: xấu thì là Hoá Kỵ, không xấu thì là ba hoá còn lại */
+const cungPhia = (d: DocCung) => (c: ChamGom) => PHIA[d.ma] === 0 || (PHIA[d.ma] < 0) === (c.hoa === 'Hóa Kỵ');
+
+/** Quãng được chọn trong nhiều năm, nhiều tháng: chỉ kể chuyện sinh ra kết luận, chuyện trái phía làm câu chọn nghe vô lý */
+function keQuangChon(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string, toiDa: number): ChuyenKe[] {
+  const ds = chonChuyen(d, 3);
+  const cung = ds.filter(cungPhia(d));
+  const ke = keCacCham((cung.length ? cung : ds).slice(0, toiDa), b, laSo, nhom, mocThang);
+  return cung.length ? ke : ke.concat(keXungMenh(d, b, mocThang, nhom, PHIA[d.ma] < 0 ? 2 : 1));
+}
+
+/** Tháng dương có hai nửa khác nhau: mỗi nửa kể một chuyện riêng của nửa ấy, không kể một chuyện hai lần */
+function keMoiNua(doc: readonly DocCung[], b: readonly BanLop[], laSo: LaSo, nhom: NhomChuyen, tenThang: (i: number) => string): ChuyenKe[] {
+  const khoa = (c: ChamGom) => c.sao + c.hoa;
   const daKe = new Set<string>();
-  return chonChuyen(d, toiDa).flatMap((c) => {
+  return doc.flatMap((d, i) => {
+    const kia = new Set(doc.flatMap((x, k) => (k === i ? [] : x.cham.map(khoa))));
+    const hang = (c: ChamGom) => (cungPhia(d)(c) ? 4 : 0) + (kia.has(khoa(c)) ? 0 : 2) + (c.lop === 'thang' ? 1 : 0);
+    const c = d.cham
+      .filter((x) => x.chinh.quanHe !== 'tam-hop' && !daKe.has(khoa(x)) && chuyenCua(x.sao, x.hoa, nhom))
+      .sort((x, y) => hang(y) - hang(x) || y.diem - x.diem)[0];
+    if (!c || (PHIA[d.ma] !== 0 && !cungPhia(d)(c))) return [];
+    daKe.add(khoa(c));
+    return keCacCham([c], b[i], laSo, nhom, tenThang(i));
+  });
+}
+
+/** Hỏi một năm mà mọi chuyện đều của cả vận, hỏi một tháng mà mọi chuyện đều của cả năm: nói rõ, kẻo tưởng riêng quãng ấy mới có */
+function cauKeoDai(chuyen: readonly ChuyenKe[], cap: CapHoi, laSo: LaSo, namXem: number, moc: string): string[] {
+  if (!chuyen.length || cap === 'dai-van' || chuyen.some((c) => c.lop === cap || c.lop === 'goc')) return [];
+  if (chuyen.some((c) => c.lop === 'nam')) return [`Chuyện này kéo dài cả năm, không riêng gì ${moc}.`];
+  const { daiVan } = cungDaiVan(laSo, namXem - laSo.thongTin.amLich.nam + 1) ?? {};
+  return daiVan ? [`Chuyện này kéo dài suốt từ ${daiVan.tuTuoi} tới ${daiVan.denTuoi} tuổi, không riêng gì ${moc}.`] : [];
+}
+
+function keCacCham(ds: readonly ChamGom[], b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string): ChuyenKe[] {
+  const daKe = new Set<string>();
+  return ds.flatMap((c) => {
     const chuyen = chuyenCua(c.sao, c.hoa, nhom);
     // Hai lớp cùng một sao một hoá thì chuyện giống hệt nhau, kể một lần
     if (!chuyen || daKe.has(c.sao + c.hoa)) return [];
     daKe.add(c.sao + c.hoa);
     return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau: `${c.sao} mang ${c.hoa} ${cuaLop(c, b, mocThang)}, ${roiVao(c, laSo, nhom)}: ${chuyen}.` }];
-  }).concat(keXungMenh(d, b, mocThang, nhom, toiDa));
+  });
 }
 
 /** Kết luận bị kéo xuống vì Hoá Kỵ xung cung Mệnh thì phải kể đúng Hoá Kỵ ấy, trừ khi nó đã có mặt trong chuyện */
@@ -282,15 +323,20 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
   const traLoi: string[] = [];
   const chuyen: ChuyenKe[] = [];
   const ma: DocCung['ma'][] = [];
+  const canh = canhCuaCau(v.cauChuDe ?? v.cauHoi, nhom);
+  const caiNhau = laCaiNhau(v.cauChuDe ?? v.cauHoi);
+  const ketLuan = (n: NhomChuyen, m: DocCung['ma'], q: string) => (canh && n === nhom ? cauTheoCanh(canh, m, q) : cauTraLoi(n, m, q));
 
   if (v.quet) {
     const n = nhom ?? 'minh';
-    const i = thangDai(cuaSo);
     const doc = ban.map((b) => docCungTheoLop(b, cap, CUNG_CUA_NHOM[n]));
+    // Câu chọn nói theo nửa tháng khó hơn thì chuyện cũng phải lấy ở nửa ấy
+    const dai = thangDai(cuaSo);
+    const i = doc.reduce((g, d, k) => (PHIA[d.ma] < PHIA[doc[g].ma] ? k : g), dai);
     ma.push(...doc.map((d) => d.ma));
     traLoi.push(...cauQuetKe(v.quet, nhom, TEN_CHUYEN[n]));
     if (v.quet.chon.dauHieu && laHoiCuoi(v.cauChuDe ?? v.cauHoi)) chuyen.push(...keNamCuoi(ban[0], laSo));
-    chuyen.push(...keChuyen(doc[i], ban[i], laSo, n, cuaSo[i] ? `tháng ${cuaSo[i].thangAm} âm` : moc, chuyen.length ? 1 : 2));
+    chuyen.push(...keQuangChon(doc[i], ban[i], laSo, n, cuaSo[i] ? `tháng ${cuaSo[i].thangAm} âm` : moc, chuyen.length ? 1 : 2));
   } else if (cacQuang) {
     const doc = ban.map((b) => (nhom ? { nhom, d: docCungTheoLop(b, cap, CUNG_CUA_NHOM[nhom]) } : null));
     // Hỏi chung thì mỗi quãng lấy chuyện nổi nhất của nó
@@ -298,7 +344,7 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
     const motLoi = ds.length > 1 && ds.every((x) => x.nhom === ds[0].nhom && x.d.ma === ds[0].d.ma);
     ds.forEach((x, i) => {
       ma.push(x.d.ma);
-      if (!motLoi || i === 0) traLoi.push(cauTraLoi(x.nhom, x.d.ma, motLoi ? (v.mocChung ?? moc) : cacQuang[i].moc));
+      if (!motLoi || i === 0) traLoi.push(ketLuan(x.nhom, x.d.ma, motLoi ? (v.mocChung ?? moc) : cacQuang[i].moc));
       chuyen.push(...keChuyen(x.d, ban[i], laSo, x.nhom, cacQuang[i].moc, i === 0 ? 2 : 1).filter((c) => !chuyen.some((k) => k.cau === c.cau)));
     });
     // Hỏi chung quãng dài: quãng đầu nói thêm chỗ tốt nhất hoặc khó nhất
@@ -322,15 +368,16 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
         const w = cuaSo[i];
         const quang = `từ ${ngay(w.tuNgay)} tới ${ngay(w.denNgay)}`;
         ma.push(d.ma);
-        traLoi.push(cauTraLoi(nhom, d.ma, quang));
-        chuyen.push(...keChuyen(d, ban[i], laSo, nhom, `tháng ${w.thangAm} âm`, 1));
+        traLoi.push(ketLuan(nhom, d.ma, quang));
       });
+      chuyen.push(...keMoiNua(doc, ban, laSo, nhom, (i) => `tháng ${cuaSo[i].thangAm} âm`));
     } else {
       // Hai tháng âm cùng một phía: kể tháng phủ nhiều ngày hơn là đủ
       const i = thangDai(cuaSo);
       ma.push(doc[i].ma);
-      traLoi.push(cauTraLoi(nhom, doc[i].ma, moc));
-      chuyen.push(...keChuyen(doc[i], ban[i], laSo, nhom, cuaSo[i] ? `tháng ${cuaSo[i].thangAm} âm` : moc, 3));
+      const ke = keChuyen(doc[i], ban[i], laSo, nhom, cuaSo[i] ? `tháng ${cuaSo[i].thangAm} âm` : moc, 3);
+      traLoi.push(ketLuan(nhom, doc[i].ma, moc), ...cauKeoDai(ke, cap, laSo, v.namXem, moc));
+      chuyen.push(...ke);
     }
   } else {
     const i = thangDai(cuaSo);
@@ -360,7 +407,10 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
   }
 
   // Chuyện người ta hỏi không có gì mới: nói thẳng như vậy, rồi chỉ sang chuyện đáng để ý nhất của quãng này
-  if (nhom && !chuyen.length) {
+  if (nhom && !chuyen.length && caiNhau) {
+    // Đưa chuyện của cung khác vào đây là model gán nó thành lý do hai người cãi nhau
+    traLoi.push(`${hoaDau(moc)} lá số không có gì mới đẩy hai người vào chuyện cãi nhau, phần nhiều là từ việc hằng ngày trong nhà mà ra.`);
+  } else if (nhom && !chuyen.length && !v.quet) {
     const { dau } = docChung(ban[0], cap);
     const w = cuaSo[0];
     const ke = keChuyen(dau.d, ban[0], laSo, dau.nhom, w ? `tháng ${w.thangAm} âm` : moc, 1);
