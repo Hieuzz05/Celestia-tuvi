@@ -55,6 +55,8 @@ export interface VetFocused {
   thuLai: string | null;
   /** Lỗi tầng A ∪ B của bản cuối (rỗng = sạch). Văn khác rỗng mà còn lỗi = chỉ lỗi từ ngữ (CELES-95). */
   loi: LoiCung[];
+  /** CELES-120: model hỏng hoặc kể sai dữ kiện hai lần, bài trả ra là bài mã ghép từ kho chuyện */
+  ghepSan?: true;
   /** Mã lỗi đã được mã tự sửa, không gọi model (lỗi chữ, mã căn cứ lạ) */
   suaMa?: MaLoiCung[];
   /** Sửa riêng câu sai: số câu và ý ẩn sai, số được nhận bản sửa, số phải bỏ */

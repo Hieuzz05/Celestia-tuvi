@@ -1,0 +1,379 @@
+{
+ "_": "Ngân hàng câu có nhãn để kiểm máy chấm và người chấm. Chỉ câu chủ dự án viết / duyệt / chê, hoặc câu cài lỗi tự viết. Chủ dự án chê thêm câu nào thì thêm vào đây trước, rồi mới sửa máy chấm.",
+ "cau": [
+  {
+   "cau": "Bạn là người coi trọng trật tự, trách nhiệm và nguyên tắc.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Bề ngoài khá điềm đạm, nhưng bên trong lại có tham vọng xây dựng những thứ ổn định và lâu dài.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Làm việc gì bạn cũng thích có kế hoạch rõ ràng, ít hợp với sự tùy hứng hay thiếu nhất quán.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Bạn giữ chữ tín, coi trọng tiền bạc, danh dự và thường đặt tiêu chuẩn khá cao cho chính mình.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Vì thế, khi mắc sai sót, bạn dễ tự trách hoặc suy nghĩ lâu.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Khi đã tin mình đúng, bạn cũng khá khó thay đổi quan điểm, thích phân tích và phản biện đến cùng.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Trong thực tế, bạn thường chọn sự chắc chắn hơn là mạo hiểm, nên đôi lúc có cảm giác mình bị bó buộc hoặc chưa được phát huy hết khả năng.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Sự nghiêm túc là điểm mạnh, nhưng nếu giữ mình quá chặt, người khác có thể thấy bạn khó gần, và chính bạn cũng ít khi cho phép mình nói thật điều mình nghĩ.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 1)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Bạn hợp phát triển trong những tổ chức lớn, đi từng bước từ chuyên môn lên quản lý hơn là vội vàng ra làm riêng.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Trước 35 tuổi, đây là giai đoạn nên tập trung tích lũy kinh nghiệm, kỹ năng điều hành và nền tảng tài chính; nếu tự kinh doanh quá sớm, bạn dễ phải gánh nhiều áp lực hơn mức cần thiết.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Từ 35–44 tuổi, công việc vẫn nên lấy sự ổn định làm chính, bởi lúc này trách nhiệm về gia đình và tài sản thường nhiều hơn, không thật sự phù hợp để mạo hiểm lớn.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Sang khoảng 45–54 tuổi, sự nghiệp mới bước vào giai đoạn thuận hơn, đây cũng là thời điểm thích hợp để bạn nắm quyền điều hành hoặc tự đứng ra làm chủ.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Nếu kinh doanh, bạn hợp với những lĩnh vực cần xây dựng quan hệ lâu dài với khách hàng, đối tác và đội ngũ hơn là kiểu mua bán ngắn hạn, ăn nhanh.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Một điều nên lưu ý là chuyện làm ăn càng rõ ràng càng tốt, đặc biệt không nên vì tình cảm mà hùn vốn với anh em hoặc bạn bè thân.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Năm nay bạn không có chuyện gì lớn phải lo, cứ làm việc như mọi năm.",
+   "nhan": "dat",
+   "nguon": "câu mẫu viết tay",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Bạn hợp với những lĩnh vực cần xây dựng quan hệ lâu dài với khách hàng hơn là kiểu mua bán ngắn hạn, ăn nhanh.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Sếp của bạn năm nay dễ nói chuyện hơn, nên ở lại thêm ít tháng cũng chưa thiệt gì.",
+   "nhan": "dat",
+   "nguon": "câu mẫu viết tay",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Khi mắc sai sót, bên trong bạn dễ có độ chùng xuống.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Năm 2026 hơi vướng, nhưng vẫn làm được; cái vướng ở mức tốn sức hơn bình thường chứ không phải bế tắc hẳn.",
+   "nhan": "truot",
+   "lyDo": "\"hơi vướng\", \"cái vướng\", \"tốn sức hơn bình thường\": câu nhãn trong mã, model chép lại",
+   "nguon": "bản đang chạy, chủ dự án chê 28/12",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Chuyện làm ăn càng rõ ràng càng tốt, đặc biệt không nên vì tình cảm mà hùn vốn với anh em hoặc bạn bè thân.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Về sau bạn có xu hướng mềm đi và chú trọng hơn đến một đời sống khiến mình thật sự yên.",
+   "nhan": "truot",
+   "lyDo": "\"mềm đi\", \"đời sống khiến mình thật sự yên\": không ai nói vậy",
+   "nguon": "chủ dự án chê (câu viết lại, giữ nguyên cụm bị chê)",
+   "ngay": "2026-11-05"
+  },
+  {
+   "cau": "Nếu tự kinh doanh quá sớm, bạn dễ phải gánh nhiều áp lực hơn mức cần thiết.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Công việc năm nay có đường vững nhưng lực cản cũng rõ.",
+   "nhan": "truot",
+   "lyDo": "\"đường vững\", \"lực cản\": nhãn nội bộ",
+   "nguon": "chủ dự án chê",
+   "ngay": "2026-10-18"
+  },
+  {
+   "cau": "Tháng này chuyện nhà đất chưa nghiêng hẳn về thuận hay vướng.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Nếu tự kinh doanh quá sớm, cái vướng nằm ở độ ổn định và khả năng giữ trọn thành quả.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Năm nay Lưu Kình chiếu vào Quan Lộc nên công việc dễ va chạm, áp lực.",
+   "nhan": "dat",
+   "nguon": "chủ dự án duyệt giọng 18/10",
+   "ngay": "2026-10-18"
+  },
+  {
+   "cau": "Tháng này bạn chưa nên ký mua đất, vì bên bán dễ đổi ý vào phút cuối.",
+   "nhan": "dat",
+   "nguon": "câu mẫu viết tay",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Năm nay yên.",
+   "nhan": "truot",
+   "lyDo": "\"yên\" là nhãn, không phải câu nói; phải nói rõ chuyện gì không phải lo",
+   "nguon": "chủ dự án chê",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Độ chuyển động của năm nay cao hơn nhịp thường.",
+   "nhan": "truot",
+   "lyDo": "\"độ chuyển động\", \"nhịp thường\": chữ trừu tượng",
+   "nguon": "chủ dự án chê",
+   "ngay": "2026-10"
+  },
+  {
+   "cau": "Điểm gỡ là Thiên Đồng, giúp bạn vẫn giữ được thế chủ động.",
+   "nhan": "truot",
+   "lyDo": "\"điểm gỡ\", \"thế chủ động\": gỡ cái gì?",
+   "nguon": "chủ dự án chê",
+   "ngay": "2026-11-21"
+  },
+  {
+   "cau": "Tiền bạc năm sau có xu hướng sáng lên nhưng phần thuận bị bớt đi.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Năm nay công việc của bạn vẫn giữ được nền.",
+   "nhan": "truot",
+   "lyDo": "\"giữ được nền\": nhãn nội bộ",
+   "nguon": "chủ dự án chê",
+   "ngay": "2026-10-08"
+  },
+  {
+   "cau": "Tiền bạc năm sau khá hơn năm nay, nhưng bạn bè hỏi vay thì nhớ viết giấy.",
+   "nhan": "dat",
+   "nguon": "câu mẫu viết tay",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Chuyện làm ăn có điểm sáng, còn điểm cần tháo nằm ở phần ranh giới của các mối quan hệ.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Khi mắc sai sót, bạn dễ tự trách hoặc suy nghĩ lâu.",
+   "nhan": "dat",
+   "nguon": "chủ dự án viết (bài mẫu 2)",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Quãng đầu đời, phần bên trong dễ có cảm giác bị ngắt quãng.",
+   "nhan": "truot",
+   "lyDo": "\"phần bên trong\", \"ngắt quãng\": không biết là chuyện gì",
+   "nguon": "chủ dự án chê (câu viết lại, giữ nguyên cụm bị chê)",
+   "ngay": "2026-11-05"
+  },
+  {
+   "cau": "Chuyện tình cảm năm nay không nổi hẳn, giữ nếp vốn có.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Công việc năm nay ở mức ngang, phần đỡ và phần cản bù cho nhau.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Bạn hợp đi theo hướng có nền, từ chỗ chắc tới chỗ mở, hơn là để nhịp bị đẩy nhanh.",
+   "nhan": "truot",
+   "lyDo": "cài lỗi: thay chữ thường bằng chữ nhãn",
+   "nguon": "câu cài lỗi",
+   "ngay": "2026-12-28"
+  },
+  {
+   "cau": "Những lần hụt khiến người ta bớt tin vào sự chắc chắn ban đầu.",
+   "nhan": "truot",
+   "lyDo": "\"những lần hụt\", \"bớt tin vào sự chắc chắn ban đầu\": cụt, trừu tượng",
+   "nguon": "chủ dự án chê (câu viết lại, giữ nguyên cụm bị chê)",
+   "ngay": "2026-11-05"
+  },
+  {
+   "cau": "Quan Lộc của bạn có Thiên Phủ miếu, bạn vốn làm việc chắc tay, nên chuyện này thường dừng ở mức căng thẳng chứ ít khi mất việc.",
+   "nhan": "dat",
+   "nguon": "chủ dự án duyệt giọng 18/10",
+   "ngay": "2026-10-18"
+  },
+  {
+   "cau": "Dấu vết cũ vẫn còn, chỉ một lần thất vọng đủ rõ cũng khiến lòng tin thay đổi hẳn.",
+   "nhan": "truot",
+   "lyDo": "\"dấu vết cũ vẫn còn\": không nói được là chuyện gì",
+   "nguon": "chủ dự án chê (câu viết lại, giữ nguyên cụm bị chê)",
+   "ngay": "2026-11-05"
+  },
+  {
+   "cau": "Mười năm tới của bạn nhìn chung ở mức ngang: không hẳn thuận, cũng không phải quãng bị kéo xuống mạnh.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Từ năm 2034 đến hết năm 2043, trọng tâm chuyển sang công việc và hướng phát triển.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Nhưng riêng năm 2026, cung cấp trên đang có thế thuận rõ; việc đi lúc này là đi khỏi một mối quan hệ còn khả năng xoay chuyển, không phải lá số đang ép bạn phải rời đi.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Năm 2027, chuyện vợ chồng chưa êm hẳn; vẫn làm được, nhưng hai người tốn sức hơn bình thường mới giữ được nhịp ổn định.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Có, năm 2027 có phần vướng, nhưng chưa đến mức xấu nặng; vẫn làm được, chỉ tốn sức hơn bình thường.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Năm 2026 lá số chưa thuận cho chuyện hùn vốn làm ăn với bạn thân; phần hợp tác này vướng rõ, nhất là ở khâu tiền bạc, quyền quyết định và việc giữ đúng cam kết.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Từ nay đến hết tháng, lá số chưa nghiêng hẳn về thuận hay vướng cho việc ký hợp đồng mua đất; phần này chỉ ở mức cân nhắc được, chưa phải quãng ký là yên ngay.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Điểm gỡ là Thiên Đồng lưu Hóa Quyền tại cung Phúc Đức chiếu Tài Bạch, nên bạn vẫn giữ được thế chủ động và tự quyết được nhiều việc; thêm Thiên Mã ở Tài Bạch, tiền có xu hướng sáng hơn khi công việc hoặc cách làm có sự dịch chuyển, thay vì ngồi yên một chỗ.",
+   "nhan": "truot",
+   "lyDo": "cả ba người chấm mù đều bảo không ai nói vậy hoặc không kể lại được chuyện gì",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Có, năm 2027 tiền bạc của bạn khá hơn, tiền về đều và hợp để dành từng khoản hơn là lướt sóng, vì Thái Âm Hóa Lộc rơi đúng chỗ tiền của vận này.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Nhưng đừng nhập nhằng tiền với bạn bè hay đồng nghiệp: Cự Môn Hóa Kỵ rất dễ biến câu “để đó tính sau” thành một cuộc cãi nhau, nhất là chuyện góp chung hoặc cho vay.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Không nên ký hợp đồng mua đất trong tháng 11 âm này; cả năm bạn vẫn có duyên gặp mối tốt, nhưng tháng này dễ phát sinh chuyện đang êm lại khựng.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Thiên Đồng mang Hóa Kỵ chiếu vào Điền Trạch, nên có thể gặp người bán đổi ý, hẹn rồi lùi, hoặc lòi ra một khoản tiền mà ban đầu chẳng ai buồn nhắc.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Bù lại, Thiên Đồng cũng mang Hóa Lộc của năm nên cơ hội vẫn tự tìm tới qua người quen, còn Thái Âm Hóa Khoa nằm ngay Điền Trạch giúp bạn soi giấy tờ và bắt được chỗ hở trước khi xuống tiền.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Đúng là sếp đang soi bạn, nhưng cái gốc không hẳn là ghét mà là bạn đang ôm quá nhiều việc rồi để lộ cảm giác muốn tự quyết.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Thiên Cơ Hóa Quyền khiến việc cứ đổi liên tục, nên từ giờ bạn chốt phạm vi, thời hạn và người chịu trách nhiệm bằng văn bản, đừng nhận thêm chỉ vì nghĩ mình xoay được.",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  },
+  {
+   "cau": "Bạn nên hỏi sếp một câu ngắn: “Anh/chị muốn em ưu tiên ba việc nào, và tiêu chí đánh giá chính là gì?”",
+   "nhan": "dat",
+   "nguon": "ba người chấm nhất trí",
+   "ngay": "2026-12-29"
+  }
+ ]
+}

@@ -46,7 +46,9 @@ Thêm, sửa, rút luật: dùng `/bai-hoc`.
 
 - **Ẩn dụ và nhãn nội bộ không bao giờ thành lời Celes.** "Xe/đường", "nền", "lực cản", "vững/yếu" là
   chữ để thiết kế. Câu mẫu và chữ hướng dẫn model phải là lời thường: tên sao, tên cung, chuyện đời cụ thể.
-  Lặp 18/10 (chủ dự án đã nhắc nhiều lần); máy canh: validator lời chat lớp hạn (CEL-200 3b, việc e).
+  Lặp 18/10 và 28/12 ("năm nay yên" có cả trong ghi chú của AI, nên luật này áp cho mọi thứ mình viết).
+  Máy canh: `scripts/test-ke-han.ts`, `test-ke-goc.ts`, `test-cham-loi.ts`. Chấm văn thì theo
+  `docs/chien-luoc/CELES-120-tieu-chi-nghiem-thu.md`, không chấm kiểu "hơn bản cũ là đạt".
 - **Văn Celes dở thì KHÔNG đề xuất thêm luật, khuôn, câu mẫu, "nói N điều kèm X" hay dịch thuật ngữ.**
   Trước khi đề xuất: đọc lịch sử đo (`T find`, báo cáo trong `D:\Celestia\`), rà lời dặn đang chạy tìm
   câu GÂY lỗi để gỡ, hoặc đổi đòn bẩy khác (model, mức suy nghĩ); đo trên đúng bề mặt bị chê (chat khác

@@ -12,7 +12,8 @@ import type { ChuDe, LopHan } from '../planner';
 import { nhomCuaHuong } from './chot-huong';
 import { khopCum } from './khop';
 import type { PhanLoai } from './phan-loai';
-import { chonNam, kieuCua, mocNam, MUC, type KetQuaQuet, type KieuQuet, type NamQuet } from './quet-nam';
+import { KIEU_QUET, chonNam, kieuCua, mocNam, MUC, type KetQuaQuet, type KieuQuet, type NamQuet } from './quet-nam';
+import type { ChamQuet, DiemQuet } from './quet-ke';
 import { cuaSoAmCuaThangDuong, ngayDuongCua } from './thang-am';
 
 export interface ThangDuong {
@@ -25,6 +26,19 @@ export interface QuangThang {
   ds: ThangDuong[];
   /** Người hỏi tự nêu các tháng: "tháng 3 hay tháng 5" */
   neuSan?: true;
+}
+
+/** Soát quãng tháng đi kèm lượt trước, trước khi dùng lại */
+export function quangThangHopLe(x: unknown): x is QuangThang {
+  if (typeof x !== 'object' || x === null) return false;
+  const q = x as Record<string, unknown>;
+  const so = (v: unknown, tu: number, den: number) => Number.isInteger(v) && (v as number) >= tu && (v as number) <= den;
+  return (
+    (KIEU_QUET as readonly unknown[]).includes(q.kieu) &&
+    (q.neuSan === undefined || q.neuSan === true) &&
+    Array.isArray(q.ds) && q.ds.length >= 1 && q.ds.length <= 12 &&
+    q.ds.every((t) => typeof t === 'object' && t !== null && so(t.nam, 1900, 2200) && so(t.thang, 1, 12))
+  );
 }
 
 const SO_THANG = 12;
@@ -98,6 +112,8 @@ export function docQuetThang(v: { cauHoi: string; phanLoai: Pick<PhanLoai, 'khuo
 export interface ThangQuet extends ThangDuong {
   /** Chiều của từng phần tháng theo tháng âm, đúng thứ tự */
   phan: HuongNghieng[];
+  /** Kết quả từng phần khi tháng được đọc bằng Tứ Hoá theo lớp */
+  ma?: DiemQuet['ma'][];
 }
 
 export interface KetQuaThang {
@@ -133,6 +149,7 @@ export function quetThang(v: {
   hoiChung?: boolean;
   q: QuangThang;
   bayGio: ThoiDiemAm;
+  cham?: ChamQuet;
 }): KetQuaThang | null {
   const { laSo, chuDe, lopHan, cungChinh, hoiChung, q, bayGio } = v;
   const homNay = ngayDuongCua(bayGio);
@@ -143,12 +160,20 @@ export function quetThang(v: {
     // Engine chưa tách tháng nhuận: tháng dính phần nhuận không được đem ra chọn
     if (tatCa.some((w) => w.nhuan)) continue;
     const conLai = tatCa.filter((w) => w.trangThai !== 'da-qua');
+    const so = soThu(t);
+    if (v.cham) {
+      const ke = (conLai.length ? conLai : tatCa).map((w) => v.cham!(w.namAm, w.thangAm));
+      if (!ke.length) continue;
+      const phan = ke.map((n) => n.huong);
+      bang.set(so, { ...t, phan, ma: ke.map((n) => n.ma) });
+      cham.push({ nam: so, tuoi: 0, huong: gopPhan(phan), hon: ke.reduce((a, n) => a + n.hon, 0) / ke.length });
+      continue;
+    }
     const ds = (conLai.length ? conLai : tatCa).map((w) =>
       tinhNghiengVe({ laSo, chuDe, lopHan, namXem: w.namAm, thangXem: w.thangAm, cungChinh, hoiChung, focused: true, lopHanMoi: true })
     );
     if (!ds.length || ds.some((n) => !n)) continue;
     const phan = ds.map((n) => n!.huong);
-    const so = soThu(t);
     bang.set(so, { ...t, phan });
     cham.push({ nam: so, tuoi: 0, huong: gopPhan(phan), hon: ds.reduce((a, n) => a + n!.canNang.do - n!.canNang.can, 0) / ds.length });
   }

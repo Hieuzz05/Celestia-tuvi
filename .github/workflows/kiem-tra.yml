@@ -75,6 +75,18 @@ jobs:
         run: npx tsx scripts/test-muc-lop-han.ts
       - name: Lời dẫn đưa cho Celes ở Hỏi Celes (không chữ thiết kế, mỗi sao một câu đúng cung, chép y nguyên thì bộ kiểm cho qua)
         run: npx tsx scripts/test-loi-dan-chat.ts
+      - name: Máy chấm lời Celes đúng với câu chủ dự án đã duyệt / đã chê (CELES-120)
+        run: npx tsx scripts/test-cham-loi.ts
+      - name: Đọc hạn bằng Tứ Hoá theo lớp, ba ca tính tay và 60 lá số (CELES-120)
+        run: npx tsx scripts/test-tu-hoa-lop.ts
+      - name: Kho chuyện theo sao và tứ hoá không có chữ nhãn, không trùng, không doạ (CELES-120)
+        run: npx tsx scripts/test-nghia-sao-hoa.ts
+      - name: De ke chuyen han - khong nhan noi bo, moi cau la cau noi
+        run: npx tsx scripts/test-ke-han.ts
+      - name: Kể chuyện lá số gốc (đúng cung, đúng nguồn, không lọt nhãn)
+        run: npx tsx scripts/test-ke-goc.ts
+      - name: Hanh trinh khop chat, loi thuong (CELES-120)
+        run: npx tsx scripts/test-hanh-trinh.ts
       - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)
         run: npx tsx scripts/test-nam-nay.ts
       - name: Câu hỏi đọc đúng phần của lá số (tính cách đọc lá số gốc, nhiều năm đọc đại vận, hai năm đọc từng năm)

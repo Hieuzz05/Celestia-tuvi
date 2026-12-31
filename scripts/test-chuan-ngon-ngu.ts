@@ -137,12 +137,12 @@ for (const [ngay, thang, nam, gio, gioiTinh] of MAU.slice(0, 4)) {
 
 console.log('\n== NHỊP HÀNH TRÌNH = KẾT LUẬN LỚP HẠN, KHÔNG ĐẾM SAO (CELES-29) ==\n');
 {
-  const NHAN: Record<string, string> = {
-    'thuan-ro': 'Tiến',
-    'thuan-nhe': 'Tiến',
-    'can-bang': 'Giữ nhịp',
-    'can-nhe': 'Rà soát',
-    'can-ro': 'Thu hẹp',
+  const NHAN: Record<string, RegExp> = {
+    'thuan-ro': /^Chuyện tốt nhiều hơn/,
+    'thuan-nhe': /^Chuyện tốt nhiều hơn/,
+    'can-bang': /^Có chuyện tốt, có chuyện khó$|^Chưa có chuyện gì lớn$/,
+    'can-nhe': /^Chuyện khó nhiều hơn/,
+    'can-ro': /^Chuyện khó nhiều hơn/,
   };
   const dem = new Map<string, number>();
   let lech = '';
@@ -164,7 +164,7 @@ console.log('\n== NHỊP HÀNH TRÌNH = KẾT LUẬN LỚP HẠN, KHÔNG ĐẾM 
       const bai = luanHanTheoLop(laSo, cap, 2026, 9);
       const huong = huongCuaQuang(laSo, cap, 2026, 9, null) ?? 'can-bang';
       dem.set(bai.nhip.nhan, (dem.get(bai.nhip.nhan) ?? 0) + 1);
-      if (bai.nhip.nhan !== NHAN[huong]) lech ||= `${ten} ${cap}: ${bai.nhip.nhan} mà lớp hạn là ${huong}`;
+      if (!NHAN[huong].test(bai.nhip.nhan)) lech ||= `${ten} ${cap}: ${bai.nhip.nhan} mà lớp hạn là ${huong}`;
       for (const lv of bai.linhVuc.filter((x) => x.cung)) {
         const rieng = huongCuaQuang(laSo, cap, 2026, 9, lv.cung) ?? 'can-bang';
         if (lv.chieu.endsWith('-ro') && /từ từ|xáo trộn nhiều|thay đổi nhiều nhất/.test(lv.cau)) caiNhau ||= `${ten} ${cap}: ${lv.cau}`;

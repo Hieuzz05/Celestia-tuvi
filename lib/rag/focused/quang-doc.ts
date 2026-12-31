@@ -27,6 +27,8 @@ export interface ViecDoc {
   /** Cung chính đứng đầu; 'than' = cung Thân cư của chính lá số */
   cung: string[];
   chuDe?: ChuDe;
+  /** Mã lĩnh vực của câu hỏi ("nha-dat", "di-xa"…), để phần kể biết đang nói chuyện gì */
+  linhVuc?: string;
 }
 
 export type QuangDocLuot =
@@ -84,8 +86,17 @@ const VIEC: DongViec[] = [
     loiGoc: 'chan-dung',
     cung: ['Phu Thê', 'Mệnh'],
     chuDe: 'tinh-cam',
-    coDau: 'hợp (?:với )?(?:kiểu |mẫu |tuýp |típ )?người(?! tuổi)|(?:vợ|chồng|người yêu) (?:tương lai )?(?:là|sẽ là) người (?:thế nào|ra sao|như thế nào)',
-    khongDau: 'hop (?:voi )?(?:kieu |mau |tuyp |tip )?nguoi(?! tuoi)|(?:vo|chong|nguoi yeu) (?:tuong lai )?(?:la|se la) nguoi (?:the nao|ra sao|nhu the nao)',
+    coDau: 'hợp (?:với )?(?:kiểu |mẫu |tuýp |típ )?người(?! tuổi)|(?:vợ|chồng|người yêu) (?:tương lai )?(?:là|sẽ là) người (?:thế nào|ra sao|như thế nào)|người (?:như )?(?:thế nào|ra sao|kiểu gì) (?:thì )?(?:mới )?hợp',
+    khongDau: 'hop (?:voi )?(?:kieu |mau |tuyp |tip )?nguoi(?! tuoi)|(?:vo|chong|nguoi yeu) (?:tuong lai )?(?:la|se la) nguoi (?:the nao|ra sao|nhu the nao)|nguoi (?:nhu )?(?:the nao|ra sao|kieu gi) (?:thi )?(?:moi )?hop',
+  },
+  {
+    ma: 'may-doi',
+    ten: 'chuyện hôn nhân',
+    loiGoc: 'chieu',
+    cung: ['Phu Thê', 'Mệnh'],
+    chuDe: 'tinh-cam',
+    coDau: 'mấy đời (?:vợ|chồng)|(?:hai|2) đời (?:vợ|chồng)|(?:lấy|cưới) (?:hai|2) lần',
+    khongDau: 'may doi (?:vo|chong)|(?:hai|2) doi (?:vo|chong)|(?:lay|cuoi) (?:hai|2) lan',
   },
   {
     ma: 'net',
@@ -135,8 +146,8 @@ const VIEC: DongViec[] = [
 ];
 
 /** Hỏi một phần đời theo lối "số tôi", "đường con cái", "có quý nhân không" */
-const CHIEU = `số (?:của )?${TOI}|${TOI} có số|đường (?:tình duyên|tình cảm|tình|công danh|sự nghiệp|con cái|tài lộc|tiền bạc|hôn nhân|học hành)|quý nhân|phúc phần|(?:lấy|cưới) (?:vợ|chồng) (?:sớm|muộn)|(?:kết hôn|lập gia đình) (?:sớm|muộn)|muộn (?:vợ|chồng|con)`;
-const CHIEU_KD = `so (?:cua )?${TOI_KD}|${TOI_KD} co so|duong (?:tinh duyen|tinh cam|tinh|cong danh|su nghiep|con cai|tai loc|tien bac|hon nhan|hoc hanh)|quy nhan|phuc phan|(?:lay|cuoi) (?:vo|chong) (?:som|muon)|(?:ket hon|lap gia dinh) (?:som|muon)|muon (?:vo|chong|con)`;
+const CHIEU = `số (?:của )?${TOI}|${TOI} có số|đường (?:tình duyên|tình cảm|tình|công danh|sự nghiệp|con cái|tài lộc|tiền bạc|hôn nhân|học hành)|quý nhân|phúc phần|(?:lấy|cưới) (?:vợ|chồng) (?:sớm|muộn)|(?:kết hôn|lập gia đình) (?:sớm|muộn)|muộn (?:vợ|chồng|con)|mấy đời (?:vợ|chồng)|có hiếu|hiếu thảo|nhờ (?:được |cậy )?(?:được )?(?:con|cha mẹ|bố mẹ|ba mẹ|anh em|anh chị em)|(?:cha mẹ|bố mẹ|ba mẹ|anh em|anh chị em)(?: ${TOI})? có (?:giúp|đỡ) được|nước ngoài sống|sống ở nước ngoài`;
+const CHIEU_KD = `so (?:cua )?${TOI_KD}|${TOI_KD} co so|duong (?:tinh duyen|tinh cam|tinh|cong danh|su nghiep|con cai|tai loc|tien bac|hon nhan|hoc hanh)|quy nhan|phuc phan|(?:lay|cuoi) (?:vo|chong) (?:som|muon)|(?:ket hon|lap gia dinh) (?:som|muon)|muon (?:vo|chong|con)|may doi (?:vo|chong)|co hieu|hieu thao|nho (?:duoc |cay )?(?:duoc )?(?:con|cha me|bo me|ba me|anh em|anh chi em)|(?:cha me|bo me|ba me|anh em|anh chi em)(?: ${TOI_KD})? co (?:giup|do) duoc|nuoc ngoai song|song o nuoc ngoai`;
 
 const CUNG_CUA_CHU_DE: Record<ChuDe, { ten: string; cung: string[] }> = {
   'su-nghiep': { ten: 'đường công việc', cung: ['Quan Lộc', 'Mệnh'] },
@@ -146,6 +157,10 @@ const CUNG_CUA_CHU_DE: Record<ChuDe, { ten: string; cung: string[] }> = {
   'suc-khoe': { ten: 'sức khoẻ', cung: ['Tật Ách', 'Mệnh'] },
   'tong-quan': { ten: 'cả đường đời', cung: ['Mệnh', 'Phúc Đức'] },
 };
+
+/** Hỏi về người thân mà là chuyện cả đời: "con cái có hiếu không", "chồng tôi là người thế nào" */
+const NGUOI_CA_DOI = '(?:có|sẽ) (?:hiếu|ngoan|thương|giúp|đỡ|nhờ)|hiếu thảo|nhờ (?:được|cậy)|là người (?:như )?(?:thế nào|ra sao)|người (?:như )?thế nào|sau này';
+const NGUOI_CA_DOI_KD = '(?:co|se) (?:hieu|ngoan|thuong|giup|do|nho)|hieu thao|nho (?:duoc|cay)|la nguoi (?:nhu )?(?:the nao|ra sao)|nguoi (?:nhu )?the nao|sau nay';
 
 /** "Sao tôi hay cả nể?": hỏi một thói quen, tức hỏi nét người */
 const HAY_THE = `(?:vì sao|tại sao|sao) ${TOI} (?:lại )?(?:hay|luôn|cứ|toàn|dễ)`;
@@ -180,12 +195,25 @@ export function quangDocLuot(v: {
   coThang: boolean;
   /** Việc đang hỏi, khi bước lập kế hoạch đã biết (kể cả việc nối từ câu trước) */
   linhVuc?: LinhVuc;
+  /** Người thân được nhắc tới, khi câu hỏi về quan hệ với họ */
+  nguoi?: { nhan: string; cung: string } | null;
 }): QuangDocLuot {
   const { cauHoi, khuon, keHoach } = v;
   const viec = v.linhVuc ?? timLinhVuc(cauHoi, keHoach.chuDe)?.chinh;
   const nhieuNam = goiQuangNam(cauHoi) !== cauHoi.normalize('NFC');
   // "Mấy năm nay tôi thua lỗ, bao giờ mới khá lên?": quãng nhiều năm là hoàn cảnh, điều hỏi là lúc nào
   if (khuon === 'D' && nhieuNam && !v.coThang && keHoach.namMucTieu === undefined) return LUC_NAY;
+  if (
+    khuon === 'F1' && v.nguoi && !v.coThang && !nhieuNam && keHoach.namMucTieu === undefined && !['gan', 'nam', 'thang'].includes(keHoach.phamViThoiGian ?? '') &&
+    khopCum(cauHoi, NGUOI_CA_DOI, NGUOI_CA_DOI_KD) && !khopCum(cauHoi, HIEN_TAI, HIEN_TAI_KD)
+  ) {
+    return { tang: 'goc', loiGoc: 'chieu', viec: { ma: 'phan-doi', ten: `chuyện với ${v.nguoi.nhan}`, cung: [v.nguoi.cung, 'Mệnh'], chuDe: keHoach.chuDe } };
+  }
+  // "Hợp làm sếp hay làm nhân viên?": hai vế nhưng hỏi nết làm việc cả đời, không phải chọn cho năm nay
+  if (khuon === 'E' && !v.coThang && !nhieuNam && keHoach.namMucTieu === undefined && !['gan', 'nam', 'thang'].includes(keHoach.phamViThoiGian ?? '')) {
+    const nghe = VIEC.find((x) => x.ma === 'nghe');
+    if (nghe && khopCum(cauHoi, nghe.coDau, nghe.khongDau) && !khopCum(cauHoi, HIEN_TAI, HIEN_TAI_KD)) return { tang: 'goc', loiGoc: 'chan-dung', viec: viecCua(nghe) };
+  }
   if (khuon !== 'A' && khuon !== 'G') return GIU;
   if (v.coThang || keHoach.namMucTieu !== undefined) return GIU;
   if (['gan', 'nam', 'thang'].includes(keHoach.phamViThoiGian ?? '')) return GIU;
@@ -199,7 +227,7 @@ export function quangDocLuot(v: {
     if (cung) return { tang: 'goc', loiGoc: 'chieu', viec: cung };
     if (khopCum(cauHoi, CHIEU, CHIEU_KD)) {
       const phan = viec ? { ten: viec.ten, cung: viec.cung.slice(0, 2) } : CUNG_CUA_CHU_DE[keHoach.chuDe];
-      return { tang: 'goc', loiGoc: 'chieu', viec: { ma: 'phan-doi', ...phan, chuDe: keHoach.chuDe } };
+      return { tang: 'goc', loiGoc: 'chieu', viec: { ma: 'phan-doi', ...phan, chuDe: keHoach.chuDe, ...(viec ? { linhVuc: viec.ma } : {}) } };
     }
     if (khopCum(cauHoi, HAY_THE, HAY_THE_KD)) return { tang: 'goc', loiGoc: 'chan-dung', viec: viecCua(NET) };
   }

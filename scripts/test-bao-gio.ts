@@ -17,6 +17,7 @@ process.env.CELES_META_KHOA = 'khoa-meta-test';
 
 import { lapLaSo, type LaSo } from '../lib/tuvi/ansao';
 import { bayGioAm } from '../lib/tuvi/bay-gio';
+import { timNhan } from './cham/loi-celes';
 import type { ChuDe } from '../lib/rag/planner';
 import type { HuongNghieng } from '../lib/rag/nghieng-ve';
 import type { MetaLuot } from '../lib/rag/focused/hieu-cau';
@@ -191,7 +192,8 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const msgs = (JSON.parse(String(init?.body ?? '{}')).messages ?? []) as { role: string; content: string }[];
   const user = msgs.filter((m) => m.role === 'user').pop()?.content ?? '';
   loiNhac.push(user);
-  const noiDung = JSON.stringify({
+  // Đường kể chuyện hạn nhận chữ thường, không nhận JSON
+  const noiDung = user.includes('Mình đã xem lá số:') ? traLoiGia(user) : JSON.stringify({
     answer: traLoiGia(user),
     claims: [
       {
@@ -210,17 +212,19 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 
 type Vao = Parameters<typeof traLoiFocused>[0];
 const HOM_NAY = bayGioAm(new Date('2026-12-26T05:00:00Z'));
-async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}) {
+async function luot(laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}, boKeHan = false) {
   loiNhac = [];
   const r = await traLoiFocused(
     { laSo, namXem: 2026, thangXem: 11, ghiNhatKy: false, dungModelPhanLoai: false, cauHoi, chartHashLaSo: 'la-thu', userId: 'nguoi-thu', ...them } as Vao,
     phienBanHienTai,
     async () => [],
     HOM_NAY,
-    { truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
+    { boKeHan, truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
   );
   return { r: r as { van?: string; loi?: string; meta?: MetaLuot; model?: string; khongTinhLuot?: boolean }, nhac: loiNhac };
 }
+/** Đường cũ: người khác hỏi lá số của mình vẫn đi qua đây */
+const luotCu = (laSo: LaSo, cauHoi: string, them: Partial<Vao> = {}) => luot(laSo, cauHoi, them, true);
 /** Bảng năm và năm đọc kỹ, lấy lại từ chính lời nhắc gửi đi */
 function docLoiNhac(user: string) {
   const ds = [...user.matchAll(/^- (\d{4}) \((\d+) tuổi âm\): (.+)$/gmu)].map((m) => ({ nam: Number(m[1]), tuoi: Number(m[2]), muc: m[3] }));
@@ -291,7 +295,7 @@ for (const laSo of CAC_LA.slice(0, 12)) {
 async function luotThang() {
   const laSo = lapLaSo({ ngay: 7, thang: 11, nam: 1987, gio: 18, gioiTinh: 'nu' });
   traLoiGia = () => 'Tháng này phần việc của bạn có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách làm của bạn.';
-  const a = await luot(laSo, 'Tháng nào tôi nên đổi việc?');
+  const a = await luotCu(laSo, 'Tháng nào tôi nên đổi việc?');
   const nhac = a.nhac[0] ?? '';
   const doc = /^- tháng (\d+)\/(\d{4}): .*đang đọc kỹ tháng này/mu.exec(nhac);
   kiem(!!doc && nhac.includes(`THỜI GIAN NGƯỜI HỎI ĐANG HỎI: tháng ${doc[1]}/${doc[2]}`), '«tháng nào»: lời nhắc không đọc đúng tháng đã chọn');
@@ -300,11 +304,11 @@ async function luotThang() {
   const cuoi = bang.at(-1);
   if (doc && cuoi) {
     traLoiGia = () => `Sớm nhất là tháng ${doc[1]}/${doc[2]}. Tháng ${cuoi[1]}/${cuoi[2]} thì khác hơn một chút.`;
-    kiem((await luot(laSo, 'Tháng nào tôi nên đổi việc?')).nhac.length === 1, '«tháng nào»: nhắc tháng có trong bảng mà bị trả về');
+    kiem((await luotCu(laSo, 'Tháng nào tôi nên đổi việc?')).nhac.length === 1, '«tháng nào»: nhắc tháng có trong bảng mà bị trả về');
   }
-  const truoc = await luot(laSo, 'Chào Celes');
+  const truoc = await luotCu(laSo, 'Chào Celes');
   kiem(truoc.nhac.length === 0 && truoc.r.khongTinhLuot === true && truoc.r.model === 'focused-hoi-ro', 'lời chào: phải hỏi lại, không gọi model, không tính lượt');
-  const sau = await luot(laSo, 'alo', { lichSu: [{ vaiTro: 'nguoi-dung', noiDung: 'Chào Celes' }, { vaiTro: 'tro-ly', noiDung: 'Mình đây.' }] } as Partial<Vao>);
+  const sau = await luotCu(laSo, 'alo', { lichSu: [{ vaiTro: 'nguoi-dung', noiDung: 'Chào Celes' }, { vaiTro: 'tro-ly', noiDung: 'Mình đây.' }] } as Partial<Vao>);
   kiem(sau.r.model !== 'focused-hoi-ro', 'đã có hội thoại mà vẫn hỏi lại lần nữa');
 }
 
@@ -319,7 +323,7 @@ async function luotThat() {
         const tuoi = ds.find((x) => x.nam === chon)?.tuoi;
         return `Bạn để ý năm ${chon}, khi bạn ${tuoi} tuổi âm. Năm ấy phần này khác những năm quanh đó.${kem ? ` Năm ${kem} thì chưa bằng.` : ''}`;
       };
-      const a = await luot(laSo, cau);
+      const a = await luotCu(laSo, cau);
       const nhac = a.nhac[0] ?? '';
       const { ds, chon, kem } = docLoiNhac(nhac);
       kiem(a.nhac.length === 1 && !a.r.loi, `${ten}: câu nói đúng năm bị trả về (${a.nhac.length} lượt gọi, ${a.r.loi ?? ''})`);
@@ -336,7 +340,7 @@ async function luotThat() {
       // "Vì sao" đọc lại đúng những năm ấy
       if (a.r.meta && a.r.van) {
         traLoiGia = () => 'Vì phần này có chỗ dựa rõ. Chỗ dựa ấy theo bạn lâu dài.';
-        const b = await luot(laSo, 'Vì sao lại vậy?', {
+        const b = await luotCu(laSo, 'Vì sao lại vậy?', {
           luotTruoc: a.r.meta,
           lichSu: [
             { vaiTro: 'nguoi-dung', noiDung: cau },
@@ -348,20 +352,62 @@ async function luotThat() {
       }
 
       traLoiGia = () => `Bạn để ý năm ${chon + 40}. Năm ấy phần này khác hẳn những năm quanh đó.`;
-      kiem((await luot(laSo, cau)).nhac.length > 1, `${ten}: nói năm ${chon + 40} mà vẫn cho qua`);
+      kiem((await luotCu(laSo, cau)).nhac.length > 1, `${ten}: nói năm ${chon + 40} mà vẫn cho qua`);
       traLoiGia = () => `Bạn để ý năm ${chon}. Sau Tết năm ấy là lúc phần này khác hẳn.`;
-      kiem((await luot(laSo, cau)).nhac.length > 1, `${ten}: nói "sau Tết" trong khi chỉ đọc tới năm mà vẫn cho qua`);
+      kiem((await luotCu(laSo, cau)).nhac.length > 1, `${ten}: nói "sau Tết" trong khi chỉ đọc tới năm mà vẫn cho qua`);
     }
 
     // Hỏi chung thì vẫn phải có một kết luận, đọc ở cung Mệnh
     traLoiGia = () => 'Năm nay của bạn có chỗ dựa rõ. Chỗ dựa ấy đến từ chính cách sống của bạn.';
     const chung = await luot(laSo, 'Năm nay của tôi thế nào?');
-    kiem(/"direction" của claims\[0\] là "/.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
+    kiem(/Mình đã xem lá số:\n(?:\p{Lu}.*\n){1,3}- /u.test(chung.nhac[0] ?? '') && !/^Đang đọc kỹ:/mu.test(chung.nhac[0] ?? ''), `sinh ${sinh}: hỏi chung về năm nay mà không có kết luận nào`);
+  }
+}
+
+/* ------------------------------------------------ E. đường kể chuyện hạn (CELES-120) */
+
+const HOI_QUET = [
+  'Bao giờ tôi có người yêu?', 'Bao giờ tôi lấy được chồng?', 'Năm nào tôi mua được nhà?', 'Năm nào tôi phải lo nhất?', 'Khi nào tiền bạc của tôi khá lên?',
+  'Năm 2027 hay 2028 thì nên đổi việc?', 'Bao giờ tôi hết khổ?', '6 tháng tới tháng nào dễ kiếm tiền?', 'Tháng nào tôi nên đổi việc?', 'Tháng nào năm sau tôi phải cẩn thận?',
+];
+async function luotKe() {
+  const xem = process.argv.includes('--xem');
+  const la = [
+    lapLaSo({ ngay: 12, thang: 4, nam: 1994, gio: 7, gioiTinh: 'nu' }), lapLaSo({ ngay: 25, thang: 9, nam: 1990, gio: 21, gioiTinh: 'nam' }),
+    lapLaSo({ ngay: 7, thang: 11, nam: 1987, gio: 18, gioiTinh: 'nu' }), CAC_LA[3], CAC_LA[8], CAC_LA[17],
+  ];
+  for (const [i, laSo] of la.entries()) {
+    for (const cau of HOI_QUET) {
+      const ten = `kể, lá ${i + 1} «${cau}»`;
+      traLoiGia = () => '';
+      const a = await luot(laSo, cau);
+      const nhac = a.nhac[0] ?? '';
+      const van = a.r.van ?? '';
+      if (xem && i < 3) console.log(`\n[${i + 1}] ${cau}\n${van}`);
+      kiem(nhac.includes('Mình đã xem lá số:') && !/KẾT LUẬN|Đang đọc kỹ|gần như ngang/u.test(nhac), `${ten}: vẫn đi đường cũ`);
+      kiem(!timNhan(nhac).length && !timNhan(van).length, `${ten}: lọt nhãn nội bộ ${JSON.stringify([...timNhan(nhac), ...timNhan(van)]).slice(0, 120)}`);
+      kiem(!/^- *$/mu.test(nhac) && !/undefined|NaN| {2}/u.test(van), `${ten}: có dòng trống`);
+      const muc = cau.includes('háng') ? /tháng \d+/u : /năm 20\d\d/u;
+      const cauDau = van.split(/(?<=[.?!])\s/u).slice(0, 2).join(' ');
+      kiem(muc.test(cauDau), `${ten}: hai câu đầu không nói mốc nào: ${cauDau}`);
+      if (/lo nhất|cẩn thận|khó nhất/u.test(cau)) kiem(!/^(?:Sớm nhất|Hợp nhất|Dễ chịu nhất)/u.test(van), `${ten}: hỏi quãng khó mà chỉ quãng dễ: ${cauDau}`);
+      // Trả lời bằng chính bài ghép sẵn thì không được bị trả về
+      traLoiGia = () => van;
+      const b = await luot(laSo, cau);
+      kiem(b.nhac.length === 1 && b.r.van === van, `${ten}: bài đúng dữ kiện mà bị trả về`);
+      if (i < 3 && a.r.meta) {
+        traLoiGia = () => '';
+        const c = await luot(laSo, 'Vì sao lại vậy?', { luotTruoc: a.r.meta, lichSu: [{ vaiTro: 'nguoi-dung', noiDung: cau }, { vaiTro: 'tro-ly', noiDung: van }] } as Partial<Vao>);
+        const chon = [...cauDau.matchAll(new RegExp(muc, 'gu'))].at(-1)?.[0];
+        kiem(!!chon && (c.r.van ?? '').includes(chon), `${ten} rồi "vì sao": lượt sau không còn nói ${chon}: ${(c.r.van ?? '').slice(0, 120)}`);
+      }
+    }
   }
 }
 
 luotThang()
   .then(luotThat)
+  .then(luotKe)
   .then(() => {
     if (loi.length) {
       console.log(`TRƯỢT ${loi.length}:`);

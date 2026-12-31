@@ -430,3 +430,16 @@ Mẫu một mục:
 - Luật: cụm nào xong và CI xanh thì gộp main ngay; đọc lại danh sách, bỏ hoặc gộp việc không còn đáng làm trước khi làm tiếp.
 - Nâng: `docs/bai-hoc/cach-lam.md`
 - Lần: 1
+
+## 31/12/2026 · Nhãn cho máy lọt thành lời Celes, đo sai câu hỏi · ai-rag
+- Thẻ: nhan noi bo, vuong, yen, loi van tu nhien, cham mu, tieu chi
+- Chuyện gì: chủ dự án chê văn Hỏi Celes gượng qua nhiều phiên. Mỗi phiên đổi luật viết hoặc đổi model, chấm "bản mới
+  hơn bản cũ" rồi báo đạt, trong khi 79% số câu vẫn không ai nói như vậy. Câu "năm nay yên" còn nằm cả trong ghi chú của AI.
+- Gốc: chữ gượng do chính mã viết ra ("vướng", "ở mức ngang", "điểm gỡ") rồi gửi cho model, model chép lại. Và chưa lần
+  nào chấm câu "người thật có nói vậy không", chỉ so hai bản dở với nhau.
+- Giá: nhiều phiên từ tháng 10 tới tháng 12, chủ dự án phải nhắc lại cùng một lỗi.
+- Luật: kết quả tính chỉ là mã số; chữ nào tới model phải là câu nói hoàn chỉnh. Chấm văn bằng ngưỡng tuyệt đối, người
+  chấm phải qua đề thi có câu cài lỗi trước.
+- Nâng: máy canh `scripts/test-ke-han.ts`, `scripts/test-ke-goc.ts`, `scripts/test-cham-loi.ts` (đều trong CI); tiêu chí ở
+  `docs/chien-luoc/CELES-120-tieu-chi-nghiem-thu.md`; một dòng trong `docs/bai-hoc/cach-lam.md`
+- Lần: 3

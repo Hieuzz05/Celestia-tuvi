@@ -175,8 +175,7 @@ export function TrangHanhTrinhNoiDung() {
   /*
    * Ba chuyển động do model viết — đang mở / đang căng / cần chờ (§11.4).
    *
-   * Nhịp hành động không nằm ở đây: nó đếm được từ tương quan cát/hung nên do
-   * luật quyết, máy chủ đưa xuống cho model như một ràng buộc rồi trả kèm.
+   * Tốt hay khó do mã đọc từ Tứ Hoá của quãng, model chỉ viết thành lời.
    *
    * Thẻ tất định phía trên vẫn hiện ngay và vẫn là đường lùi: model hỏng hoặc
    * hết hạn mức thì trang vẫn có chữ, chỉ là chữ cũ.

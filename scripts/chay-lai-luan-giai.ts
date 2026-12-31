@@ -75,7 +75,8 @@ async function main() {
   const { namAmHienTai, thangAmHienTai } = await import('../lib/tuvi/bay-gio');
   const { bamLaSo } = await import('../lib/rag/nhat-ky');
   const { layHoacSinh, kyTheoNgay, kyTheoThangAm, xoaDemLaSo } = await import('../lib/rag/noi-dung-ai');
-  const { sinhDiemNoiBat, sinhNhipHanhTrinh } = await import('../lib/rag/be-mat-ngan');
+  const { sinhDiemNoiBat } = await import('../lib/rag/be-mat-ngan');
+  const { sinhNhipHanhTrinh } = await import('../lib/rag/viet-hanh-trinh');
   const { sinhBangLinhVuc } = await import('../lib/rag/bang-linh-vuc');
 
   const sb = taoSupabaseAdmin();
@@ -175,16 +176,7 @@ async function main() {
             cap,
             namXem,
             thangXem,
-            nhip: bai.nhip.nhan,
-            linhVuc: bai.linhVuc.map((lv) => ({
-              id: lv.id,
-              nhan: lv.nhan,
-              cung: lv.cung,
-              cham: lv.cham,
-              chieu: lv.chieu,
-              thuan: lv.thuan,
-              can: lv.can,
-            })),
+            linhVuc: bai.linhVuc.map((lv) => ({ id: lv.id, nhan: lv.nhan })),
           });
           return r ? { noiDung: r.noiDung, provider: r.provider, model: r.model, phienBan: r.phienBan } : null;
         }

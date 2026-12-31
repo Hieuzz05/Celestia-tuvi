@@ -13,6 +13,7 @@ import type { ChangDoc, QuangNam } from './chang-van';
 import { nhomCuaHuong } from './chot-huong';
 import { khopCum, tu } from './khop';
 import { loaiSuKienCua, type PhanLoai } from './phan-loai';
+import type { ChamQuet, DiemQuet } from './quet-ke';
 
 /** `mo`: bao giờ chuyện mong tới · `nhat`: năm nào hợp nhất, hay so mấy năm đã nêu · `xau`: năm nào phải lo */
 export type KieuQuet = 'mo' | 'nhat' | 'xau';
@@ -46,12 +47,15 @@ const NHAT =
   '(?:đẹp|tốt|hợp|thuận|thuận lợi|may|may mắn|khá|sáng|ổn|thích hợp|phù hợp|rực rỡ|vượng|lên)(?: \\S+){0,2} nhất';
 const NHAT_KD = '(?:dep|tot|hop|thuan|thuan loi|may man|thich hop|phu hop|ruc ro|vuong)(?: \\S+){0,2} nhat';
 const LO =
-  '(?:xấu|khó|vất vả|nặng|tệ|xui|đen|căng|mệt|trắc trở|lận đận|đáng lo)(?: \\S+){0,2} nhất|vất vả|khó khăn|sóng gió|xui xẻo|đen đủi|cẩn thận|đề phòng|gặp hạn|gặp nạn|hạn nặng|năm hạn';
+  '(?:xấu|khó|vất vả|nặng|tệ|xui|đen|căng|mệt|trắc trở|lận đận|đáng lo|lo)(?: \\S+){0,2} nhất|đáng lo|lo lắng|dè chừng|vất vả|khó khăn|sóng gió|xui xẻo|đen đủi|cẩn thận|đề phòng|gặp hạn|gặp nạn|hạn nặng|năm hạn';
 const LO_KD =
-  '(?:xau|kho|vat va|nang|xui|den|cang|met|trac tro|lan dan)(?: \\S+){0,2} nhat|vat va|kho khan|song gio|xui xeo|den dui|can than|de phong|gap han|gap nan|han nang|nam han';
+  '(?:xau|kho|vat va|nang|xui|den|cang|met|trac tro|lan dan|lo)(?: \\S+){0,2} nhat|dang lo|lo lang|de chung|vat va|kho khan|song gio|xui xeo|den dui|can than|de phong|gap han|gap nan|han nang|nam han';
 /** "Bao giờ hết khổ", "đỡ vất vả": mong chuyện xấu qua đi, tức là hỏi năm thuận */
 const HET_LO = 'hết|đỡ|bớt|qua|qua khỏi|thoát|khỏi|dứt|vượt|ngớt|giảm|chấm dứt|nhẹ';
 const HET_LO_KD = 'het|do|bot|qua khoi|thoat|khoi|dut|vuot|ngot|giam|cham dut';
+/** "Tháng nào nên cẩn thận": có chữ "nên" mà vẫn là hỏi quãng khó */
+const CAN_LO = '(?:nên|cần|phải) (?:\\S+ )?(?:cẩn thận|đề phòng|dè chừng|để ý|thận trọng|kiêng)';
+const CAN_LO_KD = '(?:nen|can|phai) (?:\\S+ )?(?:can than|de phong|de chung|de y|than trong|kieng)';
 /** Chuyện nghe như xấu nhưng người hỏi tự định làm */
 const TU_DINH = 'nên|muốn|định|tính|nghỉ việc|bỏ việc|thôi việc|chuyển việc|nhảy việc';
 const TU_DINH_KD = 'nen|muon|dinh|nghi viec|bo viec|thoi viec|chuyen viec|nhay viec';
@@ -74,6 +78,7 @@ function veHoi(cauHoi: string): string {
 export function kieuCua(cauHoi: string): KieuQuet {
   if (khopCum(cauHoi, NHAT, NHAT_KD)) return 'nhat';
   const ve = veHoi(cauHoi);
+  if (khopCum(ve, CAN_LO, CAN_LO_KD)) return 'xau';
   if (khopCum(ve, HET_LO, HET_LO_KD) || khopCum(ve, TU_DINH, TU_DINH_KD)) return 'mo';
   return loaiSuKienCua(ve) === 'xau' || khopCum(ve, LO, LO_KD) ? 'xau' : 'mo';
 }
@@ -190,7 +195,7 @@ function phanGiua(cauHoi: string, m: MocNam): string {
 
 /* ------------------------------------------------------------ chấm và chọn */
 
-export interface NamQuet {
+export interface NamQuet extends Partial<Pick<DiemQuet, 'ma' | 'dauHieu'>> {
   nam: number;
   /** Tuổi âm */
   tuoi: number;
@@ -239,6 +244,9 @@ export function chonNam(kieu: KieuQuet, ds: readonly NamQuet[], xaHon: readonly 
   const som = kieu === 'mo' ? ds.find(thuan) : undefined;
   const chon = som ?? xep[0];
   const xa = thuan(chon) ? undefined : xaHon.find(thuan);
+  // Năm có dấu hiệu riêng của việc đang hỏi (năm cưới, năm mua nhà) đứng trước năm chỉ dễ chịu
+  const dauHieu = kieu === 'mo' ? ds.find((n) => n.dauHieu) : undefined;
+  if (dauHieu && som && dauHieu !== som) return { ...goc, chon: dauHieu, kem: som };
   if (som) {
     const honNua = BAC[som.huong] < 2 ? ds.find((n) => n.nam > som.nam && n.huong === 'thuan-ro') : undefined;
     const kem = som === ds[0] ? undefined : ds[0];
@@ -268,11 +276,14 @@ export function quetNam(v: {
   q: QuangNam;
   namNay: number;
   thangNay: number;
+  /** Đường kể chuyện hạn đọc từng năm bằng Tứ Hoá theo lớp */
+  cham?: ChamQuet;
 }): ChangDoc | null {
   const { laSo, chuDe, cungChinh, hoiChung, q, namNay, thangNay } = v;
   if (!q.quet || q.tu === undefined) return null;
   const sinh = laSo.thongTin.amLich.nam;
   const cham = (nam: number): NamQuet | null => {
+    if (v.cham) return { nam, tuoi: nam - sinh + 1, ...v.cham(nam) };
     const n: NghiengVe | null = tinhNghiengVe({ laSo, chuDe, lopHan: LOP_QUET, namXem: nam, thangXem: thangNay, cungChinh, hoiChung, focused: true, lopHanMoi: true });
     return n ? { nam, tuoi: nam - sinh + 1, huong: n.huong, hon: n.canNang.do - n.canNang.can } : null;
   };

@@ -1,12 +1,10 @@
-import type { HuongQuang } from '@/lib/tuvi/luan-han';
-import { duKienTheoLop, LOP_THEO_CAP } from './luan-han-theo-lop';
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import type { LaSo } from '@/lib/tuvi/ansao';
 import { ngayDuongVietNam } from '@/lib/tuvi/bay-gio';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
 import { dungGoiBangChung, dungKhoiChoPrompt } from './bang-chung';
 import { chonBoiCanh, saoChinhTheoCung, tenCachCucCho } from './boi-canh-la-so';
-import { boCauRaLenh, CAU_RA_LENH, dungChuanNgonNgu } from './chuan-ngon-ngu';
+import { boCauRaLenh, dungChuanNgonNgu } from './chuan-ngon-ngu';
 
 /*
  * A5: bề mặt này có suaCauKeSao() nhưng KHÔNG có suaCauTiengLong(), nên chỉ
@@ -17,7 +15,7 @@ const CHUAN_NGON_NGU_NGAN = dungChuanNgonNgu({ khoi: ['mot-ten-sao-moi-cau'] });
 import { docObjectJson } from './doc-json';
 import { soatNgonNgu } from './ngon-ngu';
 import { suaCauKeSao } from './sua-chua';
-import { lapKeHoach, type ChuDe, type LopHan } from './planner';
+import { lapKeHoach, type ChuDe } from './planner';
 import { nhanDangThucThe } from './thuc-the';
 import { truyHoi } from './truy-hoi';
 import { chonMauVang, khoiMauVang } from './mau-vang';
@@ -74,9 +72,7 @@ async function dungNen(
   cauHoi: string,
   chuDeEp: ChuDe | null,
   namXem: number,
-  thangXem: number,
-  /** Lớp hạn phải đọc, khi bề mặt đã biết quãng của mình. Bỏ trống thì suy từ câu hỏi. */
-  lopHanEp?: LopHan[]
+  thangXem: number
 ): Promise<DuLieuNen> {
   const keHoachGoc = lapKeHoach({
     cauHoi,
@@ -86,13 +82,9 @@ async function dungNen(
   const keHoach = {
     ...keHoachGoc,
     ...(chuDeEp ? { chuDe: chuDeEp } : {}),
-    ...(lopHanEp ? { lopHan: lopHanEp } : {}),
   };
 
-  // Bề mặt biết quãng của mình thì thấy đủ thứ đã quyết chiều: tứ hoá đại vận, lưu tứ hoá, sao lưu
-  const duKien = lopHanEp
-    ? duKienTheoLop(laSo, keHoach, namXem, thangXem)
-    : chonBoiCanh({ laSo, keHoach, namXem, thangXem }).duKien;
+  const duKien = chonBoiCanh({ laSo, keHoach, namXem, thangXem }).duKien;
   const kq = await truyHoi(keHoach, { soCuoi: 5 });
   const goi = dungGoiBangChung(cauHoi, keHoach, duKien, kq.daChon);
 
@@ -112,36 +104,6 @@ async function dungNen(
       phuongPhap: PHUONG_PHAP.phienBan,
     },
   };
-}
-
-/**
- * Câu kê đơn — dạng rộng, chỉ dùng cho sáu ô lĩnh vực.
- *
- * `CAU_RA_LENH` ở chuan-ngon-ngu cố ý hẹp: nó chạy trên MỌI bề mặt, kể cả
- * những trường không có gì lùi về, nên bắt rộng ở đó là đổi một lỗi giọng lấy
- * một khối trắng. Sáu ô lĩnh vực thì khác — mỗi ô còn nguyên khuôn câu của lớp
- * luật, nên ở đây chặn rộng được: mất câu thì ô đó về khuôn, không mất gì.
- *
- * Bốn lượt siết prompt vẫn ra "Đừng để cảm xúc chi phối…", "Cần thận trọng…".
- * Model tầm này không giữ nổi một lệnh cấm qua một bài mười hai đoạn, nên chỗ
- * nào chặn được bằng luật thì chặn bằng luật.
- *
- * 24/09/2026: bộ quy tắc chung cho phép lời khuyên đi ra từ phần luận, nên ô
- * lĩnh vực chỉ còn cắt lời khuyên RỖNG (cùng mẫu `CAU_RA_LENH`) cộng vài câu
- * khuôn riêng của ô, không cắt mọi câu có "nên / cần".
- */
-const KHUYEN_BAO = new RegExp(
-  `${CAU_RA_LENH.source}|(?:^|\\s)(?:quan trọng là|điều đáng cân nhắc)`,
-  'iu'
-);
-
-/** Bỏ câu kê đơn trong một ô lĩnh vực, giữ phần còn lại */
-function boCauKhuyenBao(doan: string): string {
-  return doan
-    .split(/(?<=[.!?])\s+/)
-    .filter((c) => c.trim() && !KHUYEN_BAO.test(c))
-    .join(' ')
-    .trim();
 }
 
 /**
@@ -309,243 +271,3 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
   };
 }
 
-// ------------------------------------------------------------------ Hành trình
-
-export interface ChuyenDong {
-  tieuDe: string;
-  noiDung: string;
-}
-
-export interface NhipHanhTrinh {
-  dangMo: ChuyenDong;
-  dangCang: ChuyenDong;
-  canCho: ChuyenDong;
-  ghepLai: string;
-  /** id lĩnh vực -> đoạn văn. Thiếu id nào thì lớp trên dùng khuôn cũ của id đó. */
-  linhVuc?: Record<string, string>;
-}
-
-/** Dữ kiện luật của một lĩnh vực, đưa cho model viết lại chứ không cho nó tự đọc */
-export interface LinhVucChoAi {
-  id: string;
-  nhan: string;
-  cung: string;
-  cham: boolean;
-  /** Chiều đã chốt bằng phép cân lớp hạn, KHÔNG suy từ số sao đỡ / cản */
-  chieu: HuongQuang;
-  thuan: string[];
-  can: string[];
-}
-
-const NHAN_CHIEU_LINH_VUC: Record<HuongQuang, string> = {
-  'thuan-ro': 'thuận rõ',
-  'thuan-nhe': 'khá thuận, chưa phải chỗ nào cũng trơn',
-  'can-bang': 'chưa nghiêng hẳn về bên nào',
-  'can-nhe': 'hơi vướng',
-  'can-ro': 'vướng rõ',
-};
-
-/** Nguồn được ưu tiên khi kể một quãng. Bài 10 năm đệm chung cho cả đại vận nên không được nhắc chuyện của một năm. */
-const NGUON_THEO_CAP: Record<'giai-doan' | 'nam' | 'thang', string> = {
-  'giai-doan': 'ưu tiên cung đại vận và tứ hoá của đại vận. Đây là bài cho cả mười năm: KHÔNG nhắc cung hạn, sao lưu hay lưu hoá của riêng một năm',
-  nam: 'ưu tiên sao của cung đại vận, cung tiểu hạn, lưu tứ hoá và sao lưu của năm',
-  thang: 'ưu tiên sao của cung nguyệt hạn, cung tiểu hạn, lưu tứ hoá và sao lưu của năm',
-};
-
-const NHAN_CAP: Record<string, string> = {
-  'giai-doan': 'một quãng dài nhiều năm',
-  nam: 'một năm',
-  thang: 'một tháng',
-};
-
-export async function sinhNhipHanhTrinh(vao: {
-  laSo: LaSo;
-  cap: 'giai-doan' | 'nam' | 'thang';
-  namXem: number;
-  thangXem: number;
-  /** Nhịp do phép cân lớp hạn chốt: model viết chữ quanh nó, không được tự đổi */
-  nhip: string;
-  /** Sáu lĩnh vực kèm dữ kiện luật. Bỏ trống thì model không viết phần này. */
-  linhVuc?: LinhVucChoAi[];
-}): Promise<{ noiDung: NhipHanhTrinh; provider: string; model: string; phienBan: Record<string, string> } | null> {
-  const nen = await dungNen(
-    vao.laSo,
-    `Giai đoạn đang đi qua mở ra điều gì, căng ở đâu, và chỗ nào nên chờ`,
-    'tong-quan',
-    vao.namXem,
-    vao.thangXem,
-    // Câu nền ở trên không nhắc thời điểm, planner chỉ suy ra được lớp năm: bài 10 năm từng
-    // không thấy đại vận, bài tháng không thấy nguyệt hạn (CELES-29)
-    ['ban-menh', ...LOP_THEO_CAP[vao.cap]]
-  );
-
-  /*
-   * Sáu lĩnh vực đi CHUNG một lượt gọi với ba chuyển động.
-   *
-   * Tách ra là sáu lượt nữa cho mỗi lần mở một mốc, mà cả sáu đều dựa trên
-   * đúng bộ dữ kiện vừa dựng ở trên. Đi chung còn được một cái quan trọng hơn:
-   * model thấy ba chuyển động và sáu lĩnh vực cùng lúc nên không viết ra sáu ô
-   * mâu thuẫn với phần tổng ngay phía trên chúng.
-   *
-   * Dữ kiện đưa vào là đồ LUẬT ĐÃ CHỐT: lĩnh vực nào đọc từ cung nào, yếu tố
-   * nào đỡ, yếu tố nào cản, quãng có chạm vào cung đó không. Model không được
-   * tự đọc lá số ở đây, và không được đảo chiều kết luận — nó chỉ viết lại
-   * thành chữ đọc được.
-   */
-  const coLinhVuc = Boolean(vao.linhVuc?.length);
-  const khoiLinhVuc = coLinhVuc
-    ? `
-
-SÁU LĨNH VỰC — DỮ KIỆN LUẬT ĐÃ CHỐT, VIẾT LẠI CHỨ KHÔNG ĐỌC LẠI:
-${vao
-  .linhVuc!.map((lv) => {
-    const dong = [
-      `- ${lv.id} · ${lv.nhan} · đọc từ cung ${lv.cung}${lv.cham ? ' · phần có nhiều chuyển động trong quãng này' : ''}`,
-      `  KẾT LUẬN: ${NHAN_CHIEU_LINH_VUC[lv.chieu]}`,
-      `  nét sẵn có giúp phần này: ${lv.thuan.length ? lv.thuan.join(' | ') : 'không có'}`,
-      `  nét sẵn có dễ làm khó phần này: ${lv.can.length ? lv.can.join(' | ') : 'không có'}`,
-    ];
-    return dong.join('\n');
-  })
-  .join('\n')}
-
-LUẬT CHO SÁU Ô NÀY:
-- Mỗi ô ĐÚNG 2 câu, tối đa 45 từ. Câu đầu nói phần này đang ở đâu; câu sau nói nó có nghĩa gì với người đọc. Một câu là thiếu.
-- Dòng KẾT LUẬN của mỗi phần đã chốt, không được đảo: ghi thuận thì không viết thành đang khó, và ngược lại. Kết luận đến từ vận của quãng, còn hai dòng nét sẵn có là của lá số gốc: chúng chỉ giúp nói rõ kết luận ấy hiện ra bằng cách nào, đừng đếm chúng để tự kết luận.
-- CẤM viết trần tương quan kiểu "các yếu tố đang đỡ nhiều hơn cản", "thuận nhiều hơn nghịch". Đó là số đếm, không phải nhận định. Hãy nói cụ thể thuận hay vướng Ở CHỖ NÀO, bằng nét cùng chiều với KẾT LUẬN. Dòng nào ghi "không có" thì đừng tự nghĩ ra nét cho nó.
-- CẤM nhắc tên cung ("đọc từ cung Quan Lộc"). Người đọc không cần biết nó đọc từ đâu.
-- Mức "rõ" trong KẾT LUẬN phải nghe ra là rõ, mức "hơi" / "khá" phải nghe ra là nhẹ. Không viết phần nào thành "không có gì đáng nói".
-- CẤM nói phần này nằm ngoài quãng: "phần tài chính không nằm trong giai đoạn này", "chưa tới lượt", "không thuộc quãng này". Đó là chuyện nội bộ của cách tính, người đọc không hỏi.
-- Không khuyên chung chung. Câu ở cột trái là lời khuyên rỗng; viết theo cột phải — nói điều thật sự xảy ra, và nếu có lời khuyên thì nó phải gắn đúng vào điều ấy:
-    "cần thận trọng khi ra quyết định tài chính"  ->  "quyết định tiền bạc lúc này dễ bị cảm xúc của tuần đó kéo đi"
-    "nên chú ý giữ sức khoẻ"                       ->  "sức bền tụt xuống trước khi bạn kịp nhận ra, thường là qua giấc ngủ"
-    "đừng để áp lực công việc ảnh hưởng"           ->  "việc tràn sang giờ nghỉ là chuyện dễ xảy ra trong quãng này"
-    "việc chăm sóc mối quan hệ sẽ hỗ trợ bạn"      ->  "người quanh bạn đang sẵn lòng hơn bình thường, phần đó đỡ được nhiều"
-  Lời khuyên rỗng kiểu "cần thận trọng khi quyết định", "chú ý sức khoẻ", "đừng để áp lực…" sẽ bị cắt khỏi ô.
-- Sáu ô phải khác nhau thật. Đổi một hai chữ trong cùng một câu là hỏng.
-- Riêng suc-khoe: nói nhịp sống và mức năng lượng, không chẩn đoán, không nhắc bệnh.`
-    : '';
-
-  const system = `Bạn là Celes, người luận giải Tử Vi của Celestia. Viết tiếng Việt, bình tĩnh, nói với người đối diện.
-
-Đây là phần ĐIỀU ĐANG CHUYỂN ĐỘNG của một quãng. Ba chuyển động, mỗi cái 2-3 câu.
-
-LUẬT RIÊNG CỦA PHẦN VẬN HẠN:
-- KHÔNG kết luận "năm nay sẽ xảy ra chuyện X" chỉ vì hạn đi vào cung X. Cung hạn là MỘT lớp, không phải nguyên nhân.
-- Nói xu hướng và điều đáng cân nhắc, không nói sự kiện.
-- Nhịp hành động của quãng đã được tính sẵn và ghi ở khối dữ kiện. Viết sao cho ba chuyển động nhất quán với nhịp đó. Không tự đổi nhịp, không nhắc lại chữ đó như một nhãn.
-- Đây là chuyện của QUÃNG THỜI GIAN, không phải chân dung con người: KHÔNG kể lại tính cách gốc hay cách cục của Mệnh (vd. Tử Phủ Vũ Tướng, Khốc Hư, Tả Hữu) — người đọc đã đọc chúng ở phần luận lá số. Chỉ dùng nét gốc nửa câu, khi nó giải thích một chuyển động RIÊNG của quãng này; ${NGUON_THEO_CAP[vao.cap]}.
-
-${nenChung()}
-
-TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
-{
-  "dangMo":   { "tieuDe": "ngắn, cụ thể", "noiDung": "2-3 câu: điều đang mở ra, và dùng được vào việc gì" },
-  "dangCang": { "tieuDe": "ngắn", "noiDung": "2-3 câu: chỗ đang căng, nó biểu hiện thế nào" },
-  "canCho":   { "tieuDe": "ngắn", "noiDung": "2-3 câu: chỗ chưa tới lúc, và vì sao chờ lại hơn đẩy" },
-  "ghepLai": "2-3 câu: ghép ba chuyển động lại thì quãng này là gì. Không lặp lại từng phần.",${
-    coLinhVuc
-      ? `
-  "linhVuc": { ${vao.linhVuc!.map((lv) => `"${lv.id}": "2 câu"`).join(', ')} },`
-      : ''
-  }
-  "maDuKien": [], "maNguon": []
-}${khoiLinhVuc}`;
-
-  // 4800 chứ không 3600: đo được ở lượt chạy thật là JSON bị cắt giữa ô thứ
-  // năm, ô còn lại rỗng nên rơi về khuôn. Cắt token ở đây không tiết kiệm được
-  // gì — bài cụt vẫn phải trả tiền, mà lại không dùng được.
-  /*
-   * CẤP QUÃNG và NHỊP đi xuống khối `user`, không nằm trong `system`.
-   *
-   * Hai dòng ấy trước đây đứng NGAY TRÊN khối luật hơn ba nghìn token, mà nhà
-   * cung cấp đệm prompt theo tiền tố — nên chỉ cần `nhịp` đổi (Giữ / Đẩy /
-   * Chờ) là toàn bộ phần luật phía sau bị trả tiền lại từ đầu, cho mọi lượt.
-   * Đây là chỗ sót của CEL-111: bảng mười hai lĩnh vực và bản đọc sâu đã dọn,
-   * bề mặt này thì chưa.
-   */
-  const userNhip = `QUÃNG ĐANG NÓI: ${NHAN_CAP[vao.cap] ?? 'một quãng'}
-NHỊP HÀNH ĐỘNG đã tính sẵn cho quãng này: "${vao.nhip}"
-
-${nen.khoi}${khoiMauVang(chonMauVang({ beMat: 'be-mat-ngan', loai: ['day-du-kien'] }))}`;
-
-  const kq = await goiVoiFallback({ system, user: userNhip, maxTokens: coLinhVuc ? 4800 : 2000 });
-  const tho = docObjectJson(kq.text);
-  if (!tho) return null;
-
-  const doc = (x: unknown, nhan: string): ChuyenDong | null => {
-    const o = x as { tieuDe?: unknown; noiDung?: unknown } | undefined;
-    const noiDung = sachCau(o?.noiDung, nen, nhan);
-    if (!noiDung) return null;
-    const tieuDe = typeof o?.tieuDe === 'string' && o.tieuDe.trim() ? o.tieuDe.trim() : '';
-    return { tieuDe, noiDung };
-  };
-
-  const dangMo = doc(tho.dangMo, 'dangMo');
-  const dangCang = doc(tho.dangCang, 'dangCang');
-  const canCho = doc(tho.canCho, 'canCho');
-  const ghepLai = sachCau(tho.ghepLai, nen, 'ghepLai');
-  if (!dangMo || !dangCang || !canCho || !ghepLai) {
-    console.warn('[nhip-hanh-trinh] thiếu trường bắt buộc', {
-      dangMo: Boolean(dangMo),
-      dangCang: Boolean(dangCang),
-      canCho: Boolean(canCho),
-      ghepLai: Boolean(ghepLai),
-    });
-    return null;
-  }
-
-  /*
-   * Sáu lĩnh vực: sai một ô thì bỏ RIÊNG ô đó.
-   *
-   * Khác ba chuyển động ở trên — thiếu một chuyển động là bài mất nghĩa nên
-   * loại cả bài. Ở đây mỗi ô đứng độc lập, và lớp gọi còn nguyên khuôn cũ để
-   * lấp vào. Loại cả bài chỉ vì một ô là ném đi năm ô viết đúng.
-   */
-  const linhVuc: Record<string, string> = {};
-  if (coLinhVuc) {
-    const tho6 = tho.linhVuc as Record<string, unknown> | undefined;
-    for (const lv of vao.linhVuc!) {
-      const cau = sachCau(tho6?.[lv.id], nen);
-      if (!cau) continue;
-      /*
-       * Bỏ câu kê đơn NẾU phần còn lại vẫn đứng được. Không bỏ bằng mọi giá.
-       *
-       * Bản trước cho ô về khuôn khi phần còn lại dưới 40 ký tự, và đo được
-       * ngay: 17% số ô rơi về khuôn, tức là đổi một câu hơi giống lời khuyên
-       * lấy đúng câu "các yếu tố đang đỡ nhiều hơn cản" — thứ tệ hơn hẳn theo
-       * đúng cái người đọc phàn nàn. Giọng kê đơn là lỗi nhẹ hơn văn cụt.
-       */
-      const khongKhuyen = boCauKhuyenBao(cau);
-      const dung = khongKhuyen.length >= 40 ? khongKhuyen : cau;
-      // Soát RIÊNG từng ô. Gộp sáu ô vào cùng một lượt soát với ba chuyển động
-      // là để một chữ vấp ở ô Sức khoẻ xoá luôn cả bài — đo được ở lượt chạy
-      // thật: hai trên ba mốc của một lá số mất trắng vì đúng chuyện này.
-      if (soatNgonNgu(dung, [dung]).dat) linhVuc[lv.id] = dung;
-    }
-  }
-
-  // Ba chuyển động và phần ghép mới là thứ quyết định bài còn dùng được hay
-  // không: thiếu một cái là bài mất nghĩa, mà lớp gọi không có gì lấp vào.
-  const gate = soatNgonNgu(
-    [dangMo.noiDung, dangCang.noiDung, canCho.noiDung, ghepLai].join(' '),
-    [dangMo.noiDung, dangCang.noiDung, canCho.noiDung]
-  );
-  if (!gate.dat) {
-    console.warn('[nhip-hanh-trinh] không qua cổng ngôn ngữ', gate.loi.map((l) => l.ma));
-    return null;
-  }
-
-  return {
-    noiDung: {
-      dangMo,
-      dangCang,
-      canCho,
-      ghepLai,
-      linhVuc: Object.keys(linhVuc).length ? linhVuc : undefined,
-    },
-    provider: kq.provider,
-    model: kq.model,
-    phienBan: nen.phienBan,
-  };
-}

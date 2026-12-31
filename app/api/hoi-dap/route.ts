@@ -22,7 +22,7 @@ import { bayGioAm, namDuongHienTai } from '@/lib/tuvi/bay-gio';
 import { laNgayDuongCoThat } from '@/lib/tuvi/kiem-ngay';
 
 /** Phần vết Focused được ghi ra log (chỉ mã lỗi / cụm chữ cố định, không có câu chữ người dùng) */
-type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaMa?: string[]; suaCau?: { ms: number; soCau: number; nhan: number; bo: number } };
+type VetLog = { lanGoi: number; thuLai: string | null; loi: { ma: string }[]; chuBat?: string[]; dangHoa?: string[]; traKemLoiChu?: string[]; suaMa?: string[]; ghepSan?: true; suaCau?: { ms: number; soCau: number; nhan: number; bo: number } };
 
 export const maxDuration = 60;
 
@@ -285,7 +285,10 @@ export async function POST(req: Request) {
       console.warn('[hoi-dap] tra kem loi chu', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai, conLai: vetTra.traKemLoiChu, chu: vetTra.chuBat, suaMa: vetTra.suaMa, suaCau: vetTra.suaCau }));
     }
 
-    // Lá số không có gì để đọc (Focused: trước ngày sinh, chưa hợp tuổi, lệch giới tính) — không tính lượt.
+    // CELES-120: bài do mã ghép vì model hỏng hoặc kể sai hai lần. Ghi mã lỗi để thấy tỉ lệ, không ghi chữ nào của câu trả lời.
+    if (vetTra?.ghepSan) console.warn('[hoi-dap] bai ghep san', JSON.stringify({ lanGoi: vetTra.lanGoi, thuLai: vetTra.thuLai }));
+
+    // Không tính lượt khi lá số không có gì để đọc (trước ngày sinh, chưa hợp tuổi, lệch giới tính) hoặc model không viết được bài.
     if (kq.khongTinhLuot) await hoanCauHoi(cho.nguon, requestId);
     else await chotCauHoi(requestId, `${kq.provider}/${kq.model}`);
 
