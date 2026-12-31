@@ -237,6 +237,19 @@ const CAU_GIONG: [string, string, [string, string]?][] = [
   ['mu-e', 'Tháng này tôi hay cãi nhau với vợ, có qua được không?'],
   ['mu-a', 'Tôi vừa mất việc, năm sau có tìm được việc không?'],
 ];
+/**
+ * Người thật hỏi tiếp trong MỘT đoạn hội thoại (`--giong <nhãn> --doan`). Bộ 40 câu ở trên hỏi rời từng câu nên được
+ * 94% mà ba câu hỏi liền của chủ dự án vẫn hỏng (31/12/2026): quên năm, quên người ta đang thất nghiệp, hỏi tất cả
+ * mà chỉ xem một chuyện.
+ */
+const DOAN_GIONG: [la: string, cac: string[]][] = [
+  ['mu-b', ['tôi đang thất nghiệp, tình hình công việc năm 2027 của tôi thế nào', 'tổng quan 2027 của tôi thế nào', 'ý tôi là tất cả: từ sự nghiệp, tình cảm, gia đình,...']],
+  ['mu-e', ['năm sau tiền bạc của tôi thế nào', 'thế còn tình cảm', 'nói rõ hơn đi']],
+  ['mu-d', ['tổng quan năm 2027 của mình', 'tháng nào tốt nhất cho công việc?', 'vậy tháng đó nên làm gì']],
+  ['mu-c', ['Năm 2027 tôi có nên mở quán không', 'thế bao giờ thì hợp', 'còn sức khoẻ và gia đình thì sao?']],
+  ['mu-a', ['tháng 1 này của tôi ra sao', 'còn tháng 2?', 'ý tôi hỏi cả tiền bạc nữa']],
+  ['mu-d', ['mình vừa chia tay, năm sau tình cảm thế nào', 'liệu có quay lại được không', 'thôi, cho mình xem tổng quan năm sau đi']],
+];
 async function chayDoGiong() {
   const ban = arg('--giong') ?? '';
   const thuMuc = arg('--thu-muc');
@@ -253,6 +266,29 @@ async function chayDoGiong() {
   const tep = join(thuMuc, `giong-${ban}.json`);
   const bai: Record<string, unknown> = existsSync(tep) ? JSON.parse(readFileSync(tep, 'utf-8')) : {};
   const chon = arg('--cau')?.split(',').map(Number);
+  if (process.argv.includes('--doan')) {
+    const hoiMotDoan = async ([la, cac]: (typeof DOAN_GIONG)[number], d: number) => {
+      if (chon && !chon.includes(d + 1)) return;
+      const lichSu: { vaiTro: 'nguoi-dung' | 'tro-ly'; noiDung: string }[] = [];
+      let luotTruoc: unknown;
+      for (const [i, cauHoi] of cac.entries()) {
+        const kq = await traLoiFocused(
+          { laSo: LA_GIONG[la](), cauHoi, namXem: homNay.nam, thangXem: homNay.thang, ghiNhatKy: false, lichSu: [...lichSu], chartHashLaSo: la, userId: 'nguoi-do', luotTruoc } as never,
+          phienBanHienTai,
+          async () => [],
+          homNay
+        );
+        const vet = kq.vetFocused;
+        bai[`d${d + 1}.${i + 1}`] = { la, cauHoi, van: kq.van, lanGoi: vet?.lanGoi, thuLai: vet?.thuLai, suaMa: vet?.suaMa, loi: vet?.loi, prompt: vet?.dauVaoPrompt ? dungPromptFocused(vet.dauVaoPrompt) : null };
+        writeFileSync(tep, JSON.stringify(bai, null, 1));
+        lichSu.push({ vaiTro: 'nguoi-dung', noiDung: cauHoi }, { vaiTro: 'tro-ly', noiDung: kq.van });
+        luotTruoc = kq.meta;
+      }
+    };
+    await Promise.all(DOAN_GIONG.map(hoiMotDoan));
+    console.log(`${ban}: ${Object.keys(bai).length} lượt · tiền đã tính $${tienDaTinh().toFixed(4)} / $${process.env.AI_TRAN_USD}`);
+    return;
+  }
   const hangDoi = CAU_GIONG.map((_, i) => i + 1).filter((n) => (!chon || chon.includes(n)) && !bai[n]);
   let dung = '';
   const tho = async () => {

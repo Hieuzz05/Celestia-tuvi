@@ -15,6 +15,7 @@ import type { PhanLoai } from './phan-loai';
 import { KIEU_QUET, chonNam, kieuCua, mocNam, MUC, type KetQuaQuet, type KieuQuet, type NamQuet } from './quet-nam';
 import type { ChamQuet, DiemQuet } from './quet-ke';
 import { cuaSoAmCuaThangDuong, ngayDuongCua } from './thang-am';
+import { themChuNam } from './nam-tran';
 
 export interface ThangDuong {
   nam: number;
@@ -69,7 +70,13 @@ const tuSo = (so: number): ThangDuong => ({ nam: Math.floor(so / 12), thang: (so
 const day = (tu: number, den: number) => Array.from({ length: Math.max(0, den - tu + 1) }, (_, i) => tuSo(tu + i));
 
 /** `null`: lượt này không hỏi "tháng nào" về phía trước */
-export function docQuetThang(v: { cauHoi: string; phanLoai: Pick<PhanLoai, 'khuon'>; bayGio: ThoiDiemAm }): QuangThang | null {
+export function docQuetThang(v: {
+  cauHoi: string;
+  phanLoai: Pick<PhanLoai, 'khuon'>;
+  bayGio: ThoiDiemAm;
+  /** Các câu người dùng đã hỏi trước đó, cũ trước mới sau */
+  cacCauTruoc?: readonly string[];
+}): QuangThang | null {
   const { cauHoi, phanLoai, bayGio } = v;
   if (phanLoai.khuon === 'F1' || phanLoai.khuon === 'F2') return null;
   if (khopCum(cauHoi, KHONG_QUET, KHONG_QUET_KD)) return null;
@@ -77,7 +84,15 @@ export function docQuetThang(v: { cauHoi: string; phanLoai: Pick<PhanLoai, 'khuo
   const nay: ThangDuong = { nam: homNay.getUTCFullYear(), thang: homNay.getUTCMonth() + 1 };
   const het = new Date(Date.UTC(nay.nam, nay.thang, 0)).getUTCDate() - homNay.getUTCDate() + 1;
   const dau = soThu(nay) + (het < NGAY_CON_IT ? 1 : 0);
-  const namHoi = mocNam(cauHoi, { namAm: bayGio.nam, thangAm: bayGio.thang, namLich: nay.nam })[0]?.nam;
+  const lich = { namAm: bayGio.nam, thangAm: bayGio.thang, namLich: nay.nam };
+  // "Tổng quan 2027" rồi "tháng nào tốt nhất": tháng của 2027, không phải mười hai tháng tính từ hôm nay
+  const namCuaCauTruoc = () => {
+    for (const c of [...(v.cacCauTruoc ?? [])].reverse().slice(0, 3)) {
+      const [m] = mocNam(themChuNam(c, nay.nam), lich);
+      if (m) return m.nam >= nay.nam ? m.nam : undefined;
+    }
+  };
+  const namHoi = mocNam(cauHoi, lich)[0]?.nam ?? (khopCum(cauHoi, HOI_THANG, HOI_THANG_KD) && !MAY_THANG.test(cauHoi) ? namCuaCauTruoc() : undefined);
   if (namHoi !== undefined && (namHoi < Math.min(nay.nam, bayGio.nam) || namHoi > nay.nam + NAM_XA)) return null;
   const kieu = kieuCua(cauHoi);
 
@@ -95,7 +110,9 @@ export function docQuetThang(v: { cauHoi: string; phanLoai: Pick<PhanLoai, 'khuo
   if (!khopCum(cauHoi, HOI_THANG, HOI_THANG_KD)) return null;
   const khuc = KHUC_NAM.find(([co, khong]) => khopCum(cauHoi, co, khong));
   if (namHoi !== undefined || khuc) {
-    const [, , tuThang, denThang] = khuc ?? ['', '', 1, 12];
+    // Tháng 1 dương luôn thuộc năm âm trước. Hỏi "tháng nào của 2027" mà đáp bằng tháng 1 thì căn cứ lại là
+    // Hoá của năm 2026, người đọc thấy Celes nói lạc sang năm khác
+    const [, , tuThang, denThang] = khuc ?? ['', '', 2, 12];
     const lay = (nam: number) => day(Math.max(dau, soThu({ nam, thang: tuThang })), soThu({ nam, thang: denThang }));
     const ds = lay(namHoi ?? nay.nam);
     // Khúc năm đã trôi qua mà không nói năm nào thì là khúc ấy của năm sau. "Năm nay" chỉ còn vài

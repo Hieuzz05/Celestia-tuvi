@@ -371,6 +371,17 @@ export function thangTiengAnh(cauHoi: string, namNay: number): { nam: number; th
 }
 
 /**
+ * "Còn tháng 2?" rồi "ý tôi hỏi cả tiền bạc nữa": câu sau nhận tháng 2 của câu trước nhưng trong câu không có chữ
+ * nào về tháng, nên số 2 bị đọc thành tháng âm và Celes trả lời sang tháng 4 (đo 31/12/2026). Đọc mốc ở chính câu đã
+ * nói ra tháng ấy.
+ */
+function cauCoThang(cauHoi: string, thang: number | undefined, cacCauTruoc: readonly string[]): string {
+  if (thang === undefined || /tháng|thang/i.test(cauHoi)) return cauHoi;
+  const cu = [...cacCauTruoc].reverse().find((c) => Number(THANG_SO.exec(goiThangTheoSo(c).toLowerCase())?.[1]) === thang);
+  return cu ?? cauHoi;
+}
+
+/**
  * Mốc tháng / năm của lượt. `namXem` là năm âm đang neo (năm hiện tại), `bayGio`
  * là ngày âm hôm nay — tiêm vào được để test N2 / N4 / cửa sổ.
  */
@@ -382,8 +393,11 @@ export function boiCanhThoiGian(vao: {
   bayGio: ThoiDiemAm;
   /** Hỏi "tháng nào": tháng dương mã đã chọn (`quet-thang.ts`), đọc như thể người dùng hỏi thẳng tháng ấy */
   thangChon?: { nam: number; thang: number };
+  /** Các câu người dùng đã hỏi trước đó, cũ trước mới sau */
+  cacCauTruoc?: readonly string[];
 }): BoiCanhThoiGian {
-  const { cauHoi, keHoach, namXem, bayGio, thangChon } = vao;
+  const { keHoach, namXem, bayGio, thangChon } = vao;
+  const cauHoi = cauCoThang(vao.cauHoi, keHoach.thangMucTieu, vao.cacCauTruoc ?? []);
   const homNay = ngayDuongCua(bayGio);
   const namDuongNay = homNay.getUTCFullYear();
   const s = goiThangTheoSo(cauHoi).toLowerCase();

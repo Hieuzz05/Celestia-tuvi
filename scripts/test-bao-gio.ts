@@ -242,8 +242,9 @@ const QUET_THANG: [string, string, KieuQuet, string, number][] = [
   ['Tháng nào tôi nên đổi việc?', '2026-12-26', 'mo', '2027/1', 12],
   ['Thang nao toi nen doi viec?', '2026-12-26', 'mo', '2027/1', 12],
   ['Tháng nào tốt nhất để tôi cưới?', '2027-03-05', 'nhat', '2027/3', 12],
-  ['Tháng nào năm sau tôi nên cưới?', '2026-12-26', 'mo', '2027/1', 12],
-  ['Năm 2028 tháng mấy tôi nên mở quán?', '2026-12-26', 'mo', '2028/1', 12],
+  // Tháng 1 dương còn thuộc năm âm trước nên không tính vào năm được hỏi (CEL-211)
+  ['Tháng nào năm sau tôi nên cưới?', '2026-12-26', 'mo', '2027/2', 11],
+  ['Năm 2028 tháng mấy tôi nên mở quán?', '2026-12-26', 'mo', '2028/2', 11],
   ['6 tháng tới tháng nào phải cẩn thận tiền bạc?', '2027-03-05', 'xau', '2027/3', 6],
   ['Nửa cuối năm tháng nào hợp để khởi công?', '2027-03-05', 'mo', '2027/7', 6],
   ['Đầu năm tháng nào nên khai trương?', '2027-06-05', 'mo', '2028/1', 4],
@@ -394,7 +395,7 @@ async function luotKe() {
       // Trả lời bằng chính bài ghép sẵn thì không được bị trả về
       traLoiGia = () => van;
       const b = await luot(laSo, cau);
-      kiem(b.nhac.length === 1 && b.r.van === van, `${ten}: bài đúng dữ kiện mà bị trả về`);
+      kiem(b.nhac.length === 1 && b.r.van === van, `${ten}: bài đúng dữ kiện mà bị trả về: ${van} >>> ${b.r.van}`);
       if (i < 3 && a.r.meta) {
         traLoiGia = () => '';
         const c = await luot(laSo, 'Vì sao lại vậy?', { luotTruoc: a.r.meta, lichSu: [{ vaiTro: 'nguoi-dung', noiDung: cau }, { vaiTro: 'tro-ly', noiDung: van }] } as Partial<Vao>);

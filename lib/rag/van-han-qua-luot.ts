@@ -26,6 +26,23 @@ export function laCauNoiRo(cauHoi: string): boolean {
   return NOI_DAU.test(cauHoi) || NOI_CUOI.test(cauHoi);
 }
 
+/**
+ * Câu sửa ý hoặc xin nói thêm về chính điều vừa hỏi: "ý tôi là tất cả: từ sự nghiệp, tình cảm, gia đình",
+ * "nói rõ hơn đi", "kể cả tiền bạc nữa". Không có từ nối kiểu "vậy còn", nhưng không ai đổi năm khi nói thế
+ * (31/12/2026: sau hai câu về 2027, câu này bị trả lời theo 2026).
+ */
+const SUA_Y =
+  /(?<!\p{L})(?:ý\s+(?:của\s+)?(?:tôi|mình|em|anh|chị|tớ|cháu|con)\s+(?:là|muốn|hỏi)|(?:tôi|mình|em)\s+(?:muốn\s+)?hỏi\s+(?:là\s+)?(?:tất cả|cả)|tất cả|toàn bộ|mọi mặt|mọi thứ|các mặt|những mặt|(?:nói|kể|giải thích|phân tích|xem)\s+(?:cho\s+\p{L}+\s+)?(?:rõ|thêm|kỹ|kĩ|chi tiết|cụ thể)|(?:rõ|chi tiết|cụ thể|kỹ|kĩ)\s+hơn)(?!\p{L})/iu;
+
+export const laCauSuaY = (cauHoi: string): boolean => SUA_Y.test(cauHoi);
+
+/** Hỏi tiếp một chuyện khác mà không có từ nối: "tình cảm thế nào", "tiền bạc ra sao" */
+const HOI_TIEP_CHUYEN = /(?:thế nào|ra sao|như nào|làm sao|sao)\s*(?:nhỉ|vậy|ạ|hả|celes|em)?\s*[?？.!]*\s*$/iu;
+
+/** "Liệu có quay lại được không", "có nên nghỉ không": hỏi tiếp cùng một chuyện thì vẫn là năm đang nói */
+const HOI_TIEP_CO_KHONG = /(?<!\p{L})(?:không|chưa|chăng)\s*(?:nhỉ|vậy|ạ|hả|celes|em)?\s*[?？.!]*\s*$/iu;
+const LUC_NAY = /(?<!\p{L})(?:giờ|lúc này|hiện tại|hiện nay|hiện giờ|hôm nay|ngay)(?!\p{L})/iu;
+
 const THUC_THE_HAN = new Set(['PERIOD.LUU_NIEN', 'PERIOD.DAI_VAN', 'PERIOD.NGUYET_HAN']);
 
 /** Người hỏi tự nói mốc / lớp hạn / "khi nào" — KHÔNG đọc `lopHan` (planner tự thêm lưu niên cho mọi câu) */
@@ -62,6 +79,9 @@ export function hoiLucNay(keHoach: Pick<KeHoachTruyVan, 'yDinh' | 'thucThe'>, ca
   return keHoach.yDinh === 'co-khong' && !HOI_BAN_TINH.test(cauHoi) && !keHoach.thucThe.some((t) => THUC_THE_LA_GOC.has(t.loai));
 }
 
+/** Xin nói hết về con người hay cả đời thì không còn hỏi năm nữa */
+const HOI_CA_DOI = /(?<!\p{L})(?:con người|cuộc đời|cả đời|đời tôi|đời mình|lá số|bản thân)(?!\p{L})/iu;
+
 const SO_CAU_LUI = 4;
 
 /**
@@ -77,9 +97,15 @@ export function keThuaVanHan(
   daNoiChuDe = false
 ): KeHoachTruyVan {
   // Cờ tắt khẩn cấp (CELES_LOP_HAN=0) thì trả đúng đường cũ
-  if (!lopHanBat() || coTinHieuThoiGian(keHoach) || !(daNoiChuDe || laCauNoiRo(cauHoi))) return keHoach;
+  if (!lopHanBat() || coTinHieuThoiGian(keHoach)) return keHoach;
+  const suaY = laCauSuaY(cauHoi);
+  const hoiTiep = keHoach.yDinh === 'mo-ta' && keHoach.chuDe !== 'tong-quan' && HOI_TIEP_CHUYEN.test(cauHoi) && !keHoach.thucThe.some((t) => THUC_THE_LA_GOC.has(t.loai));
+  const coKhong =
+    (keHoach.yDinh === 'co-khong' || keHoach.yDinh === 'quyet-dinh') && keHoach.chuDe !== 'tong-quan' && HOI_TIEP_CO_KHONG.test(cauHoi) && !LUC_NAY.test(cauHoi) &&
+    !keHoach.thucThe.some((t) => THUC_THE_LA_GOC.has(t.loai));
+  if (!(daNoiChuDe || suaY || hoiTiep || coKhong || laCauNoiRo(cauHoi))) return keHoach;
   // "Vậy còn tính cách tôi thì sao?" sau câu 2027: bản tính không mang năm
-  if (keHoach.chuDe === 'tong-quan' || HOI_BAN_TINH.test(cauHoi)) return keHoach;
+  if ((keHoach.chuDe === 'tong-quan' && !suaY) || HOI_BAN_TINH.test(cauHoi) || (suaY && HOI_CA_DOI.test(cauHoi))) return keHoach;
 
   const cauCu = lichSu.filter((t) => t.vaiTro === 'nguoi-dung').map((t) => t.noiDung.trim());
   if (cauCu.at(-1) === cauHoi.trim()) cauCu.pop();
@@ -87,6 +113,7 @@ export function keThuaVanHan(
   for (const cau of cauCu.slice(-SO_CAU_LUI).reverse()) {
     const goc = lapLai(cau);
     if (coTinHieuThoiGian(goc)) {
+      if (coKhong && !daNoiChuDe && !suaY && goc.chuDe !== keHoach.chuDe) return keHoach;
       return {
         ...keHoach,
         ...(keHoach.yDinh === 'mo-ta' ? { yDinh: goc.yDinh } : {}),
@@ -96,7 +123,7 @@ export function keThuaVanHan(
         ...(goc.thangMucTieu === undefined ? {} : { thangMucTieu: goc.thangMucTieu }),
       };
     }
-    if (!laCauNoiRo(cau)) break;
+    if (!laCauNoiRo(cau) && !laCauSuaY(cau)) break;
   }
   return keHoach;
 }

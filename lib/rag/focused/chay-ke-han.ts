@@ -20,9 +20,11 @@ import { boMarkdown } from '../sua-chua';
 import { chacChanGia, chacThang, cumLoMa, cumLoNguon, PHAN_TRAM } from './kiem';
 import { HAN_CHOT_LUOT_MS, type KetQuaChayFocused, type VetFocused } from './chay';
 import type { DoiTuongCauHoi } from './doi-tuong';
-import { dungDeKeHan, baiGhepSan, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
+import { dungDeKeHan, baiGhepSan, HOI_VI_SAO, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
 import type { BoiCanhThoiGian, Khuon } from './phan-loai';
 import { timLinhVuc } from './linh-vuc';
+import { cacChuyenHoi, coTenChuyen, type MucHoi } from './nhieu-chuyen';
+import { laCauSuaY } from '../van-han-qua-luot';
 import { NET_CHINH_TINH } from './net-chinh-tinh';
 import type { LanGoiVet } from './vet';
 
@@ -64,6 +66,15 @@ export function quangCua(c: ChangDoc, cauHoi: string, namNay: number): Pick<DauV
 }
 
 /** Lượt nào đi đường kể chuyện hạn. Trả null là lượt ấy vẫn đi đường cũ */
+const HOI_KY = /(?<!\p{L})(?:rõ|kỹ|chi tiết|cụ thể|sâu)(?!\p{L})/iu;
+
+/** Vừa hỏi mọi chuyện rồi nhắn "nói rõ hơn đi" là muốn nghe rõ hơn mọi chuyện, không phải chuyện đầu tiên */
+function tiepNhieuChuyen(cauHoi: string, lichSu: readonly TinNhan[]): MucHoi[] | null {
+  if (!laCauSuaY(cauHoi) || coTenChuyen(cauHoi)) return null;
+  const truoc = [...lichSu].reverse().find((t) => t.vaiTro === 'nguoi-dung');
+  return truoc ? cacChuyenHoi(truoc.noiDung) : null;
+}
+
 export function xetKeHan(v: {
   laSo: LaSo;
   cauHoi: string;
@@ -104,7 +115,7 @@ export function xetKeHan(v: {
     : thang.muc.loai === 'thang-duong' ? `tháng ${thang.muc.thang}${kemNam(thang.muc.nam)}`
     : `tháng ${thang.muc.thangAm} âm${kemNam(thang.muc.namAm)}`;
   const cauChuDe = v.cauChuDe ?? v.cauHoi;
-  const chu = { cauHoi: cauChuDe, vai: v.doiTuong?.vai, chuDe: v.keHoach.chuDe };
+  const chu = { cauHoi: cauChuDe, vai: v.doiTuong?.vai, chuDe: v.keHoach.chuDe, lichSu: v.lichSu };
   const phu = v.doiTuong ? undefined : timLinhVuc(cauChuDe, v.keHoach.chuDe)?.phu[0];
   return {
     laSo: v.laSo,
@@ -120,8 +131,10 @@ export function xetKeHan(v: {
     ...(quet ? { quet } : {}),
     ...(chonThang ? { cuaSo: cuaSoAmCuaThangDuong(chonThang.nam, chonThang.thang, new Date(v.homNay)), homNay: v.homNay } : {}),
     ...(v.haiVe && !nhieu && !quet ? { haiVe: v.haiVe } : {}),
+    ...(!v.haiVe && !nhieu && !quet && !v.doiTuong && !HOI_VI_SAO.test(v.cauHoi) ? { cacChuyen: cacChuyenHoi(cauChuDe) ?? tiepNhieuChuyen(v.cauHoi, v.lichSu) } : {}),
     ...(!nhieu && !thang && cap === 'nam' && v.chuaTet && (quet ? v.nhieuNam!.quet!.chon.nam : v.namXem) === v.namNay ? { chuaTet: true } : {}),
     moc,
+    ...(v.lichSu.length && HOI_KY.test(v.cauHoi) ? { ky: true } : {}),
     nang: v.mucAnToan === 'SENSITIVE',
     lichSu: v.lichSu,
   };
@@ -182,18 +195,76 @@ const TEN_CUNG_BI_DICH: [RegExp, string][] = [
   [/cung (?:Bạn Bè|Bằng Hữu)(?!\p{L})/giu, 'cung Nô Bộc'],
 ];
 
-/** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, tên cung bị dịch, và gọi tên cung khi sao không nằm ở cung gốc ấy */
-export function chuotBaiKe(van: string, de: DeKeHan): string {
-  let ra = boMarkdown(van).replace(/^\s*Celes(?: nhắn)?:\s*/u, '').replace(/\s*[—–]\s*(?=\p{L})/gu, (m, vi: number, ca: string) => (/\d\s*$/.test(ca.slice(0, vi)) ? m : ', '));
-  ra = ra.replace(/\s*\n+\s*/g, ' ').trim();
-  for (const [dich, ten] of TEN_CUNG_BI_DICH) ra = ra.replace(dich, ten);
+/**
+ * Hoá của năm hay của cả vận là căn cứ để tin câu trả lời, mà model hay lược mất. Lần đầu nhắc tới sao nào thì ghép lại
+ * đúng chữ của đề; vận đã gọi đủ tuổi một lần thì lần sau gọi gọn.
+ */
+function ganLop(van: string, de: DeKeHan, daNoi: string): string {
+  let ra = van;
+  let daGoiVan = /của vận \d/u.test(van);
+  // Lượt sau model hay nhắc lại một Hoá chỉ có ở câu trả lời trước, nên học lớp của nó từ chính câu ấy
+  const cu = [...daNoi.matchAll(/(\p{Lu}\p{L}+ \p{Lu}\p{L}+) (?:lại |còn |cũng )?(?:mang )?(?:thêm )?(Hóa \p{L}+) của (năm \d{4}|vận \d+[-–]\d+ tuổi)/gu)]
+    .map((m) => ({ sao: m[1], hoa: m[2], cau: `${m[1]} mang ${m[2]} của ${m[3]},` }))
+    .filter((x, i, ds) => !de.chuyen.some((c) => c.sao === x.sao && c.hoa === x.hoa) && ds.every((y, j) => j === i || y.sao !== x.sao || y.hoa !== x.hoa || (y.cau === x.cau && j > i)));
+  const cho = [...de.chuyen, ...cu]
+    .map((c) => ({ c, vi: ra.search(new RegExp(`${c.sao} (?:lại |còn |cũng )?(?:mang )?(?:thêm )?${c.hoa}`, 'u')) }))
+    .filter((x) => x.vi >= 0)
+    .sort((a, b) => a.vi - b.vi);
+  for (const { c } of cho) {
+    const cua = /H[óo]a \p{L}+ (của (?:năm|vận|tháng) [^,:]+),/u.exec(c.cau)?.[1];
+    if (!cua) continue;
+    // "Thái Dương và Cự Môn mang Hóa Kỵ": hai sao hai lớp khác nhau thì để nguyên, ghép vào là gán nhầm cho sao kia
+    const re = new RegExp(`(?<!(?:và|cùng|với) )(${c.sao} (?:lại |còn |cũng )?(?:mang )?(?:thêm )?${c.hoa})(?! của| cả)`, 'u');
+    if (new RegExp(`${c.sao}[^.;]{0,20}${c.hoa} của (?:cả )?(?:năm|vận|tháng)`, 'u').test(ra) || !re.test(ra)) continue;
+    const vanNgan = cua.startsWith('của vận') && daGoiVan;
+    // "Cung Thiên Di năm 2032 có Thiên Lương mang Hóa Lộc" đã nói năm nào rồi, thêm nữa là nhắc lại trong cùng một câu
+    const dauCau = ra.slice(0, re.exec(ra)!.index).split(/[.!?\n]/u).at(-1)!.toLowerCase();
+    if (dauCau.includes(cua.replace(/^của (?:cả )?/u, ''))) continue;
+    ra = ra.replace(re, `$1 ${vanNgan ? 'của vận' : cua}`);
+    if (cua.startsWith('của vận')) daGoiVan = true;
+  }
+  return ra;
+}
+
+/**
+ * Sao chiếu sang mà model viết "rơi vào" là nói sai chỗ sao đứng: người mở lá số ra xem không thấy sao ấy trong cung.
+ * Câu có sao khác xen giữa thì để nguyên, vì chữ "ở cung…" có thể là của sao kia.
+ */
+function giuChieu(van: string, de: DeKeHan): string {
+  let ra = van;
   for (const c of de.chuyen) {
     const cung = CUNG_CUA_NHOM[c.nhom];
-    if (de.chuyen.some((x) => x.sao === c.sao && x.cau.includes(`cung ${cung}`))) continue;
-    ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(?:ngay |đúng )?(?:vào )?cung ${cung}(?![\\p{L}])`, 'gu'), `$1vào ${TEN_CHUYEN[c.nhom]}`).replace(/vào vào/g, 'vào');
+    if (!c.sao || !c.cau.includes(`chiếu thẳng sang cung ${cung}`)) continue;
+    const khac = de.chuyen.filter((x) => x.sao && x.sao !== c.sao).map((x) => x.sao);
+    if (de.chuyen.some((x) => x !== c && x.sao === c.sao && !x.cau.includes('chiếu thẳng sang'))) continue;
+    ra = ra.replace(new RegExp(`(${c.sao} (?:mang )?${c.hoa}[^.;:]{0,60}?)(?:rơi (?:đúng |ngay |thẳng )?(?:vào|ở|tại)|nằm (?:ngay )?(?:(?:ở|tại|trong) )?|(?<![\\p{L}])(?:ở|tại|vào|trong)) ?(?=cung ${cung}(?![\\p{L}]))`, 'gu'),
+      (m, dau: string) => (khac.some((s) => dau.includes(s)) || /chiếu/u.test(dau) ? m : `${dau.trimEnd()} chiếu sang `));
   }
+  return ra;
+}
+
+/** Sửa bằng mã những chỗ chỉ có một cách sửa: gạch dài, tên cung bị dịch, cung của năm bị gọi như cung gốc, "năm đó" khi đang hỏi đích danh một năm */
+export function chuotBaiKe(van: string, de: DeKeHan, moc?: string, daNoi = ''): string {
+  let ra = boMarkdown(van).replace(/^\s*Celes(?: nhắn)?:\s*/u, '').replace(/\s*[—–]\s*(?=\p{L})/gu, (m, vi: number, ca: string) => (/\d\s*$/.test(ca.slice(0, vi)) ? m : ', '));
+  // Bài kể nhiều chuyện thì mỗi chuyện một đoạn cho dễ tìm, bài thường liền một mạch
+  ra = ra.replace(/\s*\n+\s*/g, de.nhieuChuyen ? '\n\n' : ' ').trim();
+  for (const [dich, ten] of TEN_CUNG_BI_DICH) ra = ra.replace(dich, ten);
+  // Cung Quan Lộc của năm nằm ở ô khác cung Quan Lộc gốc: model bỏ mất chữ "của năm" thì người mở lá số ra xem thấy Celes nói sai
+  for (const c of de.chuyen) {
+    const cung = CUNG_CUA_NHOM[c.nhom];
+    const cua = new RegExp(`cung ${cung} của (vận|năm|tháng)(?![\\p{L}])`, 'u').exec(c.cau)?.[1];
+    if (cua) ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(nằm ngay |nằm ở |nằm tại )?cung ${cung}(?![\\p{L}])( của)?`, 'u'), (m, dau: string, nam?: string, san?: string) => (san || dau.endsWith('lợi cho ') ? m : `${dau}${nam ? 'rơi vào ' : ''}cung ${cung} của ${cua}`));
+  }
+  ra = giuChieu(ra, de);
+  ra = ganLop(ra, de, daNoi);
+  if (moc) ra = ra.replace(/(?<![\p{L}])(năm|tháng) (?:đó|ấy)(?![\p{L}])/giu, (m, loai: string, vi: number, ca: string) => {
+    if (!moc.toLowerCase().startsWith(loai.toLowerCase())) return m;
+    // Câu ngay trước đã gọi đúng quãng ấy thì "tháng đó" là cách nói thường, chỉ sửa khi người đọc phải tự đoán
+    const cau = ca.slice(0, vi).split(/[.!?]\s/u).slice(-2).join(' ');
+    return cau.toLowerCase().includes(moc.toLowerCase()) ? m : /^\p{Lu}/u.test(m) ? moc.charAt(0).toUpperCase() + moc.slice(1) : moc;
+  });
   // Lời nhắc này không được phép rơi mất: thiếu là người hỏi tưởng năm mới đã tính từ 1/1
-  return de.nhacTet && !ra.includes('Tết') ? `${ra} ${de.nhacTet}` : ra;
+  return de.nhacTet && !ra.includes('Tết') ? `${ra}${de.nhieuChuyen ? '\n\n' : ' '}${de.nhacTet}` : ra;
 }
 
 export const KE_BEN: Record<NhomChuyen, NhomChuyen[]> = {
@@ -252,7 +323,7 @@ export async function chayKeHan(v: {
       const lan: LanGoiVet = { stt: k + 1, viec: k ? 'viet-lai' : 'viet', ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
       vet.lan.push(lan);
       ({ provider, model } = kq);
-      const bai = chuotBaiKe(kq.text, de);
+      const bai = chuotBaiKe(kq.text, de, v.dauVao.quet || v.dauVao.cacQuang ? undefined : v.dauVao.moc, v.dauVao.lichSu.filter((t) => t.vaiTro === 'tro-ly').map((t) => t.noiDung).join('\n'));
       const sai = soatBaiKe(bai, de, v.dauVao);
       if (sai.length) vet.thuLai = [vet.thuLai, ...sai].filter(Boolean).join(',');
       else van = bai;

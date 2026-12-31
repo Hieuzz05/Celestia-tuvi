@@ -49,7 +49,7 @@ export const MAU: Mau[] = [
       dangMo: {
         tieuDe: 'Được giao việc lớn hơn',
         noiDung:
-          'Trong công việc bạn tiến lên thấy rõ. Thiên Cơ mang Hóa Quyền rơi đúng vào công việc, nên người ta bắt đầu hỏi ý bạn trước khi quyết. Việc nhiều hơn, nhưng lần này là việc bạn được tự tay làm theo cách của mình.',
+          'Trong công việc bạn tiến lên thấy rõ. Thiên Cơ mang Hóa Quyền rơi đúng vào cung Quan Lộc, nên người ta bắt đầu hỏi ý bạn trước khi quyết. Việc nhiều hơn, nhưng lần này là việc bạn được tự tay làm theo cách của mình.',
       },
       dangCang: {
         tieuDe: 'Khoản tiền không ai nhắc trước',
@@ -63,7 +63,7 @@ export const MAU: Mau[] = [
       ghepLai:
         'Bạn làm việc thì được, giữ tiền thì chưa. Cứ nhận việc lớn, còn tiền thì đếm kỹ trước khi đưa cho ai.',
       linhVuc: {
-        'cong-viec': 'Bạn được giao phần khó hơn và có quyền tự quyết. Thiên Cơ mang Hóa Quyền rơi đúng vào công việc, nên người ta hỏi ý bạn trước khi làm.',
+        'cong-viec': 'Bạn được giao phần khó hơn và có quyền tự quyết. Thiên Cơ mang Hóa Quyền rơi đúng vào cung Quan Lộc, nên người ta hỏi ý bạn trước khi làm.',
         'tai-chinh': 'Tiền vào có mà ra cũng nhanh. Liêm Trinh mang Hóa Kỵ nằm ngay cung Tài Bạch, nên giấy tờ tiền nong phải đọc tới dòng cuối.',
         'tinh-cam': 'Hai người nói chuyện dễ chịu hơn trước. Thiên Đồng mang Hóa Lộc chiếu sang chuyện hai người, một bữa cơm tử tế giải quyết được nhiều thứ hơn một cuộc họp gia đình.',
         'gia-dinh': 'Bố mẹ vẫn khoẻ, chưa có gì phải lo. Có rảnh thì về ăn cơm, không cần đợi có việc.',
@@ -78,7 +78,7 @@ export const MAU: Mau[] = [
       dangMo: {
         tieuDe: 'Có người đứng ra giúp chuyện tiền',
         noiDung:
-          'Tiền bạc dễ thở hơn hẳn. Vũ Khúc mang Hóa Khoa rơi đúng vào tiền bạc, nên lúc bạn thiếu thì có chỗ hỏi, và hỏi đàng hoàng là được. Nợ cũ cũng dễ thương lượng lại trong quãng này.',
+          'Tiền bạc dễ thở hơn hẳn. Vũ Khúc mang Hóa Khoa rơi đúng vào cung Tài Bạch, nên lúc bạn thiếu thì có chỗ hỏi, và hỏi đàng hoàng là được. Nợ cũ cũng dễ thương lượng lại trong quãng này.',
       },
       dangCang: {
         tieuDe: 'Lời qua tiếng lại với bố',
@@ -92,7 +92,7 @@ export const MAU: Mau[] = [
       ghepLai: 'Tiền đỡ lo thì đừng tiêu chỗ nhẹ người ấy vào việc cãi nhau ở nhà. Còn chỗ làm, muốn đổi thì đổi, miễn là có chỗ mới trước.',
       linhVuc: {
         'cong-viec': 'Bạn muốn đổi và đổi được, nhưng phải chịu một đoạn lộn xộn. Phá Quân mang Hóa Quyền chiếu sang công việc, làm lại từ đầu thì hợp hơn sửa chỗ cũ.',
-        'tai-chinh': 'Tiền không nhiều lên đột ngột nhưng có người đỡ lúc thiếu. Vũ Khúc mang Hóa Khoa rơi đúng vào tiền bạc.',
+        'tai-chinh': 'Tiền không nhiều lên đột ngột nhưng có người đỡ lúc thiếu. Vũ Khúc mang Hóa Khoa rơi đúng vào cung Tài Bạch.',
         'tinh-cam': 'Hai người vẫn như trước, chưa có chuyện gì lớn.',
         'gia-dinh': 'Với bố dễ to tiếng. Thái Dương mang Hóa Kỵ nằm ngay cung Phụ Mẫu, nói chuyện lúc cả hai đã ăn no thì đỡ hơn.',
         'suc-khoe': 'Sức khoẻ vẫn vậy, mắt và giấc ngủ là hai thứ cần để ý.',

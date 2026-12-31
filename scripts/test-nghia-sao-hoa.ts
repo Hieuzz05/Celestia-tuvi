@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TU_HOA } from '../lib/tuvi/constants';
 import { THU_TU_HOA } from '../lib/tuvi/tu-hoa-han';
-import { KHO, NHOM_CHUYEN, TRA_LOI, TRA_LOI_KHAC, cauTraLoi } from '../lib/tuvi/nghia-sao-hoa';
+import { KHO, VIEC_LUC_TIM_VIEC, NHOM_CHUYEN, TRA_LOI, TRA_LOI_KHAC, cauTraLoi } from '../lib/tuvi/nghia-sao-hoa';
 import { demAmTiet, timNhan } from './cham/loi-celes';
 
 let loi = 0;
@@ -23,10 +23,14 @@ dat(`đủ ${canCo.size} cặp sao và hoá, không thừa`, [
   ...dangCo.filter((k) => !canCo.has(k)).map((k) => `thừa ${k}`),
 ]);
 
+const coTim = THU_TU_HOA.flatMap((hoa) => Object.keys(VIEC_LUC_TIM_VIEC[hoa]).map((sao) => `${hoa}/${sao}`));
+dat('người đang tìm việc cũng đủ từng ấy cặp', [...dangCo.filter((k) => !coTim.includes(k)).map((k) => `thiếu ${k}`), ...coTim.filter((k) => !dangCo.includes(k)).map((k) => `thừa ${k}`)]);
+
 const O = [
   ...THU_TU_HOA.flatMap((hoa) =>
     Object.entries(KHO[hoa]).flatMap(([sao, c]) => NHOM_CHUYEN.map((nhom) => ({ ma: `${sao} ${hoa} ${nhom}`, chu: c?.[nhom] ?? '' }))),
   ),
+  ...THU_TU_HOA.flatMap((hoa) => Object.entries(VIEC_LUC_TIM_VIEC[hoa]).map(([sao, chu]) => ({ ma: `tìm việc ${sao} ${hoa}`, chu }))),
   // câu trả lời đầu: bỏ chỗ điền mốc rồi soi như một ô
   ...[TRA_LOI, TRA_LOI_KHAC].flatMap((bang, i) => NHOM_CHUYEN.flatMap((nhom) => Object.entries(bang[nhom]).map(([ma, c]) => ({ ma: `trả lời ${i + 1} ${nhom} ${ma}`, chu: c.replace(/^\{moc\} /, '') })))),
 ];
