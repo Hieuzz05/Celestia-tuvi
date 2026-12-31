@@ -14,7 +14,7 @@ import { lapLaSo } from '@/lib/tuvi/ansao';
 import { CongUngHo } from '@/components/support/CongUngHo';
 import type { CapLuanHan, LuanHan } from '@/lib/tuvi/luan-han';
 import { KHUON } from '@/lib/tuvi/quick-read-noi-dung';
-import { thangAmHienTai } from '@/lib/tuvi/bay-gio';
+import { namAmHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
 
 /**
  * "Xem chi tiết" của Hành trình — tầng luận hạn đa lớp.
@@ -50,8 +50,8 @@ export function TrangChiTietNoiDung() {
   const k = KHUON[ngonNgu].luanHan;
 
   const cap = (params.get('cap') as CapLuanHan) ?? 'nam';
-  const nam = Number(params.get('nam')) || new Date().getFullYear();
-  // Thiếu tham số thì lấy tháng ÂM hiện tại. Mặc định cũ là tháng 1, nên mọi
+  const nam = Number(params.get('nam')) || namAmHienTai();
+  // Thiếu tham số thì lấy năm và tháng ÂM hiện tại (đầu năm dương vẫn là năm âm cũ). Mặc định cũ là tháng 1, nên mọi
   // liên kết thiếu `thang` đều đọc nguyệt hạn tháng Giêng — sai lặng lẽ.
   const thang = Number(params.get('thang')) || thangAmHienTai();
 
