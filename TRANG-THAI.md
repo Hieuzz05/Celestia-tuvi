@@ -27,6 +27,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Hỏi Celes nhiều câu liền nhau thì giữ đúng năm, tháng và chuyện đang hỏi; hỏi tổng quan trả lời đủ các mặt; căn cứ nêu rõ Hoá của năm hay của vận (CELES-126, CEL-211) | `bff3b7f` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes và trang Hành trình đọc hạn bằng Tứ Hoá của tháng, năm và đại vận, kể bằng câu nói thường; có tiêu chí và bộ chấm lời văn (CELES-120, CEL-211) | `1458c77` | 31/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes chỉ còn một đường viết lời, xoá hai giọng đã thua và bộ so giọng (CELES-71); quyết định gói và giá: chưa bán (CELES-8, CELES-7); dọn nhánh và thư mục phụ đã gộp hết (CELES-109); ghi bài học đợt tháng 12 (CELES-115) | `c3f7498` | 27/12 |
 | **ĐÃ GỘP MAIN** Tắt nhận tiền mặc định, sửa cắt đoạn sách (CELES-52, CELES-25) | `3824398` | 27/12 |
