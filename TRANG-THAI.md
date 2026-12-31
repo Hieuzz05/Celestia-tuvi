@@ -16,7 +16,6 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude, máy 1 | Hỏi Celes: làm lại phần luận hạn (đọc bằng Tứ Hoá của năm, tháng, đại vận) và lời văn có tính cách (CELES-120, P0) | `viec/luan-han-tu-hoa` | `lib/tuvi/` (tệp mới), `lib/rag/nghieng-ve.ts`, `lib/rag/net-lop-han.ts`, `lib/rag/kiem-lop-han.ts`, `lib/rag/focused/**`, bài kiểm liên quan | 28/12 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -28,6 +27,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Hỏi Celes và trang Hành trình đọc hạn bằng Tứ Hoá của tháng, năm và đại vận, kể bằng câu nói thường; có tiêu chí và bộ chấm lời văn (CELES-120, CEL-211) | `1458c77` | 31/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes chỉ còn một đường viết lời, xoá hai giọng đã thua và bộ so giọng (CELES-71); quyết định gói và giá: chưa bán (CELES-8, CELES-7); dọn nhánh và thư mục phụ đã gộp hết (CELES-109); ghi bài học đợt tháng 12 (CELES-115) | `c3f7498` | 27/12 |
 | **ĐÃ GỘP MAIN** Tắt nhận tiền mặc định, sửa cắt đoạn sách (CELES-52, CELES-25) | `3824398` | 27/12 |
 | **ĐÃ GỘP MAIN** Gỡ bản tiếng Anh, câu chờ một câu chữ, vùng chạm 44px, dọn chữ giao diện (CELES-107, 39, 18, 43, 75) | `1b28fbc` | 27/12 |
