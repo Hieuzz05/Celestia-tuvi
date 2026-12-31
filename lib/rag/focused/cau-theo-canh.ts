@@ -1,5 +1,6 @@
 import type { NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
 import type { MaHan } from '@/lib/tuvi/tu-hoa-lop';
+import type { TinNhan } from '@/lib/ai/prompt';
 
 /**
  * Cùng là hỏi việc làm nhưng người vừa mất việc và người muốn bỏ việc ra mở quán cần hai câu trả lời khác
@@ -14,6 +15,22 @@ export function canhCuaCau(cau: string, nhom: NhomChuyen | null): Canh | null {
   if (nhom !== 'viec' && nhom !== 'tien') return null;
   if (RA_RIENG.test(cau)) return 'ra-rieng';
   return nhom === 'viec' && MAT_VIEC.test(cau) ? 'mat-viec' : null;
+}
+
+const CO_VIEC_ROI = /(?<![\p{L}])(?:đi làm (?:lại|rồi)|có việc (?:mới|rồi|làm rồi)|(?:mới|vừa) (?:nhận việc|vào làm|đi làm)|nhận việc rồi|đang đi làm|đang làm (?:ở|cho|tại))(?![\p{L}])/iu;
+
+/**
+ * Cảnh của người hỏi đọc từ cả đoạn nói chuyện: ai đã nói mình thất nghiệp ở câu một thì câu ba vẫn đang thất
+ * nghiệp. Đi từ câu mới về câu cũ, gặp câu "có việc rồi" trước thì thôi.
+ */
+export function canhCuaHoiThoai(cau: string, nhom: NhomChuyen | null, lichSu: readonly TinNhan[]): Canh | null {
+  const nay = canhCuaCau(cau, nhom);
+  if (nay || (nhom !== null && nhom !== 'viec')) return nay;
+  for (const c of [cau, ...lichSu.filter((t) => t.vaiTro === 'nguoi-dung').map((t) => t.noiDung).reverse()]) {
+    if (CO_VIEC_ROI.test(c)) return null;
+    if (MAT_VIEC.test(c)) return 'mat-viec';
+  }
+  return null;
 }
 
 export const TRA_LOI_THEO_CANH: Record<Canh, Record<MaHan, string>> = {

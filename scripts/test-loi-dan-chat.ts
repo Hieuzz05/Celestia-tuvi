@@ -219,9 +219,11 @@ const hoi = (laSo: LaSo, cauHoi: string, bayGio: ThoiDiemAm, boKeHan = false) =>
     { boKeHan, truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
   );
 
+let vanCuoi = '';
 async function motLuot(k: string, laSo: LaSo, c: (typeof CAU)[number], bayGio = HOM_NAY) {
   goi = [];
   const r = await hoi(laSo, c.cau, bayGio, c.cu);
+  vanCuoi = r.van ?? '';
   dem.luot++;
   const vet = r.vetFocused;
   // Lá số trẻ nhỏ: câu hỏi về việc người lớn do máy trả lời thẳng, không có prompt để soát
@@ -378,7 +380,8 @@ async function main() {
     if (nam.size === 2) dem.haiNam++;
     // Sau 1/1, trước Tết: "năm nay" là năm mới, và câu nhắc năm ấy chưa bắt đầu phải qua được bộ kiểm
     await motLuot(`${k} (sau 1/1)`, laSo, CAU[0], SAU_NAM_DUONG);
-    if (goi.length && !/^- Năm Đinh Mùi qua Tết mới bắt đầu/m.test(goi[0].user)) ghi(k, CAU[0].cau, 'ngày 10/1/2027 thiếu lời nhắc năm mới chưa bắt đầu');
+    if (goi.length && !vanCuoi.includes('Năm Đinh Mùi qua Tết mới bắt đầu')) ghi(k, CAU[0].cau, 'ngày 10/1/2027 thiếu lời nhắc năm mới chưa bắt đầu');
+    if (goi[0]?.user.includes('qua Tết mới bắt đầu')) ghi(k, CAU[0].cau, 'lời nhắc Tết nằm trong đề, model sẽ suy ra qua Tết mới tốt');
   }
 
   const pham = (x: number, y: number) => `${((100 * x) / Math.max(1, y)).toFixed(1)}%`;

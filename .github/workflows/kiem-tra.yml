@@ -85,6 +85,8 @@ jobs:
         run: npx tsx scripts/test-ke-han.ts
       - name: Kể chuyện lá số gốc (đúng cung, đúng nguồn, không lọt nhãn)
         run: npx tsx scripts/test-ke-goc.ts
+      - name: Hoi tiep trong mot doan hoi thoai (CEL-211)
+        run: npx tsx scripts/test-hoi-tiep.ts
       - name: Hanh trinh khop chat, loi thuong (CELES-120)
         run: npx tsx scripts/test-hanh-trinh.ts
       - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)

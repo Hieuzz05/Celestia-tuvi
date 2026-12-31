@@ -93,6 +93,8 @@ export interface QuetKe {
   den: string;
   neuSan?: true;
   sapHet?: true;
+  /** Quét đủ mười hai tháng của một năm mà xét cả năm thì chuyện ấy thuận */
+  namThuan?: true;
 }
 
 const phiaCua = (m: MocQuet): number => (m.dauHieu ? 1 : m.ma.every((x) => PHIA[x] === PHIA[m.ma[0]]) ? PHIA[m.ma[0]] : 0);
@@ -196,6 +198,14 @@ function cauTheoMoc(q: QuetKe, nhomHoi: NhomChuyen | null, tenChuyen: string): s
       ...(xa ? [`Phải tới ${xa.ten}${tuoi(xa)} mới dễ hơn.`] : []),
       `Nếu vẫn muốn làm trong quãng này thì ${chon.ten} đỡ khó nhất: không có gì cản, nhưng cũng không có ai đỡ, việc gì bạn cũng phải tự lo.`,
       ...het,
+    ];
+  }
+  // Vừa nói cả năm tốt mà giờ bảo không tháng nào dễ là nghe ngược nhau: nói luôn vì sao cả hai cùng đúng
+  if (q.namThuan) {
+    return [
+      `${khoang(q.tu, q.den)} ${nhom === 'minh' ? 'bạn' : tenChuyen} vẫn thuận, nhưng tách riêng ra thì không tháng nào nhẹ hẳn.`,
+      `Phải chọn một tháng thì mình chọn ${chon.ten}.`,
+      ketQua(chon, `${loai} đó`),
     ];
   }
   return [

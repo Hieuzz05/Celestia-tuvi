@@ -42,7 +42,7 @@ export const NHAN_NOI_BO: NhanNoiBo[] = [
   n('đời sống bên trong', '(?:đời sống|phần|thế giới|cái) bên trong'),
   n('ngắt quãng / những lần hụt', '(?:cảm giác(?: bị)? ngắt quãng|những lần hụt)'),
   n('đường … không thẳng', '(?:đường|mạch)(?: \\p{L}+){0,3} (?:không thẳng|vững|trơn|liền mạch|mở hẳn)'),
-  n('hạn / năm đóng ở, vào cung', '(?:hạn|năm|tháng)(?: \\p{L}+| \\d+){0,3} (?:đóng|vào|rơi vào|nằm)(?: ở| tại)? cung'),
+  n('hạn / năm đóng ở, vào cung', '(?<!(?:Lộc|Quyền|Khoa|Kỵ) của )(?:hạn|năm|tháng)(?: \\p{L}+| \\d+){0,3} (?:đóng|vào|rơi vào|nằm)(?: ở| tại)? cung'),
   n('trọng tâm chuyển / nằm ở', 'trọng tâm (?:chuyển|nằm|rơi|đặt|nghiêng)'),
   n('khúc quanh, mềm đi, dấu vết cũ', '(?:khúc quanh|mềm đi|dấu vết cũ)'),
   n('thế thuận / thế cản', 'thế (?:thuận|cản|vướng|chủ động)'),

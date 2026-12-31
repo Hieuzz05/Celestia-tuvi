@@ -443,3 +443,12 @@ Mẫu một mục:
 - Nâng: máy canh `scripts/test-ke-han.ts`, `scripts/test-ke-goc.ts`, `scripts/test-cham-loi.ts` (đều trong CI); tiêu chí ở
   `docs/chien-luoc/CELES-120-tieu-chi-nghiem-thu.md`; một dòng trong `docs/bai-hoc/cach-lam.md`
 - Lần: 3
+
+## 01/01/2027 · Chấm câu lẻ rồi báo chất lượng cả hội thoại · ai-rag
+- Thẻ: cham cau le, hoi tiep, mat ngu canh, tong quan
+- Chuyện gì: báo điểm giọng văn 94% từ 40 câu hỏi rời. Chủ dự án hỏi 3 câu liền nhau thì câu 3 tụt từ 2027 về 2026, câu tổng quan chỉ có một ý.
+- Gốc: bộ chấm không có lượt thứ hai, nên mọi lỗi của việc nối câu (năm, tháng, chuyện, cảnh người hỏi) nằm ngoài phép đo.
+- Giá: chủ dự án tự bắt lỗi nặng trên bản đang chạy.
+- Luật: đổi phần hỏi đáp thì chấm cả đoạn hội thoại; báo điểm thì nói rõ điểm đó đo trên loại câu nào.
+- Nâng: máy canh CI `scripts/test-hoi-tiep.ts`; đo model thật bằng `scripts/eval-mu-focused.ts --doan`
+- Lần: 1

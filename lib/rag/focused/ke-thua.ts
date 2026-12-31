@@ -19,6 +19,7 @@ import type { TinNhan } from '@/lib/ai/prompt';
 import { lapKeHoach, lapKeHoachVoiChuDe, type KeHoachTruyVan } from '../planner';
 import { ghepKeHoach, nhanDangDoiTuong, type DoiTuongCauHoi } from './doi-tuong';
 import { khopCum } from './khop';
+import { themChuNam } from './nam-tran';
 import { cungCanXem, cungNguoiDungGoi, timLinhVuc, viecCuaNguoiHoi, type LinhVuc } from './linh-vuc';
 
 type SaoTheoCung = Parameters<typeof lapKeHoach>[0]['saoTheoCung'];
@@ -51,6 +52,9 @@ export interface KetQuaKeThua {
 
 /** Câu ngắn tới mức này mà không có chủ đề thì coi là câu nối tiếp. */
 export const TRAN_AM_TIET_CAU_NGAN = 6;
+/** "Vậy tháng 5 năm 2027 nên làm gì": mở bằng "vậy", "thế" là nói tiếp chuyện vừa rồi, dài hơn một chút vẫn thế */
+const NOI_BANG_VAY = /^(?:vậy|thế|vay|the)(?!\p{L})/iu;
+const TRAN_AM_TIET_CAU_VAY = 14;
 /** Chỉ lùi chừng này lượt người dùng: xa hơn thì chủ đề cũ không còn là ngữ cảnh. */
 const SO_LUOT_LUI = 4;
 
@@ -97,7 +101,8 @@ type DauVaoLap = Omit<DauVaoKeThua, 'laTiepTuChip' | 'lichSu'>;
  */
 const NAM_EN = /\b(?:in|for|during|of|by|year)\s+((?:19|20)\d{2})\b|^(?:will|was|is|how)\b[^?]*?\b((?:19|20)\d{2})\b/i;
 
-export function lapKeHoachChinh(vao: DauVaoLap): KeHoachTruyVan {
+export function lapKeHoachChinh(vaoTho: DauVaoLap): KeHoachTruyVan {
+  const vao = { ...vaoTho, cauHoi: vaoTho.namXem ? themChuNam(vaoTho.cauHoi, vaoTho.namXem) : vaoTho.cauHoi };
   const ke = lapKeHoachChinhVi(vao);
   if (ke.namMucTieu !== undefined || ke.phamViThoiGian === 'giai-doan') return ke;
   const m = NAM_EN.exec(vao.cauHoi);
@@ -194,7 +199,7 @@ export function lapKeHoachFocused(vao: DauVaoKeThua): KetQuaKeThua {
   // Luật 1: câu mới tự có chủ đề thì tin câu mới.
   if (tuCoViec(gocTho, viec)) return doiTuong ? { keHoach: datGhep(doiTuong), doiTuong } : viec;
 
-  const laCauNoi = vao.laTiepTuChip === true || soAmTiet(vao.cauHoi) <= TRAN_AM_TIET_CAU_NGAN;
+  const laCauNoi = vao.laTiepTuChip === true || soAmTiet(vao.cauHoi) <= TRAN_AM_TIET_CAU_NGAN || (NOI_BANG_VAY.test(vao.cauHoi.trim()) && soAmTiet(vao.cauHoi) <= TRAN_AM_TIET_CAU_VAY);
   if (!laCauNoi) return viec;
 
   const nguon = timNguon(vao);

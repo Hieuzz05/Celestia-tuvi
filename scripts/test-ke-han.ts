@@ -13,7 +13,7 @@ import { cuaSoAmCuaThangDuong } from '../lib/rag/focused/thang-am';
 import { baiGhepSan, dungDeKeHan, loiGoiKeHan, type DauVaoKeHan, type DeKeHan } from '../lib/rag/focused/ke-han';
 import { chayKeHan, chipKeHan, chuotBaiKe, soatBaiKe, quangCua } from '../lib/rag/focused/chay-ke-han';
 import { chonChang, type QuangNam } from '../lib/rag/focused/chang-van';
-import { MAU_KE } from '../lib/rag/focused/giong-ke-han';
+import { MAU_KE, MAU_NHIEU_CHUYEN } from '../lib/rag/focused/giong-ke-han';
 import { timNhan } from './cham/loi-celes';
 
 let hong = 0;
@@ -37,7 +37,7 @@ const HAI_VE: [string, string][] = [
 ];
 
 async function chay() {
-  for (const m of MAU_KE) sach(`mẫu "${m.hoi}"`, `${m.hoi}\n${m.dap}`);
+  for (const m of [...MAU_KE, ...MAU_NHIEU_CHUYEN]) sach(`mẫu "${m.hoi}"`, `${m.hoi}\n${m.dap}`);
 
   const cau = ['Năm nay của tôi thế nào?', 'Tôi có nên làm chuyện này không?', 'Có chuyện gì xấu không?'];
   let mot: { v: DauVaoKeHan; de: DeKeHan } | null = null;
@@ -103,10 +103,44 @@ async function chay() {
 
   kiem('tên cung bị dịch thì trả về tên thật', chuotBaiKe('Cự Môn ở cung Cha Mẹ, Thái Âm ở cung Tiền Bạc.', de) === 'Cự Môn ở cung Phụ Mẫu, Thái Âm ở cung Tài Bạch.', chuotBaiKe('Cự Môn ở cung Cha Mẹ, Thái Âm ở cung Tiền Bạc.', de));
 
+  // Hoá của lớp nào phải còn trong bài, model lược mất thì mã ghép lại
+  const deLop = { ...de, nhacTet: undefined, chuyen: [
+    { ...c0, sao: 'Thái Dương', hoa: 'Hóa Kỵ' as const, cau: 'Thái Dương mang Hóa Kỵ của vận 24-33 tuổi, nằm ở cung Quan Lộc của vận (công việc): việc nhiều.' },
+    { ...c0, sao: 'Thiên Cơ', hoa: 'Hóa Khoa' as const, cau: 'Thiên Cơ mang Hóa Khoa của năm 2027, rơi đúng vào cung Tài Bạch của năm 2027 (tiền bạc): có người chỉ cách.' },
+  ] } as unknown as DeKeHan;
+  for (const [ten, vao, ra] of [
+    ['ghép lớp vào hoá bị lược', 'Vì Thái Dương mang Hóa Kỵ, việc nhiều hơn. Thiên Cơ lại mang Hóa Khoa, có người chỉ cách.', 'Vì Thái Dương mang Hóa Kỵ của vận 24-33 tuổi, việc nhiều hơn. Thiên Cơ lại mang Hóa Khoa của năm 2027, có người chỉ cách.'],
+    ['đã có lớp thì để nguyên', 'Thiên Cơ mang Hóa Khoa của năm 2027, có người chỉ cách. Thiên Cơ Hóa Khoa còn giúp thi cử.', 'Thiên Cơ mang Hóa Khoa của năm 2027, có người chỉ cách. Thiên Cơ Hóa Khoa còn giúp thi cử.'],
+    ['câu đã nói năm thì không nhắc lại', 'Cung Tài Bạch năm 2027 có Thiên Cơ mang Hóa Khoa.', 'Cung Tài Bạch năm 2027 có Thiên Cơ mang Hóa Khoa.'],
+    ['năm đó thành tên năm', 'Tiền về đều. Năm đó bạn giữ được tiền.', 'Tiền về đều. Năm 2027 bạn giữ được tiền.'],
+  ] as const) {
+    const kq = chuotBaiKe(vao, deLop, 'năm 2027');
+    kiem(ten, kq === ra, kq);
+    kiem(`${ten}, chạy lại không đổi`, chuotBaiKe(kq, deLop, 'năm 2027') === kq, chuotBaiKe(kq, deLop, 'năm 2027'));
+  }
+
+  // Sao chiếu sang mà viết "rơi vào" là nói sai chỗ sao đứng
+  const deChieu = { ...de, nhacTet: undefined, chuyen: [
+    { ...c0, nhom: 'viec', sao: 'Thái Dương', hoa: 'Hóa Lộc' as const, cau: 'Thái Dương mang Hóa Lộc của năm 2027, chiếu thẳng sang cung Quan Lộc của năm 2027 (công việc): được giao quyền.' },
+    { ...c0, nhom: 'viec', sao: 'Thiên Cơ', hoa: 'Hóa Khoa' as const, cau: 'Thiên Cơ mang Hóa Khoa của năm 2027, rơi đúng vào cung Quan Lộc của năm 2027 (công việc): có người khen.' },
+  ] } as unknown as DeKeHan;
+  for (const [vao, ra] of [
+    ['Thái Dương Hóa Lộc của năm 2027 rơi vào cung Quan Lộc của năm nên bạn được giao quyền.', 'Thái Dương Hóa Lộc của năm 2027 chiếu sang cung Quan Lộc của năm nên bạn được giao quyền.'],
+    ['Thái Dương mang Hóa Lộc của năm 2027 ở cung Quan Lộc của năm.', 'Thái Dương mang Hóa Lộc của năm 2027 chiếu sang cung Quan Lộc của năm.'],
+    ['Thái Dương mang Hóa Lộc của năm 2027 nằm ngay cung Quan Lộc của năm.', 'Thái Dương mang Hóa Lộc của năm 2027 chiếu sang cung Quan Lộc của năm.'],
+    ['Thiên Cơ mang Hóa Khoa của năm 2027 rơi vào cung Quan Lộc của năm.', 'Thiên Cơ mang Hóa Khoa của năm 2027 rơi vào cung Quan Lộc của năm.'],
+    ['Thái Dương Hóa Lộc của năm 2027 và Thiên Cơ ở cung Quan Lộc của năm.', 'Thái Dương Hóa Lộc của năm 2027 và Thiên Cơ ở cung Quan Lộc của năm.'],
+  ] as const) kiem(`chiếu hay rơi vào: ${vao}`, chuotBaiKe(vao, deChieu, 'năm 2027') === ra, chuotBaiKe(vao, deChieu, 'năm 2027'));
+
+  const cuNoi = 'Vì Cự Môn mang Hóa Kỵ của năm 2027 nên dễ lỡ lời.';
+  const nhacLai = chuotBaiKe('Cự Môn Hóa Kỵ vẫn làm bạn dễ lỡ lời.', deLop, 'năm 2027', cuNoi);
+  kiem('nhắc lại Hoá của câu trước thì vẫn nói của năm nào', nhacLai === 'Cự Môn Hóa Kỵ của năm 2027 vẫn làm bạn dễ lỡ lời.', nhacLai);
+
   const tet = { ...v, cap: 'nam' as const, cuaSo: undefined, moc: 'năm nay', namXem: 2027, chuaTet: true };
   const deTet = dungDeKeHan(tet)!;
   const nhac = 'Năm Đinh Mùi qua Tết mới bắt đầu';
-  kiem('từ 1/1 tới Tết: đề có lời nhắc năm mới chưa bắt đầu', loiGoiKeHan(deTet, tet).user.includes(`- ${nhac}`) && baiGhepSan(deTet).includes(nhac));
+  // Model đọc lời nhắc này trong đề thì suy ra "qua Tết mới sáng hơn", một điều lá số không nói. Mã tự nối vào cuối bài
+  kiem('từ 1/1 tới Tết: lời nhắc không nằm trong đề, bài ghép sẵn vẫn có', !loiGoiKeHan(deTet, tet).user.includes(nhac) && baiGhepSan(deTet).includes(nhac));
   kiem('model quên lời nhắc Tết thì mã thêm vào', chuotBaiKe('Năm nay việc đổi nhiều.', deTet).includes(nhac) && chuotBaiKe('Qua Tết mới tính.', deTet) === 'Qua Tết mới tính.');
 
   for (const [ten, bai, ma] of [
