@@ -225,50 +225,54 @@ export const SAO_O_CUNG: Record<MatGoc, SaoOCung> = {
   },
 };
 
-/** Sao đi kèm làm chuyện tốt lên hay khó thêm. `nguoi` là các cung người thân */
-export type MatPhu = 'tien' | 'nha' | 'viec' | 'nguoi' | 'chung';
+/**
+ * Sao đi kèm làm chuyện tốt lên hay khó thêm. `nguoi` là các cung người thân.
+ * `khoe` theo sách nói về Tật Ách: Hàm số 2708 (Không Kiếp), 3079 (Hỏa Linh), 2674 (Tả Hữu là sao giải);
+ * Vũ Tài Lục 1353–1370 (Kình Đà); phú Lê Quý Đôn 210–211 (Khôi Việt, Lộc Tồn).
+ */
+export type MatPhu = 'tien' | 'nha' | 'viec' | 'nguoi' | 'khoe' | 'chung';
 
 export const SAO_KEM: { sao: string[]; tot: boolean; cau: Record<MatPhu, string>; chu: string }[] = [
   {
     sao: ['Địa Không', 'Địa Kiếp'], tot: false, chu: 'Không Kiếp thành bại vô thường',
     cau: {
       tien: 'đang có tiền thì hay mất một khoản vì chuyện không ngờ', nha: 'có lần sắp mua được nhà lại hỏng vào phút cuối',
-      viec: 'đang làm tốt thì có lúc phải bỏ ngang, bắt đầu lại', nguoi: 'có quãng xa nhau hoặc mất liên lạc', chung: 'có những chuyện sắp được rồi lại thôi',
+      viec: 'đang làm tốt thì có lúc phải bỏ ngang, bắt đầu lại', nguoi: 'có quãng xa nhau hoặc mất liên lạc', khoe: 'cần để ý đường hô hấp và da, dễ ho lâu hoặc nổi mụn nhọt', chung: 'có những chuyện sắp được rồi lại thôi',
     },
   },
   {
     sao: ['Kình Dương', 'Đà La'], tot: false, chu: 'bị Dương Đà, Linh Hỏa, Không Kiếp thành bại vô thường',
     cau: {
       tien: 'phải làm vất vả mới có, và dễ bị chậm trả', nha: 'mua bán, sửa sang nhà cửa hay phải làm lại',
-      viec: 'hay phải tranh giành, việc xong chậm hơn dự tính', nguoi: 'hay cãi vặt, mỗi người giữ một ý', chung: 'việc gì cũng phải mất công hơn người khác một chút',
+      viec: 'hay phải tranh giành, việc xong chậm hơn dự tính', nguoi: 'hay cãi vặt, mỗi người giữ một ý', khoe: 'hay đau đầu, mỏi hoặc tê tay chân', chung: 'việc gì cũng phải mất công hơn người khác một chút',
     },
   },
   {
     sao: ['Hỏa Tinh', 'Linh Tinh'], tot: false, chu: 'hoạnh phát cũng hoạnh phá',
     cau: {
       tien: 'tiền đến nhanh mà đi cũng nhanh', nha: 'chuyện nhà cửa hay quyết vội rồi tiếc',
-      viec: 'nóng lên là làm luôn, có lần phải trả giá', nguoi: 'nóng lên là to tiếng, nguội cũng nhanh', chung: 'chuyện tới nhanh, ít cho bạn thời gian nghĩ',
+      viec: 'nóng lên là làm luôn, có lần phải trả giá', nguoi: 'nóng lên là to tiếng, nguội cũng nhanh', khoe: 'hay nóng trong người, căng thẳng là mất ngủ', chung: 'chuyện tới nhanh, ít cho bạn thời gian nghĩ',
     },
   },
   {
     sao: ['Lộc Tồn'], tot: true, chu: 'Có sao Lộc Tồn tiền bạc đến tự nhiên ít mất công lao khó nhọc',
     cau: {
       tien: 'luôn có một khoản để dành, không tới mức trắng tay', nha: 'giữ được nhà đất gia đình để lại',
-      viec: 'việc đều, thu nhập ít khi đứt', nguoi: 'có đỡ nhau về tiền bạc, nhưng hơi giữ ý', chung: 'lúc khó vẫn còn cái để dựa vào',
+      viec: 'việc đều, thu nhập ít khi đứt', nguoi: 'có đỡ nhau về tiền bạc, nhưng hơi giữ ý', khoe: 'lúc ốm thường gặp đúng thầy, đúng thuốc', chung: 'lúc khó vẫn còn cái để dựa vào',
     },
   },
   {
     sao: ['Tả Phù', 'Hữu Bật'], tot: true, chu: 'gặp nhiều quí nhân giúp đỡ',
     cau: {
       tien: 'có người cùng làm, cùng góp', nha: 'chuyện nhà cửa có người thân đỡ một tay',
-      viec: 'có đồng nghiệp chịu làm cùng', nguoi: 'lúc cần là có mặt', chung: 'lúc khó thường có người đứng ra giúp',
+      viec: 'có đồng nghiệp chịu làm cùng', nguoi: 'lúc cần là có mặt', khoe: 'lúc ốm có người chăm, đỡ được nhiều', chung: 'lúc khó thường có người đứng ra giúp',
     },
   },
   {
     sao: ['Thiên Khôi', 'Thiên Việt'], tot: true, chu: 'Có sao Khôi Việt sống trong sự thanh cao mà vẫn phong túc',
     cau: {
       tien: 'hay được người lớn tuổi chỉ cho chỗ kiếm tiền', nha: 'mua bán nhà có người rành chỉ cho',
-      viec: 'có người trên để mắt và nâng đỡ', nguoi: 'có người chịu nói đỡ, chịu chỉ bảo', chung: 'hay gặp người chỉ đúng chỗ, đúng lúc',
+      viec: 'có người trên để mắt và nâng đỡ', nguoi: 'có người chịu nói đỡ, chịu chỉ bảo', khoe: 'lúc ốm hay có người chỉ cho đúng chỗ chữa', chung: 'hay gặp người chỉ đúng chỗ, đúng lúc',
     },
   },
 ];

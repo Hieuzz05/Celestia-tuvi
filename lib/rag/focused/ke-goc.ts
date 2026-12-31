@@ -120,7 +120,7 @@ export const TRA_LOI_GOC: Record<ChuyenGoc, [string, string, string, string, str
   // Lá số không đếm được số lần cưới: chỉ nói cuộc hôn nhân này dễ bền hay dễ trục trặc
   'may-doi': [
     'Lá số của bạn nghiêng về một cuộc hôn nhân bền, vợ chồng hợp nhau và đỡ được nhau.',
-    'Lá số của bạn nghiêng về một cuộc hôn nhân thôi, có cãi thì cũng làm lành được.',
+    'Lá số của bạn nghiêng về chỉ một lần cưới, có cãi thì cũng làm lành được.',
     'Lá số không đếm được mấy đời, chỉ thấy vợ chồng bạn có lúc rất hợp, có lúc nói mãi không hiểu nhau.',
     'Lá số không đếm được mấy đời, chỉ thấy chuyện vợ chồng của bạn không dễ, hay cãi nhau vì những việc lặp lại.',
     'Lá số không đếm được mấy đời, chỉ thấy hôn nhân là chỗ bạn vất vả, cưới muộn thì bền hơn cưới sớm.',
@@ -217,7 +217,7 @@ const NHOM_CUA_CHUYEN: Partial<Record<ChuyenGoc, NhomChuyen>> = {
 
 const MAT_CUA_CUNG: Record<string, MatGoc> = { 'Tài Bạch': 'tien', 'Điền Trạch': 'nha', 'Tật Ách': 'khoe', 'Thiên Di': 'di', 'Phúc Đức': 'phuc' };
 const PHU_CUA_CUNG: Record<string, MatPhu> = {
-  'Tài Bạch': 'tien', 'Điền Trạch': 'nha', 'Quan Lộc': 'viec', 'Phu Thê': 'nguoi', 'Phụ Mẫu': 'nguoi', 'Tử Tức': 'nguoi', 'Nô Bộc': 'nguoi', 'Huynh Đệ': 'nguoi',
+  'Tài Bạch': 'tien', 'Điền Trạch': 'nha', 'Quan Lộc': 'viec', 'Tật Ách': 'khoe', 'Phu Thê': 'nguoi', 'Phụ Mẫu': 'nguoi', 'Tử Tức': 'nguoi', 'Nô Bộc': 'nguoi', 'Huynh Đệ': 'nguoi',
 };
 const NGUOI_CUA_CUNG: Record<string, string> = {
   'Phu Thê': 'người bạn đời thường', 'Phụ Mẫu': 'cha mẹ bạn thường', 'Tử Tức': 'con bạn thường', 'Nô Bộc': 'bạn bè đồng nghiệp hay gặp là người',
@@ -323,6 +323,8 @@ export function chuyenCuaDoc(doc: DocGoc, cauHoi: string, vai: VaiNguoi | null, 
 
 /** "Sao mình hay bị lừa?": hỏi vì sao một chuyện không vui cứ lặp lại, câu trả lời nằm ở chỗ yếu của nét người */
 const HOI_SAO_HAY = /(?<![\p{L}])(?:vì sao|tại sao|sao) .{0,12}(?:hay|cứ|toàn|luôn|dễ) /iu;
+/** Hỏi thẳng "cần chú ý gì": chỗ phải để ý đứng ngay sau câu trả lời, không để cuối */
+const HOI_CHU_Y = /chú ý|để ý|lưu ý|cẩn thận|đề phòng|coi chừng|kiêng/iu;
 const HOI_NGUOI_AY = /người (?:như )?(?:thế nào|ra sao|kiểu gì)|tính (?:tình |cách |nết )/iu;
 const HOI_CHO_YEU = /(?<![\p{L}])(?:yếu|dở|kém|nhược điểm|tật xấu|khuyết điểm|tệ nhất|cần sửa|nên sửa)(?![\p{L}])/iu;
 
@@ -429,13 +431,16 @@ export function dungDeKeGoc(v: VaoKeGoc): { de: DeKeHan & { mau: MauKe[]; chip: 
     // Câu cùng chiều với câu trả lời đứng trước, câu trái chiều nối bằng "Bù lại" / "Nhưng"
     const thuan = kem.filter((k) => k.tot === bac < 2);
     const nguoc = kem.filter((k) => k.tot !== bac < 2);
+    const cauNguoc = nguoc.map((k) => `${bac < 2 ? 'Nhưng' : 'Bù lại'} ${k.cau.charAt(0)}${k.cau.slice(1)}`);
+    const chuYTruoc = bac < 2 && HOI_CHU_Y.test(v.cauHoi);
     traLoi = [
       TRA_LOI_GOC[c][bac],
+      ...(chuYTruoc ? cauNguoc : []),
       ...(c === 'hau-van' ? [`Thân của bạn cư ở cung ${cung}, ${THAN_CU[cung]}.`] : []),
       ...cauSaoChinh(laSo, cung, ly.some((l) => l.ma === 'bi-pha')),
       ...thuan.map((k) => k.cau),
       ...cauTuanTriet(laSo, cung, ly),
-      ...nguoc.map((k) => `${bac < 2 ? 'Nhưng' : 'Bù lại'} ${k.cau.charAt(0)}${k.cau.slice(1)}`),
+      ...(chuYTruoc ? [] : cauNguoc),
     ];
     // "Chồng mình là người thế nào?": tả người ấy trước, chuyện hai bên với nhau nói sau
     const taNguoiAy = !!v.vai && HOI_NGUOI_AY.test(v.cauHoi);

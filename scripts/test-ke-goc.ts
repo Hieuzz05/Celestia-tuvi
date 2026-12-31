@@ -106,6 +106,23 @@ for (let i = 0; i < 60; i += 1) {
   kiem(`lá ${i}: tính người gắn với chuyện làm ra tiền`, !!giau.r && (!giau.r.de.veNguoi || giau.r.de.veNguoi.startsWith('Bạn làm ra tiền')), giau.r?.de.veNguoi ?? '');
 }
 
+// Hỏi sức khoẻ thì sao đi kèm phải nói chuyện thân thể, không mượn câu chung "sắp được rồi lại thôi" (CELES-120, vòng 3)
+{
+  let coKem = 0;
+  const chung = SAO_KEM.map((k) => k.cau.chung);
+  const khoeXau = SAO_KEM.filter((k) => !k.tot).map((k) => k.cau.khoe);
+  for (let t = 1; t <= 12; t += 1) {
+    const laSo = lapLaSo({ ngay: 7, thang: t, nam: 1987, gio: t % 12, gioiTinh: t % 2 ? 'nu' : 'nam' });
+    const de = doc(laSo, 'Sức khoẻ của tôi cần chú ý gì nhất?').r?.de;
+    kiem(`sức khoẻ tháng ${t}: có đề`, !!de);
+    if (!de) continue;
+    kiem(`sức khoẻ tháng ${t}: không dùng câu chung`, !de.traLoi.some((c) => chung.some((x) => c.includes(x))), de.traLoi.join(' / '));
+    const o = de.traLoi.findIndex((c) => c.startsWith('Nhưng') && khoeXau.some((x) => c.includes(x)));
+    if (o >= 0) { coKem += 1; kiem(`sức khoẻ tháng ${t}: chỗ cần để ý đứng ngay sau câu trả lời`, o === 1, de.traLoi.join(' / ')); }
+  }
+  kiem('mẫu có lá gặp sao đi kèm ở Tật Ách', coKem > 0);
+}
+
 /* ---- 3. Nhiều lá số, nhiều câu */
 let de = 0;
 let khong = 0;

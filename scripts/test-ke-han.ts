@@ -75,6 +75,12 @@ async function chay() {
       const cacCau = de.chuyen.map((x) => x.cau);
       kiem(`đề ${i}/${nhom ?? 'chung'}: không kể một chuyện hai lần`, new Set(cacCau).size === cacCau.length, cacCau.join(' / '));
       kiem(`đề ${i}/${nhom ?? 'chung'}: có chuyện để kể`, de.chuyen.length > 0 && de.chuyen.length <= 5, String(de.chuyen.length));
+      for (const c of cacCau) {
+        kiem(`đề ${i}/${nhom ?? 'chung'}: chiếu vào chuyện của ai, không chiếu vào người`, !/vào (?:cha mẹ|cấp trên|con cái|bạn bè|anh chị em)/u.test(c), c);
+        const m = /^(\p{Lu}\p{L}+ \p{Lu}\p{L}+) mang (Hóa \p{L}+)/u.exec(c);
+        const truoc = m && cacCau.slice(0, cacCau.indexOf(c)).find((x) => x.startsWith(`${m[1]} mang `) && !x.startsWith(`${m[1]} mang ${m[2]}`));
+        if (truoc && !nhieu && !haiVe && kieu !== 0) kiem(`đề ${i}/${nhom ?? 'chung'}: một sao hai hoá thì nói là mang thêm`, false, `${truoc} / ${c}`);
+      }
       for (const c of chipKeHan(de, v, 2026)) sach(`chip ${i}`, c);
       const dau = de.traLoi[0];
       mo.set(dau, (mo.get(dau) ?? 0) + 1);

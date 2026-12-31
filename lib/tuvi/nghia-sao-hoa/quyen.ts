@@ -106,7 +106,7 @@ export const CHUYEN_QUYEN: BangHoa = {
     tinh: 'bạn muốn người kia theo ý mình, yêu thì nồng mà ghen cũng dữ',
     duyen: 'bạn chủ động theo đuổi, thích ai là nói',
     nha: 'muốn nhà phải đúng ý mình, sửa sang tốn hơn dự tính',
-    khoe: 'ăn uống, thức khuya không chừng mực nên người hay nóng, dễ ốm lại chỗ cũ',
+    khoe: 'ăn uống, thức khuya không chừng mực nên người hay nóng, bệnh cũ dễ tái lại',
     chaMe: 'bạn cãi lại cha mẹ vì không thích bị sắp đặt',
     sep: 'bạn không thích bị sai bảo, sếp thì thấy bạn khó bảo mà làm được việc',
     con: 'con đòi theo ý nó, bạn cũng đòi theo ý bạn, hai bên hay căng',

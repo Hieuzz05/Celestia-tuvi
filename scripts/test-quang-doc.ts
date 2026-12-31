@@ -140,6 +140,9 @@ const SO_NAM: [cau: string, so: number | null][] = [
   ['Năm nay công việc của tôi thế nào?', null],
 ];
 for (const [cau, so] of SO_NAM) kiem(soNamDuocHoi(cau) === so, `«${cau}» hiểu là ${soNamDuocHoi(cau)} năm, phải là ${so}`);
+for (const c of ['Vận mười năm này tiền bạc của tôi thế nào?', 'Mười năm này công việc của tôi thế nào?', '10 năm này tôi có khá không?', 'Vận 10 năm nay của tôi ra sao?'])
+  kiem(docQuangNam(c).so === 0, `«${c}» hỏi đại vận đang đi, không hỏi mười năm đã qua`);
+for (const c of ['Mười năm nay tôi vất vả quá', 'Ba năm nay tôi làm gì cũng hỏng']) kiem(docQuangNam(c).so < 0, `«${c}» hỏi chuyện đã qua`);
 kiem(docQuangNam('Đại vận sau của tôi thế nào?').vanSau === true, '«Đại vận sau» phải đọc đại vận kế tiếp');
 
 /* ------------------------------------------------ C. quãng nhiều năm */

@@ -184,7 +184,7 @@ function cauTheoMoc(q: QuetKe, nhomHoi: NhomChuyen | null, tenChuyen: string): s
     const dau = `${mo ? 'Sớm nhất là' : nhom === 'khoe' ? 'Dễ chịu nhất là' : 'Hợp nhất là'} ${chon.ten}${tuoi(chon)}.`;
     const truoc = kem && q.kieu === 'mo'
       ? [phiaCua(kem) > 0 ? `Trước đó, ${kem.ten} cũng được, nhưng chưa chắc bằng.` : `Còn ${kem.ten} thì chưa mong được nhiều.`]
-      : kem ? [`Sau đó mới tới ${kem.ten}.`] : [];
+      : kem ? [`Kém hơn một chút là ${kem.ten}.`] : [];
     return [dau, ketQua(chon, `${loai} đó`), ...(honNua ? [`Đợi được tới ${honNua.ten} thì còn dễ hơn nữa.`] : truoc), ...het];
   }
 
@@ -194,7 +194,7 @@ function cauTheoMoc(q: QuetKe, nhomHoi: NhomChuyen | null, tenChuyen: string): s
     return [
       `${khoang(q.tu, q.den)} mình chưa thấy ${loai} nào dễ ${cho}.`,
       ...(xa ? [`Phải tới ${xa.ten}${tuoi(xa)} mới dễ hơn.`] : []),
-      `Nếu cần làm sớm thì chọn ${chon.ten}: ${loai} đó không có gì cản, nhưng cũng không có ai đỡ, bạn phải tự lo đủ.`,
+      `Nếu vẫn muốn làm trong quãng này thì ${chon.ten} đỡ khó nhất: không có gì cản, nhưng cũng không có ai đỡ, việc gì bạn cũng phải tự lo.`,
       ...het,
     ];
   }

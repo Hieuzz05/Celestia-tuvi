@@ -62,7 +62,7 @@ export const CHUYEN_LOC: BangHoa = {
   },
   'Thái Âm': {
     minh: 'bạn dịu lại, khéo vun vén, lo chuyện nhà cửa tiền nong nhiều hơn chuyện ngoài đường',
-    viec: 'việc chạy êm phía sau, hợp việc cần tỉ mỉ hơn việc phải ra mặt',
+    viec: 'việc chạy đều, hợp phần cần tỉ mỉ hơn là phần phải đứng ra trước mọi người',
     hoc: 'học chậm mà chắc, hợp các môn phải ngồi lâu và đọc kỹ',
     tien: 'tiền về đều và để dành được, chứ không phải trúng một cú lớn',
     tinh: 'người kia dịu và chịu lo cho bạn, hai người để dành được tiền chung',

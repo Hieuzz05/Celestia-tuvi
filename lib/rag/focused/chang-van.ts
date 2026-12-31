@@ -27,6 +27,8 @@ export interface QuangNam {
 
 const VAN_SAU = '(?:đại vận|đại hạn|vận) (?:sau|kế|kế tiếp|tiếp theo|sắp tới)|(?:đại vận|đại hạn) tới|giai đoạn (?:sau|kế tiếp|tiếp theo)';
 const VAN_SAU_KD = '(?:dai van|dai han) (?:sau|toi|ke|ke tiep|tiep theo|sap toi)|giai doan (?:sau|ke tiep|tiep theo)';
+const VAN_NAY = '(?:10|mười|chục) năm này|(?:vận|hạn) (?:10|mười|chục) năm nay';
+const VAN_NAY_KD = '(?:10|muoi|chuc) nam nay|(?:van|han) (?:10|muoi|chuc) nam nay';
 const VE_SAU = 'tương lai|sau này|về sau|về lâu|lâu dài|dài hạn|giai đoạn tới';
 const VE_SAU_KD = 'tuong lai|sau nay|ve sau|ve lau|lau dai|dai han|giai doan toi';
 
@@ -35,6 +37,8 @@ const NAM_VE_SAU = 10;
 
 export function docQuangNam(cauHoi: string): QuangNam {
   if (khopCum(cauHoi, VAN_SAU, VAN_SAU_KD)) return { so: NAM_VE_SAU, vanSau: true };
+  // "Mười năm này", "vận mười năm nay" là đại vận đang đi, không phải mười năm đã qua
+  if (khopCum(cauHoi, VAN_NAY, VAN_NAY_KD)) return { so: 0 };
   const so = soNamDuocHoi(cauHoi);
   if (so !== null) return { so };
   return { so: khopCum(cauHoi, VE_SAU, VE_SAU_KD) ? NAM_VE_SAU : 0 };

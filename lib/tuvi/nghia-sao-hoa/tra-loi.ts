@@ -29,7 +29,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
     'co-nguoi-giup': '{moc} công việc của bạn không có thay đổi lớn, nhưng có người chỉ cho cách làm nên đỡ vất vả',
     'khong-dong': '{moc} công việc của bạn cứ đều đều, không có chuyện lớn',
     xau: '{moc} công việc của bạn dễ có chuyện, hay bị hỏi lại hoặc phải làm lại',
-    'xau-ro': '{moc} công việc của bạn vất vả thật, dễ phải đổi khác đi khi bạn chưa kịp muốn đổi',
+    'xau-ro': '{moc} công việc của bạn vất vả thật, có thể phải thay đổi dù bạn chưa muốn',
   },
   hoc: {
     'tot-ro': '{moc} bạn học vào và thi được, kết quả tốt hơn mức bạn tự đoán',
@@ -44,7 +44,7 @@ export const TRA_LOI: Record<NhomChuyen, Record<MaHan, string>> = {
   tien: {
     'tot-ro': '{moc} bạn kiếm tiền tốt, làm tới đâu thấy tiền tới đó',
     tot: '{moc} tiền bạc của bạn dễ thở hơn, làm ra tới đâu thấy tới đó',
-    'hai-mat': '{moc} tiền vào được mà ra cũng nhanh, đếm lại chưa chắc đã dư hơn',
+    'hai-mat': '{moc} tiền của bạn chưa khá hơn hẳn, vào được mà ra cũng nhanh',
     'tu-lam': '{moc} bạn kiếm được, nhưng phải tự tay làm nhiều hơn mới có',
     'co-nguoi-giup': '{moc} tiền bạc của bạn vừa đủ, lúc kẹt thì có người để hỏi',
     'khong-dong': '{moc} tiền bạc của bạn không có khoản lớn nào vào, mà cũng không có khoản lớn nào phải lo',

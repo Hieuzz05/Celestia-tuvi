@@ -57,7 +57,7 @@ export const TRA_LOI_KHAC: Record<NhomChuyen, Record<MaHan, string>> = {
     'co-nguoi-giup': '{moc} hai người nói chuyện được với nhau, có chuyện buồn cũng không để qua ngày',
     'khong-dong': '{moc} hai người vẫn như trước giờ, chưa có chuyện gì mới giữa hai bên',
     xau: '{moc} hai người dễ hiểu lầm nhau, một câu nói lúc mệt cũng thành cãi nhau',
-    'xau-ro': '{moc} hai người khó khăn với nhau thật, chuyện cũ chưa nói xong dễ bị lôi ra lại',
+    'xau-ro': '{moc} hai người căng với nhau thật, chuyện cũ chưa nói xong dễ bị lôi ra lại',
   },
   duyen: {
     'tot-ro': '{moc} chuyện tình cảm của bạn có tin vui, người bạn gặp dễ đi cùng bạn lâu dài',
@@ -90,7 +90,7 @@ export const TRA_LOI_KHAC: Record<NhomChuyen, Record<MaHan, string>> = {
     'xau-ro': '{moc} bạn dễ đau ốm, đừng ráng chịu, đi khám sớm cho nhẹ đầu',
   },
   chaMe: {
-    'tot-ro': '{moc} nhà bạn có chuyện mừng về cha mẹ, con cái về nhà cũng vui hơn',
+    'tot-ro': '{moc} cha mẹ bạn có chuyện mừng, bạn về nhà cũng thấy vui',
     tot: '{moc} bạn với cha mẹ dễ nói chuyện hơn, cha mẹ cũng bớt lo cho bạn',
     'hai-mat': '{moc} cha mẹ thương và giúp bạn, nhưng cũng muốn bạn làm theo ý mình',
     'tu-lam': '{moc} cha mẹ hay quyết thay bạn, muốn làm khác thì phải nói cho khéo',
@@ -140,7 +140,7 @@ export const TRA_LOI_KHAC: Record<NhomChuyen, Record<MaHan, string>> = {
     'xau-ro': '{moc} bạn dễ bị người quen lợi dụng, chuyện tiền và chuyện riêng thì đừng nói nhiều',
   },
   anhEm: {
-    'tot-ro': '{moc} anh chị em là chỗ nhờ được của bạn, cùng nhau lo xong một việc lớn',
+    'tot-ro': '{moc} bạn nhờ được anh chị em, cùng nhau lo xong một việc lớn',
     tot: '{moc} anh chị em nói chuyện với nhau dễ hơn, gặp nhau cũng thường hơn',
     'hai-mat': '{moc} anh chị em có giúp bạn, nhưng sau đó cũng nhắc lại chuyện đã giúp',
     'tu-lam': '{moc} anh chị em ai cũng có ý riêng, chuyện chung phải có người chịu nhường',

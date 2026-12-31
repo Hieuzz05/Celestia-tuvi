@@ -137,6 +137,10 @@ function tenCungGoc(laSo: LaSo, chi: number): string {
   return laSo.cungs.find((c) => c.chiIndex === chi)?.tenCung ?? '';
 }
 
+/** "Chiếu vào cha mẹ" nghe như chiếu vào người: nói là vào chuyện cha mẹ */
+const KHONG_THEM_CHUYEN = new Set<NhomChuyen>(['minh', 'viec', 'khoe', 'tinh', 'hun', 'di', 'long']);
+const VAO_CHUYEN = (nhom: NhomChuyen) => (KHONG_THEM_CHUYEN.has(nhom) ? '' : nhom === 'sep' ? 'chuyện với ' : 'chuyện ') + TEN_CHUYEN[nhom];
+
 function cuaLop(c: Pick<ChamGom, 'lop'>, b: BanLop, mocThang: string): string {
   if (c.lop === 'goc') return 'gốc trong lá số';
   if (c.lop === 'dai-van') return b.daiVan ? `của vận ${b.daiVan.tuTuoi}-${b.daiVan.denTuoi} tuổi` : 'của vận này';
@@ -154,7 +158,7 @@ function roiVao(c: ChamGom, laSo: LaSo, nhom: NhomChuyen): string {
       ? `nằm ngay cung ${cung}`
       : `nằm ở cung ${tenCungGoc(laSo, c.chiIndex)}, chiếu thẳng sang cung ${cung}`;
   }
-  return c.chinh.quanHe === 'ngay-cung' ? `rơi đúng vào ${TEN_CHUYEN[nhom]}` : `chiếu thẳng vào ${TEN_CHUYEN[nhom]}`;
+  return `${c.chinh.quanHe === 'ngay-cung' ? 'rơi đúng vào' : 'chiếu thẳng vào'} ${VAO_CHUYEN(nhom)}`;
 }
 
 export function keChuyen(d: DocCung, b: BanLop, laSo: LaSo, nhom: NhomChuyen, mocThang: string, toiDa: number): ChuyenKe[] {
@@ -202,8 +206,10 @@ function keCacCham(ds: readonly ChamGom[], b: BanLop, laSo: LaSo, nhom: NhomChuy
     const chuyen = chuyenCua(c.sao, c.hoa, nhom);
     // Hai lớp cùng một sao một hoá thì chuyện giống hệt nhau, kể một lần
     if (!chuyen || daKe.has(c.sao + c.hoa)) return [];
+    // Một sao mang hai hoá ở hai lớp: nói rõ là mang thêm, kẻo người đọc thấy hai câu chỏi nhau
+    const them = [...daKe].some((k) => k.startsWith(c.sao)) ? 'còn mang thêm' : 'mang';
     daKe.add(c.sao + c.hoa);
-    return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau: `${c.sao} mang ${c.hoa} ${cuaLop(c, b, mocThang)}, ${roiVao(c, laSo, nhom)}: ${chuyen}.` }];
+    return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau: `${c.sao} ${them} ${c.hoa} ${cuaLop(c, b, mocThang)}, ${roiVao(c, laSo, nhom)}: ${chuyen}.` }];
   });
 }
 
@@ -222,11 +228,11 @@ function keNamCuoi(b: BanLop, laSo: LaSo): ChuyenKe[] {
   const { loc, ky } = d;
   const ke = (h: typeof loc, cau: string): ChuyenKe => ({ sao: h.sao, hoa: h.hoa, lop: h.lop, nhom: 'duyen', cau });
   const mang = (h: typeof loc) => `${h.sao} mang ${h.hoa}`;
-  if (!ky) return [ke(loc, `${mang(loc)} của năm ${b.namXem} rơi đúng vào chính bạn: người còn một mình gặp năm như vậy hay có chuyện cưới hỏi.`)];
+  if (!ky) return [ke(loc, `${mang(loc)} của năm ${b.namXem} rơi đúng vào chính bạn: ai đang độc thân mà gặp năm như vậy thì hay có chuyện cưới hỏi.`)];
   const cungLoc = tenCungGoc(laSo, loc.chiIndex);
   return [
     ke(loc, `Cung ${cungLoc} năm ${b.namXem} có ${mang(loc)}${cungLoc === 'Phu Thê' ? '' : ', lợi cho cung Phu Thê'}: chuyện hai người được vun vào.`),
-    ke(ky, `Cùng năm đó ${mang(ky)} vào cung ${tenCungGoc(laSo, ky.chiIndex)}. Hai điều này đi với nhau hay gặp ở năm cưới.`),
+    ke(ky, `Cùng năm đó ${mang(ky)} vào cung ${tenCungGoc(laSo, ky.chiIndex)}. Hai chuyện này cùng đến thì thường là năm cưới.`),
   ];
 }
 
@@ -409,7 +415,7 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
   // Chuyện người ta hỏi không có gì mới: nói thẳng như vậy, rồi chỉ sang chuyện đáng để ý nhất của quãng này
   if (nhom && !chuyen.length && caiNhau) {
     // Đưa chuyện của cung khác vào đây là model gán nó thành lý do hai người cãi nhau
-    traLoi.push(`${hoaDau(moc)} lá số không có gì mới đẩy hai người vào chuyện cãi nhau, phần nhiều là từ việc hằng ngày trong nhà mà ra.`);
+    traLoi.push(`${hoaDau(moc)} lá số không thấy có gì mới khiến hai người cãi nhau, phần nhiều là từ việc hằng ngày trong nhà mà ra.`);
   } else if (nhom && !chuyen.length && !v.quet) {
     const { dau } = docChung(ban[0], cap);
     const w = cuaSo[0];

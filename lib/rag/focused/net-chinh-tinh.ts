@@ -75,7 +75,7 @@ export const NET_CHINH_TINH: Record<string, NetSao> = {
     sang: 'thẳng, rộng lòng, thích chuyện đạo lý',
     sangKho: 'hơi nóng, thích nắm quyền',
     ham: 'tốt bụng nhưng hay gàn, làm lâu thì chán',
-    viec: 'việc có vị trí, quản lý, việc công',
+    viec: 'việc quản lý hoặc làm cho nhà nước, chỗ có chức có quyền',
     nguon: [...hs(1732, 'Thẳng thắn, cương trực'), ...hs(1734, 'Hơi nóng nảy, háo quyền', 'thích triết, đạo lý'), ...hs(1735, 'Nhân hậu, từ thiện', 'Ương gàn', 'không bền chí, chóng chán'), ...hs(1742, 'Thái Dương đóng ở cung Quan là tốt nhất')],
   },
   'Thái Âm': {
