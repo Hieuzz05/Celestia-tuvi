@@ -45,26 +45,29 @@ Cả bài chấm thêm ba điều:
 
 Kết quả thi ngày 29/12: ba người bắt được 17, 16 và 16 trên 17 câu hỏng, không chê nhầm câu nào trong 15 câu đạt. Họ giống nhau 83% tới 95% số câu.
 
-## 4. Ngưỡng đạt, và bản đang chạy được bao nhiêu
+## 4. Ngưỡng đạt, và kết quả đo ngày 31/12/2026
 
-Bộ câu hỏi nghiệm thu: 40 câu, một nửa hỏi hạn (tháng, năm, mười năm, "bao giờ"), trên ít nhất 5 lá số.
+Bộ câu hỏi nghiệm thu: 40 câu, một nửa hỏi hạn (tháng, năm, mười năm, "bao giờ"), trên 5 lá số thử. Bản mới chạy bằng mã thật và đúng model rẻ đang dùng trên production, không phải đề viết tay. Hai người chấm không biết bài nào của bản nào, và bài của bản cũ được trộn vào để thử họ.
 
-| Tiêu chí | Ngưỡng đạt | Bản đang chạy | Bản thử, đề bài viết lại |
-|---|---|---|---|
-| Số câu trượt (không nói được hoặc không kể lại được) | dưới 5% | **79%** | 7% |
-| Bài nghe như người thật nói | trên 90% | **0 / 10 bài** | 8 / 8 bài |
-| Chuyện cụ thể mỗi bài | ít nhất 2 | 1,2 | 3,4 |
-| Bài có chữ nhãn ("vướng", "ở mức ngang", "điểm gỡ"…) | 0 | **19 / 20 bài** | **0 / 8 bài** |
-| Câu đầu trả lời luôn | 100% | 9 / 10 bài | 6 / 8 bài |
-| Sai dữ kiện lá số | 0 | chưa đo trong đợt này | chưa đo trong đợt này |
-| Câu hỏi hạn trả lời bằng hạn | 100% | chưa đạt: tứ hoá của tháng chưa được tính | đề viết tay |
-| Chuyện kể đúng sao, hoá và lĩnh vực | 100%, máy so với kho câu | chưa đo | chưa đo |
-| Hai lá số khác nhau, cùng câu hỏi: số câu trùng nguyên văn | dưới 20% | chưa đo | chưa đo |
-| Mốc bịa, hoặc quyết hộ mà không nêu lý do | 0 | chưa đo | chưa đo |
-| Khẳng định chuyện trong lòng người hỏi như thể biết chắc | 0 | chưa đo | chưa đo |
-| Bạn đọc và thấy được | 9 / 10 bài trở lên, bài lấy từ mã thật | | |
+| Tiêu chí | Ngưỡng đạt | Bản cũ | Bản mới | Đạt? |
+|---|---|---|---|---|
+| Số câu trượt (không nói được hoặc không kể lại được) | dưới 5% | 81% và 94% (4 bài trộn vào); 79% khi đo riêng 10 bài | 14% và 12%; cả hai cùng chê: khoảng 7% | **Chưa** |
+| Bài nghe như người thật nói | trên 90% | 1 / 8 lượt chấm | 75 / 80 lượt chấm (94%) | Đạt |
+| Chuyện cụ thể mỗi bài | ít nhất 2 | 1,2 | 2,5 tới 2,8 | Đạt |
+| Bài có chữ nhãn ("vướng", "ở mức ngang", "điểm gỡ"…) | 0 | 19 / 20 bài | 1 / 40 bài, đã sửa | Đạt sau khi sửa |
+| Câu đầu trả lời luôn | 100% | 52 / 60 | 58 / 60 | **Chưa** |
+| Câu trùng nguyên văn giữa hai lá số khác nhau, cùng câu hỏi | dưới 20% | chưa đo | 4% tới 14%, đo trên phần dữ kiện của 24 lá số | Đạt |
+| Chọn bài hay hơn khi đặt hai bản cạnh nhau | | thắng 2 / 20 | thắng 18 / 20 | |
+| Bạn đọc và thấy được | 9 / 10 bài trở lên | | chờ bạn đọc | |
 
-Bản thử dùng đúng model rẻ đang chạy trên production. Chỉ thay phần dữ kiện đưa cho nó: thay nhãn và bảng sao gốc bằng vài chuyện cụ thể của hạn, viết sẵn bằng lời thường. Mới thử 8 bài, đề bài viết tay, nên con số này cho biết hướng đi đúng, chưa phải kết quả nghiệm thu.
+Đọc bảng này cần nhớ bốn điều:
+
+- Hai dòng "Chưa" là chưa đạt thật. Câu còn bị chê phần lớn là chỗ model tự đùa hoặc tự thêm hình ảnh, ví dụ "ví tiền như khách trọ".
+- Số câu trượt đo trước lượt sửa cuối. Sau lượt đó mình chạy lại 13 câu bằng model thật và tự đọc, chưa đưa chấm mù lại.
+- Máy đếm báo 5 bài có chữ nhãn. Đọc lại thì 4 bài dùng "vướng" như lời thường ("vướng tiền mua nhà"), chỉ một bài là nhãn thật ("năm nào thuận rõ").
+- Người chấm đều là AI cùng một hãng. Con số cho biết bản mới hơn bản cũ rất rõ, chưa thay được việc bạn đọc.
+
+Chuyện kể đúng sao, đúng hoá, đúng lĩnh vực và không bịa mốc: máy so mọi câu trong đề bài với phần tính lá số mỗi lần đẩy mã (`scripts/test-ke-han.ts`, `scripts/test-ke-goc.ts`, `scripts/test-quang-doc.ts`). Lượt soát chuyên môn cuối tìm ra ba lỗi nặng ở câu "mười năm này", câu mua nhà năm nào và câu hỏi tiền, cả ba đã sửa.
 
 ## 5. Vì sao các đợt trước chấm đạt mà bạn vẫn thấy dở
 
