@@ -27,6 +27,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Bài Chuyên sâu về mười năm và năm nay nói cùng chiều với Hành trình; trang Mối quan hệ giữ bài khi tải lại; tìm sách theo tên sao có hàng đợi; lưu model là thử ngay (CELES-129, CEL-179, CEL-009, CEL-033, CEL-024) | `1839de1` | 01/01 |
 | **ĐÃ GỘP MAIN** Bài luận sâu không còn kể "các sách ghi…"; hỏi hạn nhanh hơn khoảng 3 giây; tra lại được sách theo tên sao (CELES-121, CELES-53, CELES-128, CEL-024, CEL-179, CEL-211) | `5a09138` | 01/01 |
 | **ĐÃ GỘP MAIN** Sổ token AI theo từng việc, xem ở trang quản trị (CELES-123, CEL-034) | `1e3f120` | 01/01 |
 | **ĐÃ GỘP MAIN** Luận giải chuyên sâu đọc đủ cung Thân, cung yếu, cung chiếu về hạn, lưu niên đại vận (CELES-122, CEL-179) | `bbec5c7` | 01/01 |
