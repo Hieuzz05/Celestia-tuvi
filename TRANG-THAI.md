@@ -16,13 +16,13 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Luận giải chuyên sâu: nghĩa của sao theo đúng chuyện đang hỏi (CELES-121) | `viec/nghia-sao-theo-cung` | `lib/rag/nghia-theo-cung.ts`, `lib/rag/v3/du-kien.ts`, `lib/rag/focused/ke-goc.ts` | 01/01 |
+| Claude (máy 1) | Sổ token AI theo từng việc (CELES-123) | `viec/token-theo-viec` | `lib/ai/usage.ts`, `lib/ai/types.ts`, `components/NhatKySuDung.tsx`, `supabase/va-token-theo-viec.sql` | 01/01 |
 
 ## Đang vướng — đừng đụng vào
 
 | Chỗ nào | Vướng gì | Ai biết rõ |
 |---|---|---|
-| (trống) | — | — |
+| Cơ sở dữ liệu production | Sắp chạy `supabase/va-token-theo-viec.sql` (chỉ thêm một bảng + một hàm) | Claude (máy 1) |
 
 ## Vừa xong
 
