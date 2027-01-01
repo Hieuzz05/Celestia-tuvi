@@ -408,7 +408,7 @@ Ba thứ dễ khiến bạn tưởng "chẳng có gì thay đổi":
 
 1. **Thứ tự trong `/admin/models`.** Model đứng đầu viết gần như mọi bài. Đứng đầu là một model
    yếu thì cả pipeline phía sau có tốt đến mấy, bài vẫn nhạt.
-2. **Gemini hết hạn mức ngày.** Khi đó nó im lặng rơi xuống model kế tiếp. Trang `/luan-giai` trả về
+2. **Gemini hết hạn mức ngày.** Khi đó nó im lặng rơi xuống model kế tiếp. Lượt gọi `/api/luan-giai` trả về
    kèm trường `daThuHong` — bấm F12 → Network xem là biết bài này do ai viết và vì sao model trước rơi.
 3. **Bản trên máy chủ chưa kịp lên.** Mở `https://celestia-tuvi.vercel.app/api/phien-ban` là thấy mã
    commit đang chạy, so với commit mới nhất trên GitHub. Vercel mất khoảng 50 giây cho mỗi lần đẩy.
@@ -727,7 +727,7 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 | Mệnh bàn 12 cung, độ sáng sao, Tuần–Triệt, tam phương tứ chính | Xong |
 | Đại vận / tiểu hạn / nguyệt hạn | Xong |
 | Luận giải tổng quan ngay cạnh lá số (tab Lá số) | Xong |
-| Tab Luận giải chi tiết theo 7 chủ đề | Xong |
+| Luận giải chuyên sâu: 29 câu theo 9 chủ đề | Xong phần chạy; văn đang nâng (CELES-121). Câu về vận và năm lấy chung kết luận với Hành trình |
 | Fallback nhiều model AI | Xong — đã test thật với Gemini |
 | Đăng nhập SSO (Google/Facebook/GitHub/Microsoft/Apple) | Xong — nút tự hiện khi bật provider trong Supabase |
 | Tên hiển thị (username) | Xong — đặt tại trang Tài khoản |
@@ -746,6 +746,9 @@ Trang **Hồ sơ** có nút *"Chuyển hồ sơ đang lưu ở trình duyệt n�
 | Lưu tinh theo năm xem | Xong — bật trong Tuỳ chọn hiển thị |
 | Quản trị xem tài khoản + lá số của user | Xong — cần service role key |
 | Chat hỏi đáp tự do theo lá số | Xong |
+| Hỏi Celes đọc hạn nhiều lớp (CEL-211) | Chạy từ 01/01/2027, chờ nghiệm thu: ghép Tứ Hoá của năm / tháng / vận với cung tiểu hạn, lưu niên đại vận và sao lưu thành một mạch; sao gốc chỉ nói mức. Mã ở `lib/rag/focused/ke-han.ts` |
+| Hỏi Celes nhớ đoạn chat | Xong: giữ năm, chuyện và hoàn cảnh đã kể qua các câu, người hỏi tự đổi thì theo câu mới |
+| Sổ lỗi lời Celes | Xong: `lib/rag/so-loi.ts`, 19 mục. Chạy ở lượt thật, CI và máy chấm. Lỗi mới thì thêm mục vào sổ trước rồi mới sửa |
 | Landing ở `/`, công cụ ở `/la-so` | Xong |
 | Nhân cách Celes (thương hiệu Celestia, người đồng hành Celes) | Xong |
 | Chuyển ngữ VI/EN | Đã bỏ (chủ dự án quyết 29/11/2026, gỡ mã 27/12/2026): Celes chỉ có tiếng Việt |
@@ -975,8 +978,9 @@ phương pháp. Kết quả:
 | `/support` | Ủng hộ Celes — người dùng tự tìm tới, không phải cổng chặn |
 | `/support/checkout/[id]` | Màn thanh toán một đơn, tự hỏi lại máy chủ cho tới khi quyền được mở |
 | `/gioi-thieu` | Cách Celestia tính lá số, câu hỏi thường gặp |
-| `/luan-giai` | Khám phá sâu hơn theo chủ đề |
-| `/hoi-dap` | Hỏi Celestia |
+| `/luan-giai/sau` | Luận giải chuyên sâu: 29 câu theo 9 chủ đề, bài viết xong được lưu lại |
+| `/luan-giai` | Chỉ còn chuyển hướng (01/01/2027): kèm ngày sinh thì sang `/luan-giai/sau` đúng chủ đề, không thì về tab Chuyên sâu của `/la-so` |
+| `/hoi-dap` | Hỏi Celes |
 | `/hop-tuoi` | Kết nối — so hai lá số |
 | `/ho-so` | Người của tôi |
 | `/admin` | Quản trị — chỉ tài khoản trong `ADMIN_EMAILS` vào được; link hiện trong menu tài khoản của chính họ |
