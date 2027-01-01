@@ -30,7 +30,7 @@ import { tinhNghiengVe, type NghiengVe } from '../nghieng-ve';
 import { ghiLanTruyHoi } from '../nhat-ky';
 import { kieuNamKeTiep, lapKeHoach, lapKeHoachVoiChuDe, soNamDuocHoi, type ChuDe, type KeHoachTruyVan, type LopHan } from '../planner';
 import { canGoiModel, gopTheoTruong, phanLoaiFocused, type KetQuaGop } from './hieu-cau-truong';
-import { layDoanTheoId, truyHoi } from '../truy-hoi';
+import { CAU_HINH_MAC_DINH, layDoanTheoId, PHIEN_BAN_TRUY_HOI, truyHoi, type KetQuaTruyHoi } from '../truy-hoi';
 import { choNguonTuHoaTheoKeHoach } from '../nguon-tu-hoa';
 import type { DauVaoTraLoi, KetQuaTraLoi } from '../tra-loi';
 import { chonChang, docQuangNam, duKienNhieuNam, khoiMocNhieuNam, type KetLuanChangKhac } from './chang-van';
@@ -41,7 +41,7 @@ import { quangDocLuot, type QuangDocLuot } from './quang-doc';
 import { chipHaiVe, cauNhuanChuaTach, cauChuaRo, chipCuoiNam, hoiLaiChuaRo, hoiLaiVanRieng, type CauMa } from './cau-ma';
 import { chayKeHan, HOI, KE_BEN, xetKeHan } from './chay-ke-han';
 import { dungDeKeGoc } from './ke-goc';
-import { HOI_VI_SAO, nhomCuaCau } from './ke-han';
+import { dungDeKeHan, HOI_VI_SAO, nhomCuaCau } from './ke-han';
 import { chamQuetCua } from './quet-ke';
 import { chayFocused, type VetFocused } from './chay';
 import { chanChuaHopTuoi, chanTruocSinh } from './gioi-han';
@@ -155,6 +155,10 @@ export type KetQuaFocused = KetQuaTraLoi & {
    * trả đúng JSON của lối đó và hoàn lượt. Không đi qua `traNgay`: đây không phải lối dừng bằng mã.
    */
   anToanPhatLai?: 'CRITICAL' | 'tien-luong';
+};
+
+const KHONG_TRUY_HOI: KetQuaTruyHoi = {
+  ungVien: [], daChon: [], truyVan: '', cauHinh: CAU_HINH_MAC_DINH, phienBan: PHIEN_BAN_TRUY_HOI, doTreMs: 0, khoTrong: false,
 };
 
 /** Phụ thuộc tiêm được — chỉ test thay (truy hồi, lấy lại đoạn theo id) */
@@ -635,12 +639,35 @@ export async function traLoiFocused(
     ...(cuaSo?.length ? { cuaSo } : {}),
   });
 
-  const kqTruyHoi = await (pt.truyHoi ?? truyHoi)(keHoach, {
-    nguonTuHoa: choNguonTuHoaTheoKeHoach(keHoach, cauHoi),
-    ...vao.cauHinhTruyHoi,
-  });
+  const ai: LaSoCuaAi = mGT ? mGT.laSoCuaAi : laSoCuaAi;
+  // CELES-120: câu hỏi về một năm, một tháng, một vận thì mã đọc trước kết quả, Celes chỉ kể lại
+  const duocKe = !pt.boKeHan && nn === 'vi' && !nhanDangNgoaiTam(cauHoi) && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi';
+  const keGoc = duocKe && docGoc
+    ? dungDeKeGoc({
+        laSo: vao.laSo, doc: docGoc, cauHoi, maViec: linhVuc?.ma, vai: doiTuong?.vai ?? null, namNay, nang: mucAnToan === 'SENSITIVE', lichSu,
+        keBen: KE_BEN, hoiNamNay: HOI,
+      })
+    : null;
+  const deKe =
+    duocKe && coLopHan && !docGoc
+      ? xetKeHan({
+          laSo: vao.laSo, cauHoi, cauChuDe, lichSu, khuon: phanLoai.khuon, keHoach, maViec: linhVuc?.ma, doiTuong, thoiGian,
+          namXem: namDoc, namNay, homNay: ngayDuongCua(bayGio).toISOString().slice(0, 10), chuaTet: namNay === bayGio.nam + 1, mucAnToan,
+          nhieuNam, haiVe: phanLoai.haiVe, thangQuet,
+        })
+      : null;
+  const dauVaoKe = keGoc?.dauVao ?? deKe;
+  const de = keGoc?.de ?? (deKe ? dungDeKeHan(deKe) : null);
+
+  // Có đề thì lời kể chỉ dựa vào lá số: khỏi tra kho sách, người hỏi đỡ chờ khoảng 3 giây rưỡi
+  const kqTruyHoi = de
+    ? KHONG_TRUY_HOI
+    : await (pt.truyHoi ?? truyHoi)(keHoach, {
+        nguonTuHoa: choNguonTuHoaTheoKeHoach(keHoach, cauHoi),
+        ...vao.cauHinhTruyHoi,
+      });
   const runId =
-    vao.ghiNhatKy === false
+    vao.ghiNhatKy === false || de
       ? null
       : await ghiLanTruyHoi(keHoach, kqTruyHoi, {
           requestId: vao.requestId,
@@ -731,7 +758,6 @@ export async function traLoiFocused(
         }
       : undefined;
   // Lá số của ai: lượt vừa phát lại sau F2, hoặc lượt "vì sao" mang theo từ lượt trước.
-  const ai: LaSoCuaAi = mGT ? mGT.laSoCuaAi : laSoCuaAi;
   const nguoiCuaLaSo = mGT ? mGT.doiTuong : cho ? cho.doiTuong : null;
   const laSoCuaAiPrompt: DauVaoPromptFocused['laSoCuaAi'] =
     ai === 'nguoi-duoc-hoi' && nguoiCuaLaSo
@@ -823,27 +849,10 @@ export async function traLoiFocused(
   };
 
   const truocModel = Date.now();
-  // CELES-120: câu hỏi về một năm, một tháng, một vận thì mã đọc trước kết quả, Celes chỉ kể lại
-  const duocKe = !pt.boKeHan && nn === 'vi' && !cauMa.length && laSoCuaAi === 'nguoi-hoi' && ai !== 'nguoi-duoc-hoi';
-  const keGoc = duocKe && docGoc
-    ? dungDeKeGoc({
-        laSo: vao.laSo, doc: docGoc, cauHoi, maViec: linhVuc?.ma, vai: doiTuong?.vai ?? null, namNay, nang: mucAnToan === 'SENSITIVE', lichSu,
-        keBen: KE_BEN, hoiNamNay: HOI,
-      })
-    : null;
-  const deKe =
-    duocKe && coLopHan && !docGoc
-      ? xetKeHan({
-          laSo: vao.laSo, cauHoi, cauChuDe, lichSu, khuon: phanLoai.khuon, keHoach, maViec: linhVuc?.ma, doiTuong, thoiGian,
-          namXem: namDoc, namNay, homNay: ngayDuongCua(bayGio).toISOString().slice(0, 10), chuaTet: namNay === bayGio.nam + 1, mucAnToan,
-          nhieuNam, haiVe: phanLoai.haiVe, thangQuet,
-        })
-      : null;
-  const dauVaoKe = keGoc?.dauVao ?? deKe;
-  const kqKe = dauVaoKe
+  const kqKe = dauVaoKe && de
     ? await chayKeHan({
         dauVao: dauVaoKe,
-        ...(keGoc ? { de: keGoc.de } : {}),
+        de,
         mucAnToan,
         namNay,
         maCanCu: (sao, hoa) => {
