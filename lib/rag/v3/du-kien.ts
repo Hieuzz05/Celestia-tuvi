@@ -6,6 +6,7 @@ import {
   tamPhuongTuChinh,
   type Cung,
   type LaSo,
+  cungLuuDaiVan,
 } from '@/lib/tuvi/ansao';
 import { nhanDangCachCuc } from '@/lib/tuvi/cach-cuc';
 import { canCuaNam, luuTuHoaTheoNam, tuHoaDaiVan, type HoaHan } from '@/lib/tuvi/tu-hoa-han';
@@ -28,7 +29,7 @@ import { dongTrangThaiDuyen } from './trang-thai-duyen';
  * Mỗi dữ kiện mang mã F### để model trích khi dựng dàn ý; validator đối chiếu.
  */
 
-export const PHIEN_BAN_DU_KIEN_V3 = '2026.11.1';
+export const PHIEN_BAN_DU_KIEN_V3 = '2027.01.1';
 
 export interface DuKienV3 {
   id: string;
@@ -419,7 +420,9 @@ function moTaCung(
   cheDo: CheDoCung = 'chinh',
   ngangHang = false,
   cungGoc?: Cung,
-  docLaThan = false
+  docLaThan = false,
+  /** Cung này nằm ở tam phương của cung chính, mà khung câu hỏi cũng gọi tên nó (CELES-122) */
+  cungXet = false
 ): { noiDung: string; sao: string[] } {
   const gon = cheDo !== 'chinh';
   const chinh = c.sao.filter((s) => s.loai === 'chinh-tinh');
@@ -471,7 +474,7 @@ function moTaCung(
   // Ở cung xung chiếu, Mệnh/Thân cũng không cấp Nghĩa nền — nét chính tinh đọc như lực chiếu vào cung chính
   // Cung chính của câu là cung người thân: MÃ đổi chủ ngữ từng nét sang người ấy (CELES-17). Trước đây chỉ có
   // nhãn dặn model tự đọc chữ "bạn" thành "cha mẹ", và bài vẫn ra "Bạn cứng rắn, quyết đoán".
-  const taNguoi = cheDo === 'chinh' && !!CHU_NGU_NGANG_HANG[c.tenCung] && !(c.laCungThan && docLaThan);
+  const taNguoi = (cheDo === 'chinh' || cungXet) && !!CHU_NGU_NGANG_HANG[c.tenCung] && !(c.laCungThan && docLaThan);
   const netChung = (laMenhThan && cheDo === 'chinh' ? [] : chinh)
     .map((s) => {
       const net = KHUON.vi.netSao[s.ten]?.manh;
@@ -533,12 +536,15 @@ function moTaCung(
    */
   const matGoc = cungGoc ? (LINH_VUC_CUNG[cungGoc.tenCung] ?? cungGoc.tenCung) : '';
   const nghiaChinh = [
-    netChung.length && cheDo !== 'tam-hop' ? `chính tinh — ${netChung.join('; ')}` : '',
+    netChung.length && (cheDo !== 'tam-hop' || cungXet) ? `chính tinh — ${netChung.join('; ')}` : '',
     netPhu.length ? `phụ tinh/tứ hóa — ${netPhu.join('; ')}` : '',
   ].filter(Boolean);
   const nghia =
     cheDo === 'chinh'
       ? [
+          docLaThan && c.laCungThan && c.tenCung !== 'Mệnh'
+            ? `Cung này an Thân: đọc nét dưới đây vừa là cách bạn sống và làm, vừa là chuyện ${LINH_VUC_CUNG[c.tenCung] ?? c.tenCung}${c.tenCung === 'Phu Thê' ? '; nét ấy có thể ở bạn hoặc ở người bạn đời' : ''}.`
+            : '',
           // Nhãn chủ ngữ nói MỘT lần cho cả cung — lặp ở từng nhóm sao là ba lần cùng một câu
           nhan && (netChung.length || netPhu.length || netNhe.length) ? `Đọc mọi nét dưới đây: ${nhan}.` : '',
           netChung.length ? `Nét chung của chính tinh — ${netChung.join('; ')}.` : '',
@@ -552,7 +558,9 @@ function moTaCung(
           .filter(Boolean)
           .join(' ')
       : [
-          cheDo === 'xung'
+          cungXet
+            ? `${c.tenCung === 'Mệnh' ? 'Câu hỏi cần đọc cả cung này: dùng nét của bạn ở chỗ chạm đúng điều đang hỏi, không tả lại tính cách chung' : `Câu hỏi cần đọc cả cung này: được dựng một ý về ${LINH_VUC_CUNG[c.tenCung] ?? c.tenCung} khi chạm đúng điều đang hỏi, xếp sau ý của cung chính`}.${nhan ? ` Đọc mọi nét dưới đây: ${nhan}.` : ''} Cung này cũng ${cheDo === 'xung' ? 'CHIẾU THẲNG' : 'hợp'} vào cung ${cungGoc?.tenCung} (${matGoc}).`
+            : cheDo === 'xung'
             ? `Cung này CHIẾU THẲNG vào cung ${cungGoc?.tenCung} (${matGoc}) — tác động mạnh thứ hai sau cung chính: đọc các nét dưới là lực tác động lên ${matGoc}, KHÔNG tả tính cách bạn và không kể chuyện riêng của mặt đời ${LINH_VUC_CUNG[c.tenCung] ?? c.tenCung}.`
             : `Cung tam hợp của ${cungGoc?.tenCung} (${matGoc}) — chỉ nâng hoặc kéo nhẹ thêm cho cung chính, yếu hơn cung chính và cung xung chiếu; không dựng ý riêng từ cung này, không tả tính cách bạn.`,
           nghiaChinh.length ? `Nét để đọc lực ấy: ${nghiaChinh.join('. ')}.` : '',
@@ -625,10 +633,31 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
 
   // Danh sách cung phải đọc, kèm vai trò
   const daCo = new Set<string>();
-  const cungVai: { c: Cung; vai: string }[] = [];
+  const cungVai: { c: Cung; vai: string; cungXet?: boolean; chieuGoc?: string }[] = [];
   const docThan = new Set<string>();
-  const dua = (c: Cung | undefined, vai: string, laThan = false) => {
-    if (!c || daCo.has(c.tenCung)) return;
+  const dua = (c: Cung | undefined, vai: string, laThan = false, nang = false) => {
+    if (!c) return;
+    const san = cungVai.find((x) => x.c.tenCung === c.tenCung);
+    if (san) {
+      /*
+       * Cung vào trước với tư cách tam phương của cung chính, rồi khung câu hỏi gọi đích danh nó (CELES-122,
+       * 01/01/2027). Bản trước bỏ qua lượt sau, nên Thân cư Quan / Tài / Di chỉ còn là "lực chiếu, không tả
+       * tính cách bạn" ngay trong câu "Tôi là người như thế nào", và câu nghề nghiệp đọc Mệnh như lực phụ.
+       */
+      if (!/^(?:xung chiếu|tam hợp) của /u.test(san.vai)) {
+        if (laThan && san.c !== goc) docThan.add(c.tenCung);
+        // Một cung giữ hai vai của khung (Thân cư Phúc Đức ở câu sức khoẻ) thì ghi đủ cả hai
+        const them = vai.replace(/^phụ trợ — /u, '');
+        if (/^phụ trợ — /u.test(san.vai) && !san.vai.includes(them)) san.vai += `; ${them}`;
+        return;
+      }
+      if (laThan || nang) {
+        if (laThan) docThan.add(c.tenCung);
+        san.chieuGoc = san.vai;
+        san.vai = vai;
+      } else san.cungXet = true;
+      return;
+    }
     daCo.add(c.tenCung);
     if (laThan) docThan.add(c.tenCung);
     cungVai.push({ c, vai });
@@ -647,14 +676,45 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
   // biến một câu 60–110 từ thành bài đọc nửa lá số.
   for (const p of q.loai === 'chuyen-sau' ? (cd?.phuTro ?? []) : []) {
     for (const ten of p.cung.split('/').map((x) => x.trim())) {
-      if (ten === 'Thân') dua(timCung(laSo, 'THAN', namXem), `phụ trợ — ${p.vaiTro}`, true);
+      if (ten === 'Thân') {
+        // Câu hỏi về người khác (bạn đời, cha mẹ…): Thân đang là cung chiếu thì để nguyên là cung chiếu, kẻo bài kể lại
+        // tính cách của người hỏi
+        const than = timCung(laSo, 'THAN', namXem);
+        if (than && goc && CHU_NGU_NGANG_HANG[goc.tenCung] && daCo.has(than.tenCung)) continue;
+        dua(than, `phụ trợ — ${p.vaiTro}`, true);
+      }
       else if (LINH_VUC_CUNG[ten]) dua(timCung(laSo, ten, namXem), `phụ trợ — ${p.vaiTro}`);
     }
   }
+  /*
+   * Câu "Điều tôi cần lưu ý nhất" trước đây chỉ nhận TÊN mặt đời yếu, không có sao nào làm nó yếu (CELES-122):
+   * muốn nói cụ thể thì model phải tự bịa. Cấp nguyên cung yếu nhất, kể cả khi nó đang là cung chiếu của Mệnh;
+   * người còn đi học thì bỏ chuyện vợ chồng, con cái.
+   */
+  const conNho = luaTuoi(laSo, namXem) === 'di-hoc';
+  const hopTuoi = (cung: string) => !(conNho && (cung === 'Phu Thê' || cung === 'Tử Tức'));
+  if (q.id === 'TQ03') {
+    const yeu = diemTungCung(laSo).filter((d) => hopTuoi(d.cung)).sort((a, b) => a.diem - b.diem)[0];
+    if (yeu.diem < 0) dua(laSo.cungs.find((x) => x.tenCung === yeu.cung), 'phụ trợ — mặt đời yếu nhất của lá số', false, true);
+  }
+  // Các cung cho biết năm nay chuyện gì nổi: tiểu hạn, lưu niên đại vận, cung có Lưu Thái Tuế (Tử vi tổng hợp, 1322-1323)
+  const cungNoi = (nam: number) => {
+    const luuDv = cungLuuDaiVan(laSo, tuoiAm(laSo, nam));
+    const thaiTue = luuTinhTheoNam(nam).find((s) => s.ten === 'Lưu Thái Tuế')?.chiIndex;
+    return { luuDv: luuDv === null ? undefined : laSo.cungs[luuDv], thaiTue: thaiTue === undefined ? undefined : laSo.cungs[thaiTue] };
+  };
+  // Cung ấy đang là cung chiếu của cung chính thì câu hỏi năm vẫn được dựng ý từ nó
+  if (q.van.includes('th')) {
+    for (const c of Object.values(cungNoi(namXem))) {
+      const san = cungVai.find((x) => x.c.tenCung === c?.tenCung);
+      if (san && hopTuoi(san.c.tenCung) && /^(?:xung chiếu|tam hợp) của /u.test(san.vai)) san.cungXet = true;
+    }
+  }
   const cheDo = (vai: string): CheDoCung => (vai.startsWith('xung chiếu') ? 'xung' : vai.startsWith('tam hợp') ? 'tam-hop' : 'chinh');
-  for (const { c, vai } of cungVai) {
-    const m = moTaCung(laSo, c, saoChuDe, hoiThoiDiem(q), cheDo(vai), !!q.ngangHang, goc, docThan.has(c.tenCung));
-    them(vai, m.noiDung, m.sao, c.tenCung);
+  for (const { c, vai, cungXet, chieuGoc } of cungVai) {
+    const m = moTaCung(laSo, c, saoChuDe, hoiThoiDiem(q), cheDo(vai), !!q.ngangHang, goc, docThan.has(c.tenCung), cungXet);
+    const noi = chieuGoc ? ` Cung này cũng ${chieuGoc.startsWith('xung') ? 'CHIẾU THẲNG' : 'hợp'} vào cung ${goc?.tenCung}.` : '';
+    them(vai, m.noiDung + noi, m.sao, c.tenCung);
   }
   // Giáp của cung chính (và các cung chính cùng xét của câu ngang hàng)
   for (const { c, vai } of cungVai.filter((x) => x.vai.startsWith('cung'))) {
@@ -706,7 +766,9 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
     const laThanDoc = laSo.cungs.some((x) => x.tenCung === cc.cung && x.laCungThan && docThan.has(x.tenCung));
     const docTheo =
       cc.cung === 'Mệnh' || laThanDoc
-        ? goc && goc.tenCung !== cc.cung
+        ? laThanDoc && goc?.tenCung === 'Mệnh' && cc.cung !== 'Mệnh'
+          ? ' Cách cục này ở cung Thân: đọc như nét con người, xếp sau Mệnh.'
+          : goc && goc.tenCung !== cc.cung
           ? ` Cách cục này ở ${cc.cung}, không ở cung chính — chỉ là lực chiếu vào ${LINH_VUC_CUNG[goc.tenCung] ?? goc.tenCung}, không phải nhận định chính của câu.`
           : ''
         : LINH_VUC_CUNG[cc.cung]
@@ -722,25 +784,39 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
   }
 
   // Lớp vận
+  // 01/10/2026: kèm phụ tinh nặng — trước đây tam phương cung vận chỉ có chính tinh và tứ hóa
+  const tomCung = (c: Cung) => {
+    const nang = c.sao.filter((s) => (s.loai === 'phu-tinh' || s.loai === 'vong-sao') && laSaoNang(s, saoChuDe)).map(tenSao);
+    return `${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? ` (${c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ')})` : ''}${nang.length ? `; phụ tinh ${nang.join(', ')}` : ''}${c.coTuan ? '; Tuần' : ''}${c.coTriet ? '; Triệt' : ''}`;
+  };
+  /*
+   * Cung xung chiếu và hai cung tam hợp của cung hạn, tách riêng (CELES-122). Sao xung chiếu
+   * mạnh hơn sao tam hợp, và cả hai nhẹ hơn sao đóng trong cung (Tử Vi hàm số, 737 và 741). Số Tử Vi dưới mắt khoa
+   * học ghi tiểu hạn chỉ cần hai cung tam hợp (1165) nhưng ở 1451 lại kể cả xung chiếu; theo Tử vi tổng hợp 1323 thì
+   * xem đủ. Cung hạn trùng cung chính của câu thì ba cung ấy đã được kể ở trên, không in lại. Trước đây đại vận gộp chung ba cung làm một,
+   * còn tiểu hạn thì không có.
+   */
+  const chieuVeHan = (c: Cung) => {
+    const { xungChieu, tamHop } = tamPhuongTuChinh(c.chiIndex);
+    const ke = (i: number) => `${laSo.cungs[i].tenCung}: ${tomCung(laSo.cungs[i])}`;
+    return {
+      loi:
+        goc?.tenCung === c.tenCung && !q.ngangHang
+          ? ''
+          : `Cung chiếu thẳng vào (nhẹ hơn sao trong cung, nặng hơn hai cung tam hợp) — ${ke(xungChieu)}. Hai cung tam hợp — ${tamHop.map(ke).join('; ')}.`,
+      sao: [xungChieu, ...tamHop].flatMap((i) => laSo.cungs[i].sao.map((s) => s.ten)),
+    };
+  };
   if (q.van.includes('dv')) {
     const dv = cungDaiVan(laSo, ta);
     if (dv?.daiVan) {
-      const { xungChieu, tamHop } = tamPhuongTuChinh(dv.chiIndex);
-      // 01/10/2026: kèm phụ tinh nặng — trước đây tam phương cung vận chỉ có chính tinh và tứ hóa
-      const tomCung = (c: Cung) => {
-        const nang = c.sao.filter((s) => (s.loai === 'phu-tinh' || s.loai === 'vong-sao') && laSaoNang(s, saoChuDe)).map(tenSao);
-        return `${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? ` (${c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ')})` : ''}${nang.length ? `; phụ tinh ${nang.join(', ')}` : ''}${c.coTuan ? '; Tuần' : ''}${c.coTriet ? '; Triệt' : ''}`;
-      };
-      const tp = [xungChieu, ...tamHop]
-        .map((i) => laSo.cungs[i])
-        .map((c) => `${c.tenCung}: ${tomCung(c)}`)
-        .join('; ');
+      const chieu = chieuVeHan(dv);
       const hoaHan = lopHanMoi && hoiThoiDiem(q) ? tuHoaDaiVan(laSo, ta) : [];
       const dongHoa = hoaHan.length ? ` Tứ hoá đại vận: ${hoaHan.map((h) => `${h.hoa} vào ${h.sao} (${h.tenCung})`).join('; ')}.` : '';
       them(
         'đại vận đang chạy',
-        `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (âm) chạy qua cung ${dv.tenCung} (${tomCung(dv)}). Tam phương của cung vận — ${tp}.${dongHoa}`,
-        [...dv.sao.map((s) => s.ten), ...[xungChieu, ...tamHop].flatMap((i) => laSo.cungs[i].sao.map((s) => s.ten)), ...hoaHan.map((h) => h.sao)],
+        `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (âm) chạy qua cung ${dv.tenCung} (${tomCung(dv)}). ${chieu.loi}${dongHoa}`,
+        [...dv.sao.map((s) => s.ten), ...chieu.sao, ...hoaHan.map((h) => h.sao)],
         dv.tenCung
       );
     }
@@ -765,6 +841,12 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
   const moTaNam = (nam: number) => {
     const c = laSo.cungs[cungTieuHan(laSo, tuoiAm(laSo, nam))];
     const can = canCuaNam(nam);
+    const chieu = chieuVeHan(c);
+    const { luuDv: cungLuu, thaiTue } = cungNoi(nam);
+    const noiLen = [...new Set([c, cungLuu, thaiTue].flatMap((x) => (x && hopTuoi(x.tenCung) ? [LINH_VUC_CUNG[x.tenCung].toLowerCase()] : [])))];
+    const noi =
+      (cungLuu ? `Lưu niên đại vận ở cung ${cungLuu.tenCung}${cungLuu === c ? ', trùng cung tiểu hạn' : ` (${tomCung(cungLuu)})`}. ` : '') +
+      (noiLen.length ? `Chuyện trong năm dễ nổi lên ở: ${noiLen.join('; ')}. Đây là nơi có chuyện, chưa nói tốt hay xấu; nặng nhẹ xét theo đại vận. ` : '');
     // Vị trí lấy từ bảng sự thật lớp hạn (lib/tuvi/tu-hoa-han.ts), dùng chung với chat.
     // Chuỗi in ra giữ nguyên dạng "Hóa X vào Sao (Cung)": truy-hoi-v3.ts bóc lại bằng regex.
     const luuHoa = luuTuHoaTheoNam(laSo, nam);
@@ -778,10 +860,10 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
       c,
       noiDung:
         `Năm ${nam} (${CAN[can]} ${CHI[mod(nam + 8, 12)]}, ${tuoiAm(laSo, nam)} tuổi âm): tiểu hạn tại cung ${c.tenCung} ` +
-        `(${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? '; ' + c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ') : ''}${phuNangCua(c)}). ` +
+        `(${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? '; ' + c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ') : ''}${phuNangCua(c)}). ${chieu.loi} ${noi}` +
         `Lưu tứ hóa theo can năm: ${luuHoa.map(nghiaHoa).join('; ')}. ` +
         `Lưu tinh: ${luu}. Nghĩa: Thái Tuế — ${KHUON.vi.netPhuTinh['Thái Tuế'] ?? ''}.`,
-      sao: [...c.sao.map((s) => s.ten), loc, quyen, khoa, ky, 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ', 'Thái Tuế', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Thiên Mã', 'Thiên Khốc', 'Thiên Hư'],
+      sao: [...c.sao.map((s) => s.ten), ...chieu.sao, ...(cungLuu?.sao.map((s) => s.ten) ?? []), loc, quyen, khoa, ky, 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ', 'Thái Tuế', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Thiên Mã', 'Thiên Khốc', 'Thiên Hư'],
     };
   };
   if (q.van.includes('th')) {
@@ -814,14 +896,27 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
      * có tên nhóm. Cấp đúng những sao engine đã dùng để chấm, cùng nguồn với Bản
      * đồ mạnh – yếu trên trang, để bài luận và bản đồ nói cùng một lý do.
      */
-    if (q.id === 'TQ04') {
-      const ct = chiTietDiemTungCung(laSo).sort((a, b) => b.diem - a.diem);
+    if (q.id === 'TQ02' || q.id === 'TQ03' || q.id === 'TQ04') {
+      const ct = chiTietDiemTungCung(laSo).filter((d) => hopTuoi(d.cung)).sort((a, b) => b.diem - a.diem);
       const lyDo = (d: ChiTietDiemCung) => {
         const don = d.trongCung.filter((g) => g.diem > 0).sort((a, b) => b.diem - a.diem).slice(0, 3).map((g) => g.ten);
-        const keo = d.trongCung.filter((g) => g.diem < 0).sort((a, b) => a.diem - b.diem).slice(0, 2).map((g) => g.ten);
-        return `${d.linhVuc} (cung ${d.cung}): ${don.length ? `đỡ bởi ${don.join(', ')}` : 'ít sao đỡ'}${keo.length ? `; kéo bởi ${keo.join(', ')}` : ''}`;
+        // Sao mà phần đọc cung ở trên đã nói là thành lực thì không kể lại là sao kéo xuống
+        const cung = laSo.cungs.find((x) => x.tenCung === d.cung)!;
+        const laCan = (ten?: string) => {
+          const s = cung.sao.find((x) => x.ten === ten);
+          return !s || chieuSao(laSo, cung, s).chieu === 'can';
+        };
+        const keo = d.trongCung.filter((g) => g.diem < 0 && laCan(g.sao)).sort((a, b) => a.diem - b.diem).slice(0, 2).map((g) => {
+          // Sao vốn tốt mà thành chỗ vướng thì phải nói vì sao, kẻo bài chê nhầm sao ("vướng vì Thiên Phủ miếu")
+          const chan = [cung.coTriet ? 'Triệt' : '', cung.coTuan ? 'Tuần' : ''].filter(Boolean).join(', ');
+          return chan && g.sao && HUNG[g.sao] === undefined && !/^(?:Tuần|Triệt)/u.test(g.sao) ? `${g.ten} gặp ${chan}` : g.ten;
+        });
+        // Trong cung không có sao kéo mà mặt đời vẫn yếu thì cái yếu đến từ cung chiếu sang
+        const ngoai = !keo.length && d.diem < 0 ? [...d.soiVao].sort((a, b) => a.diem - b.diem)[0] : undefined;
+        const tuNgoai = ngoai && ngoai.diem < 0 ? ngoai : undefined;
+        return `${d.linhVuc} (cung ${d.cung}): ${don.length ? `có ${don.join(', ')} nâng đỡ` : 'ít sao nâng đỡ'}${keo.length ? `; vướng vì ${keo.join(', ')}` : ''}${tuNgoai ? `; vướng vì cung ${tuNgoai.cung} chiếu sang` : ''}`;
       };
-      const dau = [...ct.slice(0, 2), ...ct.slice(-2)];
+      const dau = q.id === 'TQ02' ? ct.slice(0, 2) : q.id === 'TQ03' ? ct.slice(-2).reverse() : [...ct.slice(0, 2), ...ct.slice(-2)];
       them(
         'vì sao mạnh / vì sao cần chăm chút (sao engine dùng để chấm)',
         `${dau.map(lyDo).join('. ')}.`,
