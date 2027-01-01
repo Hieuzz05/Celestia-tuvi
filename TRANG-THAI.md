@@ -20,6 +20,8 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 ## Đang vướng — đừng đụng vào
 
+- Claude (máy 1) đang thêm bảng `gop_y_luot` vào Supabase bằng `supabase/va-gop-y-luot.sql` (CELES-125, 01/01). Chỉ cộng thêm, xong là gỡ dòng này.
+
 | Chỗ nào | Vướng gì | Ai biết rõ |
 |---|---|---|
 | (trống) | — | — |
