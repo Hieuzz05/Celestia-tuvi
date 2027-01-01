@@ -1,4 +1,5 @@
 import { nhanDangThucThe, TU_DIEN_THUC_THE } from '../thuc-the';
+import { boNhacSach } from '../so-loi';
 import { DO_DAI_V3 } from './prompt-v3';
 
 /**
@@ -285,7 +286,7 @@ export function donTatDinh(bai: BaiV3): BaiV3 {
       .replace(/[ \t]+([.,;:])/g, '$1')
       .replace(/[ \t]{2,}/g, ' ')
       .trim();
-  return { ...bai, luanGiai: don(bai.luanGiai), viSao: don(bai.viSao) };
+  return { ...bai, luanGiai: boNhacSach(don(bai.luanGiai)), viSao: boNhacSach(don(bai.viSao)) };
 }
 
 /** Kiểm tra từ điển có đủ tên cung — phòng khi ai đó đổi thuc-the.ts */

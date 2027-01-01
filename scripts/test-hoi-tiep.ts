@@ -55,12 +55,15 @@ async function noiChuyen(laSo: LaSo, cac: string[], ngay = '2026-12-31'): Promis
   const ra: Luot[] = [];
   for (const cauHoi of cac) {
     nhac = [];
+    let lanTra = 0;
     const r = (await traLoiFocused(
       { laSo, namXem: 2026, thangXem: 11, ghiNhatKy: false, dungModelPhanLoai: false, cauHoi, chartHashLaSo: 'la-thu', userId: 'nguoi-thu', lichSu: [...lichSu], luotTruoc } as never,
       phienBanHienTai, async () => [], bayGioAm(new Date(`${ngay}T05:00:00Z`)),
-      { truyHoi: async () => ({ daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 }) as never }
+      { truyHoi: async () => { lanTra += 1; return { daChon: [], ungVien: [], khoTrong: true, doTreMs: 0 } as never; } }
     )) as { van?: string; meta?: unknown };
     const de = nhac.find((n) => n.includes('Mình đã xem lá số:')) ?? '';
+    // Lời kể chỉ dựa vào lá số: tra kho sách là bắt người hỏi chờ thêm hơn 3 giây vô ích
+    if (de) kiem(`"${cauHoi}": không tra kho sách`, lanTra === 0, `tra ${lanTra} lần`);
     ra.push({ hoi: cauHoi, de: de.slice(Math.max(0, de.indexOf('Mình đã xem lá số:'))), van: r.van ?? '' });
     lichSu.push({ vaiTro: 'nguoi-dung', noiDung: cauHoi }, { vaiTro: 'tro-ly', noiDung: r.van ?? '' });
     luotTruoc = r.meta;

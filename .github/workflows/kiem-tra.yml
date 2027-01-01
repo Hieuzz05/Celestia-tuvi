@@ -89,6 +89,8 @@ jobs:
         run: npx tsx scripts/test-hoi-tiep.ts
       - name: So loi cua Celes (loi cu khong duoc lap lai)
         run: npx tsx scripts/test-so-loi.ts
+      - name: Tran cho cua nhanh tim theo ten sao (CELES-128)
+        run: npx tsx scripts/test-tran-tu-khoa.ts
       - name: Hanh trinh khop chat, loi thuong (CELES-120)
         run: npx tsx scripts/test-hanh-trinh.ts
       - name: Năm nay, ra Tết, tháng 1 trong quãng từ 1/1 tới Tết (và ngày lấy theo giờ Việt Nam)

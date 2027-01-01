@@ -5,6 +5,7 @@ import { taoSupabaseAdmin } from '@/lib/supabase/admin';
 import { tachTuKhoa } from './cum-tu-khoa';
 import { laSachTuHoa } from './nguon-tu-hoa';
 import type { ThucThe } from './thuc-the';
+import { taoTranTuKhoa, type TranTuKhoa } from './tran-tu-khoa';
 import { chonDaDang, xepTheoUuTien } from './uu-tien-nguon';
 
 /**
@@ -62,13 +63,13 @@ export interface CauHinhTruyHoi {
    */
   nguonTuHoa: boolean;
   /**
-   * Trần thời gian (ms) cho nhánh từ khoá. Quá trần thì bỏ nhánh này, chỉ dùng
+   * Trần chờ cho nhánh từ khoá, đo theo nhánh vector. Quá trần thì bỏ nhánh này, chỉ dùng
    * vector — người dùng không phải chờ. Đo 15/11/2026 (CELES-78): hàm hai tầng
    * mất ~0,2 giây phía DB, nhưng lúc dồn nhiều truy vấn có lần lên vài giây; bản
    * cũ hay kéo tới trần 8 giây của DB rồi mới báo lỗi, chat chậm theo.
    * Huỷ ở đây chỉ dừng phía app; câu SQL vẫn chạy nốt trên DB (tối đa 8 giây).
    */
-  tranTuKhoaMs: number;
+  tranTuKhoa: TranTuKhoa;
 }
 
 export const CAU_HINH_MAC_DINH: CauHinhTruyHoi = {
@@ -79,7 +80,7 @@ export const CAU_HINH_MAC_DINH: CauHinhTruyHoi = {
   nguongVector: 0,
   locThucThe: false,
   nguonTuHoa: false,
-  tranTuKhoaMs: 1500,
+  tranTuKhoa: { toiThieuMs: 2500, choThemMs: 800, tranCungMs: 7000 },
 };
 
 /** Bỏ sách tứ hoá thì lấy dư ứng viên bù vào: chúng chiếm khoảng một phần ba số đoạn trong kho */
@@ -161,17 +162,16 @@ async function timTheoTuKhoa(
   supabase: NonNullable<ReturnType<typeof taoSupabaseAdmin>>,
   keHoach: KeHoachChoTruyHoi,
   cauHinh: CauHinhTruyHoi,
-  locThucThe: string[] | null
+  locThucThe: string[] | null,
+  tran: ReturnType<typeof taoTranTuKhoa>
 ): Promise<KetQuaTuKhoa> {
   const cauGoc = keHoach.truyVanTuKhoa || keHoach.truyVan;
   const tenThucThe = keHoach.thucThe.map((t) => t.ten);
   const { cum, tuLe } = tachTuKhoa(cauGoc, [...(keHoach.cumTuKhoa ?? []), ...tenThucThe], tenThucThe);
 
-  const huy = new AbortController();
-  const hen = setTimeout(() => huy.abort(), cauHinh.tranTuKhoaMs);
   const ket = (r: { data: unknown; error: { message: string } | null }): KetQuaTuKhoa =>
-    huy.signal.aborted
-      ? { data: null, error: { message: `quá trần ${cauHinh.tranTuKhoaMs}ms, chỉ dùng nhánh vector` } }
+    tran.signal.aborted
+      ? { data: null, error: { message: 'quá trần chờ, chỉ dùng nhánh vector' } }
       : { data: (r.data as DongSql[] | null) ?? null, error: r.error };
   try {
     const moi = await supabase
@@ -182,7 +182,7 @@ async function timTheoTuKhoa(
         loc_he_phai: cauHinh.hePhai ?? null,
         loc_thuc_the: locThucThe,
       })
-      .abortSignal(huy.signal);
+      .abortSignal(tran.signal);
     const thieuHam =
       moi.error && (moi.error.code === 'PGRST202' || /could not find the function/i.test(moi.error.message));
     if (!thieuHam) return ket(moi);
@@ -195,13 +195,13 @@ async function timTheoTuKhoa(
           loc_he_phai: cauHinh.hePhai ?? null,
           loc_thuc_the: locThucThe,
         })
-        .abortSignal(huy.signal)
+        .abortSignal(tran.signal)
     );
   } catch (e) {
     // abortSignal thường trả lỗi trong { error }, nhưng phòng bản thư viện ném ra
     return ket({ data: null, error: { message: e instanceof Error ? e.message : String(e) } });
   } finally {
-    clearTimeout(hen);
+    tran.don();
   }
 }
 
@@ -232,10 +232,20 @@ export async function truyHoi(
   const locThucThe =
     cauHinh.locThucThe && keHoach.thucThe.length ? keHoach.thucThe.map((t) => t.id) : null;
 
+  const du = cauHinh.nguonTuHoa ? 0 : DU_KHI_BO_TU_HOA;
+
+  // Nhánh từ khoá không cần vector nên chạy NGAY, trước cả bước sinh vector: nó được chạy lúc máy chủ
+  // dữ liệu còn rảnh, và không cộng thêm thời gian chờ (lib/rag/tran-tu-khoa.ts).
+  const tran = taoTranTuKhoa(cauHinh.tranTuKhoa);
+  const choTuKhoa = timTheoTuKhoa(
+    supabase, keHoach, { ...cauHinh, soUngVienTuKhoa: cauHinh.soUngVienTuKhoa + du }, locThucThe, tran
+  );
+
   let vector: number[];
   try {
     vector = await embedTruyVan(keHoach.truyVan);
   } catch (e) {
+    tran.don(true);
     console.warn('[RAG] Không sinh được vector truy vấn:', e instanceof Error ? e.message : e);
     // RAG hỏng thì mọi bài mất nguồn sách mà không báo lỗi gì ra ngoài — phải ghi sự cố
     void ghiSuCo({
@@ -247,26 +257,23 @@ export async function truyHoi(
     return rong();
   }
 
-  // Hai nhánh chạy song song: chúng độc lập, và nhánh từ khoá rẻ hơn nhiều nên
-  // chờ tuần tự chỉ làm tăng độ trễ mà không được gì.
-  const du = cauHinh.nguonTuHoa ? 0 : DU_KHI_BO_TU_HOA;
-  const [kqVector, kqTuKhoa] = await Promise.all([
-    supabase.rpc('tim_kien_thuc_vector', {
-      vector_truy_van: vector,
-      so_luong: cauHinh.soUngVienVector + du,
-      nguong_toi_thieu: cauHinh.nguongVector,
-      loc_he_phai: cauHinh.hePhai ?? null,
-      loc_thuc_the: locThucThe,
-    }),
-    timTheoTuKhoa(supabase, keHoach, { ...cauHinh, soUngVienTuKhoa: cauHinh.soUngVienTuKhoa + du }, locThucThe),
-  ]);
+  const kqVector = await supabase.rpc('tim_kien_thuc_vector', {
+    vector_truy_van: vector,
+    so_luong: cauHinh.soUngVienVector + du,
+    nguong_toi_thieu: cauHinh.nguongVector,
+    loc_he_phai: cauHinh.hePhai ?? null,
+    loc_thuc_the: locThucThe,
+  });
 
   if (kqVector.error) {
+    tran.don(true);
     console.warn('[RAG] Nhánh vector lỗi:', kqVector.error.message);
     // Trả rỗng là bài mất hết nguồn sách mà người đọc không biết (CELES-74 H5)
     void ghiSuCo({ nguon: 'truy-hoi', provider: 'supabase', loai: 'server', thongDiep: `Tìm sách theo vector lỗi: ${kqVector.error.message}` });
     return rong();
   }
+  tran.nhanhChinhXong();
+  const kqTuKhoa = await choTuKhoa;
   if (kqTuKhoa.error) {
     // Nhánh từ khoá hỏng không nên làm chết cả truy hồi — vector vẫn dùng được.
     console.warn('[RAG] Nhánh từ khoá lỗi:', kqTuKhoa.error.message);

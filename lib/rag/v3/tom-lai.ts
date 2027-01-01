@@ -1,5 +1,6 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { docObjectJson } from '../doc-json';
+import { boNhacSach } from '../so-loi';
 import { nhanDangThucThe } from '../thuc-the';
 import { CHU_DE_V3 } from './khung';
 import { GIONG_VAN } from './prompt-v3';
@@ -60,7 +61,7 @@ Chỉ trả JSON: {"tomLai": "…"}`;
   for (let lan = 0; lan < 2; lan++) {
     const kq = await goiVoiFallback({ viec: 'luan-sau-tom-lai', system, user, maxTokens: 1200, temperature: 0.4 }, undefined, 40_000);
     const o = docObjectJson(kq.text) as { tomLai?: unknown } | null;
-    const tomLai = typeof o?.tomLai === 'string' ? o.tomLai.replace(/\r/g, '').trim() : '';
+    const tomLai = typeof o?.tomLai === 'string' ? boNhacSach(o.tomLai.replace(/\r/g, '').trim()) : '';
     if (!tomLai) continue;
     // Tên sao lọt vào thì thử lại một lần (không xét tên cung: "Mệnh" trùng chữ thường "bản mệnh") — phần này đọc như lời kết, không phải bảng căn cứ
     const loThuatNgu = nhanDangThucThe(tomLai).some((t) => t.loai === 'STAR');

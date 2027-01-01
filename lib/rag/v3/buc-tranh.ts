@@ -1,5 +1,6 @@
 import { goiVoiFallback } from '@/lib/ai/fallback';
 import { docObjectJson } from '../doc-json';
+import { boNhacSach } from '../so-loi';
 import { nhanDangThucThe } from '../thuc-the';
 import { CHU_DE_V3 } from './khung';
 import { GIONG_VAN } from './prompt-v3';
@@ -50,7 +51,7 @@ Chỉ trả JSON: {"bucTranh": "…"}`;
   for (let lan = 0; lan < 2; lan++) {
     const kq = await goiVoiFallback({ viec: 'luan-sau-buc-tranh', system, user, maxTokens: 2200, temperature: 0.4 }, undefined, 45_000);
     const o = docObjectJson(kq.text) as { bucTranh?: unknown } | null;
-    const bucTranh = typeof o?.bucTranh === 'string' ? o.bucTranh.replace(/\r/g, '').trim() : '';
+    const bucTranh = typeof o?.bucTranh === 'string' ? boNhacSach(o.bucTranh.replace(/\r/g, '').trim()) : '';
     if (!bucTranh) continue;
     if (nhanDangThucThe(bucTranh).some((t) => t.loai === 'STAR') && lan === 0) continue;
     // Model viết dài hơn mức được bảo (đo 26/09: bảo 300–450 ra 622 từ) — quá 450 thì viết lại một lần
