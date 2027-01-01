@@ -22,6 +22,7 @@ import { ghiSuKien } from '@/lib/analytics';
 import { dien, useNgonNgu } from '@/lib/i18n/context';
 import { useBoiCanh } from '@/lib/store/boi-canh';
 import { cungDaiVan, lapLaSo, type LaSo } from '@/lib/tuvi/ansao';
+import { themVe } from '@/components/QuayLai';
 import { docNhanh } from '@/lib/tuvi/quick-read';
 import { KHUON } from '@/lib/tuvi/quick-read-noi-dung';
 import { namAmHienTai, thangAmHienTai } from '@/lib/tuvi/bay-gio';
@@ -163,24 +164,28 @@ export function TrangHomeNoiDung() {
 
   const ten = taiKhoan?.tenHienThi ?? chinh?.hoTen ?? '';
 
+  // Mang theo thông tin sinh để trang đích không hỏi lại — spec v2 xếp việc bắt
+  // nhập lại ngày giờ sinh giữa luồng vào nhóm lỗi "đứt ngữ cảnh".
+  const thamSoLaSo = chinh
+    ? `ngay=${chinh.ngay}&thang=${chinh.thang}&nam=${chinh.nam}&gio=${chinh.gio}&gt=${chinh.gioiTinh}&ten=${encodeURIComponent(chinh.hoTen ?? '')}`
+    : '';
+
+  // Chưa có lá số thì các lối vào Chuyên sâu dẫn tới chỗ lập lá số
+  const duongChuyenSau = (chuDe?: string) =>
+    chinh ? themVe(`/luan-giai/sau?${chuDe ? `chuDe=${chuDe}&` : ''}${thamSoLaSo}`, '/home') : '/la-so';
+
   const loiTat = [
     { icon: <IconLaSo />, nhan: t.nav.banDo, href: '/la-so' },
     { icon: <IconDongHo />, nhan: t.nav.hanhTrinh, href: '/hanh-trinh' },
     { icon: <IconTroChuyen />, nhan: t.nav.hoiCeles, href: '/hoi-dap' },
-    { icon: <IconSao />, nhan: t.nav.khamPha, href: '/luan-giai' },
+    { icon: <IconSao />, nhan: t.nav.khamPha, href: duongChuyenSau() },
     { icon: <IconHaiNguoi />, nhan: t.nav.ketNoi, href: '/hop-tuoi' },
   ];
 
-  // Mang theo thông tin sinh để trang đích không hỏi lại — spec v2 xếp việc bắt
-  // nhập lại ngày giờ sinh giữa luồng vào nhóm lỗi "đứt ngữ cảnh".
-  const thamSoLaSo = chinh
-    ? `&ngay=${chinh.ngay}&thang=${chinh.thang}&nam=${chinh.nam}&gio=${chinh.gio}&gt=${chinh.gioiTinh}&ten=${encodeURIComponent(chinh.hoTen ?? '')}`
-    : '';
-
   const chuDes = [
-    { nhan: t.home.chuDeCongViec, href: `/luan-giai?chuDe=su-nghiep${thamSoLaSo}` },
-    { nhan: t.home.chuDeTinhCam, href: `/luan-giai?chuDe=tinh-duyen${thamSoLaSo}` },
-    { nhan: t.home.chuDeBanThan, href: `/luan-giai?chuDe=tong-quan${thamSoLaSo}` },
+    { nhan: t.home.chuDeCongViec, href: duongChuyenSau('su-nghiep') },
+    { nhan: t.home.chuDeTinhCam, href: duongChuyenSau('tinh-duyen') },
+    { nhan: t.home.chuDeBanThan, href: duongChuyenSau('tinh-cach') },
     {
       nhan: t.home.chuDeQuyetDinh,
       href: `/hoi-dap?q=${encodeURIComponent(t.home.quyetDinhCauHoi)}`,
@@ -348,7 +353,7 @@ export function TrangHomeNoiDung() {
           </h2>
           <div className="grid gap-[12px] sm:grid-cols-2">
             {loiTat.map((m) => (
-              <Link key={m.href} href={m.href} className="card flex items-center gap-[12px]">
+              <Link key={m.nhan} href={m.href} className="card flex items-center gap-[12px]">
                 <span style={{ color: 'var(--fg)' }}>{m.icon}</span>
                 <span className="body-text flex-1">{m.nhan}</span>
                 <IconMuiTenPhai size={18} />

@@ -26,7 +26,6 @@ const KHOA_TRUOC = 'celes:trang-truoc';
 const TEN_TRANG: [string, keyof TuDien['veTrang']][] = [
   ['/la-so', 'laSo'],
   ['/luan-giai/sau', 'luanSau'],
-  ['/luan-giai', 'luanGiai'],
   ['/home', 'home'],
   ['/hoi-dap', 'hoiDap'],
   ['/hanh-trinh', 'hanhTrinh'],

@@ -22,7 +22,6 @@ const DANH_SACH: Record<string, readonly string[]> = {
   'app/hoi-dap/page.tsx': ['default', 'listening', 'thinking', 'serious', 'one-ear-up', 'curious'],
   'app/ho-so/page.tsx': ['sitting-neutral', 'neutral'],
   'app/la-so/page.tsx': ['thinking', 'leaning-closer', 'proud'],
-  'app/luan-giai/page.tsx': ['reading', 'thinking'],
   'app/luan-giai/sau/page.tsx': ['curious'],
   'app/hop-tuoi/page.tsx': ['curious', 'thinking'],
   'app/tai-khoan/page.tsx': ['using-laptop'],
