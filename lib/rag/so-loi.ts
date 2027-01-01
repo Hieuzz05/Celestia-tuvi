@@ -108,7 +108,43 @@ function keHaiLan(van: string): boolean {
 }
 const lapNhat = (ds: string[], i: number) => i > 0 && NOI_NHAT.test(ds[i]) && NOI_NHAT.test(ds[i - 1]);
 
+/** "Các sách cũng ghi…", "nguồn cổ luận…": người xem lá số nói thẳng điều mình thấy, không kể mình đọc ở đâu */
+const NGUON_SACH = '(?:(?:các|những|một số|nhiều) )?(?:(?:đoạn|nguồn|tài liệu) (?:sách|cổ|tham khảo|tham chiếu|tử vi)(?: cổ| tử vi)?|sách (?:cổ|xưa|tử vi)|cổ thư)';
+const SACH_NOI = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}(?: về [^,.;]{2,40}?)?|(?:các|những|nhiều) sách(?: về [^,.;]{2,40}?)?)(?: cũng| đều)* (?:nói|ghi|luận|viết|cho rằng|cho biết|cho thấy|nhắc)(?: rằng| là)? (?=\\p{L})`, 'giu');
+const SACH_NGHIENG = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}|các sách)(?: về ([^.;]{2,60}?))?((?: cũng| đều)* (?:nghiêng về|thiên về))`, 'giu');
+const SACH_KEM = new RegExp(` và ${NGUON_SACH}(?! (?:cũng|đều|nói|ghi|luận|viết|cho|về|nghiêng|thiên))|(?<=^|[.;,!?\\n] ?)(?:theo|trong) (?:${NGUON_SACH}|(?:các )?sách)(?: về [^,.;]{2,40}?)?, ?`, 'giu');
+const CO_NHAC_SACH = (van: string) => [SACH_NOI, SACH_NGHIENG, SACH_KEM].some((r) => van.search(r) >= 0);
+export function boNhacSach(van: string): string {
+  if (!CO_NHAC_SACH(van)) return van;
+  return van
+    .replace(SACH_KEM, '')
+    .replace(SACH_NOI, '')
+    .replace(SACH_NGHIENG, (_, ve: string | undefined, duoi: string) => `${ve ? ve.replace(/ (?:ở|tại) cung này$/u, '').replace(/, (?=[^,]*$)/u, ' và ') : 'lá số'}${duoi}`)
+    .replace(/(^|[.!?…]\s+|\n)(\p{Ll})/gu, (_, dau: string, chu: string) => dau + chu.toUpperCase());
+}
+
 export const SO_LOI: LoiDaGap[] = [
+  {
+    ma: 'nhac-sach',
+    ngay: '2027-01-01',
+    loi: 'Kể rằng sách hay nguồn cổ nói thế này, thay vì nói thẳng điều lá số cho thấy',
+    sai: [
+      { van: 'Tiền của bạn đủ dùng. Các sách về Tài Bạch cũng ghi Tử Vi là dấu hiệu kho tiền có nền.' },
+      { van: 'Tiền bạc có nền đủ dùng; các đoạn sách về Tử Vi, Thiên Tướng ở cung này cũng nghiêng về đủ dùng, không phải dư dả vô hạn.' },
+      { van: 'Nguồn sách cũng nghiêng về khả năng phát triển trong việc buôn bán.' },
+      { van: 'Nguồn cổ luận Vũ Phủ ở Quan Lộc gắn với những chức vụ giữ tiền.' },
+      { van: 'Đây là điều được các dấu hiệu ở phần sức khỏe và nguồn tham khảo nhắc tới.' },
+      { van: 'Theo sách cổ, Thiên Phủ hợp việc giữ kho.' },
+      { van: 'Các sách về cung này cũng cho rằng Thiên Phủ thiên về no đủ.' },
+    ],
+    dung: [
+      { van: 'Bạn hợp việc quản ngân sách, viết sách hoặc làm chính sách. Nguồn tiền chính đến từ lương.' },
+      { van: 'Bạn nên đọc sách ghi chép chi tiêu. Bạn hợp nghề viết sách nói về lịch sử.' },
+      { van: 'Thiên Phủ ở cung Tài Bạch cho thấy bạn giữ được tiền. Nguồn thu nói chung đều đặn.' },
+    ],
+    bat: CO_NHAC_SACH,
+    sua: boNhacSach,
+  },
   {
     ma: 'can-cu-dan-duoi',
     ngay: '2027-01-01',
