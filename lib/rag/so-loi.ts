@@ -56,7 +56,7 @@ const soChuyen = (van: string) => [/công việc|chỗ làm|việc của bạn|t
 const CO_LY_DO = /(?<!\p{L})(?:vì|do|nhờ|bởi|nên)(?!\p{L})|H[óo][aá] (?:Lộc|Quyền|Khoa|Kỵ)/iu;
 
 /** Câu chào cuối: câu hỏi lại hoặc câu nhắc Tết. Ý thêm vào phải đứng trước những câu này */
-const CUOI = /(?:^|\s+)(?:[^.!?…\n]*\?|[^.!?…\n]*Tết[^.!?…\n]*[.!…])\s*$/u;
+const CUOI = /(?:^|\s+)(?:[^.!?…\n]*\?|[^.!?…\n]*(?:qua Tết mới bắt đầu|Mình tính năm)[^.!?…\n]*[.!…])\s*$/u;
 
 /** Đặt các câu của đề vào cuối bài, trước câu hỏi lại. "ở trên" mà bài chưa nhắc sao ấy thì bỏ chữ trỏ về */
 function chem(van: string, cau: readonly string[]): string {
@@ -71,7 +71,7 @@ function chem(van: string, cau: readonly string[]): string {
   const them = cau.filter((c) => DAU_HIEU_HAN.test(c) || !daKe(c)).map((c) => { const s = /^(?:Bù lại, )?[Cc]hính (\p{Lu}\p{L}+ \p{Lu}\p{L}+)|^(?:Bù lại, )?(\p{Lu}\p{L}+ \p{Lu}\p{L}+) H/u.exec(c); const sao = s?.[1] ?? s?.[2]; return sao && !than.includes(sao) ? c.replace(' ở trên', '') : c; }).join(' ');
   // Model đã nói "còn bận tâm chuyện con cái" mà quên nói vì sao: thay câu ấy bằng câu đủ, đừng để hai câu cùng ý
   if (/bận tâm/iu.test(them)) {
-    const ve = (/chuyện ([^.]*?)(?:, vì| là chuyện|[,.] Tiểu|$)/u.exec(them)?.[1] ?? '').split(/, | và |với /u).filter((x) => x.length > 3 && !/mọi năm/u.test(x));
+    const ve = (/chuyện ([^.]*?)(?:, vì| là chuyện| nữa|, (?=[^\s,]+ [^\s,]+ [^\s,]+)|[,.] Tiểu|$)/u.exec(them)?.[1] ?? '').split(/, | và |với /u).filter((x) => x.length > 3 && !/mọi năm/u.test(x));
     const nhacVe = new RegExp(`(?:^|[;,] )(?:nếu [^.;,]*? thì )?[^.;,]*(?:${ve.join('|') || '(?!)'})[^.;]*(?:phân tâm|bận lòng|chia trí|bận tâm)[^.;]*`, 'iu');
     than = suaTungCau(than, (c) => {
       if (than.indexOf(c) <= 0) return c;
@@ -93,6 +93,10 @@ const laThangTron = (x: string, sau = '') => /(?<!\p{L})tháng \d{1,2}(?!\d)[^.]
 const suaTungCau = (van: string, f: (c: string, i: number, ds: string[]) => string | null) => van.split('\n').map((d) => { const ds = d.split(/(?<=[.!?…])\s+/u); return ds.map((c, i) => f(c, i, ds)).filter((c) => c !== null).join(' ') || (d.trim() ? null : ''); }).filter((d) => d !== null).join('\n').replace(/\n{3,}/g, '\n\n');
 const NOI_NHAT = /nổi (?:bật )?nhất|bận tâm (?:nhiều )?nhất|đáng để ý nhất|tâm trí bạn nhất/iu;
 /** Hai câu trong cùng một đoạn trùng sáu chữ liền về chuyện đời; tên sao, cung, mốc thì được nhắc lại */
+const SAU_CAU_HOI = /(\s+)([^.!?…\n]*\?)((?:\s+)(?:Năm [^.!?…\n]*qua Tết mới bắt đầu|Mình tính năm)[^.!?…\n]*\.)\s*$/u;
+const HAI_HOA_CUT = /(H[óo][aá] (?:Lộc|Quyền|Khoa|Kỵ) của vận(?: \d+[-–]\d+ tuổi)?) rồi (?:mang (?:thêm )?)?(H[óo][aá] (?:Lộc|Quyền|Khoa|Kỵ)),? (?!của )/u;
+const HOI_DINH = /(?:, nên(?= bạn )|;) ([^.,;!?…\n]*\?)\s*$/u;
+const TIEU_HAN_BO_DO = /Ngoài [^.,;]{2,40}, (nếu [^.;,]{2,30} thì )?(?:trong năm )?bạn còn bận tâm nhiều về ([^.;]{2,60}), vì t(iểu hạn[^.;]*gốc)\./u;
 const MAY_DOC = /^(?:hóa|hoá|cung|năm|vận|tuổi|sao|tháng|mang|chiếu|nằm|gốc|âm|nếu|cấp|phu)$/u;
 function keHaiLan(van: string): boolean {
   return van.split('\n').some((d) => {
@@ -113,12 +117,18 @@ const NGUON_SACH = '(?:(?:các|những|một số|nhiều) )?(?:(?:đoạn|ngu�
 const SACH_NOI = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}(?: về [^,.;]{2,40}?)?|(?:các|những|nhiều) sách(?: về [^,.;]{2,40}?)?)(?: cũng| đều)* (?:nói|ghi|luận|viết|cho rằng|cho biết|cho thấy|nhắc)(?: rằng| là)? (?=\\p{L})`, 'giu');
 const SACH_NGHIENG = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}|các sách)(?: về ([^.;]{2,60}?))?((?: cũng| đều)* (?:nghiêng về|thiên về))`, 'giu');
 const SACH_KEM = new RegExp(` và ${NGUON_SACH}(?! (?:cũng|đều|nói|ghi|luận|viết|cho|về|nghiêng|thiên))|(?<=^|[.;,!?\\n] ?)(?:theo|trong) (?:${NGUON_SACH}|(?:các )?sách)(?: về [^,.;]{2,40}?)?, ?`, 'giu');
-const CO_NHAC_SACH = (van: string) => [SACH_NOI, SACH_NGHIENG, SACH_KEM].some((r) => van.search(r) >= 0);
+/** "Nguồn về Vũ Khúc … cho biết", ", còn cho rằng …": cùng lỗi kể mình đọc ở đâu, nhưng chữ "sách" đã rụng */
+const NGUON_TRO = /(?<!\p{L})(?:(?:các|những|một số|nhiều|đoạn) )?nguồn(?: về [^,.;]{2,40}?)?(?: cũng| đều)* (?:nói|ghi|luận|viết|cho rằng|cho biết|cho thấy|nhắc)(?: rằng| là)? (?=\p{L})|(?<=, còn )(?:cho rằng|ghi rằng|nói rằng) (?=\p{L})/giu;
+/** Celes xưng "mình", không xưng "tôi" */
+const XUNG_TOI = /(?<!\p{L})tôi (?=(?:đọc|thấy|nghiêng|hiểu|luận|xem|đánh giá|cho rằng|không thấy|chưa thấy)(?!\p{L}))/giu;
+const CO_NHAC_SACH = (van: string) => [SACH_NOI, SACH_NGHIENG, SACH_KEM, NGUON_TRO, XUNG_TOI].some((r) => van.search(r) >= 0);
 export function boNhacSach(van: string): string {
   if (!CO_NHAC_SACH(van)) return van;
   return van
     .replace(SACH_KEM, '')
     .replace(SACH_NOI, '')
+    .replace(NGUON_TRO, '')
+    .replace(XUNG_TOI, 'mình ')
     .replace(SACH_NGHIENG, (_, ve: string | undefined, duoi: string) => `${ve ? ve.replace(/ (?:ở|tại) cung này$/u, '').replace(/, (?=[^,]*$)/u, ' và ') : 'lá số'}${duoi}`)
     .replace(/(^|[.!?…]\s+|\n)(\p{Ll})/gu, (_, dau: string, chu: string) => dau + chu.toUpperCase());
 }
@@ -136,11 +146,15 @@ export const SO_LOI: LoiDaGap[] = [
       { van: 'Đây là điều được các dấu hiệu ở phần sức khỏe và nguồn tham khảo nhắc tới.' },
       { van: 'Theo sách cổ, Thiên Phủ hợp việc giữ kho.' },
       { van: 'Các sách về cung này cũng cho rằng Thiên Phủ thiên về no đủ.' },
+      { van: 'Nguồn về Vũ Khúc gặp Thiên Phủ cho biết hôn nhân thường chậm lại trước khi bền chặt.' },
+      { van: 'Chuyện cưới xin cần thời gian, nên tôi đọc thành xu hướng yêu lâu rồi mới ổn định.' },
+      { van: 'Bộ sao này làm mạnh các khúc quanh, còn cho rằng Tham Lang gặp Hỏa Tinh dễ tạo phú quý.' },
     ],
     dung: [
       { van: 'Bạn hợp việc quản ngân sách, viết sách hoặc làm chính sách. Nguồn tiền chính đến từ lương.' },
       { van: 'Bạn nên đọc sách ghi chép chi tiêu. Bạn hợp nghề viết sách nói về lịch sử.' },
       { van: 'Thiên Phủ ở cung Tài Bạch cho thấy bạn giữ được tiền. Nguồn thu nói chung đều đặn.' },
+      { van: 'Mình đọc lá số này thấy bạn hay nghĩ "tôi phải tự làm hết".' },
     ],
     bat: CO_NHAC_SACH,
     sua: boNhacSach,
@@ -299,6 +313,42 @@ export const SO_LOI: LoiDaGap[] = [
     bat: (van) => van.split('\n').some((d) => { const c = cauCua(d); return c.some((_, i) => lapNhat(c, i)); }),
     // Giữ câu có căn cứ; cả hai như nhau thì giữ câu đứng trước
     sua: (van) => suaTungCau(van, (x, i, ds) => ((lapNhat(ds, i) && (HAN.test(ds[i - 1]) || !HAN.test(x))) || (i + 1 < ds.length && lapNhat(ds, i + 1) && !HAN.test(x) && HAN.test(ds[i + 1])) ? null : x)),
+  },
+  {
+    ma: 'sau-cau-hoi',
+    ngay: '2027-01-01',
+    loi: 'Hỏi lại người ta xong còn dán thêm câu nhắc Tết vào đuôi, lượt nào cũng một câu y hệt',
+    sai: [{ van: 'Năm 2027 công việc khá hơn. Bạn đang làm ở đâu vậy? Năm Đinh Mùi qua Tết mới bắt đầu, từ giờ tới đó vẫn còn trong năm cũ.' }],
+    dung: [{ van: 'Năm 2027, tính từ sau Tết, công việc khá hơn. Bạn đang làm ở đâu vậy?' }],
+    bat: (van) => SAU_CAU_HOI.test(van),
+    sua: (van) => van.replace(SAU_CAU_HOI, '$1$3$2'),
+  },
+  {
+    ma: 'tieu-han-bo-do',
+    ngay: '2027-01-01',
+    loi: 'Kể tiểu hạn đi vào cung khác rồi bỏ đó, không nói nó kéo theo chuyện đang hỏi ra sao',
+    sai: [{ van: 'Công việc khá hơn. Ngoài công việc, trong năm bạn còn bận tâm nhiều về sức khoẻ, vì tiểu hạn năm 2027 đi vào cung Tật Ách gốc.' }],
+    dung: [{ van: 'Công việc khá hơn. Tiểu hạn năm 2027 đi vào cung Tật Ách gốc, nên bạn còn bận tâm về sức khoẻ, nhận việc gì cũng nên chừa sức.' }],
+    bat: (van) => TIEU_HAN_BO_DO.test(van),
+    sua: (van) => van.replace(new RegExp(TIEU_HAN_BO_DO.source, 'gu'), 'T$3, nên $1bạn còn bận tâm về $2.'),
+  },
+  {
+    ma: 'hai-hoa-cut',
+    ngay: '2027-01-01',
+    loi: 'Kể một sao mang hai Hoá mà nói cụt "Cự Môn Hóa Quyền của vận rồi Hóa Kỵ", không biết Hoá sau từ đâu ra',
+    sai: [{ van: 'Hai người dễ cãi nhau. Cự Môn Hóa Quyền của vận rồi Hóa Kỵ khiến bạn dễ tranh hơn thua.', canh: { nam: 2027 } }],
+    dung: [{ van: 'Hai người dễ cãi nhau. Cự Môn Hóa Quyền của vận, tới năm 2027 lại mang thêm Hóa Kỵ, khiến bạn dễ tranh hơn thua.', canh: { nam: 2027 } }],
+    bat: (van) => HAI_HOA_CUT.test(van),
+    sua: (van, { nam }) => van.replace(new RegExp(HAI_HOA_CUT.source, 'gu'), (_, a: string, b: string) => `${a}, ${nam ? `tới năm ${nam}` : 'tới năm đang hỏi'} lại mang thêm ${b}, `),
+  },
+  {
+    ma: 'hoi-dinh-vao-y',
+    ngay: '2027-01-01',
+    loi: 'Câu hỏi lại dính vào đuôi một ý bằng chữ "nên", đọc không ra là đang kể hay đang hỏi',
+    sai: [{ van: 'Tiền của bạn vào đều. Cái dư dả đến chậm, nên bạn đang có khoản nào dễ tiêu mất không?' }, { van: 'Việc đã xong vẫn bị bắt giải thích lại; năm nay bạn có đang lo tiền cho ai không?' }],
+    dung: [{ van: 'Cái dư dả đến chậm. Bạn đang có khoản nào dễ tiêu mất không?' }, { van: 'Bạn đang phân vân có nên đổi việc không?' }],
+    bat: (van) => HOI_DINH.test(van),
+    sua: (van) => van.replace(HOI_DINH, (_, c: string) => `. ${c[0].toUpperCase()}${c.slice(1)}`),
   },
 ];
 

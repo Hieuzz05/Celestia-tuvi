@@ -129,7 +129,46 @@ function bang(tieuDe: string, hang: [string, string][]) {
   for (const [k, v] of hang) console.log(`  ${k.padEnd(rong)}  ${v}`);
 }
 
+/**
+ * `--tai`: đo nhánh tra theo tên sao khi nhiều lượt tra chạy cùng lúc, đúng như lúc viết bài chuyên sâu
+ * (một câu chuyên sâu tra 6–8 tổ hợp "sao + cung"). Không gọi model, không tốn tiền.
+ */
+async function doTai() {
+  const { taoSupabaseAdmin } = await import('../lib/supabase/admin');
+  const { tachTuKhoa } = await import('../lib/rag/cum-tu-khoa');
+  const sb = taoSupabaseAdmin();
+  if (!sb) return console.log('thiếu cấu hình database');
+  const SAO = ['Tham Lang', 'Vũ Khúc', 'Thất Sát', 'Liêm Trinh', 'Thiên Tướng', 'Cự Môn', 'Thiên Cơ', 'Thái Âm', 'Phá Quân', 'Thiên Đồng', 'Thái Dương', 'Thiên Lương'];
+  const CUNG = ['Quan Lộc', 'Tài Bạch', 'Thiên Di', 'Phu Thê', 'Tật Ách'];
+  const cap = CUNG.flatMap((c) => SAO.map((s) => [s, c]));
+  let k = 0;
+  const { embedTruyVan } = await import('../lib/ai/embedding');
+  const vec = await embedTruyVan('Tham Lang cung Quan Lộc công việc sự nghiệp');
+  const goiVector = async () => {
+    const t = Date.now();
+    const r = await sb.rpc('tim_kien_thuc_vector', { vector_truy_van: vec, so_luong: 15, nguong_toi_thieu: 0.2, loc_he_phai: null, loc_thuc_the: null });
+    return r.error ? -1 : Date.now() - t;
+  };
+  for (const song of [1, 2, 4, 8]) {
+    const ms = await Promise.all(Array.from({ length: song }, goiVector));
+    console.log(`vector ${String(song).padStart(2)} lượt cùng lúc:`, ms.sort((a, b) => a - b).join(' '));
+  }
+  for (const song of [1, 2, 4, 8, 16]) {
+    const ms = await Promise.all(
+      Array.from({ length: song }, async () => {
+        const [s, c] = cap[k++ % cap.length];
+        const { cum, tuLe } = tachTuKhoa(`${s} ${c}`, [s, c], [s, c]);
+        const t = Date.now();
+        const r = await sb.rpc('tim_kien_thuc_tu_khoa_cum', { cau_tu_le: tuLe, cum_tu: cum, so_luong: 15, loc_he_phai: null, loc_thuc_the: null });
+        return r.error ? -1 : Date.now() - t;
+      })
+    );
+    console.log(`tên sao ${String(song).padStart(2)} lượt cùng lúc:`, ms.sort((a, b) => a - b).join(' '));
+  }
+}
+
 async function main() {
+  if (process.argv.includes('--tai')) return doTai();
   const { BO_VANG_RAG, CAU_SO_SANH } = await import('../lib/rag/bo-vang-rag');
   const { lapKeHoach } = await import('../lib/rag/planner');
   const { truyHoi } = await import('../lib/rag/truy-hoi');

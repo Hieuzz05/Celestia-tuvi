@@ -12,6 +12,7 @@ import { CongDangNhap } from '@/components/auth/CongDangNhap';
 import { CelesMascot } from '@/components/CelesMascot';
 import { CongUngHo } from '@/components/support/CongUngHo';
 import { useTaiKhoan } from '@/components/auth/useTaiKhoan';
+import { docPhienKetNoi, ghiPhienKetNoi } from '@/lib/store/ket-noi-phien';
 import { ghiSuKien } from '@/lib/analytics';
 import { useT } from '@/lib/i18n/context';
 
@@ -37,7 +38,8 @@ export default function KetNoiPage() {
     nghich: t.hopTuoi.mucNghich,
   };
   const yd = (bang: object) => (bang as Record<string, string>)[yDinh];
-  const { duocVao, dangDoc } = useTaiKhoan();
+  const { taiKhoan, duocVao, dangDoc } = useTaiKhoan();
+  const chu = taiKhoan?.id ?? 'may-nay';
   const [moCongUngHo, setMoCongUngHo] = useState(false);
   const [a, setA] = useState<ThongTinForm>({
     hoTen: '',
@@ -63,6 +65,19 @@ export default function KetNoiPage() {
       .then(setHoSos)
       .catch(() => setHoSos([]));
   }, []);
+
+  // Tải lại trang thì trả lại bài vừa đọc, không bắt chạy thêm một lượt
+  useEffect(() => {
+    if (dangDoc) return;
+    Promise.resolve(docPhienKetNoi<ThongTinForm, KetQua>(chu)).then((cu) => {
+      if (!cu || !(cu.yDinh in CAU_HINH_Y_DINH)) return;
+      setA(cu.a);
+      setB(cu.b);
+      setYDinh(cu.yDinh as YDinhKetNoi);
+      setCauHoi(cu.cauHoi);
+      setKetQua(cu.ketQua);
+    });
+  }, [dangDoc, chu]);
 
   const cauHinh = CAU_HINH_Y_DINH[yDinh];
   // "Một điều khác" thì câu hỏi là nguồn duy nhất cho biết phải nhìn vào đâu,
@@ -107,6 +122,7 @@ export default function KetNoiPage() {
 
       if (!res.ok) throw new Error(data.loi ?? 'So sánh thất bại');
       setKetQua(data);
+      if (data.ketNoi) ghiPhienKetNoi(chu, { a, b, yDinh, cauHoi, ketQua: data as KetQua });
       ghiSuKien('connection_compare_completed', { yDinh, coAi: Boolean(data.ketNoi) });
     } catch {
       setLoi(t.hopTuoi.loiSo);

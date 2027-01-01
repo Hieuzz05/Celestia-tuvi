@@ -380,8 +380,8 @@ async function main() {
     if (nam.size === 2) dem.haiNam++;
     // Sau 1/1, trước Tết: "năm nay" là năm mới, và câu nhắc năm ấy chưa bắt đầu phải qua được bộ kiểm
     await motLuot(`${k} (sau 1/1)`, laSo, CAU[0], SAU_NAM_DUONG);
-    if (goi.length && !vanCuoi.includes('Năm Đinh Mùi qua Tết mới bắt đầu')) ghi(k, CAU[0].cau, 'ngày 10/1/2027 thiếu lời nhắc năm mới chưa bắt đầu');
-    if (goi[0]?.user.includes('qua Tết mới bắt đầu')) ghi(k, CAU[0].cau, 'lời nhắc Tết nằm trong đề, model sẽ suy ra qua Tết mới tốt');
+    if (goi.length && !/Mình tính năm 2027 từ sau Tết|, tính từ sau Tết, /u.test(vanCuoi)) ghi(k, CAU[0].cau, 'ngày 10/1/2027 thiếu lời nhắc năm mới chưa bắt đầu');
+    if (goi[0]?.user.includes('sau Tết')) ghi(k, CAU[0].cau, 'lời nhắc Tết nằm trong đề, model sẽ suy ra qua Tết mới tốt');
   }
 
   const pham = (x: number, y: number) => `${((100 * x) / Math.max(1, y)).toFixed(1)}%`;

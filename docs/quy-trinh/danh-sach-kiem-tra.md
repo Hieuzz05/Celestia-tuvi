@@ -27,9 +27,12 @@ npx tsx scripts/test-cham-loi.ts  # máy chấm lời Celes (CELES-120): 0 câu 
 npx tsx scripts/test-tu-hoa-lop.ts    # đọc hạn bằng Tứ Hoá theo lớp (CELES-120): ba ca tính tay, 60 lá số; lý do của hạn là tứ hoá của hạn (offline)
 npx tsx scripts/test-nghia-sao-hoa.ts # kho chuyện 39 sao và hoá × 16 lĩnh vực + 128 câu trả lời đầu (CELES-120): không nhãn, không trùng, không doạ; có KHO_SACH_TUVI thì đối chiếu nguyên văn sách (offline)
 npx tsx scripts/test-ke-han.ts         # đề kể chuyện hạn: 100 lá x 17 nhóm, không lọt nhãn nội bộ, bản ghép sẵn và chip cũng vậy
+npx tsx scripts/test-chieu-chuyen-sau.ts # chặng đời, năm ở Chuyên sâu nói cùng chiều với trang Hành trình
+npx tsx scripts/test-ket-noi-phien.ts # bài Kết nối còn nguyên khi tải lại trang, không lọt sang tài khoản khác
 npx tsx scripts/test-ke-goc.ts         # câu hỏi về lá số gốc: hỏi gì đọc cung ấy, câu nghĩa sao có nguyên văn trong sách, không lọt nhãn nội bộ
 npx tsx scripts/test-hoi-tiep.ts       # hỏi tiếp trong một đoạn hội thoại: giữ năm, giữ tháng, nhớ hoàn cảnh, tổng quan đủ bốn chuyện (5 lá, 6 đoạn)
 npx tsx scripts/test-so-loi.ts         # sổ lỗi của Celes (CELES-127): lỗi chủ dự án đã chỉ ra phải bị bắt lại, lời viết sẵn trên 40 lá không mắc; lỗi mới thì thêm mục ở lib/rag/so-loi.ts trước
+npx tsx scripts/test-hang-doi-tra.ts   # nhiều câu tra sách cùng lúc thì xếp hàng, lượt trùng dùng chung kết quả (CELES-129)
 npx tsx scripts/test-tran-tu-khoa.ts   # nhánh tìm theo tên sao không bị cắt khi nhánh vector còn chạy (CELES-128)
 npx tsx scripts/test-hanh-trinh.ts     # trang Hành trình: chiều khớp chat, căn cứ là hoá của hạn, mốc và đề không lọt nhãn nội bộ, bài sai sao bị bỏ
 npx tsx scripts/test-nam-nay.ts       # "năm nay", "ra Tết", "tháng Giêng" trong quãng 1/1 tới Tết (CELES-102): năm nay = năm trên tờ lịch, câu trả lời nói rõ năm nào; ngày máy chủ lấy theo giờ Việt Nam; cửa chat không tin năm tháng trình duyệt gửi — offline

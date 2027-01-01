@@ -20,7 +20,7 @@ import { boMarkdown } from '../sua-chua';
 import { chacChanGia, chacThang, cumLoMa, cumLoNguon, PHAN_TRAM } from './kiem';
 import { HAN_CHOT_LUOT_MS, type KetQuaChayFocused, type VetFocused } from './chay';
 import type { DoiTuongCauHoi } from './doi-tuong';
-import { dungDeKeHan, baiGhepSan, HOI_VI_SAO, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
+import { dungDeKeHan, baiGhepSan, chenTet, HOI_VI_SAO, loiGoiKeHan, nhomCuaCau, TEN_CHUYEN, type DauVaoKeHan, type DeKeHan } from './ke-han';
 import type { BoiCanhThoiGian, Khuon } from './phan-loai';
 import { timLinhVuc } from './linh-vuc';
 import { cacChuyenHoi, coTenChuyen, type MucHoi } from './nhieu-chuyen';
@@ -271,7 +271,7 @@ export function chuotBaiKe(van: string, de: DeKeHan, moc?: string, daNoi = ''): 
     return cau.toLowerCase().includes(moc.toLowerCase()) ? m : /^\p{Lu}/u.test(m) ? moc.charAt(0).toUpperCase() + moc.slice(1) : moc;
   });
   // Lời nhắc này không được phép rơi mất: thiếu là người hỏi tưởng năm mới đã tính từ 1/1
-  return de.nhacTet && !ra.includes('Tết') ? `${ra}${de.nhieuChuyen ? '\n\n' : ' '}${de.nhacTet}` : ra;
+  return chenTet(ra, de.nhacTet, de.namTet, de.nhieuChuyen ? '\n\n' : ' ');
 }
 
 export const KE_BEN: Record<NhomChuyen, NhomChuyen[]> = {

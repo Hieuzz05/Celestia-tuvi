@@ -119,6 +119,26 @@ export function docQuang(laSo: LaSo, cap: CapLuanHan, nam: number, thang: number
   return { ...ra, veMinh };
 }
 
+/** Một mặt đời bất kỳ của quãng, cùng phép đọc với docQuang. Trẻ con hỏi công việc thì đọc thành chuyện học */
+export function docNhomQuang(laSo: LaSo, cap: CapLuanHan, nam: number, thang: number, nhom: NhomChuyen): DocChuyen {
+  const b = banCuaCap(laSo, cap, nam, thang);
+  const hoi = hoiCuaCap(cap);
+  const n = nhom === 'viec' && laTreEm(b, hoi) ? 'hoc' : nhom;
+  const d = docCungTheoLop(b, hoi, CUNG_CUA_NHOM[n]);
+  const ke = keChuyen(d, b, laSo, n, `tháng ${thang} âm`, 2).map((c) => {
+    const h = b.hoa.find((x) => x.sao === c.sao && x.hoa === c.hoa && x.lop === c.lop);
+    return { ...c, cung: laSo.cungs.find((x) => x.chiIndex === h?.chiIndex)?.tenCung ?? '' };
+  });
+  const rieng = ke.filter((c) => c.nhom !== 'minh');
+  return {
+    nhom: n,
+    ma: d.ma,
+    huong: HUONG_CUA_MA[d.ma],
+    traLoi: cauTraLoi(n, d.ma, mocCuaCap(laSo, cap, nam, thang)),
+    chuyen: rieng.length || PHIA[d.ma] >= 0 ? rieng : ke,
+  };
+}
+
 /** Tên quãng đã nói ở câu trước hoặc ở đầu trang thì câu sau vào thẳng chuyện */
 export function boMocDau(cau: string, moc: string): string {
   const dau = moc[0].toUpperCase() + moc.slice(1);

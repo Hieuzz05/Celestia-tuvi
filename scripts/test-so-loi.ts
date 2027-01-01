@@ -113,8 +113,8 @@ async function chay() {
   kiem('nối căn cứ không kể lại chuyện vừa kể', (lap.match(/khác giới/gu) ?? []).length === 1, lap);
 
   // Model tự nhắc chuyện của tiểu hạn mà không nói vì sao: thay bằng câu đủ, không để hai câu cùng ý
-  const TIEU = 'Ngoài công việc, nếu bạn có con thì trong năm bạn còn bận tâm nhiều về chuyện con cái, vì tiểu hạn năm 2027 đi vào cung Tử Tức gốc.';
-  const TIEU_CHA = 'Ngoài công việc, trong năm bạn còn bận tâm nhiều về chuyện với cha mẹ, cấp trên, vì tiểu hạn năm 2027 đi vào cung Phụ Mẫu gốc.';
+  const TIEU = 'Tiểu hạn năm 2027 đi vào cung Tử Tức gốc, nên nếu bạn có con thì bạn còn bận tâm về chuyện con cái, giờ làm phải xếp theo con.';
+  const TIEU_CHA = 'Tiểu hạn năm 2027 đi vào cung Phụ Mẫu gốc, nên bạn còn bận tâm về chuyện với cha mẹ, cấp trên, lịch làm việc nên chừa chỗ cho việc nhà.';
   const canhNam = (d: string[]) => ({ nam: 2027, coHan: true, dauHieu: d });
   const con = suaLoiCu('Năm 2027 việc đến chậm. Bạn nên tính sẵn tiền cho vài tháng; nếu có con thì chuyện con cái cũng sẽ làm bạn phân tâm khi tìm việc.', canhNam([TIEU]));
   kiem('chuyện con cái chỉ nói một lần', (con.match(/con cái/gu) ?? []).length === 1 && con.includes('tính sẵn tiền cho vài tháng.'), con);
