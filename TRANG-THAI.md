@@ -16,6 +16,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
+| Claude (máy 1) | Luận giải chuyên sâu: bổ sung dữ kiện cung Thân, sao làm mặt đời yếu, cung chiếu về hạn (CELES-122) | `viec/du-kien-luan-sau` | `lib/rag/v3/du-kien.ts` | 01/01 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -27,6 +28,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Hỏi Celes về một năm: căn cứ nối liền với ý, ghép Tứ Hoá với tiểu hạn, lưu niên đại vận, sao lưu thành một mạch; lỗi diễn đạt ghi vào `lib/rag/so-loi.ts` kèm bài kiểm để không lặp lại (CELES-127, CEL-211) | `33fcd3b` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nhiều câu liền nhau thì giữ đúng năm, tháng và chuyện đang hỏi; hỏi tổng quan trả lời đủ các mặt; căn cứ nêu rõ Hoá của năm hay của vận (CELES-126, CEL-211) | `bff3b7f` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes và trang Hành trình đọc hạn bằng Tứ Hoá của tháng, năm và đại vận, kể bằng câu nói thường; có tiêu chí và bộ chấm lời văn (CELES-120, CEL-211) | `1458c77` | 31/12 |
 | **ĐÃ GỘP MAIN** Hỏi Celes chỉ còn một đường viết lời, xoá hai giọng đã thua và bộ so giọng (CELES-71); quyết định gói và giá: chưa bán (CELES-8, CELES-7); dọn nhánh và thư mục phụ đã gộp hết (CELES-109); ghi bài học đợt tháng 12 (CELES-115) | `c3f7498` | 27/12 |
