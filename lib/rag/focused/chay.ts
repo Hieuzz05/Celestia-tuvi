@@ -57,6 +57,8 @@ export interface VetFocused {
   loi: LoiCung[];
   /** CELES-120: model hỏng hoặc kể sai dữ kiện hai lần, bài trả ra là bài mã ghép từ kho chuyện */
   ghepSan?: true;
+  /** Lỗi trong sổ lỗi cũ (`lib/rag/so-loi.ts`) mà bản gửi đi vẫn mắc: chỉ mã, để đo lỗi nào còn hay gặp */
+  loiCu?: string[];
   /** Mã lỗi đã được mã tự sửa, không gọi model (lỗi chữ, mã căn cứ lạ) */
   suaMa?: MaLoiCung[];
   /** Sửa riêng câu sai: số câu và ý ẩn sai, số được nhận bản sửa, số phải bỏ */

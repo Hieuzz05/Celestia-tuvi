@@ -452,3 +452,12 @@ Mẫu một mục:
 - Luật: đổi phần hỏi đáp thì chấm cả đoạn hội thoại; báo điểm thì nói rõ điểm đó đo trên loại câu nào.
 - Nâng: máy canh CI `scripts/test-hoi-tiep.ts`; đo model thật bằng `scripts/eval-mu-focused.ts --doan`
 - Lần: 1
+
+## 01/01/2027 · Lỗi lời Celes sửa xong lại quay về · ai-rag
+- Thẻ: so-loi, loi-cu-lap-lai, can-cu-dan-duoi, han-nam, may-canh
+- Chuyện gì: chủ dự án chỉ ra cùng một nhóm lỗi nhiều phiên liền (căn cứ dán đuôi cụt ngủn, hỏi năm mà đọc sao gốc, tổng quan sơ sài, mất năm giữa các lượt).
+- Gốc: mỗi lần chỉ sửa câu hay sửa prompt của lần đó; không có chỗ nào giữ câu sai để lần sau đem ra thử lại. Model không tự nhớ giữa hai lượt.
+- Giá: nhiều vòng test của chủ dự án, lỗi cũ lặp lại trên web thật.
+- Luật: lỗi lời Celes mà chủ dự án chỉ ra thì THÊM MỤC vào `lib/rag/so-loi.ts` trước (câu sai, câu đúng, hàm bắt), thấy bài kiểm đỏ rồi mới sửa.
+- Nâng: máy canh `scripts/test-so-loi.ts` (CI) + soát lúc chạy thật trong `chay-ke-han.ts` + `docs/bay/ai-rag.md`
+- Lần: 2

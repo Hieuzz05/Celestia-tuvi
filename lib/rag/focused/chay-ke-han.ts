@@ -26,6 +26,8 @@ import { timLinhVuc } from './linh-vuc';
 import { cacChuyenHoi, coTenChuyen, type MucHoi } from './nhieu-chuyen';
 import { laCauSuaY } from '../van-han-qua-luot';
 import { NET_CHINH_TINH } from './net-chinh-tinh';
+import { noiCanCu } from './noi-can-cu';
+import { CAN_VIET_LAI, SO_LOI, timLoiCu, type CanhLoi } from '../so-loi';
 import type { LanGoiVet } from './vet';
 
 const MAX_TOKENS_KE = 2500;
@@ -150,14 +152,15 @@ export type LoiKe = 'rong' | 'sao-la' | 'hoa-sai' | 'nam-la' | 'tieng-la' | 'tha
  * Soát đúng những thứ sai là hại người đọc: sao không có trong đề, sao gắn nhầm hoá, năm bịa, chữ nước ngoài.
  * Chat và trang Hành trình dùng chung; `biet` là mọi chữ đã đưa cho model.
  */
-export function soatChuyenKe(van: string, kho: { chuyen: readonly { sao: string; hoa: string }[]; biet: string }): LoiKe[] {
+export function soatChuyenKe(van: string, kho: { chuyen: readonly { sao: string; hoa: string; them?: string }[]; biet: string }): LoiKe[] {
   const { chuyen, biet } = kho;
   const loi = new Set<LoiKe>();
   const duoc = new Set(chuyen.map((c) => c.sao));
   for (const s of TEN_SAO) if (van.includes(s) && !duoc.has(s) && !biet.includes(s)) loi.add('sao-la');
 
-  const hop = new Set(chuyen.map((c) => `${c.sao}|${c.hoa}`));
-  const saoRe = new RegExp(`(${TEN_SAO.join('|')})\\s+(?:lại\\s+|còn\\s+|cũng\\s+|đang\\s+)?(?:mang\\s+)?(?:Hóa|Hoá)\\s+(Lộc|Quyền|Khoa|Kỵ)`, 'gu');
+  // Sao mang hoá của vận rồi năm đang hỏi mang thêm hoá khác thì cả hai cặp đều là thật
+  const hop = new Set(chuyen.flatMap((c) => [`${c.sao}|${c.hoa}`, ...(c.them ? [`${c.sao}|${c.them}`] : [])]));
+  const saoRe = new RegExp(`(${TEN_SAO.join('|')})\\s+(?:lại\\s+|còn\\s+|cũng\\s+|đang\\s+|vốn\\s+|đã\\s+|vốn đã\\s+)?(?:mang thêm\\s+)?(?:mang\\s+)?(?:Hóa|Hoá)\\s+(Lộc|Quyền|Khoa|Kỵ)`, 'gu');
   for (const m of van.matchAll(saoRe)) {
     if (!hop.has(`${m[1]}|Hóa ${m[2]}`) && !new RegExp(`${m[1]} (?:mang )?H[óo][aá] ${m[2]}`, 'u').test(biet)) loi.add('hoa-sai');
   }
@@ -170,7 +173,7 @@ export function soatChuyenKe(van: string, kho: { chuyen: readonly { sao: string;
 export function soatBaiKe(van: string, de: DeKeHan, v: DauVaoKeHan): LoiKe[] {
   // Model trả nguyên khối JSON của đường cũ thì cũng như chưa có câu trả lời
   if (van.trim().length < 60 || /^\s*(?:```|[{[])|"answer"\s*:/u.test(van)) return ['rong'];
-  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung), v.cauHoi, de.nguoiHoi, v.moc, de.nhacTet ?? ''].join('\n');
+  const biet = [...de.traLoi, ...de.chuyen.map((c) => c.cau), ...de.dauHieu, de.veNguoi ?? '', ...v.lichSu.map((t) => t.noiDung), v.cauHoi, de.nguoiHoi, v.moc, de.nhacTet ?? ''].join('\n');
   const loi = soatChuyenKe(van, { chuyen: de.chuyen, biet });
   // Tháng, ngày cụ thể mà đề không đưa là mốc model tự nghĩ ra
   const mocCua = (s: string) => [...s.matchAll(/(?<![\p{L}])tháng (\d{1,2})(?!\d)|(?<!\d)(\d{1,2}\/\d{1,2})(?!\d)/giu)].map((m) => m[1] ?? m[2]);
@@ -206,7 +209,8 @@ function ganLop(van: string, de: DeKeHan, daNoi: string): string {
   const cu = [...daNoi.matchAll(/(\p{Lu}\p{L}+ \p{Lu}\p{L}+) (?:lại |còn |cũng )?(?:mang )?(?:thêm )?(Hóa \p{L}+) của (năm \d{4}|vận \d+[-–]\d+ tuổi)/gu)]
     .map((m) => ({ sao: m[1], hoa: m[2], cau: `${m[1]} mang ${m[2]} của ${m[3]},` }))
     .filter((x, i, ds) => !de.chuyen.some((c) => c.sao === x.sao && c.hoa === x.hoa) && ds.every((y, j) => j === i || y.sao !== x.sao || y.hoa !== x.hoa || (y.cau === x.cau && j > i)));
-  const cho = [...de.chuyen, ...cu]
+  const them = de.chuyen.flatMap((c) => (c.them ? [{ sao: c.sao, hoa: c.them, cau: `${c.sao} mang ${c.them} của năm ${/Năm (\d{4})/u.exec(c.cau)?.[1]},` }] : []));
+  const cho = [...de.chuyen, ...them, ...cu]
     .map((c) => ({ c, vi: ra.search(new RegExp(`${c.sao} (?:lại |còn |cũng )?(?:mang )?(?:thêm )?${c.hoa}`, 'u')) }))
     .filter((x) => x.vi >= 0)
     .sort((a, b) => a.vi - b.vi);
@@ -253,7 +257,7 @@ export function chuotBaiKe(van: string, de: DeKeHan, moc?: string, daNoi = ''): 
   for (const c of de.chuyen) {
     const cung = CUNG_CUA_NHOM[c.nhom];
     const cua = new RegExp(`cung ${cung} của (vận|năm|tháng)(?![\\p{L}])`, 'u').exec(c.cau)?.[1];
-    if (cua) ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(nằm ngay |nằm ở |nằm tại )?cung ${cung}(?![\\p{L}])( của)?`, 'u'), (m, dau: string, nam?: string, san?: string) => (san || dau.endsWith('lợi cho ') ? m : `${dau}${nam ? 'rơi vào ' : ''}cung ${cung} của ${cua}`));
+    if (cua) ra = ra.replace(new RegExp(`(${c.sao}[^.;:]{0,60}?)(nằm ngay |nằm ở |nằm tại )?cung ${cung}(?![\\p{L}])( của| gốc)?`, 'u'), (m, dau: string, nam?: string, san?: string) => (san || dau.endsWith('lợi cho ') ? m : `${dau}${nam ? 'rơi vào ' : ''}cung ${cung} của ${cua}`));
   }
   ra = giuChieu(ra, de);
   ra = ganLop(ra, de, daNoi);
@@ -293,6 +297,31 @@ export function chipKeHan(de: DeKeHan, v: DauVaoKeHan, namNay: number): string[]
 
 const saoTrongCau = (cau: string) => Object.keys(NET_CHINH_TINH).filter((s) => cau.includes(s));
 
+/** Điều sổ lỗi cần biết về lượt này */
+export function canhSoLoi(de: DeKeHan, v: DauVaoKeHan): CanhLoi {
+  return {
+    ...(v.cap === 'nam' && !v.cacQuang && !v.quet ? { nam: v.namXem } : {}),
+    tongQuan: !!de.nhieuChuyen && (v.cacChuyen?.length ?? 0) >= 4,
+    coHan: !de.hoiVi && de.chuyen.some((c) => c.lop !== 'goc'),
+    coDauHieu: DAU_HIEU_NAM.test(de.traLoi.join('\n')),
+    daNoi: v.lichSu.filter((t) => t.vaiTro === 'tro-ly').map((t) => t.noiDung).join('\n'),
+  };
+}
+
+const DAU_HIEU_NAM = /tiểu hạn|lưu niên|(?<!\p{L})Lưu \p{Lu}/iu;
+
+/** Tổng quan mà model bỏ mất dòng tiểu hạn, sao lưu: đặt lại câu của đề ngay sau câu kết luận, khỏi gọi lại */
+export function vaTongQuan(van: string, de: DeKeHan, canh: CanhLoi): string {
+  const cu = timLoiCu(van, canh);
+  // Bài sơ sài thì phải viết lại, chêm một câu vào chỉ che lỗi đi
+  if (!cu.includes('tong-quan-mot-yeu-to') || cu.includes('tong-quan-so-sai')) return van;
+  const dong = de.traLoi.find((d) => DAU_HIEU_NAM.test(d));
+  const cau = dong?.split(/(?<=[.!?])\s+/u).filter((c) => DAU_HIEU_NAM.test(c))[0];
+  if (!cau) return van;
+  const het = /[.!?](?=\s|$)/u.exec(van);
+  return het ? `${van.slice(0, het.index + 1)} ${cau}${van.slice(het.index + 1)}` : `${van} ${cau}`;
+}
+
 export async function chayKeHan(v: {
   dauVao: DauVaoKeHan;
   de?: DeKeHan;
@@ -310,6 +339,10 @@ export async function chayKeHan(v: {
   const vet: VetFocused = { lanGoi: 0, thuLai: null, loi: [], diemC: [], lan: [] };
   const loi = loiGoiKeHan(de, v.dauVao);
 
+  const canh = canhSoLoi(de, v.dauVao);
+  /** Bản đúng dữ kiện nhưng mắc lại lỗi cũ: giữ để không bao giờ mất câu trả lời */
+  let tam: { van: string; loi: string[] } | null = null;
+  let nhac = '';
   let van = '';
   let provider = '';
   let model = '';
@@ -319,19 +352,31 @@ export async function chayKeHan(v: {
     const t0 = Date.now();
     vet.lanGoi += 1;
     try {
-      const kq = await goi({ ...loi, maxTokens: MAX_TOKENS_KE, hanMs }, undefined, Math.max(hanMs, 1));
+      const kq = await goi({ ...loi, user: loi.user + nhac, maxTokens: MAX_TOKENS_KE, hanMs }, undefined, Math.max(hanMs, 1));
       const lan: LanGoiVet = { stt: k + 1, viec: k ? 'viet-lai' : 'viet', ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
       vet.lan.push(lan);
       ({ provider, model } = kq);
-      const bai = chuotBaiKe(kq.text, de, v.dauVao.quet || v.dauVao.cacQuang ? undefined : v.dauVao.moc, v.dauVao.lichSu.filter((t) => t.vaiTro === 'tro-ly').map((t) => t.noiDung).join('\n'));
+      const bai = vaTongQuan(noiCanCu(chuotBaiKe(kq.text, de, v.dauVao.quet || v.dauVao.cacQuang ? undefined : v.dauVao.moc, v.dauVao.lichSu.filter((t) => t.vaiTro === 'tro-ly').map((t) => t.noiDung).join('\n')), de.chuyen), de, canh);
       const sai = soatBaiKe(bai, de, v.dauVao);
-      if (sai.length) vet.thuLai = [vet.thuLai, ...sai].filter(Boolean).join(',');
-      else van = bai;
+      if (sai.length) {
+        vet.thuLai = [vet.thuLai, ...sai].filter(Boolean).join(',');
+        continue;
+      }
+      const cu = timLoiCu(bai, canh);
+      if (!tam || cu.length < tam.loi.length) tam = { van: bai, loi: cu };
+      const nang = cu.filter((m) => CAN_VIET_LAI.has(m));
+      if (!nang.length || k > 0) van = tam.van;
+      else {
+        vet.thuLai = [vet.thuLai, ...nang.map((m) => `cu-${m}`)].filter(Boolean).join(',');
+        nhac = `\n\nBản vừa viết bị lỗi: ${SO_LOI.filter((l) => nang.includes(l.ma)).map((l) => l.loi).join('; ')}. Viết lại cho khỏi lỗi ấy.`;
+      }
     } catch (e) {
       if (e instanceof VuotNganSachError) throw e;
       vet.thuLai = [vet.thuLai, 'goi-hong'].filter(Boolean).join(',');
     }
   }
+  if (!van && tam) van = tam.van;
+  if (tam && van === tam.van && tam.loi.length) vet.loiCu = tam.loi;
   if (!van) {
     van = baiGhepSan(de);
     vet.ghepSan = true;

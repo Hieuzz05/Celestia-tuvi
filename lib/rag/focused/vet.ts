@@ -44,6 +44,7 @@ export function kiemDuyetFocused(v: {
     lan: readonly LanGoiVet[];
     suaMa?: readonly string[];
     suaCau?: { nhan: number; bo: number };
+    loiCu?: readonly string[];
   };
   phienBan: string;
 }): KetQuaKiemDuyet {
@@ -53,7 +54,10 @@ export function kiemDuyetFocused(v: {
   return {
     dat: Boolean(v.van) && con.length === 0,
     // Còn lỗi mà vẫn có văn = lỗi dùng chữ được trả kèm; không có văn = lượt báo lỗi, đã hoàn lượt
-    loi: con.map((ma) => ({ ma, mucDo: v.van ? 'canh-bao' : 'chan', moTa: '' })),
+    loi: [
+      ...con.map((ma) => ({ ma, mucDo: v.van ? ('canh-bao' as const) : ('chan' as const), moTa: '' })),
+      ...(v.vet.loiCu ?? []).map((ma) => ({ ma: `cu-${ma}`, mucDo: 'canh-bao' as const, moTa: '' })),
+    ],
     phuSong: v.claims.length ? v.claims.filter((c) => c.evidenceIds.length > 0).length / v.claims.length : 0,
     phienBan: v.phienBan,
     soLanGoi: v.vet.lanGoi,

@@ -233,3 +233,6 @@ Tách từ `AGENTS.md` (27/09/2026) để không nạp vào mọi lượt. Đọ
 - Câu dữ kiện máy in ra phải tự qua được bộ soát của mình, không thì câu trả lời đúng bị báo sai.
 - Thêm cách cục mới thì thêm tên vào `TEN_CACH_CUC`. Một luật chấm dùng ở hai nơi thì gom về một hàm trước khi sửa.
 - Đổi chủ ngữ của một câu kể SỰ VIỆC ("có người ốm") sang người thân là gán bệnh, gán nợ cho họ.
+
+- **Lỗi lời Celes chủ dự án chỉ ra: thêm mục vào `lib/rag/so-loi.ts` TRƯỚC khi sửa** (câu sai viết lại bằng ví dụ trung tính, câu đúng,
+  hàm bắt lỗi). Sổ này chạy ở cả lượt thật, CI (`scripts/test-so-loi.ts`) và máy chấm. Sửa mỗi prompt là lỗi quay lại.
