@@ -211,7 +211,7 @@ export async function goiVoiFallback(
       }
       // Lượt chạy thử / đo (script đặt AI_NHAN=test) ghi riêng dòng "<model>@test" — tách chi phí
       // test khỏi chi phí người dùng thật trong ai_usage_logs (26/09/2026: test ~70% lượng dùng một ngày)
-      if (demOday) await ghiNhanSuDung(m.provider, nhanLog() ? `${m.model}@${nhanLog()}` : m.model, kq.tokensIn ?? 0, kq.tokensOut ?? 0, false, { dem: kq.tokensDem, nghi: kq.tokensNghi });
+      if (demOday) await ghiNhanSuDung(m.provider, nhanLog() ? `${m.model}@${nhanLog()}` : m.model, kq.tokensIn ?? 0, kq.tokensOut ?? 0, false, { viec: req.viec, dem: kq.tokensDem, nghi: kq.tokensNghi });
       return { ...kq, daThuHong };
     } catch (e) {
       if (e instanceof AiRetryableError) {

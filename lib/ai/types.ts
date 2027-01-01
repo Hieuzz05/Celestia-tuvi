@@ -18,6 +18,29 @@ export interface ModelConfig {
   nhan?: string;
 }
 
+/**
+ * Tên việc của một lời gọi, để sổ token biết tiền đi vào đâu (CELES-123). Từ vựng ĐÓNG: chỉ nhãn cố định,
+ * không bao giờ là chữ của người dùng.
+ */
+export const VIEC_AI = [
+  'hoi-dap',
+  'hoi-dap-viet-lai',
+  'hoi-dap-sua-cau',
+  'hieu-cau-hoi',
+  'luan-sau',
+  'luan-sau-sua-cau',
+  'luan-sau-buc-tranh',
+  'luan-sau-tom-lai',
+  'the-ngan',
+  'bang-linh-vuc',
+  'bai-dai',
+  'ban-doc-sau',
+  'hanh-trinh',
+  'ket-noi',
+  'sua-chua',
+] as const;
+export type ViecAi = (typeof VIEC_AI)[number];
+
 export interface ChatRequest {
   system: string;
   user: string;
@@ -55,6 +78,8 @@ export interface ChatRequest {
    * kịp chạy (CELES-102). Chuỗi dự phòng tự trừ phần đã dùng trước khi gọi model kế.
    */
   hanMs?: number;
+  /** Việc đang làm, chỉ để ghi sổ token. Không gửi cho nhà cung cấp, không đổi cách gọi. */
+  viec?: ViecAi;
 }
 
 export interface ChatResult {

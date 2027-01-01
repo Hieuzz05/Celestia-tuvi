@@ -58,7 +58,7 @@ Chỉ trả JSON: {"tomLai": "…"}`;
   const user = vao.cau.map((c, i) => `CÂU ${i + 1}: ${c.cauHoi}\n${c.luanGiai}`).join('\n\n');
 
   for (let lan = 0; lan < 2; lan++) {
-    const kq = await goiVoiFallback({ system, user, maxTokens: 1200, temperature: 0.4 }, undefined, 40_000);
+    const kq = await goiVoiFallback({ viec: 'luan-sau-tom-lai', system, user, maxTokens: 1200, temperature: 0.4 }, undefined, 40_000);
     const o = docObjectJson(kq.text) as { tomLai?: unknown } | null;
     const tomLai = typeof o?.tomLai === 'string' ? o.tomLai.replace(/\r/g, '').trim() : '';
     if (!tomLai) continue;

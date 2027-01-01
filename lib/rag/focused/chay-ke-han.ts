@@ -344,7 +344,7 @@ export async function chayKeHan(v: {
     const t0 = Date.now();
     vet.lanGoi += 1;
     try {
-      const kq = await goi({ ...loi, user: loi.user + nhac, maxTokens: MAX_TOKENS_KE, hanMs }, undefined, Math.max(hanMs, 1));
+      const kq = await goi({ ...loi, viec: k ? 'hoi-dap-viet-lai' : 'hoi-dap', user: loi.user + nhac, maxTokens: MAX_TOKENS_KE, hanMs }, undefined, Math.max(hanMs, 1));
       const lan: LanGoiVet = { stt: k + 1, viec: k ? 'viet-lai' : 'viet', ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
       vet.lan.push(lan);
       ({ provider, model } = kq);

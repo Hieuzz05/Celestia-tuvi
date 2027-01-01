@@ -537,7 +537,7 @@ ${phamViChuyenSau(q)}`
   const goiTho = async (u: string, sys = system, cacheKey = `v3:${q.id}`) => {
     soLanGoi += 1;
     const trongHan = Math.max(16_000, Math.min(vao.nganSachMs ?? 55_000, (vao.hanChot ?? Infinity) - Date.now()));
-    const kq = await goiVoiFallback({ system: sys, user: u, maxTokens: 6000, cacheKey }, undefined, trongHan);
+    const kq = await goiVoiFallback({ viec: 'luan-sau', system: sys, user: u, maxTokens: 6000, cacheKey }, undefined, trongHan);
     model = `${kq.provider}/${kq.model}`;
     token.vao += kq.tokensIn ?? 0;
     token.ra += kq.tokensOut ?? 0;
@@ -601,7 +601,7 @@ ${phamViChuyenSau(q)}`
     try {
       const trongHan = Math.max(12_000, Math.min(vao.nganSachMs ?? 55_000, (vao.hanChot ?? Infinity) - Date.now()));
       const kq = await goiVoiFallback(
-        { system, user: `${userViet}\n\n${nhacSuaCucBo(cauLoi, loi)}`, maxTokens: 900, cacheKey: `v3:${q.id}` },
+        { viec: 'luan-sau-sua-cau', system, user: `${userViet}\n\n${nhacSuaCucBo(cauLoi, loi)}`, maxTokens: 900, cacheKey: `v3:${q.id}` },
         undefined,
         trongHan
       );

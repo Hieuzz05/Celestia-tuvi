@@ -209,7 +209,7 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
     .filter(Boolean)
     .join('\n\n');
 
-  const kq = await goiVoiFallback({ system, user: userNoiBat, maxTokens: 1200 });
+  const kq = await goiVoiFallback({ viec: 'the-ngan', system, user: userNoiBat, maxTokens: 1200 });
   const tho = docObjectJson(kq.text);
   if (!tho) return null;
 

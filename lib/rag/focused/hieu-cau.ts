@@ -311,7 +311,7 @@ nguoi-hoi        người dùng nói lá số đang mở là của chính họ (
 khong-lien-quan  câu không trả lời câu hỏi lại: một câu hỏi mới, kể cả câu hỏi về chính người dùng (vd "Năm nay tiền bạc tôi thế nào?")`;
     const user = `Câu hỏi gốc: "${cho.cauHoiGoc.slice(0, 300)}"\nCeles hỏi lại: "${cauVanRieng(nn)}"\nNgười dùng vừa gõ: "${cau.slice(0, 300)}"`;
     const kq = await Promise.race([
-      goiVoiFallback({ system, user, maxTokens: 60 }),
+      goiVoiFallback({ viec: 'hieu-cau-hoi', system, user, maxTokens: 60 }),
       new Promise<null>((r) => setTimeout(() => r(null), HAN_CHO_MS)),
     ]);
     const chu = kq?.text.trim().toLowerCase() ?? '';

@@ -287,7 +287,7 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
   let sua: Record<string, string> = {};
   try {
     const kq = await goiVoiFallback(
-      { system, user: danhSach, maxTokens: 1200, temperature: 0.3 },
+      { viec: 'sua-chua', system, user: danhSach, maxTokens: 1200, temperature: 0.3 },
       undefined
     );
     const tho = docObjectJson(kq.text);
@@ -425,7 +425,7 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code:
   const sua = new Map<number, string>();
   try {
     const kq = await (tuyChon?.goi ?? goiVoiFallback)(
-      { system, user: danhSach, maxTokens: 900, temperature: 0.3 },
+      { viec: 'sua-chua', system, user: danhSach, maxTokens: 900, temperature: 0.3 },
       undefined,
       tuyChon?.nganSachMs
     );

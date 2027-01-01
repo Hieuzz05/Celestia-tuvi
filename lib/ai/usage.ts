@@ -1,5 +1,5 @@
 import { taoSupabaseAdmin } from '@/lib/supabase/admin';
-import type { ProviderId } from './types';
+import type { ProviderId, ViecAi } from './types';
 
 /**
  * Hạn mức MIỄN PHÍ ước tính mỗi ngày, dùng để cảnh báo và chủ động bỏ qua model
@@ -95,7 +95,44 @@ export async function ghiNhanSuDungBatBuoc(
 /** Hàm ghi v2 (có token đệm / suy nghĩ) đã có trên DB chưa — null = chưa biết */
 let hamV2: boolean | null = null;
 
+/** Hàm ghi theo việc đã có trên DB chưa — null = chưa biết (supabase/va-token-theo-viec.sql) */
+let hamTheoViec: boolean | null = null;
+
+/** Sổ token theo việc (CELES-123). Hỏng hay thiếu hàm thì bỏ qua, không đụng tới câu trả lời. */
+async function ghiTokenTheoViec(
+  viec: ViecAi, provider: string, model: string, tokensVao: number, tokensRa: number, them: { dem?: number; nghi?: number },
+): Promise<void> {
+  const supabase = taoSupabaseAdmin();
+  if (!supabase || hamTheoViec === false) return;
+  try {
+    const { error } = await supabase.rpc('ghi_token_theo_viec', {
+      p_viec: viec, p_provider: provider, p_model: model, p_tokens_vao: tokensVao, p_tokens_ra: tokensRa,
+      p_tokens_dem: them.dem ?? 0, p_tokens_nghi: them.nghi ?? 0,
+    });
+    if (!error) hamTheoViec = true;
+    else if (error.code === 'PGRST202' || /could not find the function/i.test(error.message)) hamTheoViec = false;
+    else console.warn('[usage] Không ghi được token theo việc:', error.message);
+  } catch (e) {
+    console.warn('[usage] Không ghi được token theo việc:', e instanceof Error ? e.message : e);
+  }
+}
+
+/** Ghi cả hai sổ cùng lúc: tổng theo model (canh hạn mức) và theo việc (biết tiền đi vào đâu). */
 export async function ghiNhanSuDung(
+  provider: string,
+  model: string,
+  tokensVao = 0,
+  tokensRa = 0,
+  laLoi = false,
+  them: { dem?: number; nghi?: number; viec?: ViecAi } = {}
+): Promise<void> {
+  await Promise.all([
+    ghiTongTheoModel(provider, model, tokensVao, tokensRa, laLoi, them),
+    !laLoi && them.viec ? ghiTokenTheoViec(them.viec, provider, model, tokensVao, tokensRa, them) : undefined,
+  ]);
+}
+
+async function ghiTongTheoModel(
   provider: string,
   model: string,
   tokensVao = 0,
@@ -135,6 +172,55 @@ export async function ghiNhanSuDung(
   } catch (e) {
     console.warn('[usage] Không ghi được nhật ký:', e instanceof Error ? e.message : e);
   }
+}
+
+export interface DongTheoViec {
+  viec: string;
+  soGoi: number;
+  tokensVao: number;
+  tokensRa: number;
+  tokensDem: number;
+}
+
+/** Token cộng theo việc trong vài ngày gần đây, việc tốn nhiều nhất trước. Bỏ dòng lượt thử ("<model>@<nhãn>"). */
+export async function tokenTheoViec(soNgay = 30): Promise<DongTheoViec[]> {
+  const supabase = taoSupabaseAdmin();
+  if (!supabase) return [];
+  try {
+    const tu = new Date(Date.now() - soNgay * 86400_000).toISOString().slice(0, 10);
+    const { data, error } = await supabase
+      .from('ai_token_theo_viec')
+      .select('viec, model, so_goi, tokens_vao, tokens_ra, tokens_dem')
+      .gte('ngay', tu);
+    if (error || !data) return [];
+    return gopTheoViec(data as DongTheoViecTho[]);
+  } catch {
+    return [];
+  }
+}
+
+export interface DongTheoViecTho {
+  viec: string;
+  model: string;
+  so_goi: number;
+  tokens_vao: number;
+  tokens_ra: number;
+  tokens_dem: number;
+}
+
+/** Hàm thuần để kiểm không cần database */
+export function gopTheoViec(data: DongTheoViecTho[]): DongTheoViec[] {
+  const gop = new Map<string, DongTheoViec>();
+  for (const d of data) {
+    if (d.model.includes('@')) continue;
+    const o = gop.get(d.viec) ?? { viec: d.viec, soGoi: 0, tokensVao: 0, tokensRa: 0, tokensDem: 0 };
+    o.soGoi += d.so_goi;
+    o.tokensVao += d.tokens_vao;
+    o.tokensRa += d.tokens_ra;
+    o.tokensDem += d.tokens_dem;
+    gop.set(d.viec, o);
+  }
+  return [...gop.values()].sort((a, b) => b.tokensVao + b.tokensRa - (a.tokensVao + a.tokensRa));
 }
 
 /** Số lượt gọi thành công hôm nay theo từng provider */
