@@ -16,7 +16,6 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Bài luận sâu không còn kể "các sách ghi…"; tài liệu mời người dùng thử (CELES-121, CELES-53) | `viec/bo-nhac-sach` | `lib/rag/so-loi.ts`, `lib/rag/v3/` | 01/01 |
 
 ## Đang vướng — đừng đụng vào
 
@@ -28,6 +27,7 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Bài luận sâu không còn kể "các sách ghi…"; hỏi hạn nhanh hơn khoảng 3 giây; tra lại được sách theo tên sao (CELES-121, CELES-53, CELES-128, CEL-024, CEL-179, CEL-211) | `5a09138` | 01/01 |
 | **ĐÃ GỘP MAIN** Sổ token AI theo từng việc, xem ở trang quản trị (CELES-123, CEL-034) | `1e3f120` | 01/01 |
 | **ĐÃ GỘP MAIN** Luận giải chuyên sâu đọc đủ cung Thân, cung yếu, cung chiếu về hạn, lưu niên đại vận (CELES-122, CEL-179) | `bbec5c7` | 01/01 |
 | **ĐÃ GỘP MAIN** Góp ý kèm câu hỏi khi người dùng đồng ý, tin báo khi AI hỏng, bỏ lời hứa giới hạn lá số (CELES-125, CEL-195) | `bbec5c7` | 01/01 |
