@@ -209,7 +209,7 @@ export async function luanKetNoi(vao: DauVaoKetNoi): Promise<KetQuaKetNoi> {
   // câu, cộng phần tóm tắt và phần trả lời câu hỏi riêng. Cắt ngân sách token là
   // JSON đứt giữa chừng, và triệu chứng hiện ra dưới dạng "model trả sai cấu
   // trúc" — một thông báo dẫn người sửa đi nhầm hướng.
-  const goi = await goiVoiFallback({ system, user, maxTokens: 8000 });
+  const goi = await goiVoiFallback({ viec: 'ket-noi', system, user, maxTokens: 8000 });
   const tho = docJson(goi.text);
   if (!tho?.dangChuY?.noiDung) {
     // Kèm đầu và cuối phần model trả về: cụt ở cuối là hết token, hỏng ở đầu là

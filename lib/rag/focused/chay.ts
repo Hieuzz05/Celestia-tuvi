@@ -109,7 +109,7 @@ export async function chayFocused(v: {
     const hanMs = Math.max(conLai(), 1);
     vet.lanGoi += 1;
     const t0 = Date.now();
-    const kq = await goi({ ...req, hanMs }, undefined, hanMs);
+    const kq = await goi({ ...req, viec: viec === 'viet' ? 'hoi-dap' : `hoi-dap-${viec}`, hanMs }, undefined, hanMs);
     const lan: LanGoiVet = { stt: vet.lan.length + 1, viec, ms: Date.now() - t0, tokVao: kq.tokensIn, tokRa: kq.tokensOut, loi: [] };
     vet.lan.push(lan);
     return { kq, lan };

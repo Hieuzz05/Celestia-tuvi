@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { ViecAi } from '@/lib/ai/types';
 
 interface DongNhatKy {
   ngay: string;
@@ -12,11 +13,38 @@ interface DongNhatKy {
   tokensRa: number;
 }
 
+interface DongTheoViec {
+  viec: string;
+  soGoi: number;
+  tokensVao: number;
+  tokensRa: number;
+  tokensDem: number;
+}
+
 interface DuLieu {
   homNay: Record<string, number>;
   hanMuc: Record<string, number | null>;
   nhatKy: DongNhatKy[];
+  theoViec?: DongTheoViec[];
 }
+
+const TEN_VIEC: Record<ViecAi, string> = {
+  'hoi-dap': 'Hỏi Celes',
+  'hoi-dap-viet-lai': 'Hỏi Celes, viết lại',
+  'hoi-dap-sua-cau': 'Hỏi Celes, sửa câu',
+  'hieu-cau-hoi': 'Hiểu câu hỏi',
+  'luan-sau': 'Luận giải chuyên sâu',
+  'luan-sau-sua-cau': 'Luận giải chuyên sâu, sửa câu',
+  'luan-sau-buc-tranh': 'Luận giải chuyên sâu, bức tranh chung',
+  'luan-sau-tom-lai': 'Luận giải chuyên sâu, tóm lại',
+  'the-ngan': 'Điểm nổi bật và thẻ ngắn',
+  'bang-linh-vuc': 'Bảng lĩnh vực',
+  'bai-dai': 'Bài dài',
+  'ban-doc-sau': 'Bản đọc sâu',
+  'hanh-trinh': 'Mốc Hành trình',
+  'ket-noi': 'Kết nối',
+  'sua-chua': 'Sửa câu chung',
+};
 
 export function NhatKySuDung() {
   const [duLieu, setDuLieu] = useState<DuLieu | null>(null);
@@ -97,6 +125,29 @@ export function NhatKySuDung() {
           );
         })}
       </div>
+
+      {!!duLieu.theoViec?.length && (
+        <div className="flex flex-col">
+          <h3 className="subheading mb-[8px]">Token theo từng việc, 30 ngày</h3>
+          <div
+            className="grid grid-cols-[1fr_auto_auto_auto] gap-x-[16px] gap-y-[8px] text-[13px]"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            <span>Việc</span>
+            <span className="text-right">Lượt</span>
+            <span className="text-right">Token vào</span>
+            <span className="text-right">Token ra</span>
+            {duLieu.theoViec.map((d) => (
+              <div key={d.viec} className="contents">
+                <span style={{ color: 'var(--fg-body)' }}>{TEN_VIEC[d.viec as ViecAi] ?? d.viec}</span>
+                <span className="text-right tabular-nums">{d.soGoi.toLocaleString('vi')}</span>
+                <span className="text-right tabular-nums">{d.tokensVao.toLocaleString('vi')}</span>
+                <span className="text-right tabular-nums">{d.tokensRa.toLocaleString('vi')}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {coNhatKy && (
         <div className="flex flex-col">

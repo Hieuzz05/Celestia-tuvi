@@ -262,7 +262,7 @@ export async function luanBaiDai(vao: DauVaoBaiDai): Promise<KetQuaBaiDai> {
    * `bang-linh-vuc` vốn đã để 8000 và không gặp lỗi này — đây là chỗ hai bề mặt
    * cùng một sản phẩm đặt hai ngân sách khác nhau mà không có lý do.
    */
-  const kq = await goiVoiFallback({ system: chuNguonLopHan(dungSystem(vao.chuDe), lopHanBat()), user: chuNguonLopHan(user, lopHanBat()), maxTokens: 8000 }, vao.uuTienModel);
+  const kq = await goiVoiFallback({ viec: 'bai-dai', system: chuNguonLopHan(dungSystem(vao.chuDe), lopHanBat()), user: chuNguonLopHan(user, lopHanBat()), maxTokens: 8000 }, vao.uuTienModel);
   const tho = docJson(kq.text);
 
   const phienBan = {

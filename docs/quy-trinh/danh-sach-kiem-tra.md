@@ -70,6 +70,7 @@ npx tsx scripts/test-hop-dong-focused.ts # CEL-186 v2: 30 flow người / ý / t
 npx tsx scripts/test-hieu-cau.ts        # hiểu câu qua lượt: meta ký HMAC + ràng buộc, F### dựng lại đúng y, hỏi lại "lá số của ai", giải thích lượt trước — offline
 npx tsx scripts/test-fallback-giu-nguyen.ts # fallback.ts (vùng Chung): không đặt biến eval thì chọn model y như bản trước CEL-186 — offline
 npx tsx scripts/test-ngan-sach-thu.ts # X1: trần token/ngày, cấm trả phí, ghi lỗi và restart vẫn chặn; T-04 ngoại lệ có phí hẹp (đủ biến + ghim + trần) — HTTP/DB giả
+npx tsx scripts/test-token-theo-viec.ts # sổ token theo việc (CELES-123): mọi chỗ gọi model khai việc, tham số khớp hàm SQL, gộp số bỏ lượt thử
 npx tsx scripts/test-han-goi-model.ts # Hạn cứng mỗi lần gọi model (`hanMs`): phần đầu không về, thân treo, thân đứt đều thành lỗi mạng đúng hạn; model kế chỉ còn phần dư; không truyền thì y như cũ — HTTP giả
 npx tsx scripts/test-moi-truong-dem.ts  # đệm AI tách theo môi trường: production giữ khoá cũ, Preview/local có tiền tố, cấu hình chỉ production ghi — offline
 npx tsx scripts/test-kiem-id-cel.ts     # hàm so ID CEL giữa nhánh / main / nhánh khác — offline

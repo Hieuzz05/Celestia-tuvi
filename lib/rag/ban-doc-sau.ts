@@ -554,7 +554,7 @@ ${khoiCachCuc}${khoiDaNoi}`,
   ]
     .filter(Boolean)
     .join('\n\n');
-  const kq = await goiVoiFallback({ system, user, maxTokens: 10000 });
+  const kq = await goiVoiFallback({ viec: 'ban-doc-sau', system, user, maxTokens: 10000 });
 
   const tho = docObjectJson(kq.text) as { muc?: ThoMuc[]; doanKhau?: unknown; cauBacCau?: unknown } | null;
   if (!tho || !Array.isArray(tho.muc)) {

@@ -48,7 +48,7 @@ Chỉ trả JSON: {"bucTranh": "…"}`;
   ].join('\n');
 
   for (let lan = 0; lan < 2; lan++) {
-    const kq = await goiVoiFallback({ system, user, maxTokens: 2200, temperature: 0.4 }, undefined, 45_000);
+    const kq = await goiVoiFallback({ viec: 'luan-sau-buc-tranh', system, user, maxTokens: 2200, temperature: 0.4 }, undefined, 45_000);
     const o = docObjectJson(kq.text) as { bucTranh?: unknown } | null;
     const bucTranh = typeof o?.bucTranh === 'string' ? o.bucTranh.replace(/\r/g, '').trim() : '';
     if (!bucTranh) continue;

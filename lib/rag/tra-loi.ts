@@ -561,7 +561,7 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
    * Hết chỗ giữa chừng thì JSON gãy, `docTraLoi` trả null, và đường lùi đổ
    * nguyên chuỗi JSON dở dang ra trước mặt người đọc.
    */
-  let kq = await goiVoiFallback({ system, user, maxTokens: 6000 });
+  let kq = await goiVoiFallback({ viec: 'hoi-dap', system, user, maxTokens: 6000 });
   let coCauTruc = docTraLoi(kq.text);
   /*
    * JSON gãy: thử lại NGUYÊN LƯỢT một lần, cùng cách `lib/rag/v3/index.ts` đã làm.
@@ -573,7 +573,7 @@ export async function traLoiCoCanCu(vao: DauVaoTraLoi): Promise<KetQuaTraLoi> {
    * đường lùi bên dưới xử theo đúng lý lẽ "thà có chữ".
    */
   if (!coCauTruc && laChuoiJson(kq.text)) {
-    kq = await goiVoiFallback({ system, user, maxTokens: 6000 });
+    kq = await goiVoiFallback({ viec: 'hoi-dap-viet-lai', system, user, maxTokens: 6000 });
     coCauTruc = docTraLoi(kq.text);
   }
   const doTreModel = Date.now() - truocModel;

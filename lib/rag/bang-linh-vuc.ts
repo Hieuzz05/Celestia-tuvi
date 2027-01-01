@@ -453,7 +453,7 @@ ${thanCu}`,
           provider: vao.epModel.provider,
           model: vao.epModel.model,
         }
-      : await goiVoiFallback(yeuCau);
+      : await goiVoiFallback({ viec: 'bang-linh-vuc', ...yeuCau });
     const tho = docObjectJson(r.text);
     const m = Array.isArray((tho as { linhVuc?: unknown } | null)?.linhVuc)
       ? ((tho as { linhVuc: unknown[] }).linhVuc as ThoKhoi[])

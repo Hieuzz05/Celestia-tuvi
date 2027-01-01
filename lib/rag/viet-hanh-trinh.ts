@@ -222,7 +222,7 @@ export async function sinhNhipHanhTrinh(vao: {
 }): Promise<{ noiDung: NhipHanhTrinh; provider: string; model: string; phienBan: Record<string, string> } | null> {
   const de = dungDeHanhTrinh(docQuang(vao.laSo, vao.cap, vao.namXem, vao.thangXem), vao.linhVuc);
   try {
-    const kq = await (vao.goi ?? goiVoiFallback)({ ...loiGoiHanhTrinh(de), maxTokens: de.linhVuc.length ? 4800 : 2000 });
+    const kq = await (vao.goi ?? goiVoiFallback)({ viec: 'hanh-trinh', ...loiGoiHanhTrinh(de), maxTokens: de.linhVuc.length ? 4800 : 2000 });
     const noiDung = docBaiHanhTrinh(kq.text, de);
     if (!noiDung) {
       console.warn('[nhip-hanh-trinh] bài model viết không dùng được, trang giữ chữ viết sẵn');

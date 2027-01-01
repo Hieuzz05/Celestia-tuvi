@@ -1118,7 +1118,7 @@ TRẢ VỀ DUY NHẤT MỘT OBJECT JSON, không rào code, không giải thích:
 {"chuDe": "...", "yDinh": "..."}`;
 
     const kq = await Promise.race([
-      goiVoiFallback({ system, user: vao.cauHoi.slice(0, 400), maxTokens: 60 }),
+      goiVoiFallback({ viec: 'hieu-cau-hoi', system, user: vao.cauHoi.slice(0, 400), maxTokens: 60 }),
       new Promise<null>((r) => setTimeout(() => r(null), HAN_CHO_MS)),
     ]);
     if (!kq) return theoLuat;

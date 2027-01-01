@@ -189,7 +189,7 @@ export async function phanLoaiFocused(cauHoi: string): Promise<PhanLoaiModel | n
     const { goiVoiFallback } = await import('@/lib/ai/fallback');
     let hen: ReturnType<typeof setTimeout> | undefined;
     const kq = await Promise.race([
-      goiVoiFallback({ system: SYSTEM_PHAN_LOAI_FOCUSED, user: cauHoi.slice(0, 400), maxTokens: 60 }),
+      goiVoiFallback({ viec: 'hieu-cau-hoi', system: SYSTEM_PHAN_LOAI_FOCUSED, user: cauHoi.slice(0, 400), maxTokens: 60 }),
       new Promise<null>((r) => {
         hen = setTimeout(() => r(null), HAN_CHO_MS);
       }),
