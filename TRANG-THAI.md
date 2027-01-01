@@ -16,11 +16,9 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Luận giải chuyên sâu: bổ sung dữ kiện cung Thân, sao làm mặt đời yếu, cung chiếu về hạn (CELES-122) | `viec/du-kien-luan-sau` | `lib/rag/v3/du-kien.ts` | 01/01 |
+| Claude (máy 1) | Luận giải chuyên sâu: nghĩa của sao theo đúng chuyện đang hỏi (CELES-121) | `viec/nghia-sao-theo-cung` | `lib/rag/nghia-theo-cung.ts`, `lib/rag/v3/du-kien.ts`, `lib/rag/focused/ke-goc.ts` | 01/01 |
 
 ## Đang vướng — đừng đụng vào
-
-- Claude (máy 1) đang thêm bảng `gop_y_luot` vào Supabase bằng `supabase/va-gop-y-luot.sql` (CELES-125, 01/01). Chỉ cộng thêm, xong là gỡ dòng này.
 
 | Chỗ nào | Vướng gì | Ai biết rõ |
 |---|---|---|
@@ -30,6 +28,8 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Luận giải chuyên sâu đọc đủ cung Thân, cung yếu, cung chiếu về hạn, lưu niên đại vận (CELES-122, CEL-179) | `bbec5c7` | 01/01 |
+| **ĐÃ GỘP MAIN** Góp ý kèm câu hỏi khi người dùng đồng ý, tin báo khi AI hỏng, bỏ lời hứa giới hạn lá số (CELES-125, CEL-195) | `bbec5c7` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes về một năm: căn cứ nối liền với ý, ghép Tứ Hoá với tiểu hạn, lưu niên đại vận, sao lưu thành một mạch; lỗi diễn đạt ghi vào `lib/rag/so-loi.ts` kèm bài kiểm để không lặp lại (CELES-127, CEL-211) | `33fcd3b` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes nhiều câu liền nhau thì giữ đúng năm, tháng và chuyện đang hỏi; hỏi tổng quan trả lời đủ các mặt; căn cứ nêu rõ Hoá của năm hay của vận (CELES-126, CEL-211) | `bff3b7f` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes và trang Hành trình đọc hạn bằng Tứ Hoá của tháng, năm và đại vận, kể bằng câu nói thường; có tiêu chí và bộ chấm lời văn (CELES-120, CEL-211) | `1458c77` | 31/12 |
