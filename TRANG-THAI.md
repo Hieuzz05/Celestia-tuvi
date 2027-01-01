@@ -16,18 +16,19 @@ chạy nên không cần nhánh, và để trên nhánh riêng thì máy kia kh�
 
 | Ai | Việc | Nhánh | Chạm vào tệp nào | Bắt đầu |
 |---|---|---|---|---|
-| Claude (máy 1) | Sổ token AI theo từng việc (CELES-123) | `viec/token-theo-viec` | `lib/ai/usage.ts`, `lib/ai/types.ts`, `components/NhatKySuDung.tsx`, `supabase/va-token-theo-viec.sql` | 01/01 |
+| Claude (máy 1) | Bài luận sâu không còn kể "các sách ghi…"; tài liệu mời người dùng thử (CELES-121, CELES-53) | `viec/bo-nhac-sach` | `lib/rag/so-loi.ts`, `lib/rag/v3/` | 01/01 |
 
 ## Đang vướng — đừng đụng vào
 
 | Chỗ nào | Vướng gì | Ai biết rõ |
 |---|---|---|
-| Cơ sở dữ liệu production | Sắp chạy `supabase/va-token-theo-viec.sql` (chỉ thêm một bảng + một hàm) | Claude (máy 1) |
+| (trống) | — | — |
 
 ## Vừa xong
 
 | Việc | Commit | Ngày |
 |---|---|---|
+| **ĐÃ GỘP MAIN** Sổ token AI theo từng việc, xem ở trang quản trị (CELES-123, CEL-034) | `1e3f120` | 01/01 |
 | **ĐÃ GỘP MAIN** Luận giải chuyên sâu đọc đủ cung Thân, cung yếu, cung chiếu về hạn, lưu niên đại vận (CELES-122, CEL-179) | `bbec5c7` | 01/01 |
 | **ĐÃ GỘP MAIN** Góp ý kèm câu hỏi khi người dùng đồng ý, tin báo khi AI hỏng, bỏ lời hứa giới hạn lá số (CELES-125, CEL-195) | `bbec5c7` | 01/01 |
 | **ĐÃ GỘP MAIN** Hỏi Celes về một năm: căn cứ nối liền với ý, ghép Tứ Hoá với tiểu hạn, lưu niên đại vận, sao lưu thành một mạch; lỗi diễn đạt ghi vào `lib/rag/so-loi.ts` kèm bài kiểm để không lặp lại (CELES-127, CEL-211) | `33fcd3b` | 01/01 |
