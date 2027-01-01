@@ -117,12 +117,18 @@ const NGUON_SACH = '(?:(?:các|những|một số|nhiều) )?(?:(?:đoạn|ngu�
 const SACH_NOI = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}(?: về [^,.;]{2,40}?)?|(?:các|những|nhiều) sách(?: về [^,.;]{2,40}?)?)(?: cũng| đều)* (?:nói|ghi|luận|viết|cho rằng|cho biết|cho thấy|nhắc)(?: rằng| là)? (?=\\p{L})`, 'giu');
 const SACH_NGHIENG = new RegExp(`(?<!\\p{L})(?:${NGUON_SACH}|các sách)(?: về ([^.;]{2,60}?))?((?: cũng| đều)* (?:nghiêng về|thiên về))`, 'giu');
 const SACH_KEM = new RegExp(` và ${NGUON_SACH}(?! (?:cũng|đều|nói|ghi|luận|viết|cho|về|nghiêng|thiên))|(?<=^|[.;,!?\\n] ?)(?:theo|trong) (?:${NGUON_SACH}|(?:các )?sách)(?: về [^,.;]{2,40}?)?, ?`, 'giu');
-const CO_NHAC_SACH = (van: string) => [SACH_NOI, SACH_NGHIENG, SACH_KEM].some((r) => van.search(r) >= 0);
+/** "Nguồn về Vũ Khúc … cho biết", ", còn cho rằng …": cùng lỗi kể mình đọc ở đâu, nhưng chữ "sách" đã rụng */
+const NGUON_TRO = /(?<!\p{L})(?:(?:các|những|một số|nhiều|đoạn) )?nguồn(?: về [^,.;]{2,40}?)?(?: cũng| đều)* (?:nói|ghi|luận|viết|cho rằng|cho biết|cho thấy|nhắc)(?: rằng| là)? (?=\p{L})|(?<=, còn )(?:cho rằng|ghi rằng|nói rằng) (?=\p{L})/giu;
+/** Celes xưng "mình", không xưng "tôi" */
+const XUNG_TOI = /(?<!\p{L})tôi (?=(?:đọc|thấy|nghiêng|hiểu|luận|xem|đánh giá|cho rằng|không thấy|chưa thấy)(?!\p{L}))/giu;
+const CO_NHAC_SACH = (van: string) => [SACH_NOI, SACH_NGHIENG, SACH_KEM, NGUON_TRO, XUNG_TOI].some((r) => van.search(r) >= 0);
 export function boNhacSach(van: string): string {
   if (!CO_NHAC_SACH(van)) return van;
   return van
     .replace(SACH_KEM, '')
     .replace(SACH_NOI, '')
+    .replace(NGUON_TRO, '')
+    .replace(XUNG_TOI, 'mình ')
     .replace(SACH_NGHIENG, (_, ve: string | undefined, duoi: string) => `${ve ? ve.replace(/ (?:ở|tại) cung này$/u, '').replace(/, (?=[^,]*$)/u, ' và ') : 'lá số'}${duoi}`)
     .replace(/(^|[.!?…]\s+|\n)(\p{Ll})/gu, (_, dau: string, chu: string) => dau + chu.toUpperCase());
 }
@@ -140,11 +146,15 @@ export const SO_LOI: LoiDaGap[] = [
       { van: 'Đây là điều được các dấu hiệu ở phần sức khỏe và nguồn tham khảo nhắc tới.' },
       { van: 'Theo sách cổ, Thiên Phủ hợp việc giữ kho.' },
       { van: 'Các sách về cung này cũng cho rằng Thiên Phủ thiên về no đủ.' },
+      { van: 'Nguồn về Vũ Khúc gặp Thiên Phủ cho biết hôn nhân thường chậm lại trước khi bền chặt.' },
+      { van: 'Chuyện cưới xin cần thời gian, nên tôi đọc thành xu hướng yêu lâu rồi mới ổn định.' },
+      { van: 'Bộ sao này làm mạnh các khúc quanh, còn cho rằng Tham Lang gặp Hỏa Tinh dễ tạo phú quý.' },
     ],
     dung: [
       { van: 'Bạn hợp việc quản ngân sách, viết sách hoặc làm chính sách. Nguồn tiền chính đến từ lương.' },
       { van: 'Bạn nên đọc sách ghi chép chi tiêu. Bạn hợp nghề viết sách nói về lịch sử.' },
       { van: 'Thiên Phủ ở cung Tài Bạch cho thấy bạn giữ được tiền. Nguồn thu nói chung đều đặn.' },
+      { van: 'Mình đọc lá số này thấy bạn hay nghĩ "tôi phải tự làm hết".' },
     ],
     bat: CO_NHAC_SACH,
     sua: boNhacSach,

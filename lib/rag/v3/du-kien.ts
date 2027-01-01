@@ -16,6 +16,7 @@ import { CHINH_TINH as DS_CHINH_TINH, TU_HOA } from '@/lib/tuvi/constants';
 import { KHUON, netNguoi, netSaoTheoChieu, taDuocNguoi } from '@/lib/tuvi/quick-read-noi-dung';
 import { nhanDangThucThe } from '../thuc-the';
 import { CHU_DE_V3, khongTheoNam, type CauHoiV3, type ChuDeV3 } from './khung';
+import { chieuQuang } from './chieu-quang';
 import { dongTrangThaiDuyen } from './trang-thai-duyen';
 
 /**
@@ -29,7 +30,7 @@ import { dongTrangThaiDuyen } from './trang-thai-duyen';
  * Mỗi dữ kiện mang mã F### để model trích khi dựng dàn ý; validator đối chiếu.
  */
 
-export const PHIEN_BAN_DU_KIEN_V3 = '2027.01.1';
+export const PHIEN_BAN_DU_KIEN_V3 = '2027.01.2';
 
 export interface DuKienV3 {
   id: string;
@@ -807,22 +808,33 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
       sao: [xungChieu, ...tamHop].flatMap((i) => laSo.cungs[i].sao.map((s) => s.ten)),
     };
   };
+  /*
+   * Chiều thuận hay khó của từng quãng, đọc từ hoá của vận / của năm, cùng phép với trang Hành trình (01/01/2027).
+   * Câu bản chất không hỏi quãng nào thuận nên không nhận. Câu hỏi cả đời (nhóm tổng quan, vận hạn) lấy chính cung
+   * hạn làm gốc, nên không suy mặt đời từ cung gốc; cung gốc của trẻ nhỏ không hợp tuổi cũng đọc cả quãng.
+   */
+  const hoiCaQuang = ['tong-quan', 'van-han', 'tinh-cach'].includes(q.chuDe);
+  const chieu10 = q.thoiDiem === 'khong' ? null : (nam: number, cap: 'giai-doan' | 'nam') =>
+    chieuQuang(laSo, cap, nam, goc && !hoiCaQuang && !q.ngangHang && hopTuoi(goc.tenCung) ? goc.tenCung : undefined);
+  const namCuaTuoi = (tuoi: number) => laSo.thongTin.amLich.nam + tuoi - 1;
   if (q.van.includes('dv')) {
     const dv = cungDaiVan(laSo, ta);
     if (dv?.daiVan) {
       const chieu = chieuVeHan(dv);
       const hoaHan = lopHanMoi && hoiThoiDiem(q) ? tuHoaDaiVan(laSo, ta) : [];
+      const huong = chieu10?.(namXem, 'giai-doan');
       const dongHoa = hoaHan.length ? ` Tứ hoá đại vận: ${hoaHan.map((h) => `${h.hoa} vào ${h.sao} (${h.tenCung})`).join('; ')}.` : '';
       them(
         'đại vận đang chạy',
-        `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (âm) chạy qua cung ${dv.tenCung} (${tomCung(dv)}). ${chieu.loi}${dongHoa}`,
-        [...dv.sao.map((s) => s.ten), ...chieu.sao, ...hoaHan.map((h) => h.sao)],
+        `Đại vận ${dv.daiVan.tuTuoi}–${dv.daiVan.denTuoi} tuổi (âm) chạy qua cung ${dv.tenCung} (${tomCung(dv)}). ${chieu.loi}${huong ? ` ${huong.loi}` : ''}${dongHoa}`,
+        [...dv.sao.map((s) => s.ten), ...chieu.sao, ...(huong?.sao ?? []), ...hoaHan.map((h) => h.sao)],
         dv.tenCung
       );
     }
   }
   if (q.van.includes('chuoi') || q.van.includes('diem')) {
     const diem = new Map(diemTungCung(laSo).map((d) => [d.cung, d]));
+    const saoChieu: string[] = [];
     const chuoi = [...laSo.cungs]
       .filter((c) => c.daiVan && c.daiVan.tuTuoi <= 85)
       .sort((a, b) => a.daiVan!.tuTuoi - b.daiVan!.tuTuoi)
@@ -830,9 +842,15 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
         const chinh = c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh';
         const hoa = c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten);
         const dang = ta >= c.daiVan!.tuTuoi && ta <= c.daiVan!.denTuoi ? ' ← ĐANG CHẠY' : '';
-        return `${c.daiVan!.tuTuoi}–${c.daiVan!.denTuoi}: cung ${c.tenCung} (${chinh}${hoa.length ? '; ' + hoa.join(', ') : ''}${c.coTuan ? '; Tuần' : ''}${c.coTriet ? '; Triệt' : ''}) — mặt đời ${LINH_VUC_CUNG[c.tenCung]}, nền cung: ${TEN_MUC[diem.get(c.tenCung)?.muc ?? 'Bình']}${dang}`;
+        const huong = q.van.includes('chuoi') ? chieu10?.(namCuaTuoi(c.daiVan!.tuTuoi), 'giai-doan') : undefined;
+        if (huong) saoChieu.push(...huong.sao);
+        return `${c.daiVan!.tuTuoi}–${c.daiVan!.denTuoi}: cung ${c.tenCung} (${chinh}${hoa.length ? '; ' + hoa.join(', ') : ''}${c.coTuan ? '; Tuần' : ''}${c.coTriet ? '; Triệt' : ''}) — mặt đời ${LINH_VUC_CUNG[c.tenCung]}, nền cung: ${TEN_MUC[diem.get(c.tenCung)?.muc ?? 'Bình']}${dang}${huong ? `. ${huong.loi}` : ''}`;
       });
-    if (q.van.includes('chuoi')) them('chuỗi đại vận (tuổi âm)', chuoi.join('\n'), laSo.cungs.flatMap((c) => c.sao.filter((s) => s.loai !== 'vong-sao').map((s) => s.ten)));
+    if (q.van.includes('chuoi')) them(
+        'chuỗi đại vận (tuổi âm)',
+        (chieu10 ? 'Chặng nào lên, chặng nào chững là theo câu "Nhìn chung"; nền cung chỉ cho biết chuyện ấy tới mạnh hay nhẹ.\n' : '') + chuoi.join('\n'),
+        [...laSo.cungs.flatMap((c) => c.sao.filter((s) => s.loai !== 'vong-sao').map((s) => s.ten)), ...saoChieu]
+      );
   }
   const phuNangCua = (c: Cung) => {
     const nang = c.sao.filter((s) => (s.loai === 'phu-tinh' || s.loai === 'vong-sao') && laSaoNang(s, saoChuDe)).map(tenSao);
@@ -856,14 +874,15 @@ export function dungDuKien(laSo: LaSo, q: CauHoiV3, namXem: number, thangXem = 1
     const luu = luuTinhTheoNam(nam)
       .map((s) => `${s.ten} ở ${laSo.cungs[s.chiIndex].tenCung}`)
       .join('; ');
+    const huong = chieu10?.(nam, 'nam');
     return {
       c,
       noiDung:
         `Năm ${nam} (${CAN[can]} ${CHI[mod(nam + 8, 12)]}, ${tuoiAm(laSo, nam)} tuổi âm): tiểu hạn tại cung ${c.tenCung} ` +
-        `(${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? '; ' + c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ') : ''}${phuNangCua(c)}). ${chieu.loi} ${noi}` +
+        `(${c.sao.filter((s) => s.loai === 'chinh-tinh').map(tenSao).join(', ') || 'không có chính tinh'}${c.sao.some((s) => s.loai === 'tu-hoa') ? '; ' + c.sao.filter((s) => s.loai === 'tu-hoa').map((s) => s.ten).join(', ') : ''}${phuNangCua(c)}). ${huong ? `${huong.loi} ` : ''}${chieu.loi} ${noi}` +
         `Lưu tứ hóa theo can năm: ${luuHoa.map(nghiaHoa).join('; ')}. ` +
         `Lưu tinh: ${luu}. Nghĩa: Thái Tuế — ${KHUON.vi.netPhuTinh['Thái Tuế'] ?? ''}.`,
-      sao: [...c.sao.map((s) => s.ten), ...chieu.sao, ...(cungLuu?.sao.map((s) => s.ten) ?? []), loc, quyen, khoa, ky, 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ', 'Thái Tuế', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Thiên Mã', 'Thiên Khốc', 'Thiên Hư'],
+      sao: [...c.sao.map((s) => s.ten), ...chieu.sao, ...(huong?.sao ?? []), ...(cungLuu?.sao.map((s) => s.ten) ?? []), loc, quyen, khoa, ky, 'Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ', 'Thái Tuế', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Thiên Mã', 'Thiên Khốc', 'Thiên Hư'],
     };
   };
   if (q.van.includes('th')) {

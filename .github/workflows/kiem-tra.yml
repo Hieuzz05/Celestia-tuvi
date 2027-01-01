@@ -83,6 +83,10 @@ jobs:
         run: npx tsx scripts/test-nghia-sao-hoa.ts
       - name: De ke chuyen han - khong nhan noi bo, moi cau la cau noi
         run: npx tsx scripts/test-ke-han.ts
+      - name: Chuyen sau va Hanh trinh noi cung mot chieu
+        run: npx tsx scripts/test-chieu-chuyen-sau.ts
+      - name: Ket noi - bai con nguyen khi tai lai trang
+        run: npx tsx scripts/test-ket-noi-phien.ts
       - name: Kể chuyện lá số gốc (đúng cung, đúng nguồn, không lọt nhãn)
         run: npx tsx scripts/test-ke-goc.ts
       - name: Hoi tiep trong mot doan hoi thoai (CEL-211)

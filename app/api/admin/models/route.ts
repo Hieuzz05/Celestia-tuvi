@@ -121,13 +121,17 @@ export async function POST(req: Request) {
     .limit(1)
     .maybeSingle();
 
-  const { error } = await supabase.from('ai_model_configs').insert({
-    provider: body.provider,
-    model,
-    api_key_ma: apiKeyMa,
-    uu_tien: (cuoi?.uu_tien ?? -1) + 1,
-    ghi_chu: body.ghiChu?.trim() || null,
-  });
+  const { data: moi, error } = await supabase
+    .from('ai_model_configs')
+    .insert({
+      provider: body.provider,
+      model,
+      api_key_ma: apiKeyMa,
+      uu_tien: (cuoi?.uu_tien ?? -1) + 1,
+      ghi_chu: body.ghiChu?.trim() || null,
+    })
+    .select('id')
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json(
@@ -142,7 +146,7 @@ export async function POST(req: Request) {
   }
 
   await ghiNhatKyQuanTri('them-model', 'ai_model_config', `${body.provider}/${model}`, cong.actor);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, id: moi?.id ?? null });
 }
 
 /** Sửa một dòng: key, bật/tắt, ghi chú, tên model */

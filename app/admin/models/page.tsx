@@ -84,7 +84,7 @@ export default function TrangModel() {
     });
   }, []);
 
-  async function goi(cach: string, than?: unknown, truyVan = '') {
+  async function goi(cach: string, than?: unknown, truyVan = ''): Promise<false | { id?: string | null }> {
     setThongBao(null);
     const res = await fetch(`/api/admin/models${truyVan}`, {
       method: cach,
@@ -97,7 +97,7 @@ export default function TrangModel() {
       return false;
     }
     await tai();
-    return true;
+    return j;
   }
 
   /** Chuyển sang thứ tự mới: hiện ngay rồi mới gọi máy chủ */
@@ -288,7 +288,11 @@ export default function TrangModel() {
               {suaKey === x.id && (
                 <DoiKey
                   onLuu={async (key) => {
-                    if (await goi('PATCH', { id: x.id, apiKey: key })) setSuaKey(null);
+                    if (await goi('PATCH', { id: x.id, apiKey: key })) {
+                      setSuaKey(null);
+                      // Khoá dán sai chỉ lộ ra khi có người hỏi; thử ngay thì biết ngay
+                      void thu(x.id);
+                    }
                   }}
                   onBoKey={async () => {
                     if (await goi('PATCH', { id: x.id, boKey: true })) setSuaKey(null);
@@ -317,7 +321,10 @@ export default function TrangModel() {
         <ThemModel
           provider={d?.provider ?? []}
           onXong={async (than) => {
-            if (await goi('POST', than)) setMoThem(false);
+            const moi = await goi('POST', than);
+            if (!moi) return;
+            setMoThem(false);
+            if (moi.id) void thu(moi.id);
           }}
           onHuy={() => setMoThem(false)}
         />
