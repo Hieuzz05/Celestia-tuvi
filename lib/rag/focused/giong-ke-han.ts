@@ -39,7 +39,7 @@ export const MAU_KE: MauKe[] = [
     nhom: 'tinh',
     kieu: 'the-nao',
     hoi: 'Sang năm vợ chồng mình thế nào?',
-    dap: 'Sang năm hai vợ chồng dễ chịu với nhau hơn. Thái Âm mang Hóa Lộc của năm 2027 nằm ngay cung Phu Thê, năm như vậy hay có một việc chung để cùng lo, như sửa nhà hay gom tiền. Thứ dễ sinh chuyện là lời nói: Cự Môn mang Hóa Kỵ chiếu sang, một câu lỡ miệng có thể bị nhắc lại tới tận tháng sau. Cãi xong thường chẳng ai nhớ vì sao cãi, chỉ nhớ ai nói câu cuối.',
+    dap: 'Sang năm hai vợ chồng dễ chịu với nhau hơn. Thái Âm mang Hóa Lộc của năm 2027 nằm ngay cung Phu Thê, năm như vậy hay có một việc chung để cùng lo, như sửa nhà hay gom tiền. Tiểu hạn năm 2027 cũng đi vào cung Phu Thê gốc, nên cả năm bạn để tâm tới chuyện này nhiều nhất. Thứ dễ sinh chuyện là lời nói: Cự Môn mang Hóa Kỵ chiếu sang, một câu lỡ miệng có thể bị nhắc lại tới tận tháng sau. Cãi xong thường chẳng ai nhớ vì sao cãi, chỉ nhớ ai nói câu cuối.',
   },
   {
     nhom: 'khoe',
@@ -57,7 +57,7 @@ export const MAU_KE: MauKe[] = [
     nhom: 'viec',
     kieu: 'the-nao',
     hoi: 'Năm tới công việc của mình có khá hơn không?',
-    dap: 'Có, công việc năm tới khá hơn. Thiên Đồng mang Hóa Quyền của năm nằm ngay cung Quan Lộc, bạn được giao một việc có tên mình trên đó chứ không chỉ làm giúp người khác. Thiên Lương lại mang Hóa Khoa của cả vận mười năm, nên mấy năm này lúc nào bí cũng có người đi trước chỉ cho cách làm. Cơ hội tăng trách nhiệm, đúng vậy, và đôi khi trông nó rất giống thêm việc.',
+    dap: 'Có, công việc năm tới khá hơn. Thiên Đồng mang Hóa Quyền của năm nằm ngay cung Quan Lộc, bạn được giao một việc có tên mình trên đó chứ không chỉ làm giúp người khác. Lưu Thiên Mã đứng ở cung Quan Lộc gốc, nên việc ấy phải đi lại nhiều, mà đi thì có kết quả. Thiên Lương lại mang Hóa Khoa của cả vận mười năm, nên mấy năm này lúc nào bí cũng có người đi trước chỉ cho cách làm. Cơ hội tăng trách nhiệm, đúng vậy, và đôi khi trông nó rất giống thêm việc.',
   },
   {
     nhom: 'nha',
@@ -106,7 +106,7 @@ export const MAU_NHIEU_CHUYEN: MauKe[] = [
     nhom: 'chung',
     kieu: 'the-nao',
     hoi: 'Xem giúp mình cả năm sau, đủ mọi chuyện nhé',
-    dap: 'Năm sau bạn dễ chịu nhất ở chuyện tiền, còn mệt nhất là chỗ làm.\nCông việc thì Thái Dương mang Hóa Kỵ của năm, rơi đúng vào cung Quan Lộc, nên sếp dễ hỏi lại những việc bạn đã làm xong. Báo cáo nào cũng nên có một bản gửi qua thư.\nTiền lại vào đều. Thái Âm mang Hóa Lộc nằm ngay cung Tài Bạch, tiền dành dụm được nhiều hơn năm nay.\nNếu bạn đang có người yêu thì hai người ít cãi nhau, nhưng cũng ít nói chuyện, vì bạn về tới nhà là hết hơi rồi.\nBố mẹ thì năm sau không có chuyện gì lớn phải lo.',
+    dap: 'Năm sau bạn dễ chịu nhất ở chuyện tiền, còn mệt nhất là chỗ làm. Tiểu hạn năm sau đi vào cung Quan Lộc gốc, nên công việc cũng là chuyện chiếm nhiều tâm trí bạn nhất.\nỞ chỗ làm, sếp dễ hỏi lại những việc bạn đã làm xong. Thái Dương là sao của cấp trên, năm sau mang Hóa Kỵ rơi đúng vào cung Quan Lộc, nên công của bạn dễ bị ghi thiếu. Báo cáo nào cũng nên có một bản gửi qua thư.\nTiền lại vào đều. Thái Âm là sao của tích góp, mang Hóa Lộc nằm ngay cung Tài Bạch, nên khoản nhỏ gom lại thành khoản lớn. Lưu Lộc Tồn cũng đứng ở đó, tiền bạn để dành được là giữ được.\nNếu bạn đang có người yêu thì hai người ít cãi nhau, chỉ là bạn bận nên hay lỡ hẹn.\nBố mẹ thì năm sau không có chuyện gì lớn phải lo.',
   },
 ];
 

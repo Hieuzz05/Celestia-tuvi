@@ -462,7 +462,7 @@ export function dungDeKeGoc(v: VaoKeGoc): { de: DeKeHan & { mau: MauKe[]; chip: 
   const chip = [`Năm nay ${v.hoiNamNay[nhom]} thế nào?`, ...v.keBen[nhom].map((n) => CHIP_GOC[n])].filter((x) => !daHoi.has(x)).slice(0, 3);
   return {
     de: {
-      nhom, ma: [], phia: bac < 2 ? 1 : bac > 2 ? -1 : 0, traLoi, chuyen, veNguoi, nhacTet: null, noiTiep: v.lichSu.length > 0, hoiVi: false,
+      nhom, ma: [], phia: bac < 2 ? 1 : bac > 2 ? -1 : 0, traLoi, chuyen, dauHieu: [], veNguoi, nhacTet: null, noiTiep: v.lichSu.length > 0, hoiVi: false,
       nguoiHoi: `${gioiTinh}, ${tuoi} tuổi (tuổi ta)`, chip,
       mau: MAU_KE_GOC.filter((m) => m.nhom !== nhom).slice(0, 2),
     },

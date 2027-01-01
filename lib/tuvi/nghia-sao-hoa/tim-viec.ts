@@ -51,7 +51,7 @@ export const VIEC_LUC_TIM_VIEC: Record<TenHoa, Record<string, string>> = {
     'Cự Môn': 'phỏng vấn dễ lỡ lời, hoặc chỗ cũ nói ra nói vào làm chỗ mới ngại',
     'Thiên Cơ': 'bạn tính tới tính lui giữa mấy hướng, đổi ý liên tục mà chưa chốt được chỗ nào',
     'Văn Khúc': 'có nơi hứa miệng nhận bạn rồi thôi, chưa ký giấy thì chưa chắc',
-    'Thiên Đồng': 'tìm việc uể oải, có người mời chỗ hay mà chần chừ nên lỡ',
+    'Thiên Đồng': 'tìm việc uể oải, có người mời chỗ hay mà chần chừ rồi lỡ',
     'Văn Xương': 'hồ sơ dễ có lỗi: nhầm số, nhầm hạn nộp, thiếu giấy tờ, phải làm lại',
     'Vũ Khúc': 'lương người ta trả thấp hơn mức bạn cần, hoặc chỗ định nhận bạn lại cắt ngân sách',
     'Tham Lang': 'nhắm nhiều chỗ một lúc nên không chỗ nào tới nơi, hoặc mất một chỗ vì người khác giành trước',

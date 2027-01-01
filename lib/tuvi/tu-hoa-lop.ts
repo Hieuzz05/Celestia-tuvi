@@ -300,10 +300,28 @@ export function chonChuyen(d: DocCung, toiDa = 3): ChamGom[] {
   return [...dau.slice(0, toiDa - kem.length), ...kem].sort((a, b) => (a === dau[0] ? -1 : b === dau[0] ? 1 : b.diem - a.diem));
 }
 
+/**
+ * Hoá của riêng năm rơi vào cung đang hỏi TRÊN BÀN CỦA NĂM. Bàn của vận vẫn quyết mức (Tinh thành tập 2, dòng 212);
+ * chỗ này chỉ cho biết năm nay khác các năm khác ở đâu (tập 1, dòng 9108), nên không đụng tới `ma`.
+ */
+export function hoaRiengNam(b: BanLop, cung: TenCungLop): ChamGom[] {
+  const chi = viTriCung(b, 'nam', cung);
+  if (chi === null) return [];
+  return b.hoa
+    .filter((h) => h.lop === 'nam')
+    .flatMap((h) => {
+      const quanHe = quanHeVoi(h.chiIndex, chi);
+      if (quanHe !== 'ngay-cung' && quanHe !== 'doi-cung') return [];
+      const chinh: Cham = { ...h, ban: 'nam', quanHe, diem: DO_NANG[quanHe][h.hoa === 'Hóa Kỵ' ? 'ky' : 'khac'] };
+      return [{ ...h, diem: chinh.diem, chinh, moi: [chinh] }];
+    })
+    .sort((x, y) => Number(x.chinh.quanHe !== 'ngay-cung') - Number(y.chinh.quanHe !== 'ngay-cung') || y.diem - x.diem);
+}
+
 /** Sao mang hai hoá khác nhau ở hai lớp của quãng đang hỏi: tập 1 dòng 850 dặn phải để ý riêng */
 export function saoHaiHoa(b: BanLop, cap: CapHoi): { sao: string; chiIndex: number; tren: HoaLop; duoi: HoaLop }[] {
   const [tren, duoi]: [Lop, Lop] = cap === 'thang' ? ['nam', 'thang'] : cap === 'nam' ? ['dai-van', 'nam'] : ['goc', 'dai-van'];
   return b.hoa
     .filter((h) => h.lop === duoi)
-    .flatMap((d) => b.hoa.filter((t) => t.lop === tren && t.sao === d.sao).map((t) => ({ sao: d.sao, chiIndex: d.chiIndex, tren: t, duoi: d })));
+    .flatMap((d) => b.hoa.filter((t) => t.lop === tren && t.sao === d.sao && t.hoa !== d.hoa).map((t) => ({ sao: d.sao, chiIndex: d.chiIndex, tren: t, duoi: d })));
 }

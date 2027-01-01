@@ -15,6 +15,8 @@ export type { NhomChuyen, ChuyenSaoHoa, DongSach } from './kieu';
 export { TRA_LOI, cauTraLoi } from './tra-loi';
 export { TRA_LOI_KHAC } from './tra-loi-khac';
 export { VIEC_LUC_TIM_VIEC } from './tim-viec';
+export { saoCoi, SAO_COI } from './sao-lo-gi';
+export { cauCapGoc, cauCapHoa, CAP_HOA } from './cap-hoa';
 
 export const KHO: KhoChuyen = {
   'Hóa Lộc': CHUYEN_LOC,

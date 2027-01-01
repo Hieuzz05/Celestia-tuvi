@@ -461,6 +461,20 @@ export function cungTieuHan(laSo: LaSo, tuoiAm: number): number {
   return mod12(khoi + (tuoiAm - 1) * chieu);
 }
 
+/**
+ * Cung lưu niên đại vận ở một tuổi âm (Tử Vi khảo luận, dòng 494 và 500). Năm đầu vận ở ngay cung đại vận, năm thứ hai
+ * sang cung đối, năm thứ ba lùi một cung, năm thứ tư về lại cung đối, từ năm thứ năm đi tiếp mỗi năm một cung theo chiều
+ * của đại vận. Chưa vào vận đầu thì chưa có.
+ */
+export function cungLuuDaiVan(laSo: LaSo, tuoiAm: number): number | null {
+  const c = cungDaiVan(laSo, tuoiAm);
+  if (!c?.daiVan) return null;
+  const chieu = (laSo.canNamIndex % 2 === 0) === (laSo.thongTin.gioiTinh === 'nam') ? 1 : -1;
+  const nam = tuoiAm - c.daiVan.tuTuoi;
+  if (nam === 0) return c.chiIndex;
+  return mod12(c.chiIndex + 6 + chieu * (nam === 2 ? -1 : Math.max(0, nam - 3)));
+}
+
 /** Cung đại vận đang cai quản tại một tuổi âm nhất định */
 export function cungDaiVan(laSo: LaSo, tuoiAm: number): Cung | undefined {
   return laSo.cungs.find(
