@@ -138,10 +138,14 @@ async function chay() {
 
   const tet = { ...v, cap: 'nam' as const, cuaSo: undefined, moc: 'năm nay', namXem: 2027, chuaTet: true };
   const deTet = dungDeKeHan(tet)!;
-  const nhac = 'Năm Đinh Mùi qua Tết mới bắt đầu';
-  // Model đọc lời nhắc này trong đề thì suy ra "qua Tết mới sáng hơn", một điều lá số không nói. Mã tự nối vào cuối bài
-  kiem('từ 1/1 tới Tết: lời nhắc không nằm trong đề, bài ghép sẵn vẫn có', !loiGoiKeHan(deTet, tet).user.includes(nhac) && baiGhepSan(deTet).includes(nhac));
-  kiem('model quên lời nhắc Tết thì mã thêm vào', chuotBaiKe('Năm nay việc đổi nhiều.', deTet).includes(nhac) && chuotBaiKe('Qua Tết mới tính.', deTet) === 'Qua Tết mới tính.');
+  const nhac = 'Mình tính năm 2027 từ sau Tết';
+  const coNhac = (van: string) => van.includes(nhac) || van.includes(', tính từ sau Tết, ');
+  // Model đọc lời nhắc này trong đề thì suy ra "qua Tết mới sáng hơn", một điều lá số không nói. Mã tự gài vào chỗ gọi tên năm, hoặc thêm một câu trước câu hỏi lại
+  kiem('từ 1/1 tới Tết: lời nhắc không nằm trong đề, bài ghép sẵn vẫn có', !loiGoiKeHan(deTet, tet).user.includes(nhac) && coNhac(baiGhepSan(deTet)));
+  kiem('model quên lời nhắc Tết thì mã thêm vào', chuotBaiKe('Năm nay việc đổi nhiều.', deTet) === 'Năm nay, tính từ sau Tết, việc đổi nhiều.' && chuotBaiKe('Qua Tết mới tính.', deTet) === 'Qua Tết mới tính.');
+  const duoi = chuotBaiKe('Việc đổi nhiều. Bạn đang làm ở đâu?', deTet);
+  kiem('câu nhắc Tết đứng trước câu hỏi lại', duoi.includes(nhac) && duoi.endsWith('Bạn đang làm ở đâu?'), duoi);
+  kiem('"của năm nay" ở giữa câu thì không gài vào đó', chuotBaiKe('Hóa Lộc của năm nay chiếu sang cung Quan Lộc.', deTet).startsWith('Hóa Lộc của năm nay chiếu sang cung Quan Lộc. Mình'));
 
   for (const [ten, bai, ma] of [
     ['hứa chắc', `${san} Chắc chắn 100% bạn sẽ được.`, 'qua-chac'],

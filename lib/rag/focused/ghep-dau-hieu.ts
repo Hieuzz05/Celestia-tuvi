@@ -144,7 +144,25 @@ function trongCungHan(laSo: LaSo, b: BanLop, chi: number, daKe: readonly HoaDaKe
   return { cau: [p === 'do' ? `Ở đó có ${chinh.ten} sáng, nên chuyện này nhìn chung êm.` : `Ở đó ${chinh.ten} lại yếu, nên chuyện này dễ làm bạn mệt hơn mọi năm.`], hoa: [] };
 }
 
-const haDauCung = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/**
+ * Tiểu hạn ở cung khác vẫn kéo theo chuyện đang hỏi: nói kéo theo thế nào, thay vì "ngoài công việc bạn còn bận tâm nhiều về
+ * sức khoẻ" rồi bỏ đó. Ô trống là cặp cung trùng hoặc đối nhau, đã có câu riêng bên dưới.
+ */
+const KEO_THEO: Record<string, Partial<Record<'viec' | 'tien' | 'tinh' | 'khoe', string>>> = {
+  'Mệnh': { viec: 'bạn sẽ nghĩ lại xem việc đang làm có hợp mình không', tien: 'bạn dễ chi cho bản thân nhiều hơn', tinh: 'bạn cần thời gian riêng nhiều hơn, nên nói trước để người kia khỏi hiểu lầm', khoe: 'việc gì cũng tới tay bạn thì sức dễ hao, nhớ nghỉ' },
+  'Phụ Mẫu': { viec: 'lịch làm việc nên chừa chỗ cho việc nhà và cho lúc cấp trên đổi ý', tien: 'nên để riêng một khoản lo cho cha mẹ', tinh: 'ý cha mẹ dễ chen vào chuyện hai người' },
+  'Phúc Đức': { viec: 'lòng không yên thì làm gì cũng khó tập trung, nên giữ nhịp nghỉ ngơi', tinh: 'trong lòng có chuyện gì thì nói ra, đừng để người kia phải đoán', khoe: 'lo nghĩ nhiều thì giấc ngủ kém đi trước tiên' },
+  'Điền Trạch': { viec: 'sửa nhà, chuyển chỗ ở dễ lấn vào giờ làm', tien: 'sửa sang hay mua sắm cho nhà dễ lấy đi một khoản lớn', tinh: 'chỗ ở và tiền nhà là thứ hai người phải bàn nhiều', khoe: 'việc nhà dồn lại cũng làm bạn mệt' },
+  'Quan Lộc': { tien: 'tiền vào nhiều hay ít là theo việc làm', khoe: 'bạn dễ làm quá sức' },
+  'Nô Bộc': { viec: 'việc xong nhanh hay chậm còn tuỳ người làm cùng', tien: 'nên cẩn thận khi cho bạn bè vay hay góp vốn chung', tinh: 'bạn bè dễ góp lời vào chuyện hai người', khoe: 'hẹn hò, tiệc tùng nhiều thì dễ mất sức' },
+  'Thiên Di': { viec: 'việc sẽ hay phải đi lại, gặp người ngoài', tien: 'đi lại nhiều thì tốn thêm một khoản', tinh: 'bạn hay vắng mặt, phải chủ động giữ liên lạc', khoe: 'đi nhiều thì ăn ngủ dễ thất thường' },
+  'Tật Ách': { viec: 'nhận việc gì cũng nên chừa sức', tien: 'nên để sẵn một khoản khám chữa', tinh: 'người mệt thì dễ gắt, nói chuyện quan trọng nên chọn lúc khoẻ' },
+  'Tài Bạch': { viec: 'chọn việc gì bạn cũng sẽ cân xem được bao nhiêu tiền', tinh: 'tiền là chuyện hai người nên nói rõ với nhau', khoe: 'lo tiền nhiều thì dễ mất ngủ' },
+  'Tử Tức': { viec: 'giờ làm phải xếp theo con', tien: 'sẽ có thêm khoản chi cho con', tinh: 'hai người dễ dành hết thời gian cho con mà quên nhau', khoe: 'thức đêm hay chạy theo con thì bạn mệt trước' },
+  'Phu Thê': { tien: 'các khoản chi chung nên bàn trước với người kia', khoe: 'hai người căng nhau thì bạn dễ mất ngủ' },
+  'Huynh Đệ': { viec: 'anh chị em có việc là bạn phải bớt giờ làm ra giúp', tien: 'anh chị em dễ hỏi mượn hoặc nhờ góp', tinh: 'chuyện bên nhà dễ thành chuyện của hai người', khoe: 'lo cho người nhà quá thì quên mất mình' },
+};
+const MAT_KEO: Partial<Record<NhomChuyen, 'viec' | 'tien' | 'tinh' | 'khoe'>> = { viec: 'viec', hoc: 'viec', tien: 'tien', tinh: 'tinh', khoe: 'khoe' };
 
 function cauHan(laSo: LaSo, namXem: number, nhom: NhomChuyen | null, phia: PhiaKe, daKe: readonly HoaDaKe[]): { cau: string; cham: boolean; hoa: HoaDaKe[]; noi: string | null } {
   const b = dungBanLop(laSo, namXem);
@@ -155,14 +173,16 @@ function cauHan(laSo: LaSo, namXem: number, nhom: NhomChuyen | null, phia: PhiaK
   const hoi = nhom ? laSo.cungs.find((c) => c.tenCung === CUNG_CUA_NHOM[nhom])!.chiIndex : null;
   const trungVan = cungDaiVan(laSo, b.tuoiAm)?.chiIndex === tieu;
 
+  const keo = nhom && MAT_KEO[nhom] ? KEO_THEO[ten(tieu)]?.[MAT_KEO[nhom]!] : undefined;
+  const canhHan = `${NEU_CO[ten(tieu)] ?? ''}bạn còn bận tâm về ${chuyen(tieu)}${keo ? `, ${keo}` : ' nữa'}`;
   const cungVao = tieu === luu ? `Tiểu hạn và lưu niên đại vận năm ${namXem} cùng đi vào` : `Tiểu hạn năm ${namXem} đi vào`;
   const hai = luu !== null && luu !== tieu && (hoi === null || luu === hoi)
     ? `, còn lưu niên đại vận đi vào${luu === hoi ? ' đúng' : ''} cung ${ten(luu)} gốc nên ${chuyen(luu)} cũng nhiều chuyện hơn mọi năm` : '';
   // Hỏi chuyện khác thì tiểu hạn chỉ là một câu nhắc nối vào chuyện đang hỏi. Kể tiếp con cái ra sao cho người hỏi việc làm là lạc đề
   if (hoi !== null && hoi !== tieu && !doi(tieu, hoi)) {
     const nhac = hoi === luu
-      ? `Lưu niên đại vận năm ${namXem} đi đúng vào cung ${ten(luu)} gốc, nên ${chuyen(luu)} nhiều chuyện hơn mọi năm. Tiểu hạn thì đi vào cung ${ten(tieu)} gốc, nên ${NEU_CO[ten(tieu)] ?? ''}bạn còn bận tâm nhiều về ${chuyen(tieu)}.`
-      : `Ngoài ${chuyen(hoi)}, ${NEU_CO[ten(tieu)] ?? ''}trong năm bạn còn bận tâm nhiều về ${chuyen(tieu)}, vì ${haDauCung(cungVao)} cung ${ten(tieu)} gốc.`;
+      ? `Lưu niên đại vận năm ${namXem} đi đúng vào cung ${ten(luu)} gốc, nên ${chuyen(luu)} nhiều chuyện hơn mọi năm. Tiểu hạn thì đi vào cung ${ten(tieu)} gốc, nên ${canhHan}.`
+      : `${cungVao} cung ${ten(tieu)} gốc, nên ${canhHan}.`;
     return { noi: hoi === luu ? nhac.slice(0, nhac.indexOf('.') + 1) : null, cham: hoi === luu, cau: nhac, hoa: [] };
   }
   const cau = [

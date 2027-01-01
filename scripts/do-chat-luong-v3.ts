@@ -71,6 +71,8 @@ async function main() {
         soNguon: k.nguon.length, dat: k.dat, ms: k.ms, token: k.token,
       });
     console.log(`  ${nhom.padEnd(11)} ${ids.length} câu · ${Math.round((Date.now() - t0) / 1000)}s · đạt ${kq.filter((k) => k.dat).length}/${kq.length}`);
+    // Câu không đạt phải nói vì sao: lượt 01/01/2027 bốn câu trống là do trần tiền của lượt đo, suýt bị đọc thành lỗi sản phẩm
+    for (const k of kq) if (!k.dat) console.log(`    ${k.id} không đạt:`, k.loiConLai.filter((l) => l.chan).map((l) => `${l.ma}: ${l.moTa}`).join(' · ').slice(0, 300));
   };
 
   const chi = thamSo('chi') ? thamSo('chi').split(',') : null;

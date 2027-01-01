@@ -7,7 +7,6 @@
  */
 
 import { cungDaiVan, type LaSo } from '@/lib/tuvi/ansao';
-import { canChiCuaNam } from '@/lib/tuvi/bay-gio';
 import {
   chonChuyen,
   docCungTheoLop,
@@ -140,6 +139,8 @@ export interface DeKeHan {
   veNguoi: string | null;
   /** Câu nhắc năm mới qua Tết mới bắt đầu */
   nhacTet: string | null;
+  /** Năm mà câu nhắc Tết nói tới */
+  namTet?: number;
   noiTiep: boolean;
   /** Bài kể đủ nhiều chuyện, được dài hơn một câu hỏi thường */
   nhieuChuyen?: boolean;
@@ -729,17 +730,30 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
     hoaThem,
     // Tính người theo sao chính ở cung Mệnh là chuyện cả đời, không phải căn cứ của năm hay tháng đang hỏi
     veNguoi: null,
-    nhacTet: v.chuaTet && !daKe.includes('Tết') ? `Năm ${canChiCuaNam(v.namXem)} qua Tết mới bắt đầu, từ giờ tới đó vẫn còn trong năm cũ.` : null,
+    nhacTet: v.chuaTet && !daKe.includes('Tết') ? `Mình tính năm ${v.namXem} từ sau Tết, còn bây giờ vẫn là năm cũ.` : null,
+    namTet: v.namXem,
     noiTiep,
     hoiVi,
     nguoiHoi: `${v.gioiTinh}, năm ${v.namXem} là ${tuoi} tuổi (tuổi ta)${van}`,
   };
 }
 
+/**
+ * Nhắc năm âm bắt đầu từ Tết, thiếu là người hỏi tưởng năm mới tính từ 1/1. Gài vào chỗ gọi tên năm đầu tiên ("Năm 2027, tính từ
+ * sau Tết, ..."); bài không mở bằng tên năm thì mới thêm một câu riêng, và luôn đứng trước câu hỏi lại.
+ */
+export function chenTet(van: string, nhac: string | null | undefined, nam: number | undefined, ngan = ' '): string {
+  if (!nhac || van.includes('Tết')) return van;
+  const dau = new RegExp(`^((?:[^.!?\\n]*[.!?]\\s+)?(?:Năm (?:nay|sau|${nam ?? 'nay'})|Sang năm))(?:, | )(?=\\p{Ll})(?!(?:của|là|âm|thì|này|cũng|tới) )`, 'u');
+  if (dau.test(van)) return van.replace(dau, '$1, tính từ sau Tết, ');
+  const hoi = /\s+[^.!?…\n]*\?\s*$/u.exec(van);
+  return hoi && hoi.index > 0 ? `${van.slice(0, hoi.index)}${ngan}${nhac}${hoi[0]}` : `${van}${ngan}${nhac}`;
+}
+
 /** Bài do mã ghép khi model hỏng hoặc kể sai dữ kiện: kết quả trước, rồi chuyện */
 export function baiGhepSan(de: DeKeHan): string {
-  if (de.nhieuChuyen) return [...de.traLoi, ...(de.nhacTet ? [de.nhacTet] : [])].join('\n');
-  return [...de.traLoi, ...de.chuyen.slice(0, 2).map((c) => hoaDau(c.cau)), ...de.dauHieu, ...(de.nhacTet ? [de.nhacTet] : [])].join(' ');
+  if (de.nhieuChuyen) return chenTet(de.traLoi.join('\n'), de.nhacTet, de.namTet, '\n');
+  return chenTet([...de.traLoi, ...de.chuyen.slice(0, 2).map((c) => hoaDau(c.cau)), ...de.dauHieu].join(' '), de.nhacTet, de.namTet);
 }
 
 /** Lời gửi model: giọng và hai mẫu ở `system`, đề kể ở `user` */

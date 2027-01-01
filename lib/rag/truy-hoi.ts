@@ -6,6 +6,7 @@ import { tachTuKhoa } from './cum-tu-khoa';
 import { laSachTuHoa } from './nguon-tu-hoa';
 import type { ThucThe } from './thuc-the';
 import { taoTranTuKhoa, type TranTuKhoa } from './tran-tu-khoa';
+import { taoCong, taoDungChung } from './hang-doi-tra';
 import { chonDaDang, xepTheoUuTien } from './uu-tien-nguon';
 
 /**
@@ -150,6 +151,10 @@ function veUngVien(d: DongSql): DoanUngVien {
   };
 }
 
+/** Nhiều nhất 6 lượt chạm database cùng lúc, lượt trùng dùng chung kết quả (CELES-129, hang-doi-tra.ts) */
+const congDb = taoCong(6);
+const dungChungTuKhoa = taoDungChung<KetQuaTuKhoa>({ hanMs: 30 * 60 * 1000, tran: 200, dung: (k) => !k.error });
+
 /**
  * Nhánh từ khoá: tìm nguyên cụm cho tên riêng, từ lẻ cho phần còn lại.
  *
@@ -173,7 +178,9 @@ async function timTheoTuKhoa(
     tran.signal.aborted
       ? { data: null, error: { message: 'quá trần chờ, chỉ dùng nhánh vector' } }
       : { data: (r.data as DongSql[] | null) ?? null, error: r.error };
-  try {
+  const hoiDb = async (): Promise<KetQuaTuKhoa> => {
+    // Xếp hàng tới quá trần rồi thì thôi, nhường chỗ cho lượt khác
+    if (tran.signal.aborted) return ket({ data: null, error: null });
     const moi = await supabase
       .rpc('tim_kien_thuc_tu_khoa_cum', {
         cau_tu_le: tuLe,
@@ -197,6 +204,10 @@ async function timTheoTuKhoa(
         })
         .abortSignal(tran.signal)
     );
+  };
+  const khoa = JSON.stringify([tuLe, cum, cauHinh.soUngVienTuKhoa, cauHinh.hePhai ?? null, locThucThe]);
+  try {
+    return await dungChungTuKhoa(khoa, () => congDb(hoiDb));
   } catch (e) {
     // abortSignal thường trả lỗi trong { error }, nhưng phòng bản thư viện ném ra
     return ket({ data: null, error: { message: e instanceof Error ? e.message : String(e) } });
@@ -257,13 +268,15 @@ export async function truyHoi(
     return rong();
   }
 
-  const kqVector = await supabase.rpc('tim_kien_thuc_vector', {
-    vector_truy_van: vector,
-    so_luong: cauHinh.soUngVienVector + du,
-    nguong_toi_thieu: cauHinh.nguongVector,
-    loc_he_phai: cauHinh.hePhai ?? null,
-    loc_thuc_the: locThucThe,
-  });
+  const kqVector = await congDb(() =>
+    supabase.rpc('tim_kien_thuc_vector', {
+      vector_truy_van: vector,
+      so_luong: cauHinh.soUngVienVector + du,
+      nguong_toi_thieu: cauHinh.nguongVector,
+      loc_he_phai: cauHinh.hePhai ?? null,
+      loc_thuc_the: locThucThe,
+    })
+  );
 
   if (kqVector.error) {
     tran.don(true);
