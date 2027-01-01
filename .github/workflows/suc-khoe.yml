@@ -1,0 +1,22 @@
+# Báo cho chủ dự án khi Celes không trả lời được (CELES-125, 01/01/2027).
+# Bài thử model chạy trên Vercel lúc khoảng 01:00-02:00 UTC (app/api/cron/suc-khoe-ai). Lượt này chạy sau,
+# hỏi kết quả, khác "tot" thì đỏ, và GitHub tự gửi thư báo lượt chạy hỏng. Không cần khoá, không thêm dịch vụ.
+name: Suc khoe Celes
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  suc-khoe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hoi trang dang chay
+        run: |
+          kq=$(curl -sS --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors https://celestia-tuvi.vercel.app/api/suc-khoe || true)
+          echo "Tra ve: $kq"
+          echo "$kq" | grep -q '"tinhTrang":"tot"' || { echo "::error::Celes dang co van de AI. Xem chi tiet o trang quan tri."; exit 1; }

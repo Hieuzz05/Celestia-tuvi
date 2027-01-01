@@ -13,13 +13,16 @@ import type { DongPhanHoiAnToan } from '@/lib/rag/phan-hoi';
 interface DuLieu {
   nghiemLy: { muc_id: string; phien_ban: number; tao_luc: string }[];
   nghiemLyChuaCoBang: boolean;
+  guiKem: { ma: string; luc: string; lyDo: string; cauHoi: string; traLoi: string }[];
   phanHoi: { huuIch: number; khongDung: number; theoLyDo: Record<string, number>; ds: DongPhanHoiAnToan[] };
 }
 
 const NHAN_LY_DO: Record<string, string> = {
   'sai-thuc-te': 'Sai với thực tế',
   'sai-thoi-diem': 'Sai thời điểm',
+  'lac-cau-hoi': 'Không đúng điều mình hỏi',
   'qua-chung': 'Quá chung chung',
+  'kho-hieu': 'Khó hiểu, đọc lủng củng',
   'gio-sinh-chua-chac': 'Ngày/giờ sinh có thể chưa chính xác',
   khac: 'Khác',
   'khong-ro': 'Không rõ',
@@ -55,8 +58,8 @@ export default function TrangCanDuyet() {
         <Eyebrow className="mb-[10px]">QUẢN TRỊ · HÀNG CHỜ</Eyebrow>
         <h1 className="heading-sm">Cần duyệt</h1>
         <p className="body-sm mt-[12px]" style={mo}>
-          Nghiệm lý đang chờ ký và phản hồi &ldquo;chưa đúng&rdquo; của người dùng trong 30 ngày. Màn này không hiện câu
-          hỏi, câu trả lời hay danh tính người dùng.
+          Nghiệm lý đang chờ ký và phản hồi &ldquo;chưa đúng&rdquo; của người dùng trong 30 ngày. Màn này không hiện danh
+          tính người dùng; câu hỏi và câu trả lời chỉ hiện ở mục người dùng đã đồng ý gửi kèm.
         </p>
       </div>
 
@@ -109,6 +112,20 @@ export default function TrangCanDuyet() {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className="flex flex-col gap-[12px]">
+            <h2 className="text-[16px] font-semibold">Câu trả lời bị chê, người dùng đồng ý gửi kèm</h2>
+            {d.guiKem.length === 0 && <p className="text-[14px]" style={mo}>Chưa có lượt nào.</p>}
+            {d.guiKem.map((g) => (
+              <details key={g.ma + g.luc} className="border-t py-[8px] text-[14px]" style={st}>
+                <summary className="cursor-pointer">
+                  {NHAN_LY_DO[g.lyDo] ?? g.lyDo}: {g.cauHoi}
+                </summary>
+                <p className="mt-[8px] whitespace-pre-wrap">{g.traLoi}</p>
+                <p className="mt-[4px] text-[13px]" style={mo}>{g.ma} · {g.luc.slice(0, 16).replace('T', ' ')}</p>
+              </details>
+            ))}
           </section>
         </>
       )}

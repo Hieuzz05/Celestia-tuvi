@@ -22,7 +22,7 @@ const lenhDem = lenh.filter((l) => l.bang === 'noi_dung_ai');
 kiem('noi_dung_ai: đúng MỘT lệnh, và lệnh đó lọc be_mat = gioi-han-khach', lenhDem.length === 1 && lenhDem[0].loc?.be_mat === 'gioi-han-khach');
 kiem('noi_dung_ai: mọi lệnh trên bảng đệm chung đều có lọc be_mat', lenhDem.every((l) => !!l.loc?.be_mat));
 kiem(`gioi-han-khach: hạn ${HAN_LUU_GIOI_HAN_KHACH_NGAY} ngày`, ngayTruoc(lenhDem[0].truoc) === 2);
-for (const b of ['ai_requests', 'retrieval_runs'] as const) {
+for (const b of ['ai_requests', 'retrieval_runs', 'gop_y_luot'] as const) {
   const l = lenh.find((x) => x.bang === b);
   kiem(`${b}: hạn ${HAN_LUU_NHAT_KY_NGAY} ngày`, !!l && ngayTruoc(l.truoc) === 90);
 }

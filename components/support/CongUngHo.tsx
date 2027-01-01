@@ -125,8 +125,6 @@ export function CongUngHo({
             <p className="body-sm" style={{ color: 'var(--fg-muted)' }}>
               {dien(chu.moTa, {
                 tong: ch?.freeAskDailyLimit ?? 5,
-                soHoSoFree: ch?.profileLimitFree ?? 1,
-                soHoSoPlus: ch?.profileLimitSupporter ?? 5,
               })}
             </p>
 

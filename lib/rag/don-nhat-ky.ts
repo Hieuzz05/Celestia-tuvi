@@ -18,7 +18,7 @@ export const HAN_LUU_GIOI_HAN_KHACH_NGAY = 2;
 const NGAY_MS = 24 * 60 * 60 * 1000;
 
 export interface LenhXoa {
-  bang: 'ai_requests' | 'retrieval_runs' | 'noi_dung_ai' | 'su_kien' | 'su_co_ai';
+  bang: 'ai_requests' | 'gop_y_luot' | 'retrieval_runs' | 'noi_dung_ai' | 'su_kien' | 'su_co_ai';
   /** Chỉ dòng có cột thời gian TRƯỚC mốc này */
   truoc: string;
   /** Cột thời gian; mặc định tao_luc. su_kien và su_co_ai dùng cột `luc`. */
@@ -32,6 +32,8 @@ export function lenhDonNhatKy(bayGio: Date): LenhXoa[] {
   const moc = (ngay: number) => new Date(bayGio.getTime() - ngay * NGAY_MS).toISOString();
   return [
     { bang: 'ai_requests', truoc: moc(HAN_LUU_NHAT_KY_NGAY) },
+    // Câu hỏi người dùng tự chọn gửi kèm khi chê (CELES-125): màn hình hứa giữ 90 ngày
+    { bang: 'gop_y_luot', truoc: moc(HAN_LUU_NHAT_KY_NGAY) },
     { bang: 'retrieval_runs', truoc: moc(HAN_LUU_NHAT_KY_NGAY) },
     { bang: 'noi_dung_ai', truoc: moc(HAN_LUU_GIOI_HAN_KHACH_NGAY), loc: { be_mat: 'gioi-han-khach' } },
     // Phễu sự kiện và sự cố AI: chỉ cần xu hướng gần đây, gói miễn phí có trần dung lượng (rà soát 11/11, A7)

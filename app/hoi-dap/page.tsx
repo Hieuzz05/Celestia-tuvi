@@ -553,7 +553,7 @@ function TrangHoiDap() {
                       </div>
                     )}
 
-                    {m.requestId && <PhanHoiLuot key={m.requestId} requestId={m.requestId} />}
+                    {m.requestId && <PhanHoiLuot key={m.requestId} requestId={m.requestId} cauHoi={tinNhan[i - 1]?.vaiTro !== m.vaiTro ? tinNhan[i - 1]?.noiDung : undefined} traLoi={m.noiDung} />}
 
                     <CanCu canCu={m.canCu} />
                   </div>
