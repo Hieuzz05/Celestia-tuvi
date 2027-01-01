@@ -337,9 +337,8 @@ bao giờ vào vùng nội dung.
 | `/la-so` nhập | leaning-closer | form nhập (kể cả báo ngày sai) | đầu thẻ form | 80 / 64 |
 | `/la-so` chờ | thinking | `KHUNG_CHO_LA_SO`, hiện trễ 1s | màn chờ | 80 |
 | `/la-so` giữ lại | proud | bấm "Giữ lại" và lưu thành công | nổi góc dưới, 4s | 72 / 56 |
-| `/luan-giai` | reading · thinking | rỗng · đang tải | thẻ | 80 / 64 |
 | `/luan-giai/sau` | thinking · curious | lần tải đầu (trễ 3s) · HoiBoiCanh | trước bài · cạnh câu hỏi | 80 / 64 |
-| Cổng đăng nhập toàn trang (`/hoi-dap`, `/luan-giai`, `/luan-giai/sau`, Hành trình, chi tiết hạn, `/hop-tuoi`) | waving | chưa đăng nhập | trên tiêu đề cổng — MỘT bản `CongDangNhap toanTrang`, không dựng cổng riêng | 80 / 64 |
+| Cổng đăng nhập toàn trang (`/hoi-dap`, `/luan-giai/sau`, Hành trình, chi tiết hạn, `/hop-tuoi`) | waving | chưa đăng nhập | trên tiêu đề cổng — MỘT bản `CongDangNhap toanTrang`, không dựng cổng riêng | 80 / 64 |
 | Bức tranh lớn | thinking | lần tải đầu (trễ 3s), qua `DangDocV3` | trước bài | 80 / 64 |
 | Hành trình | moving | đầu trang (không ở nhánh cổng) | cạnh tiêu đề | 72 / 56 |
 | Chi tiết hạn | curious · thinking · concerned | chưa có lá số · đang tải (trễ 1s) · lỗi tải + nút thử lại | thẻ | 80 / 64 |
@@ -389,7 +388,7 @@ Mở khoá là quyết định của chủ dự án, không phải một dòng t
    - Màn chờ ngắn hoặc có thể dưới 1 giây (khung Suspense `/la-so`, chi tiết hạn đọc đệm,
      bài sâu đã đệm) → giữ chỗ từ đầu, ảnh hiện trễ bằng `.celes-tre` (mặc định 1s; bài sâu
      3s vì đệm trả trong ~0,4s). Chạy bằng CSS nên đúng cả với HTML tĩnh của Suspense.
-   - Màn chờ vốn dài rõ ràng (chat đang trả lời, sinh bài 15–45s ở `/luan-giai`, hợp tuổi
+   - Màn chờ vốn dài rõ ràng (chat đang trả lời, sinh bài ở `/luan-giai/sau`, hợp tuổi
      đang tính) → `thinking` hiện ngay, trễ chỉ làm người dùng tưởng treo.
    - Bấm "Lập lá số": lá số dựng tại máy, gần như tức thì → KHÔNG ép `thinking` chớp lên.
 3. **Không nhảy layout.** Ảnh có width/height thật; ảnh ẩn theo điều kiện dùng `invisible`

@@ -46,7 +46,17 @@ function ghiMeta(khoa: string | null, meta: unknown) {
   }
 }
 import { dien, useNgonNgu, useT } from '@/lib/i18n/context';
-import { QuayLai } from '@/components/QuayLai';
+import { QuayLai, themVe } from '@/components/QuayLai';
+
+/** Lối sang Luận giải mang theo lá số đang hỏi, để trang đích mở đúng chủ đề của đúng người */
+function kemLaSo(duong: string, form: ThongTinForm): string {
+  const { ngay, thang, nam } = tachNgaySinh(form.ngaySinh);
+  if (!duong.startsWith('/luan-giai?') || !ngay || !thang || !nam) return duong;
+  return themVe(
+    `${duong}&ngay=${ngay}&thang=${thang}&nam=${nam}&gio=${form.gio}&gt=${form.gioiTinh}&ten=${encodeURIComponent(form.hoTen ?? '')}`,
+    '/hoi-dap'
+  );
+}
 
 interface TinNhan {
   vaiTro: 'nguoi-dung' | 'tro-ly';
@@ -546,7 +556,7 @@ function TrangHoiDap() {
                     {i === tinNhan.length - 1 && !dangChay && !!m.loiDi?.length && (
                       <div className="flex flex-wrap gap-x-[16px] gap-y-[8px] pt-[2px]">
                         {m.loiDi.map((l) => (
-                          <Link key={l.duong} href={l.duong} className="link-text text-[13px]">
+                          <Link key={l.duong} href={kemLaSo(l.duong, form)} className="link-text text-[13px]">
                             {l.nhan}
                           </Link>
                         ))}
