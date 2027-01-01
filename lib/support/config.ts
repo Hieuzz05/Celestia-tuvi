@@ -53,6 +53,7 @@ export const CAU_HINH_UNG_HO = {
   minSupportAmount: so('MIN_SUPPORT_AMOUNT_VND', 10000),
   maxSupportAmount: so('MAX_SUPPORT_AMOUNT_VND', 5000000),
 
+  /** Chưa áp ở đâu, và giao diện KHÔNG hứa con số này: gói và giá do chủ dự án quyết (CELES-125). */
   profileLimitFree: so('FREE_PROFILE_LIMIT', 1),
   profileLimitSupporter: so('SUPPORTER_PROFILE_LIMIT', 5),
 
@@ -66,7 +67,6 @@ export type LyDoUngHo =
   | 'journey_detail'
   | 'connection_full'
   | 'long_report'
-  | 'profile_limit'
   | 'voluntary';
 
 const LY_DO_HOP_LE: LyDoUngHo[] = [
@@ -75,7 +75,6 @@ const LY_DO_HOP_LE: LyDoUngHo[] = [
   'journey_detail',
   'connection_full',
   'long_report',
-  'profile_limit',
   'voluntary',
 ];
 

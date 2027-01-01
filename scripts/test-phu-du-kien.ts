@@ -43,7 +43,7 @@ const nghiaTaiCung = (ten: string, c: Cung, che: string) => {
   return c.laCungThan ? [...nguoi, ...goc] : nguoi;
 };
 const coNghia = (noiDung: string, ten: string, c: Cung, che: string) =>
-  nghiaTaiCung(ten, c, che).some((n) => noiDung.includes(n.slice(0, 24))) && new RegExp(`${ten}( \\([^)]*\\))?: `).test(noiDung);
+  nghiaTaiCung(ten, c, noiDung.includes('KHÔNG tả bạn') ? 'chinh' : che).some((n) => noiDung.includes(n.slice(0, 24))) && new RegExp(`${ten}( \\([^)]*\\))?: `).test(noiDung);
 
 type Dem = { co: number; tong: number };
 const dem: Record<string, Dem> = {};
@@ -71,7 +71,7 @@ for (const laSo of dsLaSo) {
         cong(`${che} · có mặt · ${nhom}`, f.noiDung.includes(s.ten));
         const canNghia = che === 'chinh' ? true : che === 'xung' ? nhom !== 'sao nhẹ' : false;
         // Sao chỉ có lời kể chuyện xảy ra: ở cung người thân cố ý không cấp nghĩa, nên không tính vào độ phủ
-        const boNghia = che === 'chinh' && !!NGUOI_CUA_CUNG[c.tenCung] && !taDuocNguoi(s.ten);
+        const boNghia = (che === 'chinh' || f.noiDung.includes('KHÔNG tả bạn')) && !!NGUOI_CUA_CUNG[c.tenCung] && !taDuocNguoi(s.ten);
         if (canNghia && !boNghia && nghia(s.ten)) {
           // Chính tinh ở Mệnh / Thân-được-hỏi đi qua Nghĩa nền (manhCau), không qua "Tên: nét"
           const quaNen = che === 'chinh' && s.loai === 'chinh-tinh' && f.noiDung.includes('Nghĩa nền') && f.noiDung.includes(`${s.ten}: `);
@@ -102,7 +102,7 @@ for (const laSo of dsLaSo) {
       // Câu gọi Thân: trong danh sách cung, hoặc phụ trợ "Thân" / "Mệnh / Thân" của câu chuyên sâu
       const hoiThan =
         q.cung.includes('THAN') ||
-        (q.loai === 'chuyen-sau' && !!chuDeCua(q)?.phuTro.some((p) => p.cung.split('/').map((x) => x.trim()).includes('Thân')) && f.vaiTro.startsWith('phụ trợ'));
+        (q.loai === 'chuyen-sau' && !!chuDeCua(q)?.phuTro.some((p) => p.cung.split('/').map((x) => x.trim()).includes('Thân')));
       const duocNen = c.tenCung === 'Mệnh' || (c.laCungThan && hoiThan);
       if (!duocNen) {
         const dat = !f.noiDung.includes('Nghĩa nền');

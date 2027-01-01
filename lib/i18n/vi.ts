@@ -596,10 +596,13 @@ export const vi = {
       lyDo: {
         'sai-thuc-te': 'Sai với thực tế',
         'sai-thoi-diem': 'Sai thời điểm',
+        'lac-cau-hoi': 'Không đúng điều mình hỏi',
         'qua-chung': 'Quá chung chung',
+        'kho-hieu': 'Khó hiểu, đọc lủng củng',
         'gio-sinh-chua-chac': 'Ngày/giờ sinh có thể chưa chính xác',
         khac: 'Khác',
       },
+      guiKem: 'Gửi kèm câu hỏi và câu trả lời này để đội ngũ Celestia xem và sửa. Giữ tối đa 90 ngày.',
       camOn: 'Cảm ơn bạn. Celes đã ghi nhận.',
       loi: 'Chưa gửi được phản hồi. Bạn thử lại sau một chút.',
     },
@@ -794,11 +797,6 @@ export const vi = {
         moTa: 'Báo cáo chuyên sâu là bản đọc dài nhất Celes viết được cho một lá số. Nó nằm trong phần đã mở khi bạn còn lượt báo cáo.',
         cta: 'Tạo báo cáo chuyên sâu',
       },
-      profile_limit: {
-        tieuDe: 'Muốn giữ thêm lá số?',
-        moTa: 'Tài khoản miễn phí giữ được {soHoSoFree} lá số. Một lời ủng hộ nâng lên {soHoSoPlus} lá số trong thời gian Supporter còn hiệu lực.',
-        cta: 'Ủng hộ để thêm lá số',
-      },
       voluntary: {
         tieuDe: 'Nếu Celes đang hữu ích với bạn',
         moTa: 'Một lời ủng hộ giúp sản phẩm tiếp tục được cải thiện, và mở thêm chiều sâu cho chính trải nghiệm của bạn.',
@@ -879,7 +877,6 @@ export const vi = {
       journey_detail: 'Hành trình chi tiết',
       connection_full: 'Mối quan hệ',
       long_report: 'Báo cáo chuyên sâu',
-      profile_limit: 'Thêm lá số',
       voluntary: 'Tự nguyện',
     },
     lichSuTieuDe: 'Những lần bạn đã ủng hộ',

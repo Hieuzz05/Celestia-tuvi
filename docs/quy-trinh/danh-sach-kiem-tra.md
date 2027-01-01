@@ -43,6 +43,8 @@ npx tsx scripts/test-tat-nhan-tien.ts # công tắc nhận tiền (CELES-52): m�
 npx tsx scripts/test-chieu-sao.ts     # chiều sao theo bộ sao đi cùng (CELES-72): không sao nào mặc định tốt xấu, cung đối không mặc định cản, cấm đọc tinhChat để luận, cấm câu khuôn "luôn có lực ngược" — offline
 npx tsx scripts/test-12-cung.ts       # bài luận 12 cung: bao phủ, ngân sách mở đầu — offline
 npx tsx scripts/test-phu-du-kien.ts   # độ phủ dữ kiện: mọi sao cung chính có nghĩa theo cung, xung chiếu có nghĩa — offline
+npx tsx scripts/test-vai-cung-v3.ts    # gói dữ kiện luận sâu: mỗi cung một lệnh, không lệnh nào chống nhau; dưới 18 không có chuyện vợ chồng, con cái (CELES-122) — offline
+npx tsx scripts/test-suc-khoe-ai.ts    # khi nào /api/suc-khoe báo AI hỏng, không lộ tên model (CELES-125) — offline
 npx tsx scripts/test-boi-canh-doc.ts  # bối cảnh người đọc + cấu hình độ dài: khoá đệm, luật không đổi kết luận — offline
 npx tsx scripts/test-an-toan.ts       # lớp an toàn chat: bắt đúng câu khủng hoảng, không bắt nhầm "Tử Tức" — offline
 npx tsx scripts/test-hop-dong-tra-loi.ts # nhịp/kiểu lượt chat: không chạm kết luận, thứ tự khối — offline

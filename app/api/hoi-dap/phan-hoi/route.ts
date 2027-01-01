@@ -4,10 +4,13 @@ import { taoSupabaseAdmin } from '@/lib/supabase/admin';
 import { chuanHoaPhanHoi, laUuid } from '@/lib/rag/phan-hoi';
 
 /**
- * POST { requestId, phanHoi: 'huu_ich' | 'khong_dung', lyDo? } — 👍👎 trên một lượt Celes (CEL-195).
+ * POST { requestId, phanHoi: 'huu_ich' | 'khong_dung', lyDo?, guiKem?: { cauHoi, traLoi } } — 👍👎 trên một lượt Celes (CEL-195).
  *
  * Chỉ người đã đăng nhập, chỉ lượt của chính mình: lệnh ghi lọc cả request_id lẫn user_id, nên lượt
  * người khác và lượt không tồn tại cùng trả 404 (không lộ lượt nào có thật). Bấm lại thì ghi đè.
+ *
+ * `guiKem` chỉ có khi người dùng tự đánh dấu đồng ý (CELES-125). Lưu hỏng thì phản hồi vẫn tính là đã ghi, nhưng trả
+ * `daGuiKem: false` để màn hình không nói là đã nhận câu hỏi.
  */
 export async function POST(req: Request) {
   const cong = await canDangNhap('phan-hoi');
@@ -30,5 +33,14 @@ export async function POST(req: Request) {
     .select('id');
   if (u.error) return NextResponse.json({ loi: 'Chưa ghi được phản hồi.' }, { status: 500 });
   if (!u.data?.length) return NextResponse.json({ loi: 'Không tìm thấy lượt này.' }, { status: 404 });
-  return NextResponse.json({ ok: true });
+  if (!kq.guiKem || !kq.lyDo) return NextResponse.json({ ok: true });
+
+  const g = await db.from('gop_y_luot').upsert({
+    request_id: kq.requestId,
+    user_id: cong.userId,
+    ly_do: kq.lyDo,
+    cau_hoi: kq.guiKem.cauHoi,
+    tra_loi: kq.guiKem.traLoi,
+  });
+  return NextResponse.json({ ok: true, daGuiKem: !g.error });
 }
