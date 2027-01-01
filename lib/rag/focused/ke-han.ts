@@ -18,11 +18,13 @@ import {
   type ChamGom,
   type DocCung,
   type Lop,
+  canCuaThang,
   hangCua,
   hoaRiengNam,
   saoHaiHoa,
 } from '@/lib/tuvi/tu-hoa-lop';
-import { cauCapHoa, cauTraLoi, chuyenCua, CUNG_CUA_NHOM, NHOM_CHUYEN, saoCoi, VIEC_LUC_TIM_VIEC, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
+import { canCuaNam } from '@/lib/tuvi/tu-hoa-han';
+import { cauCapGoc, cauCapHoa, cauTraLoi, chuyenCua, CUNG_CUA_NHOM, NHOM_CHUYEN, saoCoi, VIEC_LUC_TIM_VIEC, type NhomChuyen } from '@/lib/tuvi/nghia-sao-hoa';
 import type { TinNhan } from '@/lib/ai/prompt';
 import type { ChuDe } from '../planner';
 import type { VaiNguoi } from './doi-tuong';
@@ -30,7 +32,7 @@ import { canhCuaHoiThoai, cauTheoCanh, laCaiNhau } from './cau-theo-canh';
 import { tinhTrang, TRONG_NHA, type MucHoi } from './nhieu-chuyen';
 import { chonMau, kieuHoi, LOI_DAN_KE_HAN, LOI_DAN_NHIEU_CHUYEN, MAU_NHIEU_CHUYEN, type MauKe } from './giong-ke-han';
 import { cauQuetKe, dauHieuCuoi, laHoiCuoi, type QuetKe } from './quet-ke';
-import { dauHieuNam, type PhiaKe } from './ghep-dau-hieu';
+import { dauHieuNam, type HoaDaKe, type PhiaKe } from './ghep-dau-hieu';
 import { cuaSoAmCuaThangDuong, type CuaSoAm } from './thang-am';
 
 /** Việc nhận ra trong câu hỏi (`LINH_VUC`) thuộc nhóm chuyện nào */
@@ -119,6 +121,8 @@ export interface ChuyenKe {
   cau: string;
   /** Hoá của năm mà sao này mang thêm, đã kể nối trong cùng câu */
   them?: ChamGom['hoa'];
+  /** Hoá sao này vốn mang trong lá số gốc, đã kể nối trong cùng câu */
+  goc?: ChamGom['hoa'];
 }
 
 export interface DeKeHan {
@@ -131,6 +135,8 @@ export interface DeKeHan {
   chuyen: ChuyenKe[];
   /** Tiểu hạn, lưu niên đại vận và sao lưu của năm, đã nối với điều đang hỏi */
   dauHieu: string[];
+  /** Hoá được nhắc trong lời đọc tiểu hạn mà không nằm ở `chuyen` */
+  hoaThem?: HoaDaKe[];
   veNguoi: string | null;
   /** Câu nhắc năm mới qua Tết mới bắt đầu */
   nhacTet: string | null;
@@ -238,9 +244,10 @@ function cauThangTrongNam(laSo: LaSo, nhom: NhomChuyen, namXem: number, homNay?:
     const mocThang = `tháng ${w[can.i].thangAm} âm`;
     const b = dungBanLop(laSo, w[can.i].namAm, w[can.i].thangAm);
     const vi = `vì ${can.c.sao} mang ${can.c.hoa} ${cuaLop(can.c, b, mocThang)} ${roiVao(can.c, b, laSo, nhom, mocThang).replace(/ \([^)]*\)$/u, '')}`;
-    return [{ so, vi, phia: phia[0], hang: doc.reduce((t, d) => t + hangCua(d), 0) / doc.length }];
+    return [{ so, vi, chongNam: canCuaThang(w[i].namAm, w[i].thangAm) === canCuaNam(w[i].namAm), phia: phia[0], hang: doc.reduce((t, d) => t + hangCua(d), 0) / doc.length }];
   });
-  const nhat = thang.filter((t) => t.phia > 0).sort((a, b) => b.hang - a.hang || a.so - b.so)[0];
+  // Tháng cùng can với năm thì Hoá Kỵ của nó chồng đúng lên Hoá Kỵ của năm, không gọi là tháng thuận nhất được
+  const nhat = thang.filter((t) => t.phia > 0 && !t.chongNam).sort((a, b) => b.hang - a.hang || a.so - b.so)[0];
   const bet = thang.filter((t) => t.phia < 0).sort((a, b) => a.hang - b.hang || a.so - b.so)[0];
   const chuyen = nhom === 'minh' ? 'bạn' : TEN_CHUYEN[nhom];
   const cau = [
@@ -269,6 +276,7 @@ function keCacCham(cham: readonly ChamGom[], b: BanLop, laSo: LaSo, nhom: NhomCh
     const cap = c.lop === 'nam' && c.chinh.ban !== 'nam' && hoi === 'nam' ? capCuaNam(c.sao, b) : undefined;
     return cap && cap.duoi.hoa === c.hoa && chuyenCua(c.sao, cap.tren.hoa, nhom) ? { ...c, ...cap.tren, chinh: { ...c.chinh, ...cap.tren } } : c;
   });
+  let daNoiGoc = false;
   return ds.flatMap((c) => {
     const chuyen = chuyenCua(c.sao, c.hoa, nhom);
     // Hai lớp cùng một sao một hoá thì chuyện giống hệt nhau, kể một lần
@@ -279,7 +287,13 @@ function keCacCham(cham: readonly ChamGom[], b: BanLop, laSo: LaSo, nhom: NhomCh
     const cau = cauLyDo(c.sao, `${c.sao} ${them} ${c.hoa} ${cuaLop(c, b, mocThang)}, ${roiVao(c, b, laSo, nhom, mocThang)}`, nhom, chuyen);
     const cap = c.lop === 'dai-van' && hoi === 'nam' ? capCuaNam(c.sao, b) : undefined;
     const noi = cap && cap.tren.hoa === c.hoa ? cauCapHoa(cap.tren.hoa, cap.duoi.hoa, nhom) : null;
-    if (!cap || !noi) return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau }];
+    if (!cap || !noi) {
+      const goc = hoi === 'nam' && !daNoiGoc && (c.lop === 'nam' || c.lop === 'dai-van') ? b.hoa.find((h) => h.lop === 'goc' && h.sao === c.sao) : undefined;
+      const noiGoc = goc ? cauCapGoc(goc.hoa, c.hoa, c.lop === 'nam' ? `năm ${b.namXem}` : 'mấy năm này') : null;
+      if (!goc || !noiGoc) return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, cau }];
+      daNoiGoc = true;
+      return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, goc: goc.hoa, cau: `${cau} Trong lá số gốc ${c.sao} vốn mang ${goc.hoa}, nên ${noiGoc}.` }];
+    }
     daKe.add(c.sao + cap.duoi.hoa);
     return [{ sao: c.sao, hoa: c.hoa, lop: c.lop, nhom, them: cap.duoi.hoa, cau: `${cau} Năm ${b.namXem} ${c.sao} mang thêm ${cap.duoi.hoa}, nên ${noi}.` }];
   });
@@ -377,6 +391,8 @@ export function docChung(b: BanLop, cap: CapHoi) {
 const TEN_MO: Partial<Record<NhomChuyen, string>> = { tinh: 'tình cảm', chaMe: 'gia đình' };
 const tenMo = (n: NhomChuyen) => TEN_MO[n] ?? TEN_CHUYEN[n];
 
+const moiHoa = (c: ChuyenKe): HoaDaKe[] => [{ sao: c.sao, hoa: c.hoa }, ...(c.them ? [{ sao: c.sao, hoa: c.them }] : [])];
+
 /**
  * Hỏi nhiều chuyện một lúc: một câu cho cả quãng, rồi mỗi chuyện một kết quả và một điều dễ xảy ra. Hai chuyện
  * cùng sinh ra từ một sao thì sao ấy kể một lần, ở chuyện được hỏi trước.
@@ -419,8 +435,6 @@ function keNhieuChuyen(v: DauVaoKeHan, cac: readonly MucHoi[], b: BanLop, moc: s
   // Quãng đang hỏi đã nói ở câu mở, năm câu liền cùng bắt đầu "Năm 2027" thì không ai nói chuyện như vậy
   const boMoc = (c: string) => (c.toLowerCase().startsWith(`${moc.toLowerCase()} `) ? c.slice(moc.length + 1) : c);
   const traLoi = [mo];
-  const dauHieu = v.cap === 'nam' ? dauHieuNam(v.laSo, v.namXem, null, 0).han : null;
-  if (dauHieu) traLoi.push(dauHieu);
   const chuyen: ChuyenKe[] = [];
   const cungSao = (c: ChuyenKe) => (k: ChuyenKe) => k.sao === c.sao && (k.hoa === c.hoa || k.them === c.hoa);
   for (const x of ds) {
@@ -466,12 +480,17 @@ function keNhieuChuyen(v: DauVaoKeHan, cac: readonly MucHoi[], b: BanLop, moc: s
     }
     traLoi.push(dong.join(' '));
   }
-  return { traLoi, chuyen, ma: ds.map((x) => x.d.ma) };
+  // Tiểu hạn đứng cuối để nối về những hoá đã kể ở trên: cùng một sao mà chạm cả chuyện này lẫn chuyện kia
+  const han = v.cap === 'nam' && !laTreEm(b, 'nam') ? dauHieuNam(v.laSo, v.namXem, null, 0, chuyen.flatMap(moiHoa)) : null;
+  if (han?.han) traLoi.push(han.han);
+  return { traLoi, chuyen, ma: ds.map((x) => x.d.ma), hoaThem: han?.hoa ?? [] };
 }
 
 /** Celes đã kể đúng sao này với đúng hoá này chưa: phải đứng cạnh nhau, chứ sao một câu, hoá của sao khác một câu thì chưa phải */
-function daNoiSao(daNoi: string, c: Pick<ChuyenKe, 'sao' | 'hoa'>): boolean {
-  return new RegExp(`${c.sao}[^.;]{0,20}${c.hoa}`, 'u').test(daNoi);
+function daNoiSao(daNoi: string, c: Pick<ChuyenKe, 'sao' | 'hoa' | 'nhom'>): boolean {
+  const re = new RegExp(`${c.sao}[^.;]{0,20}${c.hoa}`, 'u');
+  // Cùng sao ấy mà kể ở cung khác là chuyện khác: bỏ đi thì kết luận của chuyện đang hỏi mất luôn căn cứ
+  return daNoi.split(/(?<=[.;!?])\s+|\n/u).some((x) => re.test(x) && (!/cung \p{Lu}/u.test(x) || x.includes(`cung ${CUNG_CUA_NHOM[c.nhom]}`)));
 }
 
 const thuongDau = (c: string) => `${c.charAt(0).toLowerCase()}${c.slice(1)}`;
@@ -660,11 +679,16 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
 
   // Hỏi đúng một năm: ghép thêm tiểu hạn, lưu niên đại vận và sao lưu của năm ấy
   const dauHieu: string[] = [];
+  const hoaThem: HoaDaKe[] = [];
   if (cap === 'nam' && !cacQuang && !cacChuyen && !v.haiVe && !v.quet && !caiNhau && !laTreEm(ban[0], cap)) {
-    const dh = dauHieuNam(laSo, v.namXem, nhom, nhom ? (PHIA[ma[0]] as PhiaKe) : 0);
+    const dh = dauHieuNam(laSo, v.namXem, nhom, nhom ? (PHIA[ma[0]] as PhiaKe) : 0, chuyen.flatMap(moiHoa));
     const daNoi = v.lichSu.filter((t) => t.vaiTro === 'tro-ly').map((t) => t.noiDung).join('\n');
-    if (dh.han && !/tiểu hạn/iu.test(daNoi)) dauHieu.push(dh.han);
+    // Sao lưu nói tiếp về chuyện đang hỏi nên đứng trước, rồi mới sang cung tiểu hạn
     if (dh.luu) dauHieu.push(dh.luu);
+    if (dh.han && !/tiểu hạn/iu.test(daNoi)) {
+      dauHieu.push(dh.han);
+      hoaThem.push(...dh.hoa);
+    } else if (dh.noi && !new RegExp(`(?:hạn|lưu niên đại vận|nhìn thẳng)[^.]*cung ${CUNG_CUA_NHOM[nhom!]}`, 'u').test(daNoi)) dauHieu.push(dh.noi);
   }
 
   // Chuyện người ta hỏi không có gì mới: nói thẳng như vậy, rồi chỉ sang chuyện đáng để ý nhất của quãng này
@@ -692,14 +716,17 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
   const van = daiVan ? `, đang ở vận ${daiVan.tuTuoi}-${daiVan.denTuoi} tuổi` : '';
   const phiaDs = ma.map((m) => PHIA[m]);
   const giu = (noiTiep && conCanCu ? moi : chuyen).map((c, i, ds) => (ds.slice(0, i).some((x) => x.sao === c.sao) ? c : { ...c, cau: c.cau.replace(`${c.sao} còn mang thêm`, `${c.sao} mang`) }));
+  // Sao đã gặp ở chuyện trước nay lại chạm chuyện này: nói rõ là vẫn nó, để hai câu trả lời nối vào nhau
+  const gapLai = (c: ChuyenKe) => (new RegExp(`${c.sao}[^.;]{0,20}${c.hoa}`, 'u').test(daKe) && !daNoiSao(daKe, c) && c.cau.startsWith(c.sao) ? { ...c, cau: `Vẫn là ${c.cau}` } : c);
   return {
     nhom,
     ma,
     phia: phiaDs.every((p) => p === phiaDs[0]) ? phiaDs[0] : 0,
     traLoi,
-    chuyen: giu.map((c) => (canh === 'mat-viec' ? doiChuyenTimViec(c) : c)),
+    chuyen: giu.map(gapLai).map((c) => (canh === 'mat-viec' ? doiChuyenTimViec(c) : c)),
     ...(cacChuyen ? { nhieuChuyen: true, mau: MAU_NHIEU_CHUYEN } : {}),
     dauHieu,
+    hoaThem,
     // Tính người theo sao chính ở cung Mệnh là chuyện cả đời, không phải căn cứ của năm hay tháng đang hỏi
     veNguoi: null,
     nhacTet: v.chuaTet && !daKe.includes('Tết') ? `Năm ${canChiCuaNam(v.namXem)} qua Tết mới bắt đầu, từ giờ tới đó vẫn còn trong năm cũ.` : null,
@@ -712,7 +739,7 @@ export function dungDeKeHan(v: DauVaoKeHan): DeKeHan | null {
 /** Bài do mã ghép khi model hỏng hoặc kể sai dữ kiện: kết quả trước, rồi chuyện */
 export function baiGhepSan(de: DeKeHan): string {
   if (de.nhieuChuyen) return [...de.traLoi, ...(de.nhacTet ? [de.nhacTet] : [])].join('\n');
-  return [...de.traLoi, ...de.chuyen.slice(0, 2).map((c) => hoaDau(c.cau)), ...de.dauHieu.slice(0, 1), ...(de.nhacTet ? [de.nhacTet] : [])].join(' ');
+  return [...de.traLoi, ...de.chuyen.slice(0, 2).map((c) => hoaDau(c.cau)), ...de.dauHieu, ...(de.nhacTet ? [de.nhacTet] : [])].join(' ');
 }
 
 /** Lời gửi model: giọng và hai mẫu ở `system`, đề kể ở `user` */

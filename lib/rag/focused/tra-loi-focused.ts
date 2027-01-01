@@ -222,7 +222,7 @@ export async function traLoiFocused(
   const hoiLai: KetQuaHoiLai | null = cho ? await giaiHoiLai(vao.cauHoi, cho, tho.chuDe, nn) : null;
   const phatLai = !!cho && (hoiLai === 'nguoi-duoc-hoi' || hoiLai === 'nguoi-hoi');
   const cauDay = !cho || !phatLai ? vao.cauHoi : hoiLai === 'nguoi-duoc-hoi' ? (cauLaSoNguoiDuocHoi(cho) ?? cho.cauHoiGoc) : cho.cauHoiGoc;
-  const cauHoi = goiTenThangDo(cauDay, luotTruoc?.thoiGian);
+  const cauHoi = goiTenThangDo(cauDay, luotTruoc?.thoiGian, lichSu.filter((t) => t.vaiTro === 'tro-ly').at(-1)?.noiDung);
   const laSoCuaAi: LaSoCuaAi = phatLai && hoiLai === 'nguoi-duoc-hoi' ? 'nguoi-duoc-hoi' : 'nguoi-hoi';
 
   let mucAnToan = vao.mucAnToan ?? doAnToan(vao.cauHoi).muc;

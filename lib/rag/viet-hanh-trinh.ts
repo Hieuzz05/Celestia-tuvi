@@ -1,3 +1,5 @@
+import { noiCanCu } from './focused/noi-can-cu';
+import { suaLoiCu } from './so-loi';
 import type { LaSo } from '@/lib/tuvi/ansao';
 import type { CapLuanHan } from '@/lib/tuvi/luan-han';
 import { PHUONG_PHAP } from '@/lib/tuvi/phuong-phap';
@@ -176,6 +178,9 @@ const chuot = (s: unknown): string =>
         .trim()
     : '';
 
+/** Lỗi cách nói đã gặp ở chat thì Hành trình cũng không được mắc lại: cùng một sổ lỗi */
+const lien = (van: string, chuyen: DocChuyen['chuyen']) => suaLoiCu(noiCanCu(van, chuyen));
+
 /** Đọc bài model trả về. Ba ô chính sai một ô là bỏ cả bài; ô lĩnh vực sai thì chỉ bỏ ô đó. */
 export function docBaiHanhTrinh(text: string, de: DeHanhTrinh): NhipHanhTrinh | null {
   const d = docObjectJson(text) as Record<string, unknown> | null;
@@ -189,18 +194,18 @@ export function docBaiHanhTrinh(text: string, de: DeHanhTrinh): NhipHanhTrinh | 
   const o = (k: 'dangMo' | 'dangCang' | 'canCho'): ChuyenDong | null => {
     const v = d[KHOA[k]] as { tieuDe?: unknown; noiDung?: unknown } | undefined;
     const tieuDe = chuot(v?.tieuDe).replace(/\.$/, '');
-    const noiDung = chuot(v?.noiDung);
+    const noiDung = lien(chuot(v?.noiDung), de[k].chuyen);
     if (!tieuDe || noiDung.length < 40) return null;
     return soatChuyenKe(`${tieuDe}. ${noiDung}`, kho([de[k]])).length ? null : { tieuDe, noiDung };
   };
   const [dangMo, dangCang, canCho] = [o('dangMo'), o('dangCang'), o('canCho')];
-  const ghepLai = chuot(d.ghepLai);
+  const ghepLai = lien(chuot(d.ghepLai), ca.chuyen);
   if (!dangMo || !dangCang || !canCho || ghepLai.length < 30 || soatChuyenKe(ghepLai, ca).length) return null;
 
   const vao = (d.linhVuc ?? {}) as Record<string, unknown>;
   const linhVuc: Record<string, string> = {};
   for (const l of de.linhVuc) {
-    const van = chuot(vao[l.id]);
+    const van = lien(chuot(vao[l.id]), l.doc.chuyen);
     if (van.length >= 30 && !soatChuyenKe(van, kho([l.doc])).length) linhVuc[l.id] = van;
   }
   return { dangMo, dangCang, canCho, ghepLai, ...(Object.keys(linhVuc).length ? { linhVuc } : {}) };

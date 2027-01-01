@@ -21,14 +21,21 @@ export function themChuNam(cau: string, namXem: number): string {
   });
 }
 
+/** Hỏi "tháng nào tốt nhất" thì mốc lượt trước là cả năm, còn tháng nằm trong lời Celes vừa đáp. Kể nhiều tháng thì không đoán. */
+function thangVuaNoi(van: string, nam?: number): string | null {
+  const so = new Set([...van.matchAll(/(?<!\p{L})tháng (\d{1,2})(?![\d/]| âm)/giu)].map((m) => Number(m[1])).filter((t) => t >= 1 && t <= 12));
+  return so.size === 1 ? `tháng ${[...so][0]}${nam ? ` năm ${nam}` : ''}` : null;
+}
+
 /**
  * "Vậy tháng đó nên làm gì" ngay sau câu Celes chỉ ra tháng 7: gọi thẳng tên tháng ấy. Để nguyên thì câu không có mốc nào
  * đọc được và Celes trả lời sang cả năm (đo 01/01/2027).
  */
 export function goiTenThangDo(
   cau: string,
-  moc: { loai: string; nam?: number; thang?: number; namAm?: number; thangAm?: number } | null | undefined
+  moc: { loai: string; nam?: number; thang?: number; namAm?: number; thangAm?: number } | null | undefined,
+  traLoiTruoc = ''
 ): string {
-  const ten = moc?.loai === 'thang-duong' ? `tháng ${moc.thang} năm ${moc.nam}` : moc?.thangAm ? `tháng ${moc.thangAm} âm lịch năm ${moc.namAm}` : null;
+  const ten = moc?.loai === 'thang-duong' ? `tháng ${moc.thang} năm ${moc.nam}` : moc?.thangAm ? `tháng ${moc.thangAm} âm lịch năm ${moc.namAm}` : thangVuaNoi(traLoiTruoc, moc?.nam ?? moc?.namAm);
   return ten ? cau.replace(/(?<!(?:mấy|các|những|vài|mỗi|\d) )(?<!\p{L})tháng (?:đó|ấy)(?!\p{L})/iu, ten) : cau;
 }

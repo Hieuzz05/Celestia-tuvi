@@ -126,7 +126,7 @@ export const NET_CHINH_TINH: Record<string, NetSao> = {
   'Liêm Trinh': {
     sang: 'ngay thẳng, nghiêm, gan và quyết',
     sangKho: 'nóng tính',
-    ham: 'nóng, cứng đầu, hay hơn thua, nhưng có đầu óc buôn bán và khéo tay',
+    ham: 'nóng, cứng đầu, hay hơn thua, nhưng khéo tay, biết làm ăn',
     viec: 'quản lý, việc cần cả chữ nghĩa lẫn bản lĩnh',
     viecHam: 'thủ công, kỹ nghệ, buôn bán',
     nguon: [...hs(1361, 'Sự ngay thẳng, chính trực', 'nghiêm nghị'), ...hs(1362, 'Can đảm, cương quyết'), ...hs(1364, 'nóng nảy', 'Ngoan cố, ương ngạnh'), ...hs(1365, 'Có óc kinh doanh', 'Khéo tay, giỏi về thủ công nghệ'), ...hs(1373, 'kiêm nhiếp cả văn võ')],

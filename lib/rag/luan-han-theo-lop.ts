@@ -17,7 +17,7 @@ import type { KeHoachTruyVan, LopHan } from './planner';
 /** Nằm trong khoá đệm của MỌI bề mặt viết chữ (`phien-ban-chu.ts`): chỉ tăng khi cách tính chung đổi */
 export const PHIEN_BAN_NHIP = '2026.12.1';
 /** Riêng hai trang nhịp (`/api/nhip`, `/api/luan-han`): tăng khi cách đọc hạn hay chuyện kể đổi, bài luận sâu không phải viết lại */
-export const PHIEN_BAN_KE_HAN = '2027.01.02';
+export const PHIEN_BAN_KE_HAN = '2027.01.03';
 
 /** Các lớp hạn mà một trang nhịp được đọc; trang 10 năm không đọc năm hay tháng nào */
 export const LOP_THEO_CAP: Record<CapLuanHan, LopHan[]> = {
